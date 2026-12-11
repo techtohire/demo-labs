@@ -1,0 +1,406 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>AI + MCP Palo Alto Firewall Auditor &amp; Change Assistant Architecture</title>
+<style>
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+  html, body {
+    width: 100%; height: 100%;
+    background: #f8fafc;
+    color: #0f172a;
+    font-family: "Inter", "Segoe UI", system-ui, -apple-system, sans-serif;
+    overflow: hidden;
+  }
+  .page {
+    width: 100vw; height: 100vh;
+    padding: 20px 30px 18px 30px;
+    display: flex;
+    flex-direction: column;
+    gap: 12px;
+  }
+  .header {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    background: #ffffff;
+    border: 1.5px solid #cbd5e1;
+    border-radius: 12px;
+    padding: 12px 22px;
+    box-shadow: 0 2px 8px rgba(15, 23, 42, 0.05);
+  }
+  .title-block h1 {
+    font-size: 24px;
+    font-weight: 800;
+    color: #0f172a;
+    letter-spacing: -0.02em;
+  }
+  .title-block p {
+    font-size: 13.5px;
+    color: #475569;
+    margin-top: 2px;
+  }
+  .stage-pills {
+    display: flex;
+    gap: 8px;
+    align-items: center;
+  }
+  .pill {
+    font-size: 12.5px;
+    font-weight: 700;
+    padding: 6px 12px;
+    border-radius: 999px;
+    border: 1.5px solid #cbd5e1;
+    background: #f1f5f9;
+    color: #334155;
+    cursor: pointer;
+    transition: all 0.25s ease;
+  }
+  .pill.active {
+    background: #0284c7;
+    border-color: #0369a1;
+    color: #ffffff;
+    box-shadow: 0 2px 8px rgba(2, 132, 199, 0.35);
+  }
+  .canvas-wrap {
+    flex: 1;
+    background: #ffffff;
+    border: 1.5px solid #cbd5e1;
+    border-radius: 14px;
+    padding: 10px 14px;
+    box-shadow: 0 4px 16px rgba(15, 23, 42, 0.06);
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    min-height: 0;
+  }
+  svg {
+    width: 100%;
+    height: 100%;
+    max-height: 100%;
+  }
+  .stage-group {
+    transition: opacity 0.35s ease, filter 0.35s ease;
+  }
+  .dimmed {
+    opacity: 0.22;
+  }
+  .highlighted {
+    opacity: 1;
+    filter: drop-shadow(0 6px 14px rgba(2, 132, 199, 0.22));
+  }
+  .footer-bar {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    background: #f1f5f9;
+    border: 1.5px solid #cbd5e1;
+    border-radius: 10px;
+    padding: 9px 18px;
+    font-size: 13px;
+    color: #334155;
+    font-weight: 600;
+  }
+  .badge {
+    display: inline-block;
+    padding: 2px 9px;
+    border-radius: 6px;
+    font-size: 12px;
+    font-weight: 700;
+    margin-right: 6px;
+  }
+  .b-blue { background: #dbeafe; color: #1e40af; }
+  .b-red { background: #fee2e2; color: #991b1b; }
+  .b-purple { background: #f3e8ff; color: #6b21a8; }
+  .b-teal { background: #ccfbf1; color: #115e59; }
+</style>
+</head>
+<body>
+<div class="page">
+  <div class="header">
+    <div class="title-block">
+      <h1>AI + MCP Palo Alto Firewall Auditor &amp; Change Assistant Architecture</h1>
+      <p>Read-Only Model Context Protocol (MCP SDK v2) &rarr; Colab GPU LLM (qwen2.5-coder:14b) &rarr; Human-in-the-Loop Gate &rarr; NetBox 4.7.7 + ConfigPump Push</p>
+    </div>
+    <div class="stage-pills">
+      <button class="pill active" id="p0" onclick="setStage(0)">Full Architecture</button>
+      <button class="pill" id="p1" onclick="setStage(1)">1. Live PA-VM &amp; NetBox</button>
+      <button class="pill" id="p2" onclick="setStage(2)">2. Read-Only MCP Server</button>
+      <button class="pill" id="p3" onclick="setStage(3)">3. Colab GPU AI Auditor</button>
+      <button class="pill" id="p4" onclick="setStage(4)">4. Approval &amp; ConfigPump</button>
+    </div>
+  </div>
+
+  <div class="canvas-wrap">
+    <svg viewBox="0 0 1820 790" xmlns="http://www.w3.org/2000/svg">
+      <defs>
+        <marker id="arr-blue" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="8" markerHeight="8" orient="auto-start-reverse">
+          <path d="M 0 1 L 10 5 L 0 9 z" fill="#0284c7"/>
+        </marker>
+        <marker id="arr-purple" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="8" markerHeight="8" orient="auto-start-reverse">
+          <path d="M 0 1 L 10 5 L 0 9 z" fill="#7c3aed"/>
+        </marker>
+        <marker id="arr-teal" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="8" markerHeight="8" orient="auto-start-reverse">
+          <path d="M 0 1 L 10 5 L 0 9 z" fill="#0d9488"/>
+        </marker>
+        <marker id="arr-red" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="8" markerHeight="8" orient="auto-start-reverse">
+          <path d="M 0 1 L 10 5 L 0 9 z" fill="#dc2626"/>
+        </marker>
+        <marker id="arr-amber" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="8" markerHeight="8" orient="auto-start-reverse">
+          <path d="M 0 1 L 10 5 L 0 9 z" fill="#d97706"/>
+        </marker>
+      </defs>
+
+      <!-- STAGE 1: LIVE BROWNFIELD PA-VM + NETBOX SOURCE OF TRUTH -->
+      <g id="stage1" class="stage-group">
+        <rect x="20" y="18" width="405" height="580" rx="16" fill="#fff7ed" stroke="#f97316" stroke-width="2.5"/>
+        <rect x="20" y="18" width="405" height="48" rx="16" fill="#ea580c"/>
+        <rect x="20" y="44" width="405" height="22" fill="#ea580c"/>
+        <text x="40" y="50" fill="#ffffff" font-size="18" font-weight="800">1. LIVE INFRASTRUCTURE &amp; INTENT</text>
+
+        <!-- PA-VM Box -->
+        <rect x="40" y="84" width="365" height="258" rx="12" fill="#ffffff" stroke="#fdba74" stroke-width="2"/>
+        <text x="58" y="110" fill="#9a3412" font-size="16" font-weight="800">Palo Alto PA-VM 11.0.2 (fw-edge-01)</text>
+        <text x="58" y="130" fill="#475569" font-size="13" font-weight="600">GNS3 3-Zone Lab: untrust | dmz | trust (RFC 5737)</text>
+
+        <rect x="56" y="144" width="333" height="54" rx="8" fill="#fef2f2" stroke="#fca5a5" stroke-width="1.5"/>
+        <text x="68" y="166" fill="#991b1b" font-size="12.2" font-weight="800">CRITICAL: temp-emergency-any-any (untrust &rarr; dmz)</text>
+        <text x="70" y="186" fill="#7f1d1d" font-size="12.5" font-weight="600">Exposes dmz-web-01 :8080 &amp; shadows rules #2, #3</text>
+
+        <rect x="56" y="206" width="333" height="48" rx="8" fill="#fffbeb" stroke="#fcd34d" stroke-width="1.5"/>
+        <text x="70" y="227" fill="#92400e" font-size="13" font-weight="800">HIGH: legacy-allow-telnet-debug (TCP/23)</text>
+        <text x="70" y="245" fill="#78350f" font-size="12" font-weight="600">Cleartext permit, no log-end, shadows Telnet deny</text>
+
+        <rect x="56" y="262" width="333" height="66" rx="8" fill="#f8fafc" stroke="#cbd5e1" stroke-width="1.5"/>
+        <text x="70" y="283" fill="#1e293b" font-size="13" font-weight="800">HYGIENE &amp; STALE POLICY BLOAT:</text>
+        <text x="70" y="302" fill="#475569" font-size="12" font-weight="600">&bull; stale-2022-migration-rule (0 hits!)</text>
+        <text x="70" y="319" fill="#475569" font-size="12" font-weight="600">&bull; 2 orphan IPs, 1 duplicate IP, 1 orphan TCP/3389</text>
+
+        <!-- NetBox 4.7.7 Box -->
+        <rect x="40" y="360" width="365" height="220" rx="12" fill="#ffffff" stroke="#5eead4" stroke-width="2"/>
+        <text x="58" y="388" fill="#0f766e" font-size="16" font-weight="800">NetBox 4.7.7 Source of Truth</text>
+        <text x="58" y="408" fill="#475569" font-size="13" font-weight="600">netbox-security + panorama-configpump-plugin</text>
+
+        <rect x="56" y="422" width="333" height="44" rx="8" fill="#f0fdfa" stroke="#99f6e4" stroke-width="1.5"/>
+        <text x="70" y="449" fill="#115e59" font-size="13" font-weight="700">Approved Intent: 7 Rules | 6 IPs | 5 Services</text>
+
+        <rect x="56" y="476" width="333" height="44" rx="8" fill="#f0fdfa" stroke="#99f6e4" stroke-width="1.5"/>
+        <text x="70" y="503" fill="#115e59" font-size="13" font-weight="700">Read-Only v1 API Token (write_enabled=False)</text>
+
+        <rect x="56" y="530" width="333" height="38" rx="8" fill="#f8fafc" stroke="#cbd5e1" stroke-width="1.5"/>
+        <text x="70" y="554" fill="#334155" font-size="12.5" font-weight="700">XML API (192.0.2.50) + REST API (127.0.0.1:8088)</text>
+      </g>
+
+      <!-- STAGE 2: READ-ONLY MCP SERVER -->
+      <g id="stage2" class="stage-group">
+        <rect x="472" y="18" width="420" height="580" rx="16" fill="#f0f9ff" stroke="#0284c7" stroke-width="2.5"/>
+        <rect x="472" y="18" width="420" height="48" rx="16" fill="#0284c7"/>
+        <rect x="472" y="44" width="420" height="22" fill="#0284c7"/>
+        <text x="492" y="50" fill="#ffffff" font-size="18" font-weight="800">2. READ-ONLY MCP SERVER (MCPServer)</text>
+
+        <text x="492" y="92" fill="#0c4a6e" font-size="14" font-weight="800">panos_netbox_mcp.py (Official Python MCP SDK)</text>
+        <text x="492" y="111" fill="#475569" font-size="12.5" font-weight="600">JSON-RPC over stdio &bull; 6 Read-Only Tools + 1 Hard-Blocked Guardrail</text>
+
+        <!-- 6 Read-Only Tools -->
+        <rect x="492" y="126" width="380" height="46" rx="9" fill="#ffffff" stroke="#7dd3fc" stroke-width="1.8"/>
+        <text x="508" y="147" fill="#0369a1" font-size="13.5" font-weight="800">1. panos_get_security_rules()</text>
+        <text x="508" y="164" fill="#475569" font-size="12" font-weight="600">Fetches ordered live vsys1 rules via PAN-OS XML API</text>
+
+        <rect x="492" y="180" width="380" height="46" rx="9" fill="#ffffff" stroke="#7dd3fc" stroke-width="1.8"/>
+        <text x="508" y="201" fill="#0369a1" font-size="13.5" font-weight="800">2. panos_get_rule_hit_counts()</text>
+        <text x="508" y="218" fill="#475569" font-size="12" font-weight="600">Queries operational hit counters &amp; last-hit timestamps</text>
+
+        <rect x="492" y="234" width="380" height="46" rx="9" fill="#ffffff" stroke="#7dd3fc" stroke-width="1.8"/>
+        <text x="508" y="255" fill="#0369a1" font-size="13.5" font-weight="800">3. panos_get_objects()</text>
+        <text x="508" y="272" fill="#475569" font-size="12" font-weight="600">Inventories addresses, groups, services &amp; service groups</text>
+
+        <rect x="492" y="288" width="380" height="46" rx="9" fill="#ffffff" stroke="#7dd3fc" stroke-width="1.8"/>
+        <text x="508" y="309" fill="#0369a1" font-size="13.5" font-weight="800">4. panos_analyze_rulebase()</text>
+        <text x="508" y="326" fill="#475569" font-size="12" font-weight="600">Deterministic shadow, any/any, stale &amp; orphan analyzer</text>
+
+        <rect x="492" y="342" width="380" height="46" rx="9" fill="#ffffff" stroke="#7dd3fc" stroke-width="1.8"/>
+        <text x="508" y="363" fill="#0369a1" font-size="13.5" font-weight="800">5. netbox_get_security_intent()</text>
+        <text x="508" y="380" fill="#475569" font-size="12" font-weight="600">Reads NetBox 4.7.7 zones, objects &amp; approved policies</text>
+
+        <rect x="492" y="396" width="380" height="46" rx="9" fill="#ffffff" stroke="#7dd3fc" stroke-width="1.8"/>
+        <text x="508" y="417" fill="#0369a1" font-size="13.5" font-weight="800">6. netbox_get_configpump_status()</text>
+        <text x="508" y="434" fill="#475569" font-size="12" font-weight="600">Checks Panorama ConfigPump drift &amp; diff counters</text>
+
+        <!-- Hard-Blocked Write Guardrail -->
+        <rect x="492" y="458" width="380" height="122" rx="12" fill="#fef2f2" stroke="#dc2626" stroke-width="2.5" stroke-dasharray="8 4"/>
+        <text x="510" y="485" fill="#991b1b" font-size="15" font-weight="800">7. panos_direct_modify_rule() [BLOCKED]</text>
+        <text x="510" y="508" fill="#7f1d1d" font-size="13" font-weight="700">Policy: MCP_ALLOW_WRITE=false</text>
+        <text x="510" y="530" fill="#7f1d1d" font-size="12.5" font-weight="600">Returns PERMISSION_DENIED on any direct write call.</text>
+        <text x="510" y="550" fill="#7f1d1d" font-size="12.5" font-weight="600">Prevents AI hallucination or prompt injection from</text>
+        <text x="510" y="567" fill="#7f1d1d" font-size="12.5" font-weight="600">mutating production firewall policies directly!</text>
+      </g>
+
+      <!-- STAGE 3: AI AUDITOR + COLAB GPU LLM -->
+      <g id="stage3" class="stage-group">
+        <rect x="938" y="18" width="405" height="580" rx="16" fill="#faf5ff" stroke="#7c3aed" stroke-width="2.5"/>
+        <rect x="938" y="18" width="405" height="48" rx="16" fill="#7c3aed"/>
+        <rect x="938" y="44" width="405" height="22" fill="#7c3aed"/>
+        <text x="958" y="50" fill="#ffffff" font-size="18" font-weight="800">3. AI AUDITOR &amp; COLAB GPU LLM</text>
+
+        <!-- MCP Client -->
+        <rect x="958" y="84" width="365" height="128" rx="12" fill="#ffffff" stroke="#c4b5fd" stroke-width="2"/>
+        <text x="976" y="112" fill="#5b21b6" font-size="15.5" font-weight="800">ai_firewall_auditor.py (MCP Client)</text>
+        <text x="976" y="134" fill="#475569" font-size="12.5" font-weight="600">&bull; Calls all 6 read-only MCP tools over stdio</text>
+        <text x="976" y="155" fill="#475569" font-size="12.5" font-weight="600">&bull; Grounds LLM strictly in live firewall JSON</text>
+        <text x="976" y="176" fill="#475569" font-size="12.5" font-weight="600">&bull; Zero invented rule names, IPs, or hit counts</text>
+        <text x="976" y="197" fill="#475569" font-size="12.5" font-weight="600">&bull; Talks only to loopback 127.0.0.1:11435</text>
+
+        <!-- Loopback Proxy + Colab GPU -->
+        <rect x="958" y="232" width="365" height="154" rx="12" fill="#ffffff" stroke="#a78bfa" stroke-width="2.2"/>
+        <text x="976" y="260" fill="#6d28d9" font-size="15.5" font-weight="800">Google Colab GPU LLM Backend</text>
+        <rect x="974" y="274" width="333" height="36" rx="8" fill="#f3e8ff" stroke="#d8b4fe" stroke-width="1.5"/>
+        <text x="988" y="297" fill="#581c87" font-size="13.5" font-weight="800">Model: qwen2.5-coder:14b (Tesla T4 GPU)</text>
+        <text x="976" y="330" fill="#475569" font-size="12.5" font-weight="600">&bull; Authenticated tunnel behind local loopback proxy</text>
+        <text x="976" y="350" fill="#475569" font-size="12.5" font-weight="600">&bull; OpenAI-compatible /v1/chat/completions API</text>
+        <text x="976" y="370" fill="#475569" font-size="12.5" font-weight="600">&bull; Enforced strict JSON output schema</text>
+
+        <!-- Generated Audit Artifacts -->
+        <rect x="958" y="406" width="365" height="174" rx="12" fill="#ffffff" stroke="#c4b5fd" stroke-width="2"/>
+        <text x="976" y="434" fill="#5b21b6" font-size="15.5" font-weight="800">Structured Audit Artifacts (out/)</text>
+
+        <rect x="974" y="448" width="333" height="34" rx="7" fill="#eef2ff" stroke="#a5b4fc" stroke-width="1.4"/>
+        <text x="988" y="470" fill="#3730a3" font-size="12.8" font-weight="700">1. audit_report.html (Visual Dashboard)</text>
+
+        <rect x="974" y="490" width="333" height="34" rx="7" fill="#eef2ff" stroke="#a5b4fc" stroke-width="1.4"/>
+        <text x="988" y="512" fill="#3730a3" font-size="12.8" font-weight="700">2. remediation_plan.json (Machine Plan)</text>
+
+        <rect x="974" y="532" width="333" height="34" rx="7" fill="#eef2ff" stroke="#a5b4fc" stroke-width="1.4"/>
+        <text x="988" y="554" fill="#3730a3" font-size="12.8" font-weight="700">3. firewall_audit_report.md (Ticket / PR)</text>
+      </g>
+
+      <!-- STAGE 4: HUMAN APPROVAL + NETBOX MONACO DIFF + CONFIGPUMP PUSH -->
+      <g id="stage4" class="stage-group">
+        <rect x="1390" y="18" width="410" height="580" rx="16" fill="#f0fdfa" stroke="#0d9488" stroke-width="2.5"/>
+        <rect x="1390" y="18" width="410" height="48" rx="16" fill="#0d9488"/>
+        <rect x="1390" y="44" width="410" height="22" fill="#0d9488"/>
+        <text x="1410" y="50" fill="#ffffff" font-size="18" font-weight="800">4. HUMAN APPROVAL &amp; SAFE PUSH</text>
+
+        <!-- Human Gate -->
+        <rect x="1410" y="84" width="370" height="128" rx="12" fill="#ffffff" stroke="#fbbf24" stroke-width="2.2"/>
+        <text x="1428" y="112" fill="#b45309" font-size="15.5" font-weight="800">Human-in-the-Loop Approval Gate</text>
+        <text x="1428" y="135" fill="#475569" font-size="12.5" font-weight="600">&bull; apply_approved_plan.py blocks without --approve</text>
+        <text x="1428" y="156" fill="#475569" font-size="12.5" font-weight="600">&bull; With --approve: reconciles NetBox Security,</text>
+        <text x="1428" y="175" fill="#475569" font-size="12.5" font-weight="600">  compiles ConfigContext &amp; runs ConfigPump Pull</text>
+        <text x="1428" y="196" fill="#b45309" font-size="12.5" font-weight="700">&bull; Still ZERO direct firewall mutations!</text>
+
+        <!-- Monaco Side-by-Side Diff -->
+        <rect x="1410" y="232" width="370" height="114" rx="12" fill="#ffffff" stroke="#5eead4" stroke-width="2"/>
+        <text x="1428" y="260" fill="#0f766e" font-size="15.5" font-weight="800">NetBox Monaco Side-by-Side Diff</text>
+        <text x="1428" y="283" fill="#dc2626" font-size="12.5" font-weight="700">&minus; Red: removes any/any, Telnet, stale, orphans</text>
+        <text x="1428" y="304" fill="#15803d" font-size="12.5" font-weight="700">+ Green: preserves exact 7 compliant policies</text>
+        <text x="1428" y="325" fill="#475569" font-size="12.5" font-weight="600">&bull; Operator inspects exact XML diff before push</text>
+
+        <!-- ConfigPump 9-Stage Push -->
+        <rect x="1410" y="366" width="370" height="106" rx="12" fill="#ffffff" stroke="#5eead4" stroke-width="2"/>
+        <text x="1428" y="394" fill="#0f766e" font-size="15.5" font-weight="800">Panorama ConfigPump Lock-Guarded Push</text>
+        <text x="1428" y="416" fill="#475569" font-size="12.5" font-weight="600">&bull; Pending-change check &rarr; config/commit locks</text>
+        <text x="1428" y="436" fill="#475569" font-size="12.5" font-weight="600">&bull; 5 partial-XPath loads &rarr; commit &rarr; re-pull</text>
+        <text x="1428" y="456" fill="#0f766e" font-size="12.8" font-weight="800">&bull; Result: 0 / 0 / 0 In Sync + RQ Audit Trail</text>
+
+        <!-- Dataplane Verification -->
+        <rect x="1410" y="490" width="370" height="90" rx="12" fill="#ecfdf5" stroke="#10b981" stroke-width="2"/>
+        <text x="1428" y="517" fill="#065f46" font-size="15" font-weight="800">Live 3-Zone Packet &amp; MCP Verification</text>
+        <text x="1428" y="540" fill="#047857" font-size="12.5" font-weight="700">&bull; Untrust &rarr; DMZ :8080 flips 200 &rarr; BLOCKED!</text>
+        <text x="1428" y="560" fill="#047857" font-size="12.5" font-weight="700">&bull; Post-fix MCP Re-Audit confirms 0 flaws!</text>
+      </g>
+
+      <!-- CONNECTING ARROWS -->
+      <!-- Stage 1 -> Stage 2 (Read-Only Telemetry) -->
+      <line x1="425" y1="210" x2="470" y2="210" stroke="#0284c7" stroke-width="3.5" marker-end="url(#arr-blue)"/>
+      <text x="430" y="198" fill="#0369a1" font-size="11.5" font-weight="800">RO XML</text>
+
+      <line x1="425" y1="450" x2="470" y2="450" stroke="#0284c7" stroke-width="3.5" marker-end="url(#arr-blue)"/>
+      <text x="428" y="438" fill="#0369a1" font-size="11.5" font-weight="800">RO API</text>
+
+      <!-- Stage 2 -> Stage 3 (MCP stdio JSON-RPC) -->
+      <line x1="892" y1="250" x2="936" y2="250" stroke="#7c3aed" stroke-width="3.5" marker-end="url(#arr-purple)"/>
+      <text x="895" y="238" fill="#6d28d9" font-size="11.5" font-weight="800">MCP</text>
+
+      <!-- Stage 3 -> Stage 4 (Remediation Plan) -->
+      <line x1="1343" y1="150" x2="1388" y2="150" stroke="#d97706" stroke-width="3.5" marker-end="url(#arr-amber)"/>
+      <text x="1347" y="138" fill="#b45309" font-size="11.5" font-weight="800">PLAN</text>
+
+      <!-- WORKFLOW STRIP (A -> F) -->
+      <rect x="20" y="622" width="1780" height="150" rx="14" fill="#f8fafc" stroke="#cbd5e1" stroke-width="2"/>
+      <text x="42" y="652" fill="#0f172a" font-size="16" font-weight="800">END-TO-END LIVE ZERO-TRUST WORKFLOW (WHAT WE EXECUTE ON SCREEN)</text>
+
+      <rect x="42" y="668" width="265" height="86" rx="10" fill="#fff7ed" stroke="#fb923c" stroke-width="1.8"/>
+      <text x="58" y="692" fill="#9a3412" font-size="13.5" font-weight="800">A. Messy Brownfield + Exposure</text>
+      <text x="58" y="714" fill="#475569" font-size="12" font-weight="600">Inspect 10 rules in PAN-OS GUI;</text>
+      <text x="58" y="732" fill="#991b1b" font-size="12" font-weight="700">prove :8080 returns HTTP 200!</text>
+
+      <line x1="307" y1="711" x2="335" y2="711" stroke="#0284c7" stroke-width="2.5" marker-end="url(#arr-blue)"/>
+
+      <rect x="339" y="668" width="265" height="86" rx="10" fill="#fef2f2" stroke="#f87171" stroke-width="1.8"/>
+      <text x="355" y="692" fill="#991b1b" font-size="13.5" font-weight="800">B. MCP Discovery &amp; Guardrail</text>
+      <text x="355" y="714" fill="#475569" font-size="12" font-weight="600">List 7 MCP tools; test write</text>
+      <text x="355" y="732" fill="#991b1b" font-size="12" font-weight="700">call &rarr; PERMISSION_DENIED!</text>
+
+      <line x1="604" y1="711" x2="632" y2="711" stroke="#7c3aed" stroke-width="2.5" marker-end="url(#arr-purple)"/>
+
+      <rect x="636" y="668" width="275" height="86" rx="10" fill="#faf5ff" stroke="#a78bfa" stroke-width="1.8"/>
+      <text x="652" y="692" fill="#5b21b6" font-size="13.5" font-weight="800">C. Colab GPU AI Audit</text>
+      <text x="652" y="714" fill="#475569" font-size="12" font-weight="600">qwen2.5-coder:14b analyzes MCP</text>
+      <text x="652" y="732" fill="#5b21b6" font-size="12" font-weight="700">telemetry &rarr; HTML + JSON plan</text>
+
+      <line x1="911" y1="711" x2="939" y2="711" stroke="#d97706" stroke-width="2.5" marker-end="url(#arr-amber)"/>
+
+      <rect x="943" y="668" width="265" height="86" rx="10" fill="#fffbeb" stroke="#fbbf24" stroke-width="1.8"/>
+      <text x="959" y="692" fill="#92400e" font-size="13.5" font-weight="800">D. Human Approval Gate</text>
+      <text x="959" y="714" fill="#475569" font-size="12" font-weight="600">Blocked without --approve; with</text>
+      <text x="959" y="732" fill="#92400e" font-size="12" font-weight="700">--approve stages NetBox &amp; Pull</text>
+
+      <line x1="1208" y1="711" x2="1236" y2="711" stroke="#0d9488" stroke-width="2.5" marker-end="url(#arr-teal)"/>
+
+      <rect x="1240" y="668" width="265" height="86" rx="10" fill="#f0fdfa" stroke="#2dd4bf" stroke-width="1.8"/>
+      <text x="1256" y="692" fill="#0f766e" font-size="13.5" font-weight="800">E. Monaco Diff &amp; Push</text>
+      <text x="1256" y="714" fill="#475569" font-size="12" font-weight="600">Review red removals in Monaco;</text>
+      <text x="1256" y="732" fill="#0f766e" font-size="12" font-weight="700">ConfigPump Push &rarr; 0/0/0 Sync</text>
+
+      <line x1="1505" y1="711" x2="1533" y2="711" stroke="#0d9488" stroke-width="2.5" marker-end="url(#arr-teal)"/>
+
+      <rect x="1537" y="668" width="243" height="86" rx="10" fill="#ecfdf5" stroke="#34d399" stroke-width="1.8"/>
+      <text x="1553" y="692" fill="#065f46" font-size="13.5" font-weight="800">F. Packet &amp; MCP Re-Audit</text>
+      <text x="1553" y="714" fill="#475569" font-size="12" font-weight="600">DMZ :8080 now TIMED OUT;</text>
+      <text x="1553" y="732" fill="#065f46" font-size="12" font-weight="700">re-audit confirms 0 flaws!</text>
+    </svg>
+  </div>
+
+  <div class="footer-bar">
+    <div>
+      <span class="badge b-blue">MCP Protocol</span> Official Python MCP SDK v2 (stdio)
+      &nbsp;&nbsp;<span class="badge b-red">Zero-Trust</span> MCP_ALLOW_WRITE=false + Read-Only NetBox Token
+      &nbsp;&nbsp;<span class="badge b-purple">AI Brain</span> Colab Tesla T4 GPU (qwen2.5-coder:14b)
+      &nbsp;&nbsp;<span class="badge b-teal">Change Engine</span> NetBox 4.7.7 + ConfigPump
+    </div>
+    <div>Isolated GNS3 Lab Only (RFC 5737) &bull; Keys 1-4 Highlight Stages &bull; Key 0 Reset</div>
+  </div>
+</div>
+
+<script>
+  function setStage(n) {
+    for (let i = 0; i <= 4; i++) {
+      const p = document.getElementById('p' + i);
+      if (p) p.classList.toggle('active', i === n);
+    }
+    for (let i = 1; i <= 4; i++) {
+      const g = document.getElementById('stage' + i);
+      if (!g) continue;
+      g.classList.remove('dimmed', 'highlighted');
+      if (n !== 0) {
+        g.classList.add(i === n ? 'highlighted' : 'dimmed');
+      }
+    }
+  }
+  window.addEventListener('keydown', (e) => {
+    if (e.key >= '0' && e.key <= '4') setStage(parseInt(e.key, 10));
+  });
+</script>
+</body>
+</html>
