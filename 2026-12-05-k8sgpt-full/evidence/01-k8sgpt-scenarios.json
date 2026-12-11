@@ -1,0 +1,314 @@
+{
+  "upstream_commit": "4678f1fbd9747fcbf430d6b1db7a6486238c5f26",
+  "k8sgpt_version": "v0.4.19",
+  "k3s_version": "v1.31.4-k3s1",
+  "pods_before": "NAME                                 READY   STATUS             RESTARTS     AGE   IP          NODE           NOMINATED NODE   READINESS GATES\npod/bad-image-app-79c5b5c588-74nt4   0/1     ErrImagePull       0            19s   10.42.0.2   k3s-lab-node   <none>           <none>\npod/netops-api-6b5d6c7df8-cstcb      0/1     CrashLoopBackOff   1 (6s ago)   19s   10.42.0.3   k3s-lab-node   <none>           <none>\n\nNAME                     TYPE        CLUSTER-IP     EXTERNAL-IP   PORT(S)   AGE   SELECTOR\nservice/netops-api-svc   ClusterIP   10.43.61.207   <none>        80/TCP    19s   app=netops-api-typo\n\nNAME                       ENDPOINTS   AGE\nendpoints/netops-api-svc   <none>      19s",
+  "scenario_1_deterministic": {
+    "provider": "",
+    "errors": null,
+    "status": "ProblemDetected",
+    "problems": 5,
+    "results": [
+      {
+        "kind": "Deployment",
+        "name": "lab-broken/bad-image-app",
+        "error": [
+          {
+            "Text": "Deployment lab-broken/bad-image-app has 1 replicas but 0 are available with status running",
+            "KubernetesDoc": "",
+            "Sensitive": [
+              {
+                "Unmasked": "lab-broken",
+                "Masked": "QylFLEdHTnVQZA=="
+              },
+              {
+                "Unmasked": "bad-image-app",
+                "Masked": "cSd5ZiJ3TGhZakd5UA=="
+              }
+            ]
+          }
+        ],
+        "details": "",
+        "parentObject": ""
+      },
+      {
+        "kind": "Deployment",
+        "name": "lab-broken/netops-api",
+        "error": [
+          {
+            "Text": "Deployment lab-broken/netops-api has 1 replicas but 0 are available with status running",
+            "KubernetesDoc": "",
+            "Sensitive": [
+              {
+                "Unmasked": "lab-broken",
+                "Masked": "KWIucnNLZkYvOA=="
+              },
+              {
+                "Unmasked": "netops-api",
+                "Masked": "T108fEBHKWpbLw=="
+              }
+            ]
+          }
+        ],
+        "details": "",
+        "parentObject": ""
+      },
+      {
+        "kind": "Service",
+        "name": "lab-broken/netops-api-svc",
+        "error": [
+          {
+            "Text": "Service has no endpoints, expected label app=netops-api-typo",
+            "KubernetesDoc": "",
+            "Sensitive": [
+              {
+                "Unmasked": "app",
+                "Masked": "PjVW"
+              },
+              {
+                "Unmasked": "netops-api-typo",
+                "Masked": "MXVidnV0YVI3XkwqPmJe"
+              }
+            ]
+          }
+        ],
+        "details": "",
+        "parentObject": ""
+      },
+      {
+        "kind": "Pod",
+        "name": "lab-broken/bad-image-app-79c5b5c588-74nt4",
+        "error": [
+          {
+            "Text": "Back-off pulling image \"nonexistent.lab.internal/broken-app:v999\"",
+            "KubernetesDoc": "",
+            "Sensitive": []
+          }
+        ],
+        "details": "",
+        "parentObject": "Deployment/bad-image-app"
+      },
+      {
+        "kind": "Pod",
+        "name": "lab-broken/netops-api-6b5d6c7df8-cstcb",
+        "error": [
+          {
+            "Text": "the last termination reason is Error container=api pod=netops-api-6b5d6c7df8-cstcb",
+            "KubernetesDoc": "",
+            "Sensitive": []
+          }
+        ],
+        "details": "",
+        "parentObject": "Deployment/netops-api"
+      }
+    ]
+  },
+  "scenario_2_ai_explain": {
+    "provider": "localai",
+    "errors": null,
+    "status": "ProblemDetected",
+    "problems": 5,
+    "results": [
+      {
+        "kind": "Deployment",
+        "name": "lab-broken/bad-image-app",
+        "error": [
+          {
+            "Text": "Deployment lab-broken/bad-image-app has 1 replicas but 0 are available with status running",
+            "KubernetesDoc": "",
+            "Sensitive": [
+              {
+                "Unmasked": "lab-broken",
+                "Masked": "RCZnY1tOOVUncw=="
+              },
+              {
+                "Unmasked": "bad-image-app",
+                "Masked": "d3ktUjEoQCoocl5zTg=="
+              }
+            ]
+          }
+        ],
+        "details": "Error: Deployment lab-broken/bad-image-app has 1 replicas but 0 are available with status running.\n\nSolution: \n1. Check the deployment YAML file for correct image name and tag.\n2. Verify the image exists in the Docker registry.\n3. Run `kubectl rollout restart` to restart the deployment.",
+        "parentObject": ""
+      },
+      {
+        "kind": "Deployment",
+        "name": "lab-broken/netops-api",
+        "error": [
+          {
+            "Text": "Deployment lab-broken/netops-api has 1 replicas but 0 are available with status running",
+            "KubernetesDoc": "",
+            "Sensitive": [
+              {
+                "Unmasked": "lab-broken",
+                "Masked": "I1o8QipDbXwkdA=="
+              },
+              {
+                "Unmasked": "netops-api",
+                "Masked": "Pk18UjZOXk5RJA=="
+              }
+            ]
+          }
+        ],
+        "details": "Error: Deployment lab-broken/netops-api has 1 replicas but 0 are available with status running.\n\nSolution: \n1. Check pod status: `kubectl get pods`\n2. Check deployment configuration: `kubectl get deployment lab-broken/netops-api -o yaml`\n3. Scale up deployment: `kubectl scale deployment lab-broken/netops-api --replicas=1`",
+        "parentObject": ""
+      },
+      {
+        "kind": "Service",
+        "name": "lab-broken/netops-api-svc",
+        "error": [
+          {
+            "Text": "Service has no endpoints, expected label app=netops-api-typo",
+            "KubernetesDoc": "",
+            "Sensitive": [
+              {
+                "Unmasked": "app",
+                "Masked": "MnVD"
+              },
+              {
+                "Unmasked": "netops-api-typo",
+                "Masked": "WEBfXSg4dV9VfE5kYidJ"
+              }
+            ]
+          }
+        ],
+        "details": "Error: Service has no endpoints, expected label app=netops-api-typo.\n\nSolution: \n1. Check the service definition for correct label app=netops-api-typo.\n2. Verify the pod(s) with this label are running and healthy.\n3. Update service to point to correct pod(s) if necessary.",
+        "parentObject": ""
+      },
+      {
+        "kind": "Pod",
+        "name": "lab-broken/netops-api-6b5d6c7df8-cstcb",
+        "error": [
+          {
+            "Text": "the last termination reason is Error container=api pod=netops-api-6b5d6c7df8-cstcb",
+            "KubernetesDoc": "",
+            "Sensitive": []
+          }
+        ],
+        "details": "Error: The netops-api pod is experiencing issues due to an error in the api container.\n\nSolution: \n1. Check the pod's events with `kubectl describe pod netops-api-6b5d6c7df8-cstcb`\n2. Investigate the api container's logs with `kubectl logs -c api netops-api-6b5d6c7df8-cstcb`\n3. Check the container's configuration and restart it if necessary.",
+        "parentObject": "Deployment/netops-api"
+      },
+      {
+        "kind": "Pod",
+        "name": "lab-broken/bad-image-app-79c5b5c588-74nt4",
+        "error": [
+          {
+            "Text": "Back-off pulling image \"nonexistent.lab.internal/broken-app:v999\"",
+            "KubernetesDoc": "",
+            "Sensitive": []
+          }
+        ],
+        "details": "Error: Unable to pull Docker image \"nonexistent.lab.internal/broken-app:v999\" due to its non-existence.\n\nSolution: \n1. Check the image name and tag for correctness.\n2. Verify the image exists in the specified repository.\n3. Update the Docker image reference in the Kubernetes deployment configuration.\n4. Run `kubectl rollout restart` to apply changes.",
+        "parentObject": "Deployment/bad-image-app"
+      }
+    ]
+  },
+  "edge_case_anonymize": {
+    "provider": "",
+    "errors": null,
+    "status": "ProblemDetected",
+    "problems": 5,
+    "results": [
+      {
+        "kind": "Deployment",
+        "name": "lab-broken/bad-image-app",
+        "error": [
+          {
+            "Text": "Deployment lab-broken/bad-image-app has 1 replicas but 0 are available with status running",
+            "KubernetesDoc": "",
+            "Sensitive": [
+              {
+                "Unmasked": "lab-broken",
+                "Masked": "N2t5JFV8OzFpUw=="
+              },
+              {
+                "Unmasked": "bad-image-app",
+                "Masked": "OXI4bDlvJ20sQnI2SQ=="
+              }
+            ]
+          }
+        ],
+        "details": "",
+        "parentObject": ""
+      },
+      {
+        "kind": "Deployment",
+        "name": "lab-broken/netops-api",
+        "error": [
+          {
+            "Text": "Deployment lab-broken/netops-api has 1 replicas but 0 are available with status running",
+            "KubernetesDoc": "",
+            "Sensitive": [
+              {
+                "Unmasked": "lab-broken",
+                "Masked": "SlAqQ2Y3NDE5ZA=="
+              },
+              {
+                "Unmasked": "netops-api",
+                "Masked": "QCVXJjpWYnlzOw=="
+              }
+            ]
+          }
+        ],
+        "details": "",
+        "parentObject": ""
+      },
+      {
+        "kind": "Service",
+        "name": "lab-broken/netops-api-svc",
+        "error": [
+          {
+            "Text": "Service has no endpoints, expected label app=netops-api-typo",
+            "KubernetesDoc": "",
+            "Sensitive": [
+              {
+                "Unmasked": "app",
+                "Masked": "fHNk"
+              },
+              {
+                "Unmasked": "netops-api-typo",
+                "Masked": "dHJ5XVNab0ktXVNxQVon"
+              }
+            ]
+          }
+        ],
+        "details": "",
+        "parentObject": ""
+      },
+      {
+        "kind": "Pod",
+        "name": "lab-broken/bad-image-app-79c5b5c588-74nt4",
+        "error": [
+          {
+            "Text": "failed to pull and unpack image \"nonexistent.lab.internal/broken-app:v999\": failed to resolve reference \"nonexistent.lab.internal/broken-app:v999\": failed to do request: Head \"https://nonexistent.lab.internal/v2/broken-app/manifests/v999\": dial tcp: lookup nonexistent.lab.internal: no such host",
+            "KubernetesDoc": "",
+            "Sensitive": []
+          }
+        ],
+        "details": "",
+        "parentObject": "Deployment/bad-image-app"
+      },
+      {
+        "kind": "Pod",
+        "name": "lab-broken/netops-api-6b5d6c7df8-cstcb",
+        "error": [
+          {
+            "Text": "the termination reason is Error exitCode=1 container=api pod=netops-api-6b5d6c7df8-cstcb",
+            "KubernetesDoc": "",
+            "Sensitive": []
+          }
+        ],
+        "details": "",
+        "parentObject": "Deployment/netops-api"
+      }
+    ]
+  },
+  "pods_after": "NAME                                 READY   STATUS    RESTARTS   AGE   IP          NODE           NOMINATED NODE   READINESS GATES\npod/bad-image-app-64858c6454-zsq8n   1/1     Running   0          8s    10.42.0.7   k3s-lab-node   <none>           <none>\npod/netops-api-7d7784bdbf-24kmp      1/1     Running   0          8s    10.42.0.6   k3s-lab-node   <none>           <none>\n\nNAME                     TYPE        CLUSTER-IP     EXTERNAL-IP   PORT(S)   AGE   SELECTOR\nservice/netops-api-svc   ClusterIP   10.43.61.207   <none>        80/TCP    46s   app=netops-api\n\nNAME                       ENDPOINTS        AGE\nendpoints/netops-api-svc   10.42.0.6:8080   46s",
+  "scenario_3_post_fix": {
+    "provider": "",
+    "errors": null,
+    "status": "OK",
+    "problems": 0,
+    "results": null
+  }
+}

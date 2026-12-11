@@ -1,0 +1,189 @@
+{
+  "report_id": "38f7224d-ee40-43e6-9997-571b6d51fd41",
+  "generated_at": "2026-12-05T02:08:13.459007Z",
+  "tool_version": "0.1.0",
+  "source_file": "01-clean.eml",
+  "email": {
+    "message_id": "20261201171400.a1b2c3@northwind-traders.example",
+    "subject": "Scheduled storage maintenance this weekend",
+    "date": "2026-12-01T09:14:00-08:00",
+    "from_address": {
+      "display_name": "Northwind IT Service Desk",
+      "address": "servicedesk@northwind-traders.example"
+    },
+    "reply_to": [],
+    "return_path": "servicedesk@northwind-traders.example",
+    "to": [
+      {
+        "display_name": "",
+        "address": "all-staff@northwind-traders.example"
+      }
+    ],
+    "cc": [],
+    "headers": [
+      {
+        "name": "Return-Path",
+        "value": "<servicedesk@northwind-traders.example>"
+      },
+      {
+        "name": "Received",
+        "value": "from mx1.northwind-traders.example (mx1.northwind-traders.example [192.0.2.10])\tby mail.northwind-traders.example with ESMTPS; Mon, 01 Dec 2026 09:14:01 -0800"
+      },
+      {
+        "name": "Authentication-Results",
+        "value": "mail.northwind-traders.example;\tspf=pass smtp.mailfrom=northwind-traders.example;\tdkim=pass header.d=northwind-traders.example;\tdmarc=pass header.from=northwind-traders.example"
+      },
+      {
+        "name": "From",
+        "value": "Northwind IT Service Desk <servicedesk@northwind-traders.example>"
+      },
+      {
+        "name": "To",
+        "value": "all-staff@northwind-traders.example"
+      },
+      {
+        "name": "Subject",
+        "value": "Scheduled storage maintenance this weekend"
+      },
+      {
+        "name": "Date",
+        "value": "Tue, 01 Dec 2026 09:14:00 -0800"
+      },
+      {
+        "name": "Message-ID",
+        "value": "<20261201171400.a1b2c3@northwind-traders.example>"
+      },
+      {
+        "name": "Content-Type",
+        "value": "text/plain; charset=\"utf-8\""
+      },
+      {
+        "name": "Content-Transfer-Encoding",
+        "value": "7bit"
+      },
+      {
+        "name": "MIME-Version",
+        "value": "1.0"
+      }
+    ],
+    "authentication_results": [
+      {
+        "method": "spf",
+        "result": "pass",
+        "properties": {
+          "smtp.mailfrom": "northwind-traders.example"
+        },
+        "authserv_id": "mail.northwind-traders.example",
+        "header_index": 0
+      },
+      {
+        "method": "dkim",
+        "result": "pass",
+        "properties": {
+          "header.d": "northwind-traders.example"
+        },
+        "authserv_id": "mail.northwind-traders.example",
+        "header_index": 0
+      },
+      {
+        "method": "dmarc",
+        "result": "pass",
+        "properties": {
+          "header.from": "northwind-traders.example"
+        },
+        "authserv_id": "mail.northwind-traders.example",
+        "header_index": 0
+      }
+    ],
+    "received": [
+      {
+        "raw": "from mx1.northwind-traders.example (mx1.northwind-traders.example [192.0.2.10]) by mail.northwind-traders.example with ESMTPS; Mon, 01 Dec 2026 09:14:01 -0800",
+        "from_host": "mx1.northwind-traders.example",
+        "from_ip": "192.0.2.10",
+        "by_host": "mail.northwind-traders.example",
+        "timestamp": "2026-12-01T09:14:01-08:00"
+      }
+    ],
+    "text_body": "Hello team,\n\nThe file storage cluster will undergo routine firmware maintenance on Saturday\nfrom 22:00 to 23:30. No action is needed on your part. Shared drives may be\nbriefly unavailable during that window.\n\nDetails and the maintenance calendar are on the intranet:\nhttps://intranet.northwind-traders.example/it/maintenance\n\nThanks,\nNorthwind IT Service Desk\n",
+    "html_body": "",
+    "html_text": "",
+    "hidden_text": [],
+    "links": [
+      {
+        "url": "https://intranet.northwind-traders.example/it/maintenance",
+        "text": "",
+        "origin": "plain_text"
+      }
+    ],
+    "attachments": [],
+    "defects": [],
+    "size_bytes": 1144,
+    "sha256": "bccb6680b3d67f324df115d2617f2bfb14a16d86ac851f8917fcd81a7066872e"
+  },
+  "indicators": [
+    {
+      "type": "sending_ip",
+      "value": "192.0.2.10",
+      "severity": "info",
+      "evidence": "Received header 1 of 1: mx1.northwind-traders.example [192.0.2.10] handed the message to mail.northwind-traders.example. This is the only external address in the chain.",
+      "source": "headers",
+      "id": "b0ae24308d79"
+    }
+  ],
+  "threat_intel": {
+    "status": "disabled",
+    "providers": [],
+    "results": [],
+    "problems": [],
+    "note": "Threat intelligence is turned off.",
+    "duration_ms": 0.0
+  },
+  "ai": {
+    "status": "completed",
+    "provider": "anthropic",
+    "model": "claude-proxy",
+    "attempts": 1,
+    "duration_ms": 2020.0433389982209,
+    "redacted": true,
+    "error": null,
+    "notes": [
+      "3 item(s) of personal data were redacted before sending."
+    ],
+    "assessment": {
+      "phishing_likelihood": 0,
+      "attack_type": "benign",
+      "tactics": [],
+      "explanation": "There are no deterministic findings indicating suspicious or malicious behavior in this message. The sender and recipient addresses are internal to the 'northwind-traders.example' domain, and the only link provided points to an internal company intranet site. The content is informational, with no requests for sensitive information or urgent calls to action. There are no attachments and no evidence of social engineering tactics typically associated with phishing.",
+      "recommended_actions": [
+        "Inform the user that the email is legitimate",
+        "No further action necessary",
+        "Monitor for similar reports for situational awareness"
+      ]
+    }
+  },
+  "verdict": {
+    "label": "likely_safe",
+    "score": 0.0,
+    "mode": "combined",
+    "suspicious_threshold": 35.0,
+    "malicious_threshold": 70.0,
+    "contributions": [],
+    "summary": "Score 0/100 from 0 scoring indicators. Suspicious from 35, malicious from 70."
+  },
+  "iocs": {
+    "urls": [],
+    "domains": [],
+    "ip_addresses": [
+      "192.0.2.10"
+    ],
+    "email_addresses": [],
+    "sha256_hashes": []
+  },
+  "mitre_techniques": [],
+  "recommended_actions": [
+    "No action needed; if the message was quarantined it can be released.",
+    "If the recipient is still unsure, confirm with the sender through a known channel."
+  ],
+  "warnings": [],
+  "duration_ms": 2024.7642570029711
+}

@@ -1,0 +1,35 @@
+=== iac-scanner vs Checkov Comparison Summary ===
+iac-scanner version : 0.5.0
+Provider / model    : ollama / qwen3:8b
+Prompt version      : 2026-04-18.v1
+
+--- Timings (seconds) ---
+  LLM initial scan + fix : 291.3s
+  LLM re-scan (no-fix)   : 1.82s
+  Checkov risky scan     : 3.75s
+  Checkov fixed scan     : 3.43s
+
+--- Finding Counts (Before -> After Fix) ---
+  iac-scanner (LLM) : 5 -> 0
+  Checkov (rules)   : 25 failed -> 8 failed (passed: 12 -> 30)
+
+--- LLM Findings (Before) ---
+  [critical] Open SSH access to all IPs (0.0.0.0/0) (main.tf:12)
+  [high] Public S3 bucket with public-read ACL (main.tf:24)
+  [high] Public access block disabled on S3 bucket (main.tf:28)
+  [high] Unencrypted EBS volume (main.tf:44)
+  [critical] Wildcard IAM policy with full permissions (main.tf:56)
+
+--- LLM Findings (After Fix) ---
+  (none)
+
+--- Checkov Checks Resolved (17) ---
+  CKV2_AWS_40, CKV2_AWS_6, CKV_AWS_20, CKV_AWS_24, CKV_AWS_286, CKV_AWS_287, CKV_AWS_288, CKV_AWS_289, CKV_AWS_290, CKV_AWS_3, CKV_AWS_355, CKV_AWS_53, CKV_AWS_54, CKV_AWS_55, CKV_AWS_56, CKV_AWS_62, CKV_AWS_63
+--- Checkov Checks Remaining (8) ---
+  CKV2_AWS_5, CKV2_AWS_61, CKV2_AWS_62, CKV_AWS_144, CKV_AWS_145, CKV_AWS_18, CKV_AWS_189, CKV_AWS_21
+
+--- Core 4 Intentional Risks (Verified by Checkov) ---
+  open_ssh_22       : RESOLVED (before=CKV_AWS_24; after=none)
+  public_s3_bucket  : RESOLVED (before=CKV_AWS_20,CKV_AWS_53,CKV_AWS_54,CKV_AWS_55,CKV_AWS_56; after=none)
+  unencrypted_ebs   : RESOLVED (before=CKV_AWS_3; after=none)
+  wildcard_iam      : RESOLVED (before=CKV_AWS_62,CKV_AWS_63,CKV_AWS_355; after=none)

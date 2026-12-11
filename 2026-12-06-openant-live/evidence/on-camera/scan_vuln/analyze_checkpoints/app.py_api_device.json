@@ -1,0 +1,39 @@
+{
+  "result": {
+    "function_analyzed": "def api_device():",
+    "finding": "vulnerable",
+    "reasoning": "The code directly interpolates user-controlled input ('name' parameter from the HTTP query string) into a SQL query without any sanitization or parameterization. This allows an attacker to inject malicious SQL code by providing a specially crafted 'name' parameter. For example, an attacker could send a request with 'name' set to 'example'; DROP TABLE devices;-- which would result in the deletion of the 'devices' table. This is a classic SQL injection vulnerability.",
+    "severity": "critical",
+    "attack_vector": "GET /api/device?name=example'; DROP TABLE devices;--",
+    "confidence": 0.9,
+    "cwe_id": 89,
+    "cwe_name": "SQL Injection",
+    "verdict": "VULNERABLE",
+    "severity_source": "model",
+    "route_key": "app.py:api_device",
+    "elapsed_seconds": 44.161201,
+    "prompt_length": 7077,
+    "response_length": 746,
+    "code_length": 1535,
+    "files_included": [
+      "app.py"
+    ],
+    "has_deps_inlined": true,
+    "context_reviewed": false,
+    "security_classification": "exploitable",
+    "classification_reasoning": "The code contains a SQL query that directly uses user-controlled input ('name' parameter) in a string interpolation. This is a classic SQL injection vulnerability. The 'name' parameter is obtained from the HTTP request's query string, which is a user-controlled input source. Since the code is a route handler, it is directly reachable from user input, making the vulnerability exploitable.",
+    "unit_id": "app.py:api_device"
+  },
+  "route_key": "app.py:api_device",
+  "code_for_route": "@app.route(\"/api/device\", methods=[\"GET\"])\ndef api_device():\n    name = request.args.get(\"name\", \"\")\n    if not name:\n        return jsonify({\"error\": \"missing name parameter\"}), 400\n    conn = get_db()\n    try:\n        cur = conn.cursor()\n        query = (\n            \"SELECT id, hostname, mgmt_ip, role, site, vlan, interface, \"\n            f\"os_version, status FROM devices WHERE hostname = '{name}'\"\n        )\n        rows = [dict(row) for row in cur.execute(query).fetchall()]\n        return jsonify({\"count\": len(rows), \"devices\": rows}), 200\n    finally:\n        conn.close()\n\n# ========== File Boundary ==========\n\ndef get_db() -> sqlite3.Connection:\n    conn = sqlite3.connect(DB_PATH)\n    conn.row_factory = sqlite3.Row\n    return conn\n\n// ========== File Boundary ==========\n\n@app.route(\"/api/device\", methods=[\"GET\"])\ndef api_device():\n    name = request.args.get(\"name\", \"\")\n    if not name:\n        return jsonify({\"error\": \"missing name parameter\"}), 400\n    conn = get_db()\n    try:\n        cur = conn.cursor()\n        query = (\n            \"SELECT id, hostname, mgmt_ip, role, site, vlan, interface, \"\n            f\"os_version, status FROM devices WHERE hostname = '{name}'\"\n        )\n        rows = [dict(row) for row in cur.execute(query).fetchall()]\n        return jsonify({\"count\": len(rows), \"devices\": rows}), 200\n    finally:\n        conn.close()\n\n// ========== File Boundary ==========\n\ndef get_db() -> sqlite3.Connection:\n    conn = sqlite3.connect(DB_PATH)\n    conn.row_factory = sqlite3.Row\n    return conn",
+  "usage": {
+    "input_tokens": 1785,
+    "output_tokens": 179,
+    "cost_usd": 0.0,
+    "cost_incomplete": true,
+    "unpriced_models": [
+      "qwen3:8b"
+    ]
+  },
+  "id": "app.py:api_device"
+}

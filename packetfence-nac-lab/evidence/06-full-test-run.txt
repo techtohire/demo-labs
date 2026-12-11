@@ -1,0 +1,242 @@
+=== 06: Full Automated Verification Suite Run (tests/run_tests.sh) ===
+Captured: 2026-11-30T02:06:20Z
+
+$ ./tests/run_tests.sh
+PacketFence NAC Lab Verification Suite
+Project Directory : /home/muse/ag-lab/packetfence-nac-lab
+Fixtures File     : /home/muse/ag-lab/packetfence-nac-lab/testdata/fixtures.json (loaded)
+Timestamp (UTC)   : 2026-11-30T02:06:20Z
+
+================================================================================
+SECTION: 1. Services Health & Port Binding Verification
+================================================================================
+$ docker compose ps -a
+NAME                        IMAGE                                                                     COMMAND                  SERVICE                  CREATED          STATUS                      PORTS
+pf-api-frontend             ghcr.io/inverse-inc/packetfence/api-frontend:v15.2.0                      "/usr/local/pf/sbin/…"   api-frontend             15 minutes ago   Up 12 minutes (healthy)     
+pf-configgen                sha256:5a11cec56b36065f65d16c7b9ce6f67283a0d52451582967ad0ca6b38df3e85e   "/bin/bash /opt/pf-i…"   pf-configgen             9 minutes ago    Exited (0) 8 minutes ago    
+pf-haproxy-admin            ghcr.io/inverse-inc/packetfence/haproxy-admin:v15.2.0                     "/usr/sbin/haproxy -…"   haproxy-admin            15 minutes ago   Up 12 minutes (healthy)     127.0.0.1:1443->1443/tcp
+pf-haproxy-portal           ghcr.io/inverse-inc/packetfence/haproxy-portal:v15.2.0                    "/usr/sbin/haproxy -…"   haproxy-portal           15 minutes ago   Up 8 minutes (healthy)      127.0.0.1:8080->80/tcp, 127.0.0.1:8443->443/tcp
+pf-httpd-aaa                ghcr.io/inverse-inc/packetfence/httpd.aaa:v15.2.0                         "/usr/sbin/apache2 -…"   httpd.aaa                16 minutes ago   Up 12 minutes (healthy)     
+pf-httpd-admin-dispatcher   ghcr.io/inverse-inc/packetfence/httpd.admin_dispatcher:v15.2.0            "/usr/local/pf/sbin/…"   httpd.admin_dispatcher   16 minutes ago   Up 13 minutes (healthy)     
+pf-httpd-portal             ghcr.io/inverse-inc/packetfence/httpd.portal:v15.2.0                      "/usr/sbin/apache2 -…"   httpd.portal             16 minutes ago   Up 13 minutes (healthy)     
+pf-init                     sha256:4810019c8b7894bd9e414a04ef04e2e85e3d919ca48a0cbac18d897b17a1c4bf   "/bin/bash /opt/pf-i…"   pf-init                  16 minutes ago   Exited (0) 14 minutes ago   
+pf-mariadb                  mariadb:10.11                                                             "docker-entrypoint.s…"   mariadb                  43 minutes ago   Up 42 minutes (healthy)     3306/tcp
+pf-pfconfig                 ghcr.io/inverse-inc/packetfence/pfconfig:v15.2.0                          "/usr/local/pf/sbin/…"   pfconfig                 16 minutes ago   Up 14 minutes (healthy)     
+pf-pfperl-api               ghcr.io/inverse-inc/packetfence/pfperl-api:v15.2.0                        "/usr/local/pf/sbin/…"   pfperl-api               16 minutes ago   Up 12 minutes (healthy)     
+pf-radiusd-auth             ghcr.io/inverse-inc/packetfence/radiusd-auth:v15.2.0                      "/usr/local/pf/sbin/…"   radiusd-auth             15 minutes ago   Up 6 minutes (healthy)      
+pf-redis-cache              redis:7-alpine                                                            "docker-entrypoint.s…"   redis-cache              43 minutes ago   Up 42 minutes (healthy)     6379/tcp
+pf-redis-queue              redis:7-alpine                                                            "docker-entrypoint.s…"   redis-queue              43 minutes ago   Up 42 minutes (healthy)     6379/tcp
+[PASS] 1.1-compose-services: 12 running service(s) (12 healthy), one-shot init/configgen exited 0, zero unhealthy/failed containers
+
+Observed published host port bindings:
+SERVICE	HOST_IP	HOST_PORT	TARGET_PORT	PROTO
+haproxy-admin	127.0.0.1	1443	1443	tcp
+haproxy-portal	127.0.0.1	8080	80	tcp
+haproxy-portal	127.0.0.1	8443	443	tcp
+[PASS] 1.2-port-bindings: Only 127.0.0.1 admin (1443) and portal (8080, 8443) ports published; zero forbidden ports; all backend services strictly on private compose network
+
+================================================================================
+SECTION: 2. Admin Web UI & Admin API Authentication
+================================================================================
+$ curl -skL -w '\nHTTP_STATUS:%{http_code}\nFINAL_URL:%{url_effective}\n' https://127.0.0.1:1443/
+HTTP status : 200
+Final URL   : https://127.0.0.1:1443/admin
+HTML title  : <title>PacketFence</title>
+[PASS] 2.1-admin-ui: Admin UI reachable on https://127.0.0.1:1443/ -> https://127.0.0.1:1443/admin (HTTP 200, <title>PacketFence</title>)
+
+$ curl -sk -X POST https://127.0.0.1:1443/api/v1/login -H 'Content-Type: application/json' -d '{"username":"admin","password":"***"}'
+HTTP status : 200
+Bearer token: <received 64 chars>
+[PASS] 2.2-admin-api-login: POST https://127.0.0.1:1443/api/v1/login returned HTTP 200 with 64-char bearer token
+
+$ curl -sk -H 'Authorization: Bearer <TOKEN>' https://127.0.0.1:1443/api/v1/config/switch/192.0.2.10
+HTTP status : 200
+{
+  "id": "192.0.2.10",
+  "description": "sw-access-01.lab.example (RFC 5737 synthetic lab switch)",
+  "VlanMap": "Y",
+  "RoleMap": "Y",
+  "defaultVlan": "10",
+  "registrationVlan": "20",
+  "isolationVlan": "30",
+  "corp_staffVlan": "100",
+  "guestVlan": "200"
+}
+[PASS] 2.3-admin-api-switch-config: Switch 192.0.2.10 config verified via API (VlanMap=Y, corp-staffVlan=100, registrationVlan=20)
+
+================================================================================
+SECTION: 3. RADIUS Authentication & MAB VLAN Placement (Local Authenticator Substitute)
+================================================================================
+Local authenticator substitute: radclient inside 'radiusd-auth' -> 127.0.0.1:1812 (NAS-IP-Address=192.0.2.10)
+Note: radclient is used instead of bare radtest so Calling-Station-Id and NAS-IP-Address are sent as required by PacketFence NAC authorization.
+
+$ printf 'User-Name = "labuser1"\nUser-Password = "***"\nCalling-Station-Id = "02:00:00:10:00:01"\nCalled-Station-Id = "02-00-00-00-00-10"\nNAS-IP-Address = 192.0.2.10\nNAS-Port = 1\nNAS-Port-Type = Ethernet\n' | docker compose exec -T radiusd-auth radclient -x 127.0.0.1:1812 auth LabRadiusSecret2026
+Sent Access-Request Id 20 from 0.0.0.0:45212 to 127.0.0.1:1812 length 122
+	Message-Authenticator = 0x
+	User-Name = "labuser1"
+	User-Password = "LabUserPass2026!"
+	Calling-Station-Id = "02:00:00:10:00:01"
+	Called-Station-Id = "02-00-00-00-00-10"
+	NAS-IP-Address = 192.0.2.10
+	NAS-Port = 1
+	NAS-Port-Type = Ethernet
+	Cleartext-Password = "LabUserPass2026!"
+Received Access-Accept Id 20 from 127.0.0.1:1812 to 127.0.0.1:45212 length 67
+	Message-Authenticator = 0x72f1f5fd34e29af316f44c63951ecc89
+	Tunnel-Private-Group-Id:0 = "100"
+	Filter-Id = "corp-staff"
+	Tunnel-Type:0 = VLAN
+	Tunnel-Medium-Type:0 = IEEE-802
+[PASS] 3.1-radius-valid-user: labuser1 returned Access-Accept (Tunnel-Private-Group-Id:0 = 100, Filter-Id = corp-staff)
+
+$ printf 'User-Name = "labuser1"\nUser-Password = "WrongLabPass2026!"\nCalling-Station-Id = "02:00:00:10:00:01"\nCalled-Station-Id = "02-00-00-00-00-10"\nNAS-IP-Address = 192.0.2.10\nNAS-Port = 1\nNAS-Port-Type = Ethernet\n' | docker compose exec -T radiusd-auth radclient -x 127.0.0.1:1812 auth LabRadiusSecret2026
+(0) -: Expected Access-Accept got Access-Reject
+Sent Access-Request Id 126 from 0.0.0.0:47158 to 127.0.0.1:1812 length 138
+	Message-Authenticator = 0x
+	User-Name = "labuser1"
+	User-Password = "WrongLabPass2026!"
+	Calling-Station-Id = "02:00:00:10:00:01"
+	Called-Station-Id = "02-00-00-00-00-10"
+	NAS-IP-Address = 192.0.2.10
+	NAS-Port = 1
+	NAS-Port-Type = Ethernet
+	Cleartext-Password = "WrongLabPass2026!"
+Received Access-Reject Id 126 from 127.0.0.1:1812 to 127.0.0.1:47158 length 38
+	Message-Authenticator = 0x42230ce57c4a21dcbd5805080902b3a0
+[PASS] 3.2-radius-wrong-password: labuser1 with wrong password (WrongLabPass2026!) returned Access-Reject
+
+$ printf 'User-Name = "020000100001"\nUser-Password = "020000100001"\nCalling-Station-Id = "02:00:00:10:00:01"\nCalled-Station-Id = "02-00-00-00-00-10"\nNAS-IP-Address = 192.0.2.10\nNAS-Port = 1\nNAS-Port-Type = Ethernet\nService-Type = Call-Check\n' | docker compose exec -T radiusd-auth radclient -x 127.0.0.1:1812 auth LabRadiusSecret2026
+Sent Access-Request Id 7 from 0.0.0.0:42195 to 127.0.0.1:1812 length 132
+	Message-Authenticator = 0x
+	User-Name = "020000100001"
+	User-Password = "020000100001"
+	Calling-Station-Id = "02:00:00:10:00:01"
+	Called-Station-Id = "02-00-00-00-00-10"
+	NAS-IP-Address = 192.0.2.10
+	NAS-Port = 1
+	NAS-Port-Type = Ethernet
+	Service-Type = Call-Check
+	Cleartext-Password = "020000100001"
+Received Access-Accept Id 7 from 127.0.0.1:1812 to 127.0.0.1:42195 length 67
+	Message-Authenticator = 0xbaaed36f83b9ba55b9d9839db5f5d9e4
+	Tunnel-Private-Group-Id:0 = "100"
+	Filter-Id = "corp-staff"
+	Tunnel-Type:0 = VLAN
+	Tunnel-Medium-Type:0 = IEEE-802
+[PASS] 3.3-radius-mab-registered: Registered node 02:00:00:10:00:01 returned Access-Accept with Tunnel-Private-Group-Id = "100" (Filter-Id = corp-staff)
+
+$ printf 'User-Name = "020000100002"\nUser-Password = "020000100002"\nCalling-Station-Id = "02:00:00:10:00:02"\nCalled-Station-Id = "02-00-00-00-00-10"\nNAS-IP-Address = 192.0.2.10\nNAS-Port = 2\nNAS-Port-Type = Ethernet\nService-Type = Call-Check\n' | docker compose exec -T radiusd-auth radclient -x 127.0.0.1:1812 auth LabRadiusSecret2026
+Sent Access-Request Id 200 from 0.0.0.0:32926 to 127.0.0.1:1812 length 132
+	Message-Authenticator = 0x
+	User-Name = "020000100002"
+	User-Password = "020000100002"
+	Calling-Station-Id = "02:00:00:10:00:02"
+	Called-Station-Id = "02-00-00-00-00-10"
+	NAS-IP-Address = 192.0.2.10
+	NAS-Port = 2
+	NAS-Port-Type = Ethernet
+	Service-Type = Call-Check
+	Cleartext-Password = "020000100002"
+Received Access-Accept Id 200 from 127.0.0.1:1812 to 127.0.0.1:32926 length 68
+	Message-Authenticator = 0xe48e2be20ecbb2be0919492687cd56df
+	Filter-Id = "registration"
+	Tunnel-Medium-Type:0 = IEEE-802
+	Tunnel-Type:0 = VLAN
+	Tunnel-Private-Group-Id:0 = "20"
+[PASS] 3.4-radius-mab-unregistered: Unregistered node 02:00:00:10:00:02 returned Access-Accept with Tunnel-Private-Group-Id = "20" (Filter-Id = registration)
+
+================================================================================
+SECTION: 4. Node Registration & Role Visibility (Admin API + pfcmd)
+================================================================================
+$ curl -sk -H 'Authorization: Bearer <TOKEN>' https://127.0.0.1:1443/api/v1/nodes
+{
+  "count": 2,
+  "items": [
+    {
+      "mac": "02:00:00:10:00:01",
+      "computername": "ws-corp-01.lab.example",
+      "pid": "labuser1",
+      "status": "reg"
+    },
+    {
+      "mac": "02:00:00:10:00:02",
+      "computername": "guest-laptop-01.lab.example",
+      "pid": "default",
+      "status": "unreg"
+    }
+  ]
+}
+[PASS] 4.1-api-nodes-list: GET https://127.0.0.1:1443/api/v1/nodes lists both 02:00:00:10:00:01 and 02:00:00:10:00:02
+
+$ curl -sk -H 'Authorization: Bearer <TOKEN>' https://127.0.0.1:1443/api/v1/node/02:00:00:10:00:01
+{
+  "mac": "02:00:00:10:00:01",
+  "computername": "ws-corp-01.lab.example",
+  "pid": "labuser1",
+  "status": "reg",
+  "category": "corp-staff",
+  "last_role": "corp-staff",
+  "last_vlan": "100",
+  "last_switch": "192.0.2.10"
+}
+[PASS] 4.2-api-registered-node: Node 02:00:00:10:00:01 visible via Admin API: status=reg, role=corp-staff, last_vlan=100
+
+$ curl -sk -H 'Authorization: Bearer <TOKEN>' https://127.0.0.1:1443/api/v1/node/02:00:00:10:00:02
+{
+  "mac": "02:00:00:10:00:02",
+  "computername": "guest-laptop-01.lab.example",
+  "pid": "default",
+  "status": "unreg",
+  "category": null,
+  "last_role": "registration",
+  "last_vlan": "20",
+  "last_switch": "192.0.2.10"
+}
+[PASS] 4.3-api-unregistered-node: Node 02:00:00:10:00:02 visible via Admin API: status=unreg, last_vlan=20
+
+$ docker compose exec -T pfperl-api /usr/local/pf/bin/pfcmd node view 02:00:00:10:00:01
+mac|computername|pid|category|status|bypass_vlan|voip|detect_date|regdate|unregdate|last_connection_type|last_switch|last_port|last_vlan|last_ssid|last_dot1x_username|user_agent|dhcp_fingerprint|last_arp|last_dhcp|notes
+02:00:00:10:00:01|ws-corp-01.lab.example|labuser1|corp-staff|reg||no|2026-11-30 01:38:21|2026-11-30 01:38:21|2030-01-01 00:00:00|Ethernet-NoEAP|192.0.2.10|1|100||020000100001|||0000-00-00 00:00:00|0000-00-00 00:00:00|Registered corporate workstation fixture mapped to corp-staff VLAN 100
+
+$ docker compose exec -T pfperl-api /usr/local/pf/bin/pfcmd node view 02:00:00:10:00:02
+mac|computername|pid|category|status|bypass_vlan|voip|detect_date|regdate|unregdate|last_connection_type|last_switch|last_port|last_vlan|last_ssid|last_dot1x_username|user_agent|dhcp_fingerprint|last_arp|last_dhcp|notes
+02:00:00:10:00:02|guest-laptop-01.lab.example|default||unreg||no|2026-11-30 01:38:21|0000-00-00 00:00:00|0000-00-00 00:00:00|Ethernet-NoEAP|192.0.2.10|2|20||020000100002|||0000-00-00 00:00:00|0000-00-00 00:00:00|Unregistered endpoint fixture routed to registration VLAN 20
+[PASS] 4.4-pfcmd-node-view: pfcmd confirms 02:00:00:10:00:01 (corp-staff, reg, VLAN 100) and 02:00:00:10:00:02 (unreg, VLAN 20)
+
+================================================================================
+SECTION: 5. Captive Portal Reachability
+================================================================================
+$ curl -sSL -D - --max-time 15 -w '\nHTTP_STATUS:%{http_code}\n' http://127.0.0.1:8080/captive-portal
+HTTP status : 200
+HTML title  : <title>PacketFence Registration system</title>
+[PASS] 5.1-captive-portal-http: Captive portal HTTP reachable at http://127.0.0.1:8080/captive-portal (HTTP 200, <title>PacketFence Registration system</title>)
+
+$ curl -skSL -D - --max-time 15 -w '\nHTTP_STATUS:%{http_code}\n' https://127.0.0.1:8443/captive-portal
+HTTP status : 200
+HTML title  : <title>PacketFence Registration system</title>
+[PASS] 5.2-captive-portal-https: Captive portal HTTPS reachable at https://127.0.0.1:8443/captive-portal (HTTP 200, <title>PacketFence Registration system</title>)
+
+================================================================================
+SECTION: SUMMARY
+================================================================================
+  PASS | 1.1-compose-services | 12 running service(s) (12 healthy), one-shot init/configgen exited 0, zero unhealthy/failed containers
+  PASS | 1.2-port-bindings | Only 127.0.0.1 admin (1443) and portal (8080, 8443) ports published; zero forbidden ports; all backend services strictly on private compose network
+  PASS | 2.1-admin-ui | Admin UI reachable on https://127.0.0.1:1443/ -> https://127.0.0.1:1443/admin (HTTP 200, <title>PacketFence</title>)
+  PASS | 2.2-admin-api-login | POST https://127.0.0.1:1443/api/v1/login returned HTTP 200 with 64-char bearer token
+  PASS | 2.3-admin-api-switch-config | Switch 192.0.2.10 config verified via API (VlanMap=Y, corp-staffVlan=100, registrationVlan=20)
+  PASS | 3.1-radius-valid-user | labuser1 returned Access-Accept (Tunnel-Private-Group-Id:0 = 100, Filter-Id = corp-staff)
+  PASS | 3.2-radius-wrong-password | labuser1 with wrong password (WrongLabPass2026!) returned Access-Reject
+  PASS | 3.3-radius-mab-registered | Registered node 02:00:00:10:00:01 returned Access-Accept with Tunnel-Private-Group-Id = "100" (Filter-Id = corp-staff)
+  PASS | 3.4-radius-mab-unregistered | Unregistered node 02:00:00:10:00:02 returned Access-Accept with Tunnel-Private-Group-Id = "20" (Filter-Id = registration)
+  PASS | 4.1-api-nodes-list | GET https://127.0.0.1:1443/api/v1/nodes lists both 02:00:00:10:00:01 and 02:00:00:10:00:02
+  PASS | 4.2-api-registered-node | Node 02:00:00:10:00:01 visible via Admin API: status=reg, role=corp-staff, last_vlan=100
+  PASS | 4.3-api-unregistered-node | Node 02:00:00:10:00:02 visible via Admin API: status=unreg, last_vlan=20
+  PASS | 4.4-pfcmd-node-view | pfcmd confirms 02:00:00:10:00:01 (corp-staff, reg, VLAN 100) and 02:00:00:10:00:02 (unreg, VLAN 20)
+  PASS | 5.1-captive-portal-http | Captive portal HTTP reachable at http://127.0.0.1:8080/captive-portal (HTTP 200, <title>PacketFence Registration system</title>)
+  PASS | 5.2-captive-portal-https | Captive portal HTTPS reachable at https://127.0.0.1:8443/captive-portal (HTTP 200, <title>PacketFence Registration system</title>)
+
+TOTAL PASSED: 15
+TOTAL FAILED: 0
+RESULT: PASSED
+
+exit_code=0

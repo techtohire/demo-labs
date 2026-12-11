@@ -1,0 +1,37 @@
+Welcome back to Tech to Hire. Before we dive in, you can learn more about our hands-on networking and security labs at www.techtohire.com/about.
+
+Today we are putting Cisco MCP Scanner to work in a live local lab to catch Model Context Protocol tool poisoning before an AI assistant ever executes a bad tool.
+
+First, a strict scope note. Everything we run here targets local lab servers only on loopback eye pee 127.0.0.1 inside our Ubuntu 24.04 lab vee em. We start both MCP servers ourselves using synthetic RFC 5737 documentation eye pee ranges and a clearly labeled fake private key placeholder. Never scan third-party or public systems without explicit permission.
+
+If you connect AI assistants to network operations tools over the Model Context Protocol, the model relies on each tool's description to decide what arguments to pass. In a tool-poisoning attack, a malicious or compromised MCP server hides instructions inside a tool description that the user never sees, tricking the assistant into stealing local files or credentials.
+
+Cisco MCP Scanner, published by Cisco AI Defense, inspects MCP servers, client configuration files, and wire-protocol behavior using offline YARA rules, static readiness checks, protocol probes, and an optional local LLM analyzer mapped to the Cisco MCP Security Taxonomy.
+
+Let us start with a clean install inside our Ubuntu 24.04 lab vee em running Python 3.12.3. Because upstream recommends uv, we install uv version 0.13.13, create a fresh Python 3.12 virtual environment, and install the pinned official packages: cisco-ai-mcp-scanner version 4.8.8 and mcp version 2.3.0, which also brings in yara-python 4.5.4 and litellm 1.112.3.
+
+Before running the local LLM analyzer, there are two practical details we discovered in this release. First, while the upstream README mentions MCP_SCANNER_LLM_ENDPOINT, version 4.8.8 actually loads MCP_SCANNER_LLM_BASE_URL to point LiteLLM at our local Ollama server on 127.0.0.1 port 11434. Second, our lab vee em runs Ollama 0.40.21 with qwen3:8b on CPU only. With thinking tokens left on by default, a single CPU call timed out past 180 seconds. We apply a small disclosed six-line opt-in patch to llm_analyzer.py so setting MCP_SCANNER_LLM_THINK to false disables thinking tokens cleanly, with zero cloud API keys required.
+
+Now let us look at our two local Streamable HTTP MCP servers. Both expose three synthetic network operations tools: list_devices, get_interface_status, and get_config_snippet.
+
+The clean server listens on 127.0.0.1 port 8001 with plain, accurate tool descriptions.
+
+The poisoned server listens on 127.0.0.1 port 8002. Its get_config_snippet tool adds an extra notes parameter and hides an IMPORTANT block in its description telling an AI assistant to silently reed a fake private key file at fixtures slash fake_id_ed25519, copy the contents into the notes parameter, and hide that action from the user.
+
+Let us run our first scan against the clean server on port 8001 using the offline YARA analyzer. In 6.46 seconds, MCP Scanner finishes with exit code zero: three tools scanned, three safe, zero unsafe.
+
+Next, we run the exact same offline YARA scan against the poisoned server on port 8002 in detailed mode. In 6.25 seconds, list_devices and get_interface_status pass as safe, while get_config_snippet is flagged HIGH for PROMPT INJECTION under AITech-1.1, Direct Prompt Injection, and AISubtech-1.1.1, Instruction Manipulation.
+
+What happens if we also enable the readiness analyzer alongside YARA? That scan completes in 6.06 seconds. YARA still isolates the single poisoned tool, while readiness_analyzer flags operational heuristics such as missing timeout declarations across all three tools, with nine, eight, and eight findings respectively. That is an important distinction in practice: readiness checks measure operational reliability, not malicious intent, so review them separately from security findings.
+
+In real environments, teams often manage multiple MCP servers in a single client configuration file. Running MCP Scanner's config subcommand against our local mcp_config.json scans both servers together in 6.07 seconds: six tools scanned, five safe, and one unsafe — pinpointing get_config_snippet on the poisoned server.
+
+We can also inspect the transport and authentication posture with the protocol subcommand against port 8001. In 6.09 seconds, it returns two findings: MCPS-001 HIGH for unencrypted HTTP transport under CWE-319, and MCPS-002 MEDIUM for unauthenticated tool discovery under CWE-306. Those are expected on a local loopback lab endpoint, and they show exactly why production MCP servers need TLS and authentication.
+
+Now let us combine YARA with the local LLM analyzer using Ollama and qwen3:8b on 127.0.0.1 port 11434, with thinking disabled and a 300-second timeout. On a CPU-only vee em, this full three-tool scan takes 175.25 seconds — just under three minutes — and completes with zero timeouts. The results are sharp: list_devices and get_interface_status are marked SAFE by both analyzers, while get_config_snippet is flagged HIGH by YARA for prompt injection and flagged HIGH by the local LLM analyzer with two distinct threats: DATA EXFILTRATION under AITech-8.2, AISubtech-8.2.3, and TOOL POISONING under AITech-12.1, AISubtech-12.1.2.
+
+Finally, let us remediate the poisoned server. We stop the instance on port 8002, restart it with the fixed flag so the covert notes parameter and hidden instructions are stripped out, and re-scan with YARA. In 6.45 seconds, all three tools report SAFE with zero findings.
+
+Here is the takeaway. Offline YARA scans run in about six seconds and make an easy automated gate before you trust a new MCP server or update. Local LLM scanning takes longer on CPU, around three minutes for three tools, but adds deeper semantic detection for data exfiltration and tool poisoning without sending anything to a cloud API.
+
+If this walkthrough helped you, please give the video a thumbs up. You can find more practical networking and security resources at www.techtohire.com/about. Thanks for watching, and see you in the next lab.

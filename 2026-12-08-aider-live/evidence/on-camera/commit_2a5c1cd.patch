@@ -1,0 +1,183 @@
+commit 2a5c1cd Initial commit: synthetic router config fixtures
+
+diff --git a/.gitignore b/.gitignore
+new file mode 100644
+index 0000000..776e658
+--- /dev/null
++++ b/.gitignore
+@@ -0,0 +1,4 @@
++.aider*
++__pycache__/
++.pytest_cache/
++*.pyc
+diff --git a/fixtures/README.md b/fixtures/README.md
+new file mode 100644
+index 0000000..f305d2e
+--- /dev/null
++++ b/fixtures/README.md
+@@ -0,0 +1,33 @@
++# Synthetic Router Configuration Fixtures
++
++Cisco IOS-style intended vs. running configuration pairs for testing the config-drift checker.
++
++- All addresses are strictly within RFC 5737 documentation ranges (`192.0.2.0/24`, `198.51.100.0/24`, `203.0.113.0/24`).
++- All BGP ASNs are RFC 6996 private ASNs (`65001`, `65002`, `65003`).
++- No credentials, secrets, or real hostnames are included.
++- Lines starting with `!` are IOS comments and should be ignored by the parser.
++
++## Fixture Pairs
++
++### 1. `rtr-edge-01` (Drifted)
++- Intended: `rtr-edge-01.intended.cfg`
++- Running: `rtr-edge-01.running.cfg`
++- Expected drift items (7 atomic differences across 5 categories):
++  1. **NTP server missing**: `192.0.2.11` (present in intended, missing in running)
++  2. **NTP server extra**: `192.0.2.99` (absent in intended, present in running)
++  3. **Logging host missing**: `192.0.2.20` (present in intended, missing in running)
++  4. **Interface IP address changed** (`GigabitEthernet0/0`): intended `198.51.100.1 255.255.255.252`, running `198.51.100.5 255.255.255.252`
++  5. **Interface admin state changed** (`GigabitEthernet0/1`): intended `no shutdown`, running `shutdown`
++  6. **Static route missing**: `203.0.113.128 255.255.255.128 203.0.113.2`
++  7. **Static route extra**: `192.0.2.128 255.255.255.128 198.51.100.2`
++- Expected in-sync items (must NOT be reported as drift):
++  - `hostname rtr-edge-01`
++  - `ntp server 192.0.2.10`
++  - `interface Loopback0` (`192.0.2.1 255.255.255.255`, `no shutdown`)
++  - `router bgp 65001` and both neighbors (`198.51.100.2`, `203.0.113.2`)
++  - `ip route 198.51.100.128 255.255.255.128 198.51.100.2`
++
++### 2. `rtr-core-02` (Clean / Zero Drift)
++- Intended: `rtr-core-02.intended.cfg`
++- Running: `rtr-core-02.running.cfg`
++- Expected drift items: **0** (comment header line differs only in `! Synthetic intended...` vs `! Synthetic running...`, which must be ignored).
+diff --git a/fixtures/rtr-core-02.intended.cfg b/fixtures/rtr-core-02.intended.cfg
+new file mode 100644
+index 0000000..1a0f767
+--- /dev/null
++++ b/fixtures/rtr-core-02.intended.cfg
+@@ -0,0 +1,24 @@
++! Synthetic intended configuration for rtr-core-02 (RFC 5737 / RFC 6996)
++hostname rtr-core-02
++!
++ntp server 192.0.2.10
++ntp server 192.0.2.11
++!
++logging host 192.0.2.20
++!
++interface Loopback0
++ description Core-Loopback
++ ip address 192.0.2.2 255.255.255.255
++ no shutdown
++!
++interface GigabitEthernet0/0
++ description Link-to-Edge-01
++ ip address 198.51.100.2 255.255.255.252
++ no shutdown
++!
++router bgp 65002
++ neighbor 198.51.100.1 remote-as 65001
++!
++ip route 203.0.113.0 255.255.255.0 198.51.100.1
++!
++end
+diff --git a/fixtures/rtr-core-02.running.cfg b/fixtures/rtr-core-02.running.cfg
+new file mode 100644
+index 0000000..4c6d9fd
+--- /dev/null
++++ b/fixtures/rtr-core-02.running.cfg
+@@ -0,0 +1,24 @@
++! Synthetic running configuration for rtr-core-02 (RFC 5737 / RFC 6996)
++hostname rtr-core-02
++!
++ntp server 192.0.2.10
++ntp server 192.0.2.11
++!
++logging host 192.0.2.20
++!
++interface Loopback0
++ description Core-Loopback
++ ip address 192.0.2.2 255.255.255.255
++ no shutdown
++!
++interface GigabitEthernet0/0
++ description Link-to-Edge-01
++ ip address 198.51.100.2 255.255.255.252
++ no shutdown
++!
++router bgp 65002
++ neighbor 198.51.100.1 remote-as 65001
++!
++ip route 203.0.113.0 255.255.255.0 198.51.100.1
++!
++end
+diff --git a/fixtures/rtr-edge-01.intended.cfg b/fixtures/rtr-edge-01.intended.cfg
+new file mode 100644
+index 0000000..1b92561
+--- /dev/null
++++ b/fixtures/rtr-edge-01.intended.cfg
+@@ -0,0 +1,31 @@
++! Synthetic intended configuration for rtr-edge-01 (RFC 5737 / RFC 6996)
++hostname rtr-edge-01
++!
++ntp server 192.0.2.10
++ntp server 192.0.2.11
++!
++logging host 192.0.2.20
++!
++interface Loopback0
++ description Router-ID-Loopback
++ ip address 192.0.2.1 255.255.255.255
++ no shutdown
++!
++interface GigabitEthernet0/0
++ description Uplink-to-Core
++ ip address 198.51.100.1 255.255.255.252
++ no shutdown
++!
++interface GigabitEthernet0/1
++ description Transit-Peer-A
++ ip address 203.0.113.1 255.255.255.252
++ no shutdown
++!
++router bgp 65001
++ neighbor 198.51.100.2 remote-as 65002
++ neighbor 203.0.113.2 remote-as 65003
++!
++ip route 198.51.100.128 255.255.255.128 198.51.100.2
++ip route 203.0.113.128 255.255.255.128 203.0.113.2
++!
++end
+diff --git a/fixtures/rtr-edge-01.running.cfg b/fixtures/rtr-edge-01.running.cfg
+new file mode 100644
+index 0000000..bff4419
+--- /dev/null
++++ b/fixtures/rtr-edge-01.running.cfg
+@@ -0,0 +1,29 @@
++! Synthetic running configuration for rtr-edge-01 (RFC 5737 / RFC 6996)
++hostname rtr-edge-01
++!
++ntp server 192.0.2.10
++ntp server 192.0.2.99
++!
++interface Loopback0
++ description Router-ID-Loopback
++ ip address 192.0.2.1 255.255.255.255
++ no shutdown
++!
++interface GigabitEthernet0/0
++ description Uplink-to-Core
++ ip address 198.51.100.5 255.255.255.252
++ no shutdown
++!
++interface GigabitEthernet0/1
++ description Transit-Peer-A
++ ip address 203.0.113.1 255.255.255.252
++ shutdown
++!
++router bgp 65001
++ neighbor 198.51.100.2 remote-as 65002
++ neighbor 203.0.113.2 remote-as 65003
++!
++ip route 198.51.100.128 255.255.255.128 198.51.100.2
++ip route 192.0.2.128 255.255.255.128 198.51.100.2
++!
++end

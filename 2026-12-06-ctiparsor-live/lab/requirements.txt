@@ -1,0 +1,33 @@
+# CTIParsor live-lab pinned versions & dependencies
+#
+# Official upstream install method (ADR-0054): Docker Compose with pinned GHCR digest
+# Upstream repository: https://github.com/Stixaly/CTIParsor
+# Upstream release:    v1.0.0
+# Release tarball:     https://github.com/Stixaly/CTIParsor/releases/download/v1.0.0/ctiparsor-1.0.0.tar.gz
+# Container image:     ghcr.io/stixaly/ctiparsor@sha256:93fc081530d1f7f014221935ffb05ba2ecf3fa166e4de6af483806c5621af28d
+# Companion images:
+#   postgres:18-alpine@sha256:77f585114c32fbca283dc835b0596f4e52b51b4c6662d7810b2f4084f60a1873
+#   ubuntu/squid:6.6-24.04_edge@sha256:8a3baed477e2c282ab8aa5edad442f69873246964f225c5c2ae8364b6610963c
+#
+# Host runtime (Ubuntu 24.04 lab vee em):
+#   docker:         29.10.1
+#   docker-compose: 5.8.1
+#   ollama:         0.40.21 (model: qwen3:8b, digest id: 500a1f067a9f)
+#
+# Local patch applied via bind mount (disclosed in lab/patches/):
+#   lab/patches/ollama-reasoning-effort.patch (adds optional OLLAMA_REASONING_EFFORT env var
+#   to pipeline/stage3_llm.py so Ollama qwen3:8b runs with reasoning_effort="none")
+#
+# Pinned Python packages inside ghcr.io/stixaly/ctiparsor@sha256:93fc081530d1f7f014221935ffb05ba2ecf3fa166e4de6af483806c5621af28d
+# (Python 3.14.10):
+fastapi==0.141.1
+openai==2.54.0
+pydantic==2.13.5
+pydantic_core==2.46.5
+spacy==3.8.16
+spacy-legacy==3.0.12
+spacy-loggers==1.0.5
+stix2==3.0.2
+stix2-patterns==2.1.2
+stix2-validator==3.3.1
+uvicorn==0.54.0

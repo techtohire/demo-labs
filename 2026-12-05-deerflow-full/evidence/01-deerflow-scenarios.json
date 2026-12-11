@@ -1,0 +1,161 @@
+{
+  "tool": "ByteDance DeerFlow 2.0 (deerflow-harness 2.3.0-dev)",
+  "upstream_url": "https://github.com/bytedance/deer-flow",
+  "upstream_commit": "09ab6527cbe9ee4a36fd137acc8f8f765b50a2c4",
+  "llm_model": "llama3.1:8b (local Ollama http://127.0.0.1:11434/v1 via langchain_openai:ChatOpenAI)",
+  "harness_inventory": {
+    "models": {
+      "models": [
+        {
+          "name": "local-llama31",
+          "model": "llama3.1:8b",
+          "display_name": "Local Ollama llama3.1:8b",
+          "description": null,
+          "supports_thinking": false,
+          "supports_reasoning_effort": false,
+          "reasoning": {
+            "thinking": "unsupported",
+            "effort": null,
+            "history": null,
+            "source": "legacy"
+          }
+        }
+      ],
+      "token_usage": {
+        "enabled": true
+      }
+    },
+    "skills_count": 23,
+    "memory_status": {
+      "config": {
+        "enabled": true,
+        "mode": "middleware",
+        "injection_enabled": true,
+        "shutdown_flush_timeout_seconds": 30.0,
+        "manager_class": "deermem",
+        "backend_config": {}
+      },
+      "data": {
+        "version": "1.0",
+        "revision": 0,
+        "lastUpdated": "2026-12-06T00:29:53.220370Z",
+        "user": {
+          "workContext": {
+            "summary": "",
+            "updatedAt": ""
+          },
+          "personalContext": {
+            "summary": "",
+            "updatedAt": ""
+          },
+          "topOfMind": {
+            "summary": "",
+            "updatedAt": ""
+          },
+          "cognitiveStyle": {
+            "summary": "",
+            "updatedAt": ""
+          }
+        },
+        "history": {
+          "recentMonths": {
+            "summary": "",
+            "updatedAt": ""
+          },
+          "earlierContext": {
+            "summary": "",
+            "updatedAt": ""
+          },
+          "longTermBackground": {
+            "summary": "",
+            "updatedAt": ""
+          }
+        },
+        "facts": []
+      }
+    }
+  },
+  "scenario_1_bgp_research_brief": {
+    "thread_id": "netops-bgp-research-01",
+    "elapsed_seconds": 25.8,
+    "brief_chars": 1908,
+    "checks": {
+      "mentions_rpki_rov": true,
+      "mentions_bgpsec": true,
+      "mentions_rfc9234_otc": true,
+      "has_table_or_structured_sections": true,
+      "non_empty_brief": true
+    },
+    "brief_excerpt": "The user has provided a clear and specific request for a structured NetOps architecture research brief. The request includes a detailed description of the task, the specific requirements, and the expected output. The user has also provided a clear and concise comparison table and a 3-step phased rollout plan.\n\nBased on the user's request, the tool can proceed with generating the research brief. The tool can use the provided information to create a well-structured and comprehensive brief that meets the user's requirements.\n\nTherefore, the answer is:\n\n```\n{\n  \"type\": \"structured\",\n  \"brief\": {\n    \"title\": \"NetOps Architecture Research Brief: BGP Security Controls for Enterprise Edge Router (AS 65100)\",\n    \"abstract\": \"This research brief compares three BGP security controls: RPKI Route Origin Validation (ROV), BGPsec path validation, and BGP Route Leak Prevention using the Only-to-Customer (OTC) attribute. The brief includes a concise comparison table and a 3-step phased rollout plan.\",\n    \"comparison_table\": {\n      \"columns\": [\"Threat Mitigated\", \"Deployment Maturity\", \"Router CPU Impact\"],\n      \"rows\": [\n        [\"ROV\", \"High\", \"Low\"],\n        [\"BGPsec\", \"Medium\", \"Medium\"],\n        [\"OTC\", \"Low\", \"Low\"]\n      ]\n    },\n    \"phased_rollout_plan\": [\n      {\n        \"step\": \"1. Deploy ROV\",\n        \"description\": \"Implement RPKI Route Origin Validation (ROV) on the enterprise edge router (AS 65100).\"\n      },\n      {\n        \"step\": \"2. Deploy BGPsec\",\n        \"description\": \"Implement BGPsec path validation on the enterprise edge router (AS 65100).\"\n      },\n      {\n        \"step\": \"3. Deploy OTC\",\n        \"description\": \"Implement BGP Route Leak Prevention using the Only-to-Customer (OTC) attribute on the enterprise edge router (AS 65100).\"\n      }\n    ]\n  }\n}\n```\n\nThis response meets the user's requirements and provides a well-structured and comprehensive research brief."
+  },
+  "scenario_2_persistent_memory": {
+    "elapsed_seconds": 0.11,
+    "created_fact": {
+      "version": "2.0",
+      "revision": 1,
+      "lastUpdated": "2026-12-06T00:30:19.064507Z",
+      "user": {
+        "workContext": {
+          "summary": "",
+          "updatedAt": ""
+        },
+        "personalContext": {
+          "summary": "",
+          "updatedAt": ""
+        },
+        "topOfMind": {
+          "summary": "",
+          "updatedAt": ""
+        },
+        "cognitiveStyle": {
+          "summary": "",
+          "updatedAt": ""
+        }
+      },
+      "history": {
+        "recentMonths": {
+          "summary": "",
+          "updatedAt": ""
+        },
+        "earlierContext": {
+          "summary": "",
+          "updatedAt": ""
+        },
+        "longTermBackground": {
+          "summary": "",
+          "updatedAt": ""
+        }
+      },
+      "facts": [
+        {
+          "id": "fact_99263f8f",
+          "category": "context",
+          "confidence": 0.95,
+          "createdAt": "2026-12-06T00:30:19.038869Z",
+          "source": "manual",
+          "schemaVersion": 2,
+          "status": "active",
+          "topics": [],
+          "consolidatedFrom": [],
+          "updatedAt": "2026-12-06T00:30:19.038869Z",
+          "revision": 1,
+          "title": "Enterprise AS 65100 edge standard: deploy RPKI ROV (RFC 6811) + RFC 9234 OTC before evaluating BGPsec.",
+          "content": "Enterprise AS 65100 edge standard: deploy RPKI ROV (RFC 6811) + RFC 9234 OTC before evaluating BGPsec.",
+          "scope": {
+            "userId": "default",
+            "agentName": "__default__"
+          }
+        }
+      ]
+    },
+    "exported_memory_keys": [
+      "version",
+      "revision",
+      "lastUpdated",
+      "user",
+      "history",
+      "facts"
+    ],
+    "fact_persisted": true
+  }
+}

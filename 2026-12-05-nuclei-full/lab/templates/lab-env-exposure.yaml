@@ -1,0 +1,23 @@
+id: lab-env-exposure
+
+info:
+  name: Exposed .env Configuration File
+  author: lab-security-demo
+  severity: high
+  description: Detects publicly readable .env configuration files on the isolated local lab target.
+  tags: exposure,config,lab
+
+http:
+  - method: GET
+    path:
+      - "{{BaseURL}}/.env"
+    matchers-condition: and
+    matchers:
+      - type: status
+        status:
+          - 200
+      - type: word
+        words:
+          - "APP_ENV="
+          - "DB_HOST="
+        condition: and

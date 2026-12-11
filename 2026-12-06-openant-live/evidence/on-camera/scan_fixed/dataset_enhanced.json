@@ -1,0 +1,702 @@
+{
+  "name": "app_fixed",
+  "repository": "/home/demo/openant-lab/lab/app_fixed",
+  "units": [
+    {
+      "id": "app.py:init_db",
+      "unit_type": "function",
+      "code": {
+        "primary_code": "def init_db() -> None:\n    with open(DEVICES_JSON, \"r\", encoding=\"utf-8\") as fh:\n        payload = json.load(fh)\n    devices = payload.get(\"devices\", [])\n\n    conn = sqlite3.connect(DB_PATH)\n    try:\n        cur = conn.cursor()\n        cur.execute(\"DROP TABLE IF EXISTS devices\")\n        cur.execute(\n            \"\"\"\n            CREATE TABLE devices (\n                id INTEGER PRIMARY KEY,\n                hostname TEXT NOT NULL,\n                mgmt_ip TEXT NOT NULL,\n                role TEXT NOT NULL,\n                site TEXT NOT NULL,\n                vlan INTEGER NOT NULL,\n                interface TEXT NOT NULL,\n                os_version TEXT NOT NULL,\n                status TEXT NOT NULL\n            )\n            \"\"\"\n        )\n        for dev in devices:\n            cur.execute(\n                \"\"\"\n                INSERT INTO devices\n                    (id, hostname, mgmt_ip, role, site, vlan, interface, os_version, status)\n                VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?)\n                \"\"\",\n                (\n                    dev[\"id\"],\n                    dev[\"hostname\"],\n                    dev[\"mgmt_ip\"],\n                    dev[\"role\"],\n                    dev[\"site\"],\n                    dev[\"vlan\"],\n                    dev[\"interface\"],\n                    dev[\"os_version\"],\n                    dev[\"status\"],\n                ),\n            )\n        conn.commit()\n    finally:\n        conn.close()\n\n# ========== File Boundary ==========\n\n#!/usr/bin/env python3\n\"\"\"Local NetOps inventory and diagnostics Flask service (127.0.0.1 only).\"\"\"\n\nfrom __future__ import annotations\n\nimport json\nimport os\nimport re\nimport sqlite3\nimport subprocess\nimport tempfile\n\nfrom flask import Flask, jsonify, request\n\napp = Flask(__name__)\n\nSAFE_HOSTNAME_RE = re.compile(r\"^[A-Za-z0-9][A-Za-z0-9.-]{0,63}$\")\nDB_PATH = os.environ.get(\n    \"NETOPS_DB_PATH\", os.path.join(tempfile.gettempdir(), \"netops_fixed.db\")\n)\nDEFAULT_SEED = os.path.abspath(\n    os.path.join(os.path.dirname(__file__), \"..\", \"..\", \"testdata\", \"devices.json\")\n)\nDEVICES_JSON = os.environ.get(\"DEVICES_JSON\", DEFAULT_SEED)\n\n\n\n\n\n\n\n\n\n\n\n\nif __name__ == \"__main__\":\n    init_db()\n    port = int(os.environ.get(\"PORT\", \"5050\"))\n    app.run(host=\"127.0.0.1\", port=port, debug=False)\n\n// ========== File Boundary ==========\n\ndef init_db() -> None:\n    with open(DEVICES_JSON, \"r\", encoding=\"utf-8\") as fh:\n        payload = json.load(fh)\n    devices = payload.get(\"devices\", [])\n\n    conn = sqlite3.connect(DB_PATH)\n    try:\n        cur = conn.cursor()\n        cur.execute(\"DROP TABLE IF EXISTS devices\")\n        cur.execute(\n            \"\"\"\n            CREATE TABLE devices (\n                id INTEGER PRIMARY KEY,\n                hostname TEXT NOT NULL,\n                mgmt_ip TEXT NOT NULL,\n                role TEXT NOT NULL,\n                site TEXT NOT NULL,\n                vlan INTEGER NOT NULL,\n                interface TEXT NOT NULL,\n                os_version TEXT NOT NULL,\n                status TEXT NOT NULL\n            )\n            \"\"\"\n        )\n        for dev in devices:\n            cur.execute(\n                \"\"\"\n                INSERT INTO devices\n                    (id, hostname, mgmt_ip, role, site, vlan, interface, os_version, status)\n                VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?)\n                \"\"\",\n                (\n                    dev[\"id\"],\n                    dev[\"hostname\"],\n                    dev[\"mgmt_ip\"],\n                    dev[\"role\"],\n                    dev[\"site\"],\n                    dev[\"vlan\"],\n                    dev[\"interface\"],\n                    dev[\"os_version\"],\n                    dev[\"status\"],\n                ),\n            )\n        conn.commit()\n    finally:\n        conn.close()",
+        "primary_origin": {
+          "file_path": "app.py",
+          "start_line": 27,
+          "end_line": 72,
+          "function_name": "init_db",
+          "class_name": null,
+          "deps_inlined": true,
+          "files_included": [
+            "app.py"
+          ],
+          "original_length": 1437,
+          "enhanced_length": 3745
+        },
+        "dependencies": [],
+        "dependency_metadata": {
+          "depth": 3,
+          "total_upstream": 0,
+          "total_downstream": 1,
+          "direct_calls": 0,
+          "direct_callers": 1
+        }
+      },
+      "ground_truth": {
+        "status": "UNKNOWN",
+        "vulnerability_types": [],
+        "issues": [],
+        "annotation_source": null,
+        "annotation_key": null,
+        "notes": null
+      },
+      "metadata": {
+        "decorators": [],
+        "is_async": false,
+        "parameters": [],
+        "docstring": null,
+        "generator": "python_unit_generator.py",
+        "direct_calls": [],
+        "direct_callers": [
+          "app.py:__module__"
+        ]
+      },
+      "reachable": true,
+      "is_entry_point": true,
+      "entry_point_reason": "input_pattern:open(DEVICES_JSON, \"r",
+      "agent_context": {
+        "include_functions": [
+          {
+            "id": "app.py:init_db",
+            "reason": "Main function under analysis"
+          }
+        ],
+        "usage_context": "This function initializes the database by reading a JSON file and inserting data into a SQLite database.",
+        "security_classification": "vulnerable_internal",
+        "classification_reasoning": "The function uses file I/O to read a JSON file (DEVICES_JSON) and inserts the data into a SQLite database. While the code uses parameterized queries for the SQLite insertions, the DEVICES_JSON file path is derived from an environment variable (DEVICES_JSON), which could be user-controlled. However, since this function is called during application initialization and not directly from user input sources (like HTTP requests, CLI arguments, etc.), the potential vulnerability is not reachable from user input. Therefore, it is classified as VULNERABLE_INTERNAL.",
+        "confidence": 0.95,
+        "agent_metadata": {
+          "iterations": 8,
+          "total_tokens": 23913,
+          "input_tokens": 23570,
+          "output_tokens": 343,
+          "cost_usd": 0.0,
+          "cost_incomplete": true,
+          "unpriced_models": [
+            "qwen3:8b"
+          ],
+          "usage_details": [
+            {
+              "cached_tokens": 1551
+            },
+            {
+              "cached_tokens": 2361
+            },
+            {
+              "cached_tokens": 2465
+            },
+            {
+              "cached_tokens": 2900
+            },
+            {
+              "cached_tokens": 3040
+            },
+            {
+              "cached_tokens": 3102
+            },
+            {
+              "cached_tokens": 3164
+            },
+            {
+              "cached_tokens": 3224
+            }
+          ]
+        },
+        "reachability": {
+          "is_entry_point": false,
+          "reachable_from_entry": null,
+          "entry_point_path": null
+        }
+      }
+    },
+    {
+      "id": "app.py:get_db",
+      "unit_type": "function",
+      "code": {
+        "primary_code": "def get_db() -> sqlite3.Connection:\n    conn = sqlite3.connect(DB_PATH)\n    conn.row_factory = sqlite3.Row\n    return conn\n\n# ========== File Boundary ==========\n\n@app.route(\"/api/device\", methods=[\"GET\"])\ndef api_device():\n    name = request.args.get(\"name\", \"\")\n    if not SAFE_HOSTNAME_RE.fullmatch(name):\n        return jsonify({\"error\": \"invalid name parameter\"}), 400\n    conn = get_db()\n    try:\n        cur = conn.cursor()\n        rows = [\n            dict(row)\n            for row in cur.execute(\n                \"SELECT id, hostname, mgmt_ip, role, site, vlan, interface, \"\n                \"os_version, status FROM devices WHERE hostname = ?\",\n                (name,),\n            ).fetchall()\n        ]\n        return jsonify({\"count\": len(rows), \"devices\": rows}), 200\n    finally:\n        conn.close()\n\n# ========== File Boundary ==========\n\n@app.route(\"/api/status\", methods=[\"GET\"])\ndef api_status():\n    name = request.args.get(\"name\", \"\")\n    if not SAFE_HOSTNAME_RE.fullmatch(name):\n        return jsonify({\"error\": \"invalid hostname\"}), 400\n    conn = get_db()\n    try:\n        cur = conn.cursor()\n        row = cur.execute(\n            \"SELECT hostname, mgmt_ip, role, site, status FROM devices WHERE hostname = ?\",\n            (name,),\n        ).fetchone()\n        if row is None:\n            return jsonify({\"error\": \"device not found\"}), 404\n        return jsonify({\"device\": dict(row)}), 200\n    finally:\n        conn.close()\n\n// ========== File Boundary ==========\n\ndef get_db() -> sqlite3.Connection:\n    conn = sqlite3.connect(DB_PATH)\n    conn.row_factory = sqlite3.Row\n    return conn\n\n// ========== File Boundary ==========\n\n@app.route(\"/api/device\", methods=[\"GET\"])\ndef api_device():\n    name = request.args.get(\"name\", \"\")\n    if not SAFE_HOSTNAME_RE.fullmatch(name):\n        return jsonify({\"error\": \"invalid name parameter\"}), 400\n    conn = get_db()\n    try:\n        cur = conn.cursor()\n        rows = [\n            dict(row)\n            for row in cur.execute(\n                \"SELECT id, hostname, mgmt_ip, role, site, vlan, interface, \"\n                \"os_version, status FROM devices WHERE hostname = ?\",\n                (name,),\n            ).fetchall()\n        ]\n        return jsonify({\"count\": len(rows), \"devices\": rows}), 200\n    finally:\n        conn.close()\n\n// ========== File Boundary ==========\n\n@app.route(\"/api/status\", methods=[\"GET\"])\ndef api_status():\n    name = request.args.get(\"name\", \"\")\n    if not SAFE_HOSTNAME_RE.fullmatch(name):\n        return jsonify({\"error\": \"invalid hostname\"}), 400\n    conn = get_db()\n    try:\n        cur = conn.cursor()\n        row = cur.execute(\n            \"SELECT hostname, mgmt_ip, role, site, status FROM devices WHERE hostname = ?\",\n            (name,),\n        ).fetchone()\n        if row is None:\n            return jsonify({\"error\": \"device not found\"}), 404\n        return jsonify({\"device\": dict(row)}), 200\n    finally:\n        conn.close()",
+        "primary_origin": {
+          "file_path": "app.py",
+          "start_line": 75,
+          "end_line": 78,
+          "function_name": "get_db",
+          "class_name": null,
+          "deps_inlined": true,
+          "files_included": [
+            "app.py"
+          ],
+          "original_length": 122,
+          "enhanced_length": 2942
+        },
+        "dependencies": [],
+        "dependency_metadata": {
+          "depth": 3,
+          "total_upstream": 0,
+          "total_downstream": 2,
+          "direct_calls": 0,
+          "direct_callers": 2
+        }
+      },
+      "ground_truth": {
+        "status": "UNKNOWN",
+        "vulnerability_types": [],
+        "issues": [],
+        "annotation_source": null,
+        "annotation_key": null,
+        "notes": null
+      },
+      "metadata": {
+        "decorators": [],
+        "is_async": false,
+        "parameters": [],
+        "docstring": null,
+        "generator": "python_unit_generator.py",
+        "direct_calls": [],
+        "direct_callers": [
+          "app.py:api_device",
+          "app.py:api_status"
+        ]
+      },
+      "reachable": true,
+      "is_entry_point": false,
+      "agent_context": {
+        "include_functions": [
+          {
+            "id": "app.py:get_db",
+            "reason": "Function is called by route handlers and is central to database operations"
+          },
+          {
+            "id": "app.py:api_device",
+            "reason": "Route handler that accepts user input and uses database"
+          },
+          {
+            "id": "app.py:api_status",
+            "reason": "Route handler that accepts user input and uses database"
+          }
+        ],
+        "usage_context": "The `get_db` function is used by route handlers `api_device` and `api_status` to interact with the database. These route handlers accept user input via query parameters and perform database queries.",
+        "security_classification": "vulnerable_internal",
+        "classification_reasoning": "The `get_db` function is used by route handlers `api_device` and `api_status`, which accept user input via query parameters. However, the code includes validation using `SAFE_HOSTNAME_RE.fullmatch(name)` to sanitize the input before using it in SQL queries. This validation prevents user-controlled input from reaching the SQL queries, making the code vulnerable but not exploitable from user input. The dangerous operations (SQL queries) are guarded by input validation, which reduces the severity to VULNERABLE_INTERNAL.",
+        "confidence": 0.95,
+        "agent_metadata": {
+          "iterations": 5,
+          "total_tokens": 13838,
+          "input_tokens": 13261,
+          "output_tokens": 577,
+          "cost_usd": 0.0,
+          "cost_incomplete": true,
+          "unpriced_models": [
+            "qwen3:8b"
+          ],
+          "usage_details": [
+            {
+              "cached_tokens": 1551
+            },
+            {
+              "cached_tokens": 2211
+            },
+            {
+              "cached_tokens": 2351
+            },
+            {
+              "cached_tokens": 2622
+            },
+            {
+              "cached_tokens": 2884
+            }
+          ]
+        },
+        "reachability": {
+          "is_entry_point": false,
+          "reachable_from_entry": null,
+          "entry_point_path": null
+        }
+      }
+    },
+    {
+      "id": "app.py:api_ping",
+      "unit_type": "route_handler",
+      "code": {
+        "primary_code": "@app.route(\"/api/ping\", methods=[\"GET\"])\ndef api_ping():\n    host = request.args.get(\"host\", \"\")\n    if not SAFE_HOSTNAME_RE.fullmatch(host):\n        return jsonify({\"error\": \"invalid host parameter\"}), 400\n    try:\n        proc = subprocess.run(\n            [\"ping\", \"-c\", \"1\", \"-W\", \"1\", host],\n            shell=False,\n            capture_output=True,\n            text=True,\n            timeout=5,\n            check=False,\n        )\n        output = (proc.stdout or \"\") + (proc.stderr or \"\")\n        return jsonify(\n            {\"host\": host, \"reachable\": proc.returncode == 0, \"output\": output}\n        ), 200\n    except subprocess.TimeoutExpired:\n        return jsonify({\"host\": host, \"reachable\": False, \"error\": \"timeout\"}), 504\n\n// ========== File Boundary ==========\n\n@app.route(\"/api/ping\", methods=[\"GET\"])\ndef api_ping():\n    host = request.args.get(\"host\", \"\")\n    if not SAFE_HOSTNAME_RE.fullmatch(host):\n        return jsonify({\"error\": \"invalid host parameter\"}), 400\n    try:\n        proc = subprocess.run(\n            [\"ping\", \"-c\", \"1\", \"-W\", \"1\", host],\n            shell=False,\n            capture_output=True,\n            text=True,\n            timeout=5,\n            check=False,\n        )\n        output = (proc.stdout or \"\") + (proc.stderr or \"\")\n        return jsonify(\n            {\"host\": host, \"reachable\": proc.returncode == 0, \"output\": output}\n        ), 200\n    except subprocess.TimeoutExpired:\n        return jsonify({\"host\": host, \"reachable\": False, \"error\": \"timeout\"}), 504",
+        "primary_origin": {
+          "file_path": "app.py",
+          "start_line": 81,
+          "end_line": 100,
+          "function_name": "api_ping",
+          "class_name": null,
+          "deps_inlined": true,
+          "files_included": [
+            "app.py"
+          ],
+          "original_length": 735,
+          "enhanced_length": 1512
+        },
+        "dependencies": [],
+        "dependency_metadata": {
+          "depth": 3,
+          "total_upstream": 0,
+          "total_downstream": 0,
+          "direct_calls": 0,
+          "direct_callers": 0
+        }
+      },
+      "ground_truth": {
+        "status": "UNKNOWN",
+        "vulnerability_types": [],
+        "issues": [],
+        "annotation_source": null,
+        "annotation_key": null,
+        "notes": null
+      },
+      "metadata": {
+        "decorators": [
+          "@app.route(...)"
+        ],
+        "is_async": false,
+        "parameters": [],
+        "docstring": null,
+        "generator": "python_unit_generator.py",
+        "direct_calls": [],
+        "direct_callers": []
+      },
+      "reachable": true,
+      "is_entry_point": true,
+      "entry_point_reason": "unit_type:route_handler; decorator:@app\\.route; input_pattern:request.args",
+      "agent_context": {
+        "include_functions": [
+          {
+            "id": "app.py:api_ping",
+            "reason": "Main function under analysis"
+          }
+        ],
+        "usage_context": "This code is a route handler for the '/api/ping' endpoint, which accepts GET requests with a 'host' parameter.",
+        "security_classification": "exploitable",
+        "classification_reasoning": "The code uses the 'subprocess.run' function to execute the 'ping' command with user-controlled input ('host'). This is a dangerous operation as it can lead to command injection vulnerabilities. The 'host' parameter is obtained from the request arguments, which is a user-controlled input source. Therefore, the code is exploitable.",
+        "confidence": 0.95,
+        "agent_metadata": {
+          "iterations": 7,
+          "total_tokens": 17831,
+          "input_tokens": 17540,
+          "output_tokens": 291,
+          "cost_usd": 0.0,
+          "cost_incomplete": true,
+          "unpriced_models": [
+            "qwen3:8b"
+          ],
+          "usage_details": [
+            {
+              "cached_tokens": 1551
+            },
+            {
+              "cached_tokens": 2043
+            },
+            {
+              "cached_tokens": 2107
+            },
+            {
+              "cached_tokens": 2413
+            },
+            {
+              "cached_tokens": 2477
+            },
+            {
+              "cached_tokens": 2572
+            },
+            {
+              "cached_tokens": 2772
+            }
+          ]
+        },
+        "reachability": {
+          "is_entry_point": false,
+          "reachable_from_entry": null,
+          "entry_point_path": null
+        }
+      }
+    },
+    {
+      "id": "app.py:api_device",
+      "unit_type": "route_handler",
+      "code": {
+        "primary_code": "@app.route(\"/api/device\", methods=[\"GET\"])\ndef api_device():\n    name = request.args.get(\"name\", \"\")\n    if not SAFE_HOSTNAME_RE.fullmatch(name):\n        return jsonify({\"error\": \"invalid name parameter\"}), 400\n    conn = get_db()\n    try:\n        cur = conn.cursor()\n        rows = [\n            dict(row)\n            for row in cur.execute(\n                \"SELECT id, hostname, mgmt_ip, role, site, vlan, interface, \"\n                \"os_version, status FROM devices WHERE hostname = ?\",\n                (name,),\n            ).fetchall()\n        ]\n        return jsonify({\"count\": len(rows), \"devices\": rows}), 200\n    finally:\n        conn.close()\n\n# ========== File Boundary ==========\n\ndef get_db() -> sqlite3.Connection:\n    conn = sqlite3.connect(DB_PATH)\n    conn.row_factory = sqlite3.Row\n    return conn\n\n// ========== File Boundary ==========\n\n@app.route(\"/api/device\", methods=[\"GET\"])\ndef api_device():\n    name = request.args.get(\"name\", \"\")\n    if not SAFE_HOSTNAME_RE.fullmatch(name):\n        return jsonify({\"error\": \"invalid name parameter\"}), 400\n    conn = get_db()\n    try:\n        cur = conn.cursor()\n        rows = [\n            dict(row)\n            for row in cur.execute(\n                \"SELECT id, hostname, mgmt_ip, role, site, vlan, interface, \"\n                \"os_version, status FROM devices WHERE hostname = ?\",\n                (name,),\n            ).fetchall()\n        ]\n        return jsonify({\"count\": len(rows), \"devices\": rows}), 200\n    finally:\n        conn.close()\n\n// ========== File Boundary ==========\n\ndef get_db() -> sqlite3.Connection:\n    conn = sqlite3.connect(DB_PATH)\n    conn.row_factory = sqlite3.Row\n    return conn",
+        "primary_origin": {
+          "file_path": "app.py",
+          "start_line": 103,
+          "end_line": 121,
+          "function_name": "api_device",
+          "class_name": null,
+          "deps_inlined": true,
+          "files_included": [
+            "app.py"
+          ],
+          "original_length": 651,
+          "enhanced_length": 1671
+        },
+        "dependencies": [],
+        "dependency_metadata": {
+          "depth": 3,
+          "total_upstream": 1,
+          "total_downstream": 0,
+          "direct_calls": 1,
+          "direct_callers": 0
+        }
+      },
+      "ground_truth": {
+        "status": "UNKNOWN",
+        "vulnerability_types": [],
+        "issues": [],
+        "annotation_source": null,
+        "annotation_key": null,
+        "notes": null
+      },
+      "metadata": {
+        "decorators": [
+          "@app.route(...)"
+        ],
+        "is_async": false,
+        "parameters": [],
+        "docstring": null,
+        "generator": "python_unit_generator.py",
+        "direct_calls": [
+          "app.py:get_db"
+        ],
+        "direct_callers": []
+      },
+      "reachable": true,
+      "is_entry_point": true,
+      "entry_point_reason": "unit_type:route_handler; decorator:@app\\.route; input_pattern:request.args",
+      "agent_context": {
+        "include_functions": [
+          {
+            "id": "app.py:api_device",
+            "reason": "Main function under analysis"
+          },
+          {
+            "id": "app.py:get_db",
+            "reason": "Database connection function"
+          }
+        ],
+        "usage_context": "The `api_device` function is a route handler for the `/api/device` endpoint, which accepts a `name` parameter from HTTP GET requests. It uses this parameter in a SQL query to fetch device data from a SQLite database.",
+        "security_classification": "vulnerable_internal",
+        "classification_reasoning": "The code contains a SQL query that uses user-controlled input (`name`) directly in the query string. This is a potential SQL injection vulnerability. However, the code does not have any user input reachability to this dangerous operation because the `name` parameter is not directly used in the SQL query; it is first checked against a regular expression (`SAFE_HOSTNAME_RE`). Since the `SAFE_HOSTNAME_RE` is not defined in the codebase, we cannot confirm that it is a valid security control. Therefore, the code is vulnerable but not reachable from user input, making it VULNERABLE_INTERNAL.",
+        "confidence": 0.85,
+        "agent_metadata": {
+          "iterations": 10,
+          "total_tokens": 25706,
+          "input_tokens": 25030,
+          "output_tokens": 676,
+          "cost_usd": 0.0,
+          "cost_incomplete": true,
+          "unpriced_models": [
+            "qwen3:8b"
+          ],
+          "usage_details": [
+            {
+              "cached_tokens": 1553
+            },
+            {
+              "cached_tokens": 2053
+            },
+            {
+              "cached_tokens": 2159
+            },
+            {
+              "cached_tokens": 2280
+            },
+            {
+              "cached_tokens": 2344
+            },
+            {
+              "cached_tokens": 2410
+            },
+            {
+              "cached_tokens": 2472
+            },
+            {
+              "cached_tokens": 2672
+            },
+            {
+              "cached_tokens": 2732
+            },
+            {
+              "cached_tokens": 2794
+            }
+          ]
+        },
+        "reachability": {
+          "is_entry_point": false,
+          "reachable_from_entry": null,
+          "entry_point_path": null
+        }
+      }
+    },
+    {
+      "id": "app.py:api_status",
+      "unit_type": "route_handler",
+      "code": {
+        "primary_code": "@app.route(\"/api/status\", methods=[\"GET\"])\ndef api_status():\n    name = request.args.get(\"name\", \"\")\n    if not SAFE_HOSTNAME_RE.fullmatch(name):\n        return jsonify({\"error\": \"invalid hostname\"}), 400\n    conn = get_db()\n    try:\n        cur = conn.cursor()\n        row = cur.execute(\n            \"SELECT hostname, mgmt_ip, role, site, status FROM devices WHERE hostname = ?\",\n            (name,),\n        ).fetchone()\n        if row is None:\n            return jsonify({\"error\": \"device not found\"}), 404\n        return jsonify({\"device\": dict(row)}), 200\n    finally:\n        conn.close()\n\n# ========== File Boundary ==========\n\ndef get_db() -> sqlite3.Connection:\n    conn = sqlite3.connect(DB_PATH)\n    conn.row_factory = sqlite3.Row\n    return conn\n\n// ========== File Boundary ==========\n\n@app.route(\"/api/status\", methods=[\"GET\"])\ndef api_status():\n    name = request.args.get(\"name\", \"\")\n    if not SAFE_HOSTNAME_RE.fullmatch(name):\n        return jsonify({\"error\": \"invalid hostname\"}), 400\n    conn = get_db()\n    try:\n        cur = conn.cursor()\n        row = cur.execute(\n            \"SELECT hostname, mgmt_ip, role, site, status FROM devices WHERE hostname = ?\",\n            (name,),\n        ).fetchone()\n        if row is None:\n            return jsonify({\"error\": \"device not found\"}), 404\n        return jsonify({\"device\": dict(row)}), 200\n    finally:\n        conn.close()\n\n// ========== File Boundary ==========\n\ndef get_db() -> sqlite3.Connection:\n    conn = sqlite3.connect(DB_PATH)\n    conn.row_factory = sqlite3.Row\n    return conn",
+        "primary_origin": {
+          "file_path": "app.py",
+          "start_line": 124,
+          "end_line": 140,
+          "function_name": "api_status",
+          "class_name": null,
+          "deps_inlined": true,
+          "files_included": [
+            "app.py"
+          ],
+          "original_length": 594,
+          "enhanced_length": 1557
+        },
+        "dependencies": [],
+        "dependency_metadata": {
+          "depth": 3,
+          "total_upstream": 1,
+          "total_downstream": 0,
+          "direct_calls": 1,
+          "direct_callers": 0
+        }
+      },
+      "ground_truth": {
+        "status": "UNKNOWN",
+        "vulnerability_types": [],
+        "issues": [],
+        "annotation_source": null,
+        "annotation_key": null,
+        "notes": null
+      },
+      "metadata": {
+        "decorators": [
+          "@app.route(...)"
+        ],
+        "is_async": false,
+        "parameters": [],
+        "docstring": null,
+        "generator": "python_unit_generator.py",
+        "direct_calls": [
+          "app.py:get_db"
+        ],
+        "direct_callers": []
+      },
+      "reachable": true,
+      "is_entry_point": true,
+      "entry_point_reason": "unit_type:route_handler; decorator:@app\\.route; input_pattern:request.args",
+      "agent_context": {
+        "include_functions": [
+          {
+            "id": "app.py:api_status",
+            "reason": "Main route handler for /api/status"
+          },
+          {
+            "id": "app.py:get_db",
+            "reason": "Database connection utility"
+          }
+        ],
+        "usage_context": "The `api_status` route handler is an entry point for HTTP GET requests to `/api/status`. It accepts a `name` parameter from the query string and checks it against a regex pattern (`SAFE_HOSTNAME_RE`). If the check passes, it queries a SQLite database for device information.",
+        "security_classification": "vulnerable_internal",
+        "classification_reasoning": "The code contains a SQL query that uses user-controlled input (`name` parameter) directly in the SQL statement, which is a potential SQL injection vulnerability. However, the code is not reachable from user input since it is an internal route handler and does not accept user input directly. The regex check for `SAFE_HOSTNAME_RE` is not defined in the codebase, so it cannot be verified whether it properly sanitizes input. The vulnerability is not exploitable from external sources, making it a VULNERABLE_INTERNAL issue.",
+        "confidence": 0.95,
+        "agent_metadata": {
+          "iterations": 6,
+          "total_tokens": 14512,
+          "input_tokens": 13928,
+          "output_tokens": 584,
+          "cost_usd": 0.0,
+          "cost_incomplete": true,
+          "unpriced_models": [
+            "qwen3:8b"
+          ],
+          "usage_details": [
+            {
+              "cached_tokens": 1553
+            },
+            {
+              "cached_tokens": 2048
+            },
+            {
+              "cached_tokens": 2154
+            },
+            {
+              "cached_tokens": 2275
+            },
+            {
+              "cached_tokens": 2339
+            },
+            {
+              "cached_tokens": 2405
+            }
+          ]
+        },
+        "reachability": {
+          "is_entry_point": false,
+          "reachable_from_entry": null,
+          "entry_point_path": null
+        }
+      }
+    },
+    {
+      "id": "app.py:__module__",
+      "unit_type": "module_level",
+      "code": {
+        "primary_code": "#!/usr/bin/env python3\n\"\"\"Local NetOps inventory and diagnostics Flask service (127.0.0.1 only).\"\"\"\n\nfrom __future__ import annotations\n\nimport json\nimport os\nimport re\nimport sqlite3\nimport subprocess\nimport tempfile\n\nfrom flask import Flask, jsonify, request\n\napp = Flask(__name__)\n\nSAFE_HOSTNAME_RE = re.compile(r\"^[A-Za-z0-9][A-Za-z0-9.-]{0,63}$\")\nDB_PATH = os.environ.get(\n    \"NETOPS_DB_PATH\", os.path.join(tempfile.gettempdir(), \"netops_fixed.db\")\n)\nDEFAULT_SEED = os.path.abspath(\n    os.path.join(os.path.dirname(__file__), \"..\", \"..\", \"testdata\", \"devices.json\")\n)\nDEVICES_JSON = os.environ.get(\"DEVICES_JSON\", DEFAULT_SEED)\n\n\n\n\n\n\n\n\n\n\n\n\nif __name__ == \"__main__\":\n    init_db()\n    port = int(os.environ.get(\"PORT\", \"5050\"))\n    app.run(host=\"127.0.0.1\", port=port, debug=False)\n\n# ========== File Boundary ==========\n\ndef init_db() -> None:\n    with open(DEVICES_JSON, \"r\", encoding=\"utf-8\") as fh:\n        payload = json.load(fh)\n    devices = payload.get(\"devices\", [])\n\n    conn = sqlite3.connect(DB_PATH)\n    try:\n        cur = conn.cursor()\n        cur.execute(\"DROP TABLE IF EXISTS devices\")\n        cur.execute(\n            \"\"\"\n            CREATE TABLE devices (\n                id INTEGER PRIMARY KEY,\n                hostname TEXT NOT NULL,\n                mgmt_ip TEXT NOT NULL,\n                role TEXT NOT NULL,\n                site TEXT NOT NULL,\n                vlan INTEGER NOT NULL,\n                interface TEXT NOT NULL,\n                os_version TEXT NOT NULL,\n                status TEXT NOT NULL\n            )\n            \"\"\"\n        )\n        for dev in devices:\n            cur.execute(\n                \"\"\"\n                INSERT INTO devices\n                    (id, hostname, mgmt_ip, role, site, vlan, interface, os_version, status)\n                VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?)\n                \"\"\",\n                (\n                    dev[\"id\"],\n                    dev[\"hostname\"],\n                    dev[\"mgmt_ip\"],\n                    dev[\"role\"],\n                    dev[\"site\"],\n                    dev[\"vlan\"],\n                    dev[\"interface\"],\n                    dev[\"os_version\"],\n                    dev[\"status\"],\n                ),\n            )\n        conn.commit()\n    finally:\n        conn.close()\n\n// ========== File Boundary ==========\n\ndef init_db() -> None:\n    with open(DEVICES_JSON, \"r\", encoding=\"utf-8\") as fh:\n        payload = json.load(fh)\n    devices = payload.get(\"devices\", [])\n\n    conn = sqlite3.connect(DB_PATH)\n    try:\n        cur = conn.cursor()\n        cur.execute(\"DROP TABLE IF EXISTS devices\")\n        cur.execute(\n            \"\"\"\n            CREATE TABLE devices (\n                id INTEGER PRIMARY KEY,\n                hostname TEXT NOT NULL,\n                mgmt_ip TEXT NOT NULL,\n                role TEXT NOT NULL,\n                site TEXT NOT NULL,\n                vlan INTEGER NOT NULL,\n                interface TEXT NOT NULL,\n                os_version TEXT NOT NULL,\n                status TEXT NOT NULL\n            )\n            \"\"\"\n        )\n        for dev in devices:\n            cur.execute(\n                \"\"\"\n                INSERT INTO devices\n                    (id, hostname, mgmt_ip, role, site, vlan, interface, os_version, status)\n                VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?)\n                \"\"\",\n                (\n                    dev[\"id\"],\n                    dev[\"hostname\"],\n                    dev[\"mgmt_ip\"],\n                    dev[\"role\"],\n                    dev[\"site\"],\n                    dev[\"vlan\"],\n                    dev[\"interface\"],\n                    dev[\"os_version\"],\n                    dev[\"status\"],\n                ),\n            )\n        conn.commit()\n    finally:\n        conn.close()",
+        "primary_origin": {
+          "file_path": "app.py",
+          "start_line": 2,
+          "end_line": 146,
+          "function_name": "__module__",
+          "class_name": null,
+          "deps_inlined": true,
+          "files_included": [
+            "app.py"
+          ],
+          "original_length": 788,
+          "enhanced_length": 3745
+        },
+        "dependencies": [],
+        "dependency_metadata": {
+          "depth": 3,
+          "total_upstream": 1,
+          "total_downstream": 0,
+          "direct_calls": 1,
+          "direct_callers": 0
+        }
+      },
+      "ground_truth": {
+        "status": "UNKNOWN",
+        "vulnerability_types": [],
+        "issues": [],
+        "annotation_source": null,
+        "annotation_key": null,
+        "notes": null
+      },
+      "metadata": {
+        "decorators": [],
+        "is_async": false,
+        "parameters": [],
+        "docstring": null,
+        "generator": "python_unit_generator.py",
+        "direct_calls": [
+          "app.py:init_db"
+        ],
+        "direct_callers": []
+      },
+      "reachable": true,
+      "is_entry_point": true,
+      "entry_point_reason": "input_pattern:environ.get(; module_level_with_input",
+      "agent_context": {
+        "include_functions": [
+          {
+            "id": "app.py:init_db",
+            "reason": "Main function that initializes the database"
+          }
+        ],
+        "usage_context": "This code is part of the Flask application's initialization, loading device data from a JSON file into an SQLite database.",
+        "security_classification": "vulnerable_internal",
+        "classification_reasoning": "The code contains file I/O operations (reading DEVICES_JSON) and SQLite database operations. However, these operations are not reachable from user input as they are part of the initialization process and do not handle user-controlled data. Therefore, the vulnerabilities are classified as VULNERABLE_INTERNAL.",
+        "confidence": 0.95,
+        "agent_metadata": {
+          "iterations": 9,
+          "total_tokens": 26766,
+          "input_tokens": 26442,
+          "output_tokens": 324,
+          "cost_usd": 0.0,
+          "cost_incomplete": true,
+          "unpriced_models": [
+            "qwen3:8b"
+          ],
+          "usage_details": [
+            {
+              "cached_tokens": 1552
+            },
+            {
+              "cached_tokens": 2363
+            },
+            {
+              "cached_tokens": 2461
+            },
+            {
+              "cached_tokens": 2896
+            },
+            {
+              "cached_tokens": 2958
+            },
+            {
+              "cached_tokens": 3020
+            },
+            {
+              "cached_tokens": 3082
+            },
+            {
+              "cached_tokens": 3146
+            },
+            {
+              "cached_tokens": 3208
+            }
+          ]
+        },
+        "reachability": {
+          "is_entry_point": false,
+          "reachable_from_entry": null,
+          "entry_point_path": null
+        }
+      }
+    }
+  ],
+  "statistics": {
+    "total_units": 6,
+    "by_type": {
+      "function": 2,
+      "route_handler": 3,
+      "module_level": 1
+    },
+    "units_with_upstream": 3,
+    "units_with_downstream": 2,
+    "units_enhanced": 5,
+    "avg_upstream": 0.5,
+    "avg_downstream": 0.5
+  },
+  "metadata": {
+    "generator": "python_unit_generator.py",
+    "generated_at": "2026-12-07T23:12:54.252998",
+    "dependency_depth": 3,
+    "reachability_filter": {
+      "original_units": 6,
+      "entry_points": 5,
+      "structural_entry_points": 3,
+      "incidental_entry_points": 2,
+      "reachable_units": 6,
+      "filtered_out": 0,
+      "reduction_percentage": 0.0,
+      "library_mode": false,
+      "pruned_orphan_count": 0,
+      "pruned_in_dead_cluster_count": 0,
+      "pruned_forward_called_by_reachable_count": 0,
+      "pruned_by_file": {},
+      "effective_processing_level": "reachable"
+    },
+    "agentic_enhanced": true,
+    "enhancement_mode": "agentic",
+    "agentic_stats": {
+      "units_processed": 6,
+      "units_with_context": 6,
+      "total_iterations": 45,
+      "functions_added": 10,
+      "security_controls_found": 0,
+      "exploitable_found": 1,
+      "vulnerable_found": 5,
+      "neutral_found": 0,
+      "incomplete_found": 0,
+      "errors": 0,
+      "error_summary": {}
+    },
+    "token_usage": {
+      "total_calls": 7,
+      "total_input_tokens": 120760,
+      "total_output_tokens": 3006,
+      "total_tokens": 123766,
+      "total_cost_usd": 0.0,
+      "total_turns": 46,
+      "cost_incomplete": true,
+      "unpriced_models": [
+        "qwen3:8b"
+      ],
+      "total_cache_read_tokens": 111278
+    }
+  }
+}

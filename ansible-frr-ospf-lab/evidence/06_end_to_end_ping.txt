@@ -1,0 +1,47 @@
+=== R1 (198.51.100.1) -> R3 (198.51.100.3) ===
+$ docker exec frr-r1 vtysh -c "show ip route 198.51.100.3"
+Routing entry for 198.51.100.3/32
+  Known via "ospf", distance 110, metric 20, best
+  Last update 00:00:17 ago
+  * 10.12.0.2, via eth0, weight 1
+
+
+$ docker exec frr-r1 traceroute -n -s 198.51.100.1 -w 1 -q 1 -m 5 198.51.100.3
+traceroute to 198.51.100.3 (198.51.100.3) from 198.51.100.1, 5 hops max, 46 byte packets
+ 1  10.12.0.2  0.011 ms
+ 2  198.51.100.3  0.006 ms
+
+$ docker exec frr-r1 ping -c 4 -I 198.51.100.1 198.51.100.3
+PING 198.51.100.3 (198.51.100.3) from 198.51.100.1: 56 data bytes
+64 bytes from 198.51.100.3: seq=0 ttl=63 time=0.083 ms
+64 bytes from 198.51.100.3: seq=1 ttl=63 time=0.085 ms
+64 bytes from 198.51.100.3: seq=2 ttl=63 time=0.147 ms
+64 bytes from 198.51.100.3: seq=3 ttl=63 time=0.152 ms
+
+--- 198.51.100.3 ping statistics ---
+4 packets transmitted, 4 packets received, 0% packet loss
+round-trip min/avg/max = 0.083/0.116/0.152 ms
+
+=== R3 (198.51.100.3) -> R1 (198.51.100.1) ===
+$ docker exec frr-r3 vtysh -c "show ip route 198.51.100.1"
+Routing entry for 198.51.100.1/32
+  Known via "ospf", distance 110, metric 20, best
+  Last update 00:00:21 ago
+  * 10.23.0.1, via eth0, weight 1
+
+
+$ docker exec frr-r3 traceroute -n -s 198.51.100.3 -w 1 -q 1 -m 5 198.51.100.1
+traceroute to 198.51.100.1 (198.51.100.1) from 198.51.100.3, 5 hops max, 46 byte packets
+ 1  10.23.0.1  0.017 ms
+ 2  198.51.100.1  0.013 ms
+
+$ docker exec frr-r3 ping -c 4 -I 198.51.100.3 198.51.100.1
+PING 198.51.100.1 (198.51.100.1) from 198.51.100.3: 56 data bytes
+64 bytes from 198.51.100.1: seq=0 ttl=63 time=0.138 ms
+64 bytes from 198.51.100.1: seq=1 ttl=63 time=0.122 ms
+64 bytes from 198.51.100.1: seq=2 ttl=63 time=0.239 ms
+64 bytes from 198.51.100.1: seq=3 ttl=63 time=0.123 ms
+
+--- 198.51.100.1 ping statistics ---
+4 packets transmitted, 4 packets received, 0% packet loss
+round-trip min/avg/max = 0.122/0.155/0.239 ms

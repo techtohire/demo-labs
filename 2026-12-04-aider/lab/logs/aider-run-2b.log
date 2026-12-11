@@ -1,0 +1,51 @@
+Detected dumb terminal, disabling fancy input and pretty output.
+
+Aider v0.86.2
+Main model: openai/gpt-4.1 with diff edit format
+Weak model: openai/gpt-4.1-mini
+Git repo: .git with 5 files
+Repo-map: using 4096 tokens, auto refresh
+Added driftcheck.py to the chat.
+Added test_driftcheck.py to the chat.
+
+test_driftcheck.py
+```python
+<<<<<<< SEARCH
+def test_ntp_server_change():
+    intended = """
+    ntp server 1.2.3.4
+    """
+    running = """
+    ntp server 5.6.7.8
+    """
+    drift = compare_configs(intended, running)
+    # The ntp server line should not appear in missing or extra
+    assert drift['missing'] == []
+    assert drift['extra'] == []
+    # It should appear in changed with attribute 'ntp_server' and interface None
+    assert drift['changed'] == [
+        {'interface': None, 'attribute': 'ntp_server', 'intended': '1.2.3.4', 'running': '5.6.7.8'}
+    ]
+=======
+def test_ntp_server_change():
+    intended = """
+    ntp server 203.0.113.123
+    """
+    running = """
+    ntp server 203.0.113.200
+    """
+    drift = compare_configs(intended, running)
+    # The ntp server line should not appear in missing or extra
+    assert drift['missing'] == []
+    assert drift['extra'] == []
+    # It should appear in changed with attribute 'ntp_server' and interface None
+    assert drift['changed'] == [
+        {'interface': None, 'attribute': 'ntp_server', 'intended': '203.0.113.123', 'running': '203.0.113.200'}
+    ]
+>>>>>>> REPLACE
+```
+
+Tokens: 4.2k sent, 320 received. Cost: $0.01 message, $0.01 session.
+Applied edit to test_driftcheck.py
+Commit 456deb8 test: update NTP server IPs to RFC5737 documentation addresses in
+test_ntp_server_change

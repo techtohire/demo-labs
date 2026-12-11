@@ -1,0 +1,65 @@
+services:
+  evpn-leaf1:
+    image: quay.io/frrouting/frr:10.4.0
+    container_name: evpn-leaf1
+    hostname: evpn-leaf1
+    cap_add:
+      - NET_ADMIN
+      - NET_RAW
+      - SYS_ADMIN
+    sysctls:
+      net.ipv4.ip_forward: "1"
+      net.ipv4.conf.all.rp_filter: "0"
+      net.ipv4.conf.default.rp_filter: "0"
+    volumes:
+      - ./config/leaf1/daemons:/etc/frr/daemons:ro
+      - ./config/leaf1/frr.conf:/etc/frr/frr.conf:ro
+      - ./config/leaf1/vtysh.conf:/etc/frr/vtysh.conf:ro
+    networks:
+      evpn-underlay:
+        ipv4_address: 10.255.0.11
+
+  evpn-leaf2:
+    image: quay.io/frrouting/frr:10.4.0
+    container_name: evpn-leaf2
+    hostname: evpn-leaf2
+    cap_add:
+      - NET_ADMIN
+      - NET_RAW
+      - SYS_ADMIN
+    sysctls:
+      net.ipv4.ip_forward: "1"
+      net.ipv4.conf.all.rp_filter: "0"
+      net.ipv4.conf.default.rp_filter: "0"
+    volumes:
+      - ./config/leaf2/daemons:/etc/frr/daemons:ro
+      - ./config/leaf2/frr.conf:/etc/frr/frr.conf:ro
+      - ./config/leaf2/vtysh.conf:/etc/frr/vtysh.conf:ro
+    networks:
+      evpn-underlay:
+        ipv4_address: 10.255.0.12
+
+  evpn-host1:
+    image: alpine:3.21
+    container_name: evpn-host1
+    hostname: evpn-host1
+    init: true
+    network_mode: none
+    command: ["sleep", "infinity"]
+
+  evpn-host2:
+    image: alpine:3.21
+    container_name: evpn-host2
+    hostname: evpn-host2
+    init: true
+    network_mode: none
+    command: ["sleep", "infinity"]
+
+networks:
+  evpn-underlay:
+    name: evpn-underlay
+    driver: bridge
+    ipam:
+      config:
+        - subnet: 10.255.0.0/24
+          gateway: 10.255.0.1

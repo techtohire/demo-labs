@@ -1,0 +1,301 @@
+{
+    "playbook": {
+        "name": "Beacon to Breach - Autonomous SOC Threat Hunt",
+        "description": "Five-stage defensive threat hunt correlating periodic outbound HTTPS C2 beaconing, Office-to-PowerShell initial access, LSASS memory dumping, NTLM Pass-the-Hash lateral movement, and agentic discovery of post-compromise persistence and exfiltration.",
+        "author": "Network Technician Demo Lab",
+        "severity": "Critical",
+        "hypothesis": "A finance workstation was compromised via an Excel-spawned PowerShell beacon to an external C2 host, followed by LSASS credential dumping, NTLM Pass-the-Hash lateral movement to internal servers, and post-compromise persistence and data exfiltration.",
+        "mitre_techniques": [
+            "T1071.001",
+            "T1566.001",
+            "T1059.001",
+            "T1003.001",
+            "T1550.002",
+            "T1053.005",
+            "T1041"
+        ],
+        "data_sources": [
+            "zeek_conn",
+            "zeek_dns",
+            "sysmon_logs",
+            "security_logs"
+        ],
+        "global": {
+            "ti_dir": "intel"
+        },
+        "steps": [
+            {
+                "id": "step1_c2_beaconing",
+                "description": "Detect periodic outbound HTTPS C2 beaconing in Zeek connection logs and enrich against threat intelligence",
+                "query_type": "sql",
+                "query": "SELECT\n  src_ip,\n  src_host,\n  dst_ip,\n  dst_host,\n  dst_port,\n  COUNT(*) AS beacon_count,\n  ROUND(AVG(delta_sec), 2) AS avg_interval_sec,\n  ROUND(STDDEV_SAMP(delta_sec), 2) AS stddev_interval_sec,\n  ROUND(AVG(orig_bytes), 1) AS avg_orig_bytes,\n  ROUND(AVG(resp_bytes), 1) AS avg_resp_bytes\nFROM (\n  SELECT\n    src_ip,\n    src_host,\n    dst_ip,\n    dst_host,\n    dst_port,\n    orig_bytes,\n    resp_bytes,\n    EPOCH(ts - LAG(ts) OVER (PARTITION BY src_ip, dst_ip, dst_port ORDER BY ts)) AS delta_sec\n  FROM zeek_conn\n  WHERE dst_port = 443\n    AND orig_bytes < 10000\n) sub\nWHERE delta_sec IS NOT NULL\nGROUP BY src_ip, src_host, dst_ip, dst_host, dst_port\nHAVING COUNT(*) >= 15\n  AND AVG(delta_sec) BETWEEN 10 AND 300\n  AND STDDEV_SAMP(delta_sec) < 10\nORDER BY beacon_count DESC\n",
+                "enrich_keys": [
+                    "dst_ip",
+                    "dst_host"
+                ],
+                "output_vars": {
+                    "patient_zero_host": "src_host",
+                    "patient_zero_ip": "src_ip",
+                    "c2_ip": "dst_ip"
+                },
+                "condition": "count > 0",
+                "llm_instruction": "Review these periodic outbound HTTPS connection statistics and threat intelligence enrichment matches. Determine if this is confirmed C2 beaconing from an internal workstation and identify the compromised host and C2 indicator.",
+                "next_on_hit": "step2_initial_access_office_ps",
+                "next_on_miss": null
+            },
+            {
+                "id": "step2_initial_access_office_ps",
+                "description": "Pivot to Patient Zero in Sysmon logs to detect Office applications spawning PowerShell or scripting interpreters",
+                "query_type": "sql",
+                "query": "SELECT\n  ts,\n  host,\n  host_ip,\n  user,\n  parent_process,\n  process_name,\n  command_line\nFROM sysmon_logs\nWHERE event_id = 1\n  AND host = '{{patient_zero_host}}'\n  AND LOWER(parent_process) IN ('excel.exe', 'winword.exe', 'powerpnt.exe')\n  AND LOWER(process_name) IN ('powershell.exe', 'pwsh.exe', 'cmd.exe', 'wscript.exe', 'cscript.exe')\nORDER BY ts ASC\n",
+                "output_vars": {
+                    "compromised_user": "user"
+                },
+                "condition": "count > 0",
+                "next_on_hit": "step3_credential_dump",
+                "next_on_miss": null
+            },
+            {
+                "id": "step3_credential_dump",
+                "description": "Detect LSASS memory dumping tool invocations and suspicious LSASS process access on Patient Zero",
+                "query_type": "sql",
+                "query": "SELECT\n  ts,\n  event_id,\n  host,\n  user,\n  parent_process,\n  process_name,\n  command_line,\n  target_image,\n  granted_access\nFROM sysmon_logs\nWHERE host = '{{patient_zero_host}}'\n  AND (\n    (\n      event_id = 1\n      AND (\n        LOWER(command_line) LIKE '%comsvcs.dll%'\n        OR LOWER(command_line) LIKE '%minidump%'\n        OR LOWER(command_line) LIKE '%procdump%'\n      )\n    )\n    OR (\n      event_id = 10\n      AND LOWER(target_image) LIKE '%lsass.exe'\n    )\n  )\nORDER BY ts ASC\n",
+                "condition": "count > 0",
+                "next_on_hit": "step4_lateral_movement_pth",
+                "next_on_miss": null
+            },
+            {
+                "id": "step4_lateral_movement_pth",
+                "description": "Detect anomalous NTLM Type 3 network logons with KeyLength=0 (Pass-the-Hash) originating from Patient Zero",
+                "query_type": "sql",
+                "query": "SELECT\n  ts,\n  event_id,\n  src_host,\n  src_ip,\n  host AS target_host,\n  host_ip AS target_ip,\n  target_domain,\n  target_user,\n  logon_type,\n  auth_package,\n  key_length,\n  logon_process,\n  details\nFROM security_logs\nWHERE event_id = 4624\n  AND logon_type = 3\n  AND UPPER(auth_package) = 'NTLM'\n  AND key_length = 0\n  AND src_ip = '{{patient_zero_ip}}'\nORDER BY ts ASC\n",
+                "output_vars": {
+                    "pivoted_user": "target_user",
+                    "lateral_target_host": "target_host"
+                },
+                "condition": "count > 0",
+                "next_on_hit": "step5_agentic_post_compromise",
+                "next_on_miss": null
+            },
+            {
+                "id": "step5_agentic_post_compromise",
+                "description": "Agentic LLM hunt for post-compromise persistence, archive staging, and large outbound data exfiltration",
+                "query_type": "agentic",
+                "hypothesis": "Following lateral movement by svc_backup, hunt in sysmon_logs for post-compromise scheduled task persistence (process_name matching schtasks.exe) or staged archive file creation (target_filename ending with .zip). Write a single DuckDB SELECT query against sysmon_logs without using WITH CTEs.",
+                "condition": "count > 0",
+                "llm_instruction": "Analyze these post-compromise Sysmon artifacts discovered by the agentic query. Summarize the persistence mechanism and staged archive activity and recommend immediate containment steps.",
+                "next_on_hit": null,
+                "next_on_miss": null
+            }
+        ]
+    },
+    "results": [
+        {
+            "step_id": "step1_c2_beaconing",
+            "description": "Detect periodic outbound HTTPS C2 beaconing in Zeek connection logs and enrich against threat intelligence",
+            "hits_count": 1,
+            "hits": [
+                {
+                    "src_ip": "192.0.2.44",
+                    "src_host": "WS-FIN-04.corp.example",
+                    "dst_ip": "203.0.113.77",
+                    "dst_host": "cdn-telemetry.updates.test",
+                    "dst_port": 443,
+                    "beacon_count": 59,
+                    "avg_interval_sec": 59.98,
+                    "stddev_interval_sec": 1.94,
+                    "avg_orig_bytes": 250.2,
+                    "avg_resp_bytes": 194.8,
+                    "_enrichment": {
+                        "dst_ip": {
+                            "c2_indicators": {
+                                "type": "ip",
+                                "confidence": "high",
+                                "campaign": "OP-BEACON-DEMO",
+                                "description": "Synthetic C2 HTTPS beacon and exfiltration endpoint"
+                            }
+                        },
+                        "dst_host": {
+                            "c2_indicators": {
+                                "type": "domain",
+                                "confidence": "high",
+                                "campaign": "OP-BEACON-DEMO",
+                                "description": "Synthetic C2 domain resolving to 203.0.113.77"
+                            }
+                        }
+                    }
+                }
+            ],
+            "llm_analysis": {
+                "reasoning": "The internal workstation 'WS-FIN-04.corp.example' (src_ip: 192.0.2.44) is establishing persistent HTTPS connections (59 beacons) to a known C2 infrastructure (dst_ip: 203.0.113.77, dst_host: cdn-telemetry.updates.test). The beaconing pattern (60s interval, low deviation) and high-confidence C2 indicators (OP-BEACON-DEMO campaign) strongly suggest malicious exfiltration activity. Internal hosts communicating with synthetic C2 endpoints are classic indicators of compromise.",
+                "is_suspicious": true,
+                "confidence": 95,
+                "summary": "Internal workstation WS-FIN-04 is beaconing to confirmed C2 infrastructure (OP-BEACON-DEMO) via HTTPS. High-confidence indicators and consistent beaconing pattern indicate active C2 communication.",
+                "recommended_next": "Immediately isolate WS-FIN-04, conduct memory/artifact analysis, check for lateral movement, and correlate with other C2 indicators in OP-BEACON-DEMO campaign."
+            }
+        },
+        {
+            "step_id": "step2_initial_access_office_ps",
+            "description": "Pivot to Patient Zero in Sysmon logs to detect Office applications spawning PowerShell or scripting interpreters",
+            "hits_count": 1,
+            "hits": [
+                {
+                    "ts": "2026-04-15T02:04:12-07:00",
+                    "host": "WS-FIN-04.corp.example",
+                    "host_ip": "192.0.2.44",
+                    "user": "CORP\\j.carter",
+                    "parent_process": "EXCEL.EXE",
+                    "process_name": "powershell.exe",
+                    "command_line": "powershell.exe -NoP -W Hidden -EncodedCommand VwByAGkAdABlAC0ATwB1AHQAcAB1AHQAIAAnAHMAeQBuAHQAaABlAHQAaQBjAC0AYgBlAGEAYwBvAG4ALQBpAG4AaQB0ACAAaAB0AHQAcABzADoALwAvAGMAZABuAC0AdABlAGwAZQBtAGUAdAByAHkALgB1AHAAZABhAHQAZQBzAC4AdABlAHMAdAAvAGEAcABpAC8AdgAxAC8AcwB5AG4AYwAnAA=="
+                }
+            ],
+            "llm_analysis": null
+        },
+        {
+            "step_id": "step3_credential_dump",
+            "description": "Detect LSASS memory dumping tool invocations and suspicious LSASS process access on Patient Zero",
+            "hits_count": 2,
+            "hits": [
+                {
+                    "ts": "2026-04-15T02:22:15-07:00",
+                    "event_id": 1,
+                    "host": "WS-FIN-04.corp.example",
+                    "user": "CORP\\j.carter",
+                    "parent_process": "powershell.exe",
+                    "process_name": "rundll32.exe",
+                    "command_line": "rundll32.exe %SystemRoot%\\System32\\comsvcs.dll, MiniDump 612 %SystemRoot%\\Temp\\lsass_dmp.bin full",
+                    "target_image": NaN,
+                    "granted_access": null
+                },
+                {
+                    "ts": "2026-04-15T02:22:16-07:00",
+                    "event_id": 10,
+                    "host": "WS-FIN-04.corp.example",
+                    "user": "CORP\\j.carter",
+                    "parent_process": NaN,
+                    "process_name": "rundll32.exe",
+                    "command_line": NaN,
+                    "target_image": "%SystemRoot%\\System32\\lsass.exe",
+                    "granted_access": 4112
+                }
+            ],
+            "llm_analysis": null
+        },
+        {
+            "step_id": "step4_lateral_movement_pth",
+            "description": "Detect anomalous NTLM Type 3 network logons with KeyLength=0 (Pass-the-Hash) originating from Patient Zero",
+            "hits_count": 4,
+            "hits": [
+                {
+                    "ts": "2026-04-15T02:31:05-07:00",
+                    "event_id": 4624,
+                    "src_host": "WS-FIN-04.corp.example",
+                    "src_ip": "192.0.2.44",
+                    "target_host": "DC-01.corp.example",
+                    "target_ip": "198.51.100.10",
+                    "target_domain": "CORP",
+                    "target_user": "svc_backup",
+                    "logon_type": 3,
+                    "auth_package": "NTLM",
+                    "key_length": 0,
+                    "logon_process": "NtLmSsp",
+                    "details": "NTLM network logon with KeyLength=0 (Pass-the-Hash indicator)"
+                },
+                {
+                    "ts": "2026-04-15T02:31:42-07:00",
+                    "event_id": 4624,
+                    "src_host": "WS-FIN-04.corp.example",
+                    "src_ip": "192.0.2.44",
+                    "target_host": "DC-01.corp.example",
+                    "target_ip": "198.51.100.10",
+                    "target_domain": "CORP",
+                    "target_user": "svc_backup",
+                    "logon_type": 3,
+                    "auth_package": "NTLM",
+                    "key_length": 0,
+                    "logon_process": "NtLmSsp",
+                    "details": "NTLM network logon with KeyLength=0 (Pass-the-Hash indicator)"
+                },
+                {
+                    "ts": "2026-04-15T02:33:10-07:00",
+                    "event_id": 4624,
+                    "src_host": "WS-FIN-04.corp.example",
+                    "src_ip": "192.0.2.44",
+                    "target_host": "FS-02.corp.example",
+                    "target_ip": "198.51.100.20",
+                    "target_domain": "CORP",
+                    "target_user": "svc_backup",
+                    "logon_type": 3,
+                    "auth_package": "NTLM",
+                    "key_length": 0,
+                    "logon_process": "NtLmSsp",
+                    "details": "NTLM network logon with KeyLength=0 (Pass-the-Hash indicator)"
+                },
+                {
+                    "ts": "2026-04-15T02:34:18-07:00",
+                    "event_id": 4624,
+                    "src_host": "WS-FIN-04.corp.example",
+                    "src_ip": "192.0.2.44",
+                    "target_host": "FS-02.corp.example",
+                    "target_ip": "198.51.100.20",
+                    "target_domain": "CORP",
+                    "target_user": "svc_backup",
+                    "logon_type": 3,
+                    "auth_package": "NTLM",
+                    "key_length": 0,
+                    "logon_process": "NtLmSsp",
+                    "details": "NTLM network logon with KeyLength=0 (Pass-the-Hash indicator)"
+                }
+            ],
+            "llm_analysis": null
+        },
+        {
+            "step_id": "step5_agentic_post_compromise",
+            "description": "Agentic LLM hunt for post-compromise persistence, archive staging, and large outbound data exfiltration",
+            "hits_count": 2,
+            "hits": [
+                {
+                    "ts": "2026-04-15T02:36:15-07:00",
+                    "event_id": 1,
+                    "host": "FS-02.corp.example",
+                    "host_ip": "198.51.100.20",
+                    "user": "CORP\\svc_backup",
+                    "process_name": "schtasks.exe",
+                    "image": "%SystemRoot%\\System32\\schtasks.exe",
+                    "command_line": "schtasks.exe /Create /TN \\CorpSync\\NightlyAuditSync /TR \"powershell.exe -NoP -W Hidden -File %ProgramData%\\CorpSync\\sync.ps1\" /SC DAILY /ST 02:00 /RU SYSTEM",
+                    "parent_process": "svchost.exe",
+                    "parent_image": "%SystemRoot%\\System32\\svchost.exe",
+                    "target_image": null,
+                    "granted_access": null,
+                    "target_filename": NaN,
+                    "dst_ip": null,
+                    "dst_port": null
+                },
+                {
+                    "ts": "2026-04-15T02:39:10-07:00",
+                    "event_id": 11,
+                    "host": "FS-02.corp.example",
+                    "host_ip": "198.51.100.20",
+                    "user": "CORP\\svc_backup",
+                    "process_name": "powershell.exe",
+                    "image": "%SystemRoot%\\System32\\WindowsPowerShell\\v1.0\\powershell.exe",
+                    "command_line": NaN,
+                    "parent_process": NaN,
+                    "parent_image": NaN,
+                    "target_image": null,
+                    "granted_access": null,
+                    "target_filename": "%ProgramData%\\CorpSync\\fin_q1_archive.zip",
+                    "dst_ip": null,
+                    "dst_port": null
+                }
+            ],
+            "llm_analysis": {
+                "reasoning": "The first event shows a scheduled task (schtasks.exe) creating a PowerShell script (sync.ps1) with SYSTEM privileges for daily execution, indicating persistence. The second event logs a file (fin_q1_archive.zip) in ProgramData, a common location for malicious staging. Together, these suggest a persistence mechanism via scheduled tasks and potential data exfiltration or archive-based lateral movement.",
+                "is_suspicious": true,
+                "confidence": 85,
+                "summary": "Persistence via scheduled task with SYSTEM privileges and staged archive activity in ProgramData. The PowerShell script and ZIP file may support data exfiltration or lateral movement.",
+                "recommended_next": "Isolate the host, remove the scheduled task, investigate the sync.ps1 and fin_q1_archive.zip files, and check for additional artifacts in ProgramData. Review the svc_backup account for anomalous activity."
+            }
+        }
+    ]
+}

@@ -1,0 +1,40 @@
+{
+  "verification": {
+    "agree": false,
+    "correct_finding": "inconclusive",
+    "explanation": "The function uses parameterized queries, which is good practice, but the SAFE_HOSTNAME_RE regex is not defined, making it impossible to verify its effectiveness in filtering input. Therefore, the function's safety cannot be confirmed without further information.",
+    "iterations": 3,
+    "total_tokens": 4925,
+    "usage_details": [
+      {
+        "cached_tokens": 787
+      },
+      {
+        "cached_tokens": 1398
+      },
+      {
+        "cached_tokens": 1462
+      }
+    ],
+    "exploit_path": {
+      "entry_point": null,
+      "data_flow": [],
+      "sink_reached": false,
+      "attacker_control_at_sink": "none",
+      "path_broken_at": null
+    },
+    "incomplete": true
+  },
+  "finding": "inconclusive",
+  "verification_note": "Verification incomplete: The function uses parameterized queries, which is good practice, but the SAFE_HOSTNAME_RE regex is not defined, making it impossible to verify its effectiveness in filtering input. Therefore, the function's safety cannot be confirmed without further information.",
+  "usage": {
+    "input_tokens": 5087,
+    "output_tokens": 656,
+    "cost_usd": 0.0,
+    "cost_incomplete": true,
+    "unpriced_models": [
+      "qwen3:8b"
+    ]
+  },
+  "id": "app.py:api_status"
+}

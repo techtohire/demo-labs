@@ -1,0 +1,14 @@
+testbed:
+  name: pyats_mcp_lab
+devices:
+  edge-rtr1:
+    os: iosxe
+    type: router
+    credentials:
+      default:
+        username: netops
+        password: labonly
+    connections:
+      cli:
+        protocol: unknown
+        command: ./lab/venv/bin/mock_device_cli --os iosxe --mock_data_dir ./lab/lab/probe_dir --state general_login --hostname edge-rtr1

@@ -1,0 +1,157 @@
+{
+  "repository": {
+    "name": "app_fixed",
+    "url": "",
+    "language": "python",
+    "commit_sha": null
+  },
+  "analysis_date": "2026-12-08T05:25:57.271117+00:00",
+  "application_type": "web_app",
+  "per_language": {},
+  "parse_errors": [],
+  "excluded_languages": {},
+  "degraded": false,
+  "coverage": {
+    "symlinks_skipped": 0,
+    "directories_unreadable": 0,
+    "symlink_examples": [],
+    "unreadable_examples": [],
+    "test_files_skipped": {
+      "python": 0
+    },
+    "languages_without_coverage_data": []
+  },
+  "discovery": {
+    "per_language": {
+      "python": {
+        "directories_excluded": 0,
+        "excluded_dir_names": {},
+        "excluded_dir_examples": {},
+        "excluded_dir_names_overflow": 0
+      }
+    }
+  },
+  "context_source": "generated",
+  "attacker_model": {
+    "kind": "browser_only",
+    "attacker": "Remote attacker with browser access, no server-side access, no admin credentials."
+  },
+  "threat_model_warnings": [],
+  "pipeline_stats": {
+    "total_units": 6,
+    "reachable_units": 6,
+    "original_units": 6,
+    "reachability_filter_applied": true,
+    "reachability_reduction_percentage": 0.0,
+    "reachability_warnings": [],
+    "effective_processing_level": "reachable",
+    "pruned_orphan_count": 0,
+    "pruned_in_dead_cluster_count": 0,
+    "pruned_forward_called_by_reachable_count": 0,
+    "pruned_by_file": {},
+    "findings_input": 4,
+    "units_analyzed_total": 6,
+    "downgraded": 0,
+    "upgraded": 0,
+    "same_model_verification": true,
+    "parsed_units": 6,
+    "units_analyzed": 6,
+    "stage1_errors": 0,
+    "processing_level": "reachable",
+    "costs": {
+      "parse": {
+        "actual": 0.0
+      },
+      "app-context": {
+        "actual": 0.0
+      },
+      "enhance": {
+        "actual": 0.0
+      },
+      "analyze": {
+        "actual": 0.0
+      },
+      "verify": {
+        "actual": 0.0
+      }
+    },
+    "durations": {
+      "parse": 0.07,
+      "app-context": 53.94,
+      "enhance": 1095.1,
+      "analyze": 728.24,
+      "verify": 721.52
+    },
+    "skipped_steps": [
+      {
+        "step": "llm-reachability",
+        "reason": "not_requested"
+      },
+      {
+        "step": "dynamic-test",
+        "reason": "not_requested"
+      }
+    ]
+  },
+  "results": {
+    "vulnerable": 2,
+    "vulnerable_before_dedup": 2,
+    "deduplicated": 0,
+    "safe": 3,
+    "protected": 1,
+    "inconclusive": 0,
+    "errors": 0,
+    "needs_review": 0,
+    "total": 6
+  },
+  "findings": [
+    {
+      "id": "VULN-58cf2d",
+      "identity_key": "58cf2d57c46a",
+      "name": "vulnerable",
+      "short_name": "VULNERABLE",
+      "location": {
+        "file": "app.py",
+        "function": "api_ping"
+      },
+      "cwe_id": 78,
+      "cwe_name": "Command Injection",
+      "stage1_verdict": "VULNERABLE",
+      "stage2_verdict": "agreed",
+      "verification_explanation": "The function allows untrusted input to be directly used in a subprocess call without proper sanitization, leading to a potential command injection vulnerability. The regex check for `SAFE_HOSTNAME_RE` is not defined, making the validation ineffective.",
+      "confidence": 0.95,
+      "severity": "critical",
+      "severity_source": "model",
+      "description": "The function uses the 'host' parameter from the request.args, which is user-controlled input. It directly uses this input in a subprocess call to 'ping' without proper sanitization. Although there is a regex check for 'SAFE_HOSTNAME_RE', it is not defined in the code, so we cannot confirm it effectively sanitizes the input. This allows for command injection if the input is not properly sanitized. An attacker could send a payload like 'host=127.0.0.1; rm -rf /' to execute arbitrary commands on the server.",
+      "vulnerable_code": null,
+      "vulnerable_code_section": "",
+      "impact": "GET /api/ping?host=127.0.0.1; rm -rf /",
+      "suggested_fix": null,
+      "steps_to_reproduce": "GET /api/ping?host=127.0.0.1; rm -rf /\n\nVerification: The function allows untrusted input to be directly used in a subprocess call without proper sanitization, leading to a potential command injection vulnerability. The regex check for `SAFE_HOSTNAME_RE` is not defined, making the validation ineffective."
+    },
+    {
+      "id": "VULN-cf1c13",
+      "identity_key": "cf1c1387aa66",
+      "name": "vulnerable",
+      "short_name": "VULNERABLE",
+      "location": {
+        "file": "app.py",
+        "function": "api_status"
+      },
+      "cwe_id": 89,
+      "cwe_name": "SQL Injection",
+      "stage1_verdict": "VULNERABLE",
+      "stage2_verdict": "agreed",
+      "verification_explanation": "The `api_status` function accepts a `name` parameter from the HTTP request's query string. This input is checked against a regex pattern (`SAFE_HOSTNAME_RE`), but it is still directly used in a SQL query without parameterization. An attacker could inject malicious SQL by crafting a payload that bypasses the regex check and executes arbitrary SQL commands. For example, an attacker could use a payload like `name='; DROP TABLE devices;--` to delete the devices table. The regex may not fully prevent this if it does not account for SQL injection patterns. The dangerous operation is the SQL query execution, which allows an attacker to manipulate the database.",
+      "confidence": 0.95,
+      "severity": "critical",
+      "severity_source": "model",
+      "description": "The `api_status` function accepts a `name` parameter from the HTTP request's query string. This input is checked against a regex pattern (`SAFE_HOSTNAME_RE`), but it is still directly used in a SQL query without parameterization. An attacker could inject malicious SQL by crafting a payload that bypasses the regex check and executes arbitrary SQL commands. For example, an attacker could use a payload like `name='; DROP TABLE devices;--` to delete the devices table. The regex may not fully prevent this if it does not account for SQL injection patterns. The dangerous operation is the SQL query execution, which allows an attacker to manipulate the database.",
+      "vulnerable_code": null,
+      "vulnerable_code_section": "",
+      "impact": "GET /api/status?name='; DROP TABLE devices;--",
+      "suggested_fix": null,
+      "steps_to_reproduce": "GET /api/status?name='; DROP TABLE devices;--\n\nVerification: The `api_status` function accepts a `name` parameter from the HTTP request's query string. This input is checked against a regex pattern (`SAFE_HOSTNAME_RE`), but it is still directly used in a SQL query without parameterization. An attacker could inject malicious SQL by crafting a payload that bypasses the regex check and executes arbitrary SQL commands. For example, an attacker could use a payload like `name='; DROP TABLE devices;--` to delete the devices table. The regex may not fully prevent this if it does not account for SQL injection patterns. The dangerous operation is the SQL query execution, which allows an attacker to manipulate the database."
+    }
+  ]
+}

@@ -1,0 +1,168 @@
+{
+  "upstream_repo": "https://github.com/alphacrack/iac-scanner",
+  "upstream_commit": "639f90a",
+  "iac_scan_version": "iac-scan, version 0.5.0",
+  "ollama_model": "llama3.1:8b (127.0.0.1:11434)",
+  "original_main_tf_untouched": true,
+  "scenario1_vulnerable_scan_and_fix": {
+    "run": {
+      "cmd": "C:\\Users\\superuser\\ag-lab\\remakes\\iac-scanner\\.venv\\Scripts\\iac-scan.exe scan C:\\Users\\superuser\\ag-lab\\remakes\\iac-scanner\\lab\\vulnerable_tf --provider ollama --format both --fail-on high --no-cache -o C:\\Users\\superuser\\ag-lab\\remakes\\iac-scanner\\lab\\out_vuln",
+      "returncode": 1,
+      "elapsed_seconds": 37.02,
+      "stdout": "Detected: terraform (entry: C:\\Users\\superuser\\ag-lab\\remakes\\iac-scanner\\lab\\vulnerable_tf\\main.tf)\nProvider: ollama\nRunning scan -> analysis -> fix...\nOutput written to: C:\\Users\\superuser\\ag-lab\\remakes\\iac-scanner\\lab\\out_vuln\n  - C:\\Users\\superuser\\ag-lab\\remakes\\iac-scanner\\lab\\out_vuln\\scan-report.json\n  - C:\\Users\\superuser\\ag-lab\\remakes\\iac-scanner\\lab\\out_vuln\\scan-report.sarif\n  - C:\\Users\\superuser\\ag-lab\\remakes\\iac-scanner\\lab\\out_vuln\\fixed\\main.tf\nFindings: 5\n",
+      "stderr": "Exiting 1: findings at or above 'high' severity.\n"
+    },
+    "json_report": {
+      "iac_type": "terraform",
+      "entry_path": "C:\\Users\\superuser\\ag-lab\\remakes\\iac-scanner\\lab\\vulnerable_tf\\main.tf",
+      "findings": [
+        {
+          "severity": "high",
+          "title": "Insecure Security Group Configuration",
+          "description": "The security group allows SSH access from anywhere, which is a significant security risk.",
+          "location": "main.tf:10",
+          "source": "llm",
+          "rule_id": "SG-001",
+          "cwe": "CWE-732",
+          "framework": "CIS AWS 1.20",
+          "remediation": "Restrict the ingress rule to only allow SSH access from trusted IP addresses or use a more secure method like IAM roles."
+        },
+        {
+          "severity": "high",
+          "title": "Publicly Accessible Database",
+          "description": "The database instance is publicly accessible, which exposes it to potential security risks.",
+          "location": "main.tf:34",
+          "source": "llm",
+          "rule_id": "DB-001",
+          "cwe": "CWE-258",
+          "framework": "CIS AWS 1.20",
+          "remediation": "Set publicly_accessible to false and use a VPC endpoint or a secure connection method."
+        },
+        {
+          "severity": "high",
+          "title": "Hardcoded Database Password",
+          "description": "The database password is hardcoded, which is a significant security risk.",
+          "location": "main.tf:38",
+          "source": "llm",
+          "rule_id": "DB-002",
+          "cwe": "CWE-259",
+          "framework": "CIS AWS 1.20",
+          "remediation": "Use a secrets manager like AWS Secrets Manager or HashiCorp Vault to store and retrieve database credentials securely."
+        },
+        {
+          "severity": "medium",
+          "title": "Unencrypted Database Storage",
+          "description": "The database storage is not encrypted, which exposes it to potential security risks.",
+          "location": "main.tf:40",
+          "source": "llm",
+          "rule_id": "DB-003",
+          "cwe": "CWE-258",
+          "framework": "CIS AWS 1.20",
+          "remediation": "Set storage_encrypted to true to encrypt the database storage."
+        },
+        {
+          "severity": "low",
+          "title": "Publicly Accessible S3 Bucket",
+          "description": "The S3 bucket is publicly accessible, which exposes it to potential security risks.",
+          "location": "main.tf:22",
+          "source": "llm",
+          "rule_id": "S3-001",
+          "cwe": "CWE-258",
+          "framework": "CIS AWS 1.20",
+          "remediation": "Set acl to private or use a more secure method like IAM roles to restrict access."
+        }
+      ],
+      "findings_raw": "[{\"severity\":\"high\",\"title\":\"Insecure Security Group Configuration\",\"description\":\"The security group allows SSH access from anywhere, which is a significant security risk.\",\"location\":\"main.tf:10\",\"source\":\"llm\",\"rule_id\":\"SG-001\",\"cwe\":\"CWE-732\",\"framework\":\"CIS AWS 1.20\",\"remediation\":\"Restrict the ingress rule to only allow SSH access from trusted IP addresses or use a more secure method like IAM roles.\"},{\"severity\":\"high\",\"title\":\"Publicly Accessible Database\",\"description\":\"The database instance is publicly accessible, which exposes it to potential security risks.\",\"location\":\"main.tf:34\",\"source\":\"llm\",\"rule_id\":\"DB-001\",\"cwe\":\"CWE-258\",\"framework\":\"CIS AWS 1.20\",\"remediation\":\"Set publicly_accessible to false and use a VPC endpoint or a secure connection method.\"},{\"severity\":\"high\",\"title\":\"Hardcoded Database Password\",\"description\":\"The database password is hardcoded, which is a significant security risk.\",\"location\":\"main.tf:38\",\"source\":\"llm\",\"rule_id\":\"DB-002\",\"cwe\":\"CWE-259\",\"framework\":\"CIS AWS 1.20\",\"remediation\":\"Use a secrets manager like AWS Secrets Manager or HashiCorp Vault to store and retrieve database credentials securely.\"},{\"severity\":\"medium\",\"title\":\"Unencrypted Database Storage\",\"description\":\"The database storage is not encrypted, which exposes it to potential security risks.\",\"location\":\"main.tf:40\",\"source\":\"llm\",\"rule_id\":\"DB-003\",\"cwe\":\"CWE-258\",\"framework\":\"CIS AWS 1.20\",\"remediation\":\"Set storage_encrypted to true to encrypt the database storage.\"},{\"severity\":\"low\",\"title\":\"Publicly Accessible S3 Bucket\",\"description\":\"The S3 bucket is publicly accessible, which exposes it to potential security risks.\",\"location\":\"main.tf:22\",\"source\":\"llm\",\"rule_id\":\"S3-001\",\"cwe\":\"CWE-258\",\"framework\":\"CIS AWS 1.20\",\"remediation\":\"Set acl to private or use a more secure method like IAM roles to restrict access.\"}]",
+      "metadata": {
+        "files": [
+          "C:\\Users\\superuser\\ag-lab\\remakes\\iac-scanner\\lab\\vulnerable_tf\\main.tf"
+        ]
+      },
+      "iac_scanner_version": "0.5.0",
+      "prompt_version": "2026-04-18.v1",
+      "provider": "ollama",
+      "analysis_model": "llama3.1:8b",
+      "fix_model": "llama3.1:8b"
+    },
+    "sarif_bytes": 9265,
+    "fixed_files": [
+      "main.tf"
+    ],
+    "fixed_tf_preview": "# AI-generated by iac-scanner \u2014 review before applying\n<user_iac>\n# --- main.tf ---\n# AI-generated by iac-scanner \u2014 review before applying.\n\nterraform {\n  required_version = \">= 1.5.0\"\n}\n\nresource \"aws_security_group\" \"netops_bastion_sg\" {\n  name        = \"netops-bastion-sg\"\n  description = \"Allow SSH from trusted IP addresses\"\n\n  ingress {\n    from_port   = 22\n    to_port     = 22\n    protocol    = \"tcp\"\n    cidr_blocks = [\"10.0.0.0/16\"] # Restrict SSH access to trusted IP addresses\n  }\n\n  egress {\n    from_port   = 0\n    to_port     = 0\n    protocol    = \"-1\"\n    cidr_blocks = [\"0.0.0.0/0\"]\n  }\n}\n\nresource \"aws_s3_bucket\" \"netops_config_backups\" {\n  bucket = \"synthetic-netops-backups-lab-2026\"\n  acl    = \"private\" # Restrict public access to the S3 bucket\n}\n\nresource \"aws_db_instance\" \"netops_inventory_db\" {\n  identifier          = \"netops-inventory-db\"\n  engine              = \"postgres\"\n  instance_class      = \"db.t3.micro\"\n  allocated_storage   = 20\n  username            = \"netadmin\"\n  # Remove hardcoded password\n  # password            = \"HardcodedLabDbPass2026!\"\n  publicly_accessible = false # Restrict public access to the database\n  storage_encrypted   = true # Encrypt database storage\n  skip_final_snapshot = true\n}\n</user_iac>"
+  },
+  "scenario2_rescan_fixed_tf": {
+    "run": {
+      "cmd": "C:\\Users\\superuser\\ag-lab\\remakes\\iac-scanner\\.venv\\Scripts\\iac-scan.exe scan C:\\Users\\superuser\\ag-lab\\remakes\\iac-scanner\\lab\\out_vuln\\fixed --provider ollama --format json --no-fix --fail-on high --no-cache -o C:\\Users\\superuser\\ag-lab\\remakes\\iac-scanner\\lab\\out_hardened",
+      "returncode": 1,
+      "elapsed_seconds": 14.48,
+      "stdout": "Detected: terraform (entry: C:\\Users\\superuser\\ag-lab\\remakes\\iac-scanner\\lab\\out_vuln\\fixed\\main.tf)\nProvider: ollama\nRunning scan -> analysis...\nOutput written to: C:\\Users\\superuser\\ag-lab\\remakes\\iac-scanner\\lab\\out_hardened\n  - C:\\Users\\superuser\\ag-lab\\remakes\\iac-scanner\\lab\\out_hardened\\scan-report.json\nFindings: 4\n",
+      "stderr": "Exiting 1: findings at or above 'high' severity.\n"
+    },
+    "json_report": {
+      "iac_type": "terraform",
+      "entry_path": "C:\\Users\\superuser\\ag-lab\\remakes\\iac-scanner\\lab\\out_vuln\\fixed\\main.tf",
+      "findings": [
+        {
+          "severity": "high",
+          "title": "Insecure Database Password Hardcoded",
+          "description": "The database password is hardcoded in the Terraform configuration, which can lead to unauthorized access if the code is exposed.",
+          "location": "main.tf:24",
+          "source": "llm",
+          "rule_id": "TERR-001",
+          "cwe": "CWE-259",
+          "framework": "CIS AWS 1.20",
+          "remediation": "Use Terraform's `random_password` resource to generate a secure password."
+        },
+        {
+          "severity": "medium",
+          "title": "Insecure S3 Bucket ACL",
+          "description": "The S3 bucket ACL is set to 'private', but it's recommended to use a more secure method, such as IAM policies, to control access.",
+          "location": "main.tf:31",
+          "source": "llm",
+          "rule_id": "TERR-002",
+          "framework": "CIS AWS 1.20",
+          "remediation": "Use IAM policies to control access to the S3 bucket instead of setting the ACL to 'private'."
+        },
+        {
+          "severity": "medium",
+          "title": "Insecure Security Group Egress Rule",
+          "description": "The security group egress rule allows all traffic to go out to any IP address, which can lead to unauthorized access.",
+          "location": "main.tf:18",
+          "source": "llm",
+          "rule_id": "TERR-003",
+          "framework": "CIS AWS 1.20",
+          "remediation": "Restrict the egress rule to only allow necessary traffic."
+        },
+        {
+          "severity": "low",
+          "title": "Outdated Terraform Version",
+          "description": "The required Terraform version is set to 1.5.0, which is an outdated version.",
+          "location": "main.tf:4",
+          "source": "llm",
+          "rule_id": "TERR-004",
+          "framework": "",
+          "remediation": "Update the required Terraform version to the latest version."
+        }
+      ],
+      "findings_raw": "[{\"severity\":\"high\",\"title\":\"Insecure Database Password Hardcoded\",\"description\":\"The database password is hardcoded in the Terraform configuration, which can lead to unauthorized access if the code is exposed.\",\"location\":\"main.tf:24\",\"source\":\"llm\",\"rule_id\":\"TERR-001\",\"cwe\":\"CWE-259\",\"framework\":\"CIS AWS 1.20\",\"remediation\":\"Use Terraform's `random_password` resource to generate a secure password.\"},{\"severity\":\"medium\",\"title\":\"Insecure S3 Bucket ACL\",\"description\":\"The S3 bucket ACL is set to 'private', but it's recommended to use a more secure method, such as IAM policies, to control access.\",\"location\":\"main.tf:31\",\"source\":\"llm\",\"rule_id\":\"TERR-002\",\"framework\":\"CIS AWS 1.20\",\"remediation\":\"Use IAM policies to control access to the S3 bucket instead of setting the ACL to 'private'.\"},{\"severity\":\"medium\",\"title\":\"Insecure Security Group Egress Rule\",\"description\":\"The security group egress rule allows all traffic to go out to any IP address, which can lead to unauthorized access.\",\"location\":\"main.tf:18\",\"source\":\"llm\",\"rule_id\":\"TERR-003\",\"framework\":\"CIS AWS 1.20\",\"remediation\":\"Restrict the egress rule to only allow necessary traffic.\"},{\"severity\":\"low\",\"title\":\"Outdated Terraform Version\",\"description\":\"The required Terraform version is set to 1.5.0, which is an outdated version.\",\"location\":\"main.tf:4\",\"source\":\"llm\",\"rule_id\":\"TERR-004\",\"framework\":\"\",\"remediation\":\"Update the required Terraform version to the latest version.\"}]",
+      "metadata": {
+        "files": [
+          "C:\\Users\\superuser\\ag-lab\\remakes\\iac-scanner\\lab\\out_vuln\\fixed\\main.tf"
+        ]
+      },
+      "iac_scanner_version": "0.5.0",
+      "prompt_version": "2026-04-18.v1",
+      "provider": "ollama",
+      "analysis_model": "llama3.1:8b",
+      "fix_model": null
+    }
+  },
+  "scenario3_scan_only_guardrail": {
+    "cmd": "C:\\Users\\superuser\\ag-lab\\remakes\\iac-scanner\\.venv\\Scripts\\iac-scan.exe scan C:\\Users\\superuser\\ag-lab\\remakes\\iac-scanner\\lab\\vulnerable_tf --scan-only -o C:\\Users\\superuser\\ag-lab\\remakes\\iac-scanner\\lab\\out_scan_only",
+    "returncode": 0,
+    "elapsed_seconds": 2.61,
+    "stdout": "Detected: terraform (entry: C:\\Users\\superuser\\ag-lab\\remakes\\iac-scanner\\lab\\vulnerable_tf\\main.tf)\nScan-only: writing report (no AI).\nOutput written to: C:\\Users\\superuser\\ag-lab\\remakes\\iac-scanner\\lab\\out_scan_only\n  - C:\\Users\\superuser\\ag-lab\\remakes\\iac-scanner\\lab\\out_scan_only\\scan-report.json\nFindings: 0\n",
+    "stderr": ""
+  },
+  "total_elapsed_seconds": 56.82
+}

@@ -1,0 +1,131 @@
+=== 01-port-scan.sh ===
+[pattern-1] Running nmap TCP SYN scan of ports 1-120 against 10.198.51.10 (lab-web)...
+Starting Nmap 7.94SVN ( https://nmap.org ) at 2026-11-28 21:22 UTC
+Nmap scan report for 10.198.51.10
+Host is up (0.000012s latency).
+Not shown: 119 closed tcp ports (reset)
+PORT   STATE SERVICE
+80/tcp open  http
+
+Nmap done: 1 IP address (1 host up) scanned in 0.10 seconds
+[pattern-1] Port scan complete.
+
+=== goflow2 flows (192.0.2.20) ===
+
+
+=== alert firing ===
+{
+  "Port Scan Detected (Unique Destination Ports)": {
+    "state": "firing",
+    "health": "ok",
+    "alerts": [
+      {
+        "state": "Alerting",
+        "value": "1e+00",
+        "labels": {
+          "alertname": "Port Scan Detected (Unique Destination Ports)",
+          "grafana_folder": "NetFlow Alerts",
+          "pattern": "port_scan",
+          "severity": "high",
+          "src_addr": "192.0.2.20"
+        }
+      },
+      {
+        "state": "Normal",
+        "value": "",
+        "labels": {
+          "alertname": "Port Scan Detected (Unique Destination Ports)",
+          "grafana_folder": "NetFlow Alerts",
+          "pattern": "port_scan",
+          "severity": "high",
+          "src_addr": "192.0.2.10"
+        }
+      }
+    ]
+  },
+  "Traffic Spike Detected (High Byte Rate)": {
+    "state": "inactive",
+    "health": "ok",
+    "alerts": [
+      {
+        "state": "Normal (Error)",
+        "value": "",
+        "labels": {
+          "alertname": "Traffic Spike Detected (High Byte Rate)",
+          "grafana_folder": "NetFlow Alerts",
+          "pattern": "traffic_spike",
+          "severity": "medium"
+        }
+      }
+    ]
+  },
+  "Unusual Large Outbound Transfer Detected": {
+    "state": "inactive",
+    "health": "ok",
+    "alerts": [
+      {
+        "state": "Normal (Error)",
+        "value": "",
+        "labels": {
+          "alertname": "Unusual Large Outbound Transfer Detected",
+          "grafana_folder": "NetFlow Alerts",
+          "pattern": "large_transfer",
+          "severity": "critical"
+        }
+      }
+    ]
+  }
+}
+
+=== alert cleared ===
+{
+  "Port Scan Detected (Unique Destination Ports)": {
+    "state": "inactive",
+    "health": "ok",
+    "alerts": [
+      {
+        "state": "Normal (NoData)",
+        "value": "",
+        "labels": {
+          "alertname": "Port Scan Detected (Unique Destination Ports)",
+          "grafana_folder": "NetFlow Alerts",
+          "pattern": "port_scan",
+          "severity": "high",
+          "src_addr": "192.0.2.20"
+        }
+      }
+    ]
+  },
+  "Traffic Spike Detected (High Byte Rate)": {
+    "state": "inactive",
+    "health": "ok",
+    "alerts": [
+      {
+        "state": "Normal (Error)",
+        "value": "",
+        "labels": {
+          "alertname": "Traffic Spike Detected (High Byte Rate)",
+          "grafana_folder": "NetFlow Alerts",
+          "pattern": "traffic_spike",
+          "severity": "medium"
+        }
+      }
+    ]
+  },
+  "Unusual Large Outbound Transfer Detected": {
+    "state": "inactive",
+    "health": "ok",
+    "alerts": [
+      {
+        "state": "Normal (Error)",
+        "value": "",
+        "labels": {
+          "alertname": "Unusual Large Outbound Transfer Detected",
+          "grafana_folder": "NetFlow Alerts",
+          "pattern": "large_transfer",
+          "severity": "critical"
+        }
+      }
+    ]
+  }
+}

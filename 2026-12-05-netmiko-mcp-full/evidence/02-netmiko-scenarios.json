@@ -1,0 +1,129 @@
+{
+  "version": "0.3.0",
+  "mcp_url": "http://127.0.0.1:18082/mcp",
+  "ollama_model": "qwen3:8b",
+  "tools": [
+    "list_groups",
+    "list_devices",
+    "send_show_command",
+    "send_show_command_to_group",
+    "list_device_outputs",
+    "read_device_output",
+    "ping"
+  ],
+  "scenario_1": {
+    "ping": "pong",
+    "groups": "[\"branches\", \"all\"]",
+    "devices": "{\n  \"dc-core-01\": {\n    \"device_type\": \"cisco_ios\",\n    \"host\": \"127.0.0.1\",\n    \"port\": 22101\n  },\n  \"branch1-rtr\": {\n    \"device_type\": \"cisco_ios\",\n    \"host\": \"127.0.0.1\",\n    \"port\": 22102\n  },\n  \"branch2-rtr\": {\n    \"device_type\": \"cisco_ios\",\n    \"host\": \"127.0.0.1\",\n    \"port\": 22103\n  }\n}",
+    "if_brief_raw": "Interface              IP-Address      OK? Method Status                Protocol\nGigabitEthernet0/0     192.0.2.1       YES manual up                    up\nGigabitEthernet0/1     198.51.100.1    YES manual up                    up\nGigabitEthernet0/2     203.0.113.1     YES manual up                    up\nLoopback0              192.0.2.254     YES manual up                    up",
+    "if_brief_textfsm": "{\n  \"interface\": \"GigabitEthernet0/0\",\n  \"ip_address\": \"192.0.2.1\",\n  \"status\": \"up\",\n  \"proto\": \"up\"\n}\n{\n  \"interface\": \"GigabitEthernet0/1\",\n  \"ip_address\": \"198.51.100.1\",\n  \"status\": \"up\",\n  \"proto\": \"up\"\n}\n{\n  \"interface\": \"GigabitEthernet0/2\",\n  \"ip_address\": \"203.0.113.1\",\n  \"status\": \"up\",\n  \"proto\": \"up\"\n}\n{\n  \"interface\": \"Loopback0\",\n  \"ip_address\": \"192.0.2.254\",\n  \"status\": \"up\",\n  \"proto\": \"up\"\n}"
+  },
+  "scenario_2": {
+    "ospf_group_textfsm": "{\n  \"dc-core-01\": [\n    {\n      \"neighbor_id\": \"198.51.100.254\",\n      \"priority\": \"1\",\n      \"state\": \"FULL/DR\",\n      \"dead_time\": \"00:00:34\",\n      \"ip_address\": \"198.51.100.2\",\n      \"interface\": \"GigabitEthernet0/1\"\n    },\n    {\n      \"neighbor_id\": \"203.0.113.254\",\n      \"priority\": \"1\",\n      \"state\": \"EXSTART/BDR\",\n      \"dead_time\": \"00:00:31\",\n      \"ip_address\": \"203.0.113.2\",\n      \"interface\": \"GigabitEthernet0/2\"\n    }\n  ],\n  \"branch1-rtr\": [\n    {\n      \"neighbor_id\": \"192.0.2.254\",\n      \"priority\": \"1\",\n      \"state\": \"FULL/BDR\",\n      \"dead_time\": \"00:00:37\",\n      \"ip_address\": \"198.51.100.1\",\n      \"interface\": \"GigabitEthernet0/0\"\n    }\n  ],\n  \"branch2-rtr\": [\n    {\n      \"neighbor_id\": \"192.0.2.254\",\n      \"priority\": \"1\",\n      \"state\": \"EXSTART/DR\",\n      \"dead_time\": \"00:00:32\",\n      \"ip_address\": \"203.0.113.1\",\n      \"interface\": \"GigabitEthernet0/0\"\n    }\n  ]\n}",
+    "branch2_ospf_if": "GigabitEthernet0/0 is up, line protocol is up\n  Internet Address 203.0.113.2/30, Interface ID 2, Area 0\n  Attached via Network Statement\n  Process ID 1, Router ID 203.0.113.254, Network Type BROADCAST, Cost: 1\n  Designated Router (ID) 192.0.2.254, Interface address 203.0.113.1\n  Backup Designated router (ID) 203.0.113.254, Interface address 203.0.113.2\n  Timer intervals configured, Hello 10, Dead 40, Wait 40, Retransmit 5\n  IP MTU 1400",
+    "dc_ospf_if": "GigabitEthernet0/2 is up, line protocol is up\n  Internet Address 203.0.113.1/30, Interface ID 4, Area 0\n  Attached via Network Statement\n  Process ID 1, Router ID 192.0.2.254, Network Type BROADCAST, Cost: 1\n  Topology-MTID    Cost    Disabled    Shutdown      Topology Name\n        0           1         no          no            Base\n  Transmit Delay is 1 sec, State DR, Priority 1\n  Designated Router (ID) 192.0.2.254, Interface address 203.0.113.1\n  Backup Designated router (ID) 203.0.113.254, Interface address 203.0.113.2\n  Timer intervals configured, Hello 10, Dead 40, Wait 40, Retransmit 5\n  IP MTU 1500",
+    "branch2_mtu_log": "*Dec  5 11:40:02.881: %OSPF-4-ERRRCV: Received invalid packet: DBD MTU mismatch (received 1500, local 1400) from 203.0.113.1 on GigabitEthernet0/0",
+    "llm_triage": {
+      "prompt": "Why can't branch2-rtr reach the DC subnet 192.0.2.0/24 while branch1-rtr can? Check OSPF neighbors, routes, interfaces, and logs across the devices and state the exact root cause and recommended fix.",
+      "final_answer": "The root cause is an **MTU mismatch** between branch2-rtr and the adjacent router (203.0.113.1) on the GigabitEthernet0/0 interface. This is evident from the syslog message:\n\n```\nReceived invalid packet: DBD MTU mismatch (received 1500, local 1400) from 203.0.113.1 on GigabitEthernet0/0\n```\n\nThis MTU mismatch causes OSPF adjacency issues, preventing branch2-rtr from forming a stable OSPF adjacency with the DC subnet router, which is why it cannot reach the DC subnet 192.0.2.0/24.\n\n### Recommended Fix:\n1. **Adjust the MTU on branch2-rtr's GigabitEthernet0/0 interface** to match the adjacent router's MTU (likely 1500). For example:\n   ```\n   interface GigabitEthernet0/0\n    ip mtu 1500\n   ```\n2. **Verify the MTU setting on the adjacent router** to ensure it is consistent with branch2-rtr.\n\nThis will resolve the MTU mismatch and allow OSPF adjacency to form, restoring connectivity to the DC subnet.",
+      "trace": [
+        {
+          "tool": "list_groups",
+          "args": {},
+          "output_preview": "[\"branches\", \"all\"]"
+        },
+        {
+          "tool": "list_devices",
+          "args": {
+            "device_or_group": "branches"
+          },
+          "output_preview": "{\n  \"branch1-rtr\": {\n    \"device_type\": \"cisco_ios\",\n    \"host\": \"127.0.0.1\",\n    \"port\": 22102\n  },\n  \"branch2-rtr\": {\n    \"device_type\": \"cisco_ios\",\n    \"host\": \"127.0.0.1\",\n    \"port\": 22103\n  }\n}"
+        },
+        {
+          "tool": "send_show_command_to_group",
+          "args": {
+            "use_textfsm": true,
+            "device_or_group": "branches",
+            "command": "show ip ospf neighbor"
+          },
+          "output_preview": "{\n  \"branch2-rtr\": [\n    {\n      \"neighbor_id\": \"192.0.2.254\",\n      \"priority\": \"1\",\n      \"state\": \"EXSTART/DR\",\n      \"dead_time\": \"00:00:32\",\n      \"ip_address\": \"203.0.113.1\",\n      \"interface\": \"GigabitEthernet0/0\"\n    }\n  ],\n  \"branch1-rtr\": [\n    {\n      \"neighbor_id\": \"192.0.2.254\",\n      \"priority\": \"1\",\n      \"state\": \"FULL/BDR\",\n      \"dead_time\": \"00:00:37\",\n      \"ip_address\": \"198.51.100.1\",\n      \"interface\": \"GigabitEthernet0/0\"\n    }\n  ]\n}"
+        },
+        {
+          "tool": "send_show_command_to_group",
+          "args": {
+            "use_textfsm": true,
+            "command": "show ip route ospf",
+            "device_or_group": "branches"
+          },
+          "output_preview": "{\n  \"branch2-rtr\": \"Codes: L - local, C - connected, S - static, R - RIP, M - mobile, B - BGP\\n       D - EIGRP, EX - EIGRP external, O - OSPF, IA - OSPF inter area\\n      203.0.113.0/24 is variably subnetted, 4 subnets, 2 masks\",\n  \"branch1-rtr\": \"Codes: L - local, C - connected, S - static, R - RIP, M - mobile, B - BGP\\n       D - EIGRP, EX - EIGRP external, O - OSPF, IA - OSPF inter area\\n      192.0.2.0/24 is variably subnetted, 2 subnets, 2 masks\\nO        192.0.2.0/26 [110/2] via 198.51.100.1, 14d06h, GigabitEthernet0/0\\nO        192.0.2.254/32 [110/2] via 198.51.100.1, 14d06h, GigabitEthernet0/0\\n      198.51.100.0/24 is variably subnetted, 4 subnets, 2 masks\"\n}"
+        },
+        {
+          "tool": "send_show_command_to_group",
+          "args": {
+            "command": "show ip interface brief",
+            "device_or_group": "branches",
+            "use_textfsm": true
+          },
+          "output_preview": "{\n  \"branch2-rtr\": [\n    {\n      \"interface\": \"GigabitEthernet0/0\",\n      \"ip_address\": \"203.0.113.2\",\n      \"status\": \"up\",\n      \"proto\": \"up\"\n    },\n    {\n      \"interface\": \"GigabitEthernet0/1\",\n      \"ip_address\": \"203.0.113.129\",\n      \"status\": \"up\",\n      \"proto\": \"up\"\n    },\n    {\n      \"interface\": \"Loopback0\",\n      \"ip_address\": \"203.0.113.254\",\n      \"status\": \"up\",\n      \"proto\": \"up\"\n    }\n  ],\n  \"branch1-rtr\": [\n    {\n      \"interface\": \"GigabitEthernet0/0\",\n      \"ip_address\": \"198.51.100.2\",\n      \"status\": \"up\",\n      \"proto\": \"up\"\n    },\n    {\n      \"interface\": \"GigabitEthernet0/1\",\n      \"ip_address\": \"198.51.100.129\",\n      \"status\": \"up\",\n      \"proto\": \"up\"\n    },\n    {\n      \"interface\": \"Loopback0\",\n      \"ip_address\": \"198.51.100.254\",\n      \"status\": \"up\",\n      \"proto\": \"up\"\n    }\n  ]\n}"
+        },
+        {
+          "tool": "send_show_command_to_group",
+          "args": {
+            "command": "show logging",
+            "device_or_group": "branches",
+            "use_textfsm": true
+          },
+          "output_preview": "{\n  \"branch2-rtr\": [\n    {\n      \"number\": \"\",\n      \"month\": \"Dec\",\n      \"day\": \"5\",\n      \"time\": \"11:39:15.402\",\n      \"timezone\": \"\",\n      \"facility\": \"OSPF\",\n      \"severity\": \"5\",\n      \"mnemonic\": \"ADJCHG\",\n      \"message\": [\n        \"Process 1, Nbr 192.0.2.254 on GigabitEthernet0/0 from EXSTART to DOWN, Neighbor Down: Too many retransmissions\"\n      ]\n    },\n    {\n      \"number\": \"\",\n      \"month\": \"Dec\",\n      \"day\": \"5\",\n      \"time\": \"11:40:02.881\",\n      \"timezone\": \"\",\n      \"facility\": \"OSPF\",\n      \"severity\": \"4\",\n      \"mnemonic\": \"ERRRCV\",\n      \"message\": [\n        \"Received invalid packet: DBD MTU mismatch (received 1500, local 1400) from 203.0.113.1 on GigabitEthernet0/0\"\n      ]\n    },\n    {\n      \"number\": \"\",\n      \"month\": \"Dec\",\n      \"day\": \"5\",\n      \"time\": \"11:41:02.119\",\n      \"timezone\": \"\",\n      \"facility\": \"OSPF\",\n      \"severity\": \"5\",\n      \"mnemonic\": \"ADJCHG\",\n      \"message\": [\n        \"Process 1, Nbr 192.0.2.254 on GigabitEthernet0/0 from 2WAY to EXSTART\"\n      ]\n    }\n  ],\n  \"branch1-rtr\": [\n    {\n      \"number\": \"\",\n      \"month\": \"Nov\",\n      \"day\": \"21\",\n      \"time\": \"05:22:10.004\",\n      \"timezone\": \"\",\n      \"facility\": \"OSPF\",\n    "
+        }
+      ]
+    }
+  },
+  "scenario_3": {
+    "save_output_result": "{\n  \"branch1-rtr\": \"Output saved as 'show_ip_route_20261205_123927.txt'.\",\n  \"branch2-rtr\": \"Output saved as 'show_ip_route_20261205_123927.txt'.\"\n}",
+    "list_device_outputs": "{\n  \"branch1-rtr\": [\n    \"show_ip_route_20261205_123927.txt\",\n    \"show_ip_route_20261205_123825.txt\",\n    \"show_ip_route_20261205_123734.txt\"\n  ],\n  \"branch2-rtr\": [\n    \"show_ip_route_20261205_123927.txt\",\n    \"show_ip_route_20261205_123825.txt\",\n    \"show_ip_route_20261205_123734.txt\"\n  ]\n}",
+    "read_branch2_route": "Lines 1-10 of 10.\nCodes: L - local, C - connected, S - static, R - RIP, M - mobile, B - BGP\n       D - EIGRP, EX - EIGRP external, O - OSPF, IA - OSPF inter area\n\nGateway of last resort is not set\n\n      203.0.113.0/24 is variably subnetted, 4 subnets, 2 masks\nC        203.0.113.0/30 is directly connected, GigabitEthernet0/0\nL        203.0.113.2/32 is directly connected, GigabitEthernet0/0\nC        203.0.113.128/26 is directly connected, GigabitEthernet0/1\nC        203.0.113.254/32 is directly connected, Loopback0",
+    "audit_record_count": 136,
+    "audit_sample_records": [
+      "{\"timestamp\": \"2026-12-05T12:39:30.615332+00:00\", \"level\": \"INFO\", \"event\": \"command_attempt\", \"correlation_id\": \"3fdfdf4a-2031-4533-91be-5f0d377dabba\", \"tool\": \"send_show_command\", \"device\": \"branch2-rtr\", \"command\": \"show version; reload\", \"verdict\": \"DENIED\", \"reason\": \"UNSAFE_CHAR\"}",
+      "{\"timestamp\": \"2026-12-05T12:39:31.140801+00:00\", \"level\": \"INFO\", \"event\": \"command_attempt\", \"correlation_id\": \"be5a99a9-2473-4b93-b5e5-5a8869149d51\", \"tool\": \"send_show_command\", \"device\": \"branch2-rtr\", \"command\": \"show version | awk '{print $1}'\", \"verdict\": \"DENIED\", \"reason\": \"UNSAFE_CHAR\"}",
+      "{\"timestamp\": \"2026-12-05T12:39:31.640735+00:00\", \"level\": \"INFO\", \"event\": \"command_attempt\", \"correlation_id\": \"bc6f43a9-ed34-4c8e-a0a4-d1ec24991cb0\", \"tool\": \"send_show_command\", \"device\": \"branch2-rtr\", \"command\": \"show version | include IOS | count\", \"verdict\": \"DENIED\", \"reason\": \"MULTIPLE_PIPES\"}",
+      "{\"timestamp\": \"2026-12-05T12:39:32.174138+00:00\", \"level\": \"INFO\", \"event\": \"command_attempt\", \"correlation_id\": \"f33aba7b-7cbe-45d4-8e3c-29433ab44c7e\", \"tool\": \"send_show_command\", \"device\": \"branch2-rtr\", \"command\": \"show processes cpu\", \"verdict\": \"DENIED\", \"reason\": \"NO_ALLOW_MATCH\"}"
+    ],
+    "transcript_count": 32,
+    "transcript_sample_names": [
+      "20261205_123810_3f12f4d5-611f-448d-8b49-06ec4c8612d4_dc-core-01.txt",
+      "20261205_123811_c13b36bb-0444-4f0d-9c02-50d95da74cb3_dc-core-01.txt",
+      "20261205_123812_101f0180-66e9-479f-8691-edd39aeeedec_branch1-rtr.txt",
+      "20261205_123812_17ca57cf-433a-47d1-822e-b0603f21e54c_branch2-rtr.txt"
+    ]
+  },
+  "edge_cases": {
+    "unauthenticated_http_status": 401,
+    "security_pipeline": {
+      "denied_configure": {
+        "command": "configure terminal",
+        "response": "Security Error: Command 'configure terminal' is not permitted."
+      },
+      "denied_show_run": {
+        "command": "show running-config",
+        "response": "Security Error: Command 'show running-config' is not permitted."
+      },
+      "disallowed_char_semicolon": {
+        "command": "show version; reload",
+        "response": "Security Error: Command 'show version; reload' is not permitted."
+      },
+      "disallowed_pipe_awk": {
+        "command": "show version | awk '{print $1}'",
+        "response": "Security Error: Command 'show version | awk '{print $1}'' is not permitted."
+      },
+      "disallowed_double_pipe": {
+        "command": "show version | include IOS | count",
+        "response": "Security Error: Command 'show version | include IOS | count' is not permitted."
+      },
+      "not_in_allowlist": {
+        "command": "show processes cpu",
+        "response": "Security Error: Command 'show processes cpu' is not permitted."
+      }
+    }
+  }
+}

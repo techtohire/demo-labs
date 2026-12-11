@@ -1,0 +1,23 @@
+services:
+  semaphore:
+    image: semaphoreui/semaphore:${SEMAPHORE_IMAGE_TAG:-v2.20.24}
+    container_name: semaphore-ui-lab
+    restart: unless-stopped
+    ports:
+      - "127.0.0.1:3000:3000"
+    volumes:
+      - semaphore-data:/var/lib/semaphore
+      - ./playbooks-repo:/opt/semaphore-lab-repo:ro
+    environment:
+      SEMAPHORE_DB_DIALECT: ${SEMAPHORE_DB_DIALECT:-sqlite}
+      SEMAPHORE_DB_PATH: ${SEMAPHORE_DB_PATH:-/var/lib/semaphore}
+      SEMAPHORE_PLAYBOOK_PATH: ${SEMAPHORE_PLAYBOOK_PATH:-/tmp/semaphore/}
+      SEMAPHORE_ADMIN: ${SEMAPHORE_ADMIN:-admin}
+      SEMAPHORE_ADMIN_NAME: ${SEMAPHORE_ADMIN_NAME:-Lab Admin}
+      SEMAPHORE_ADMIN_EMAIL: ${SEMAPHORE_ADMIN_EMAIL:-admin@localhost}
+      SEMAPHORE_ADMIN_PASSWORD: ${SEMAPHORE_ADMIN_PASSWORD}
+      SEMAPHORE_ACCESS_KEY_ENCRYPTION: ${SEMAPHORE_ACCESS_KEY_ENCRYPTION}
+      SEMAPHORE_LDAP_ACTIVATED: "no"
+
+volumes:
+  semaphore-data:

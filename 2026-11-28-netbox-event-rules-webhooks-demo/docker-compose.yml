@@ -1,0 +1,126 @@
+services:
+  nb-events-postgres:
+    image: docker.io/postgres:16-alpine
+    container_name: nb-events-postgres
+    command: ["postgres", "-c", "fsync=off", "-c", "synchronous_commit=off", "-c", "full_page_writes=off"]
+    environment:
+      POSTGRES_DB: netbox
+      POSTGRES_USER: netbox
+      POSTGRES_PASSWORD: netbox-lab-pass-2026
+      POSTGRES_INITDB_ARGS: "--no-sync"
+    volumes:
+      - nb_events_pgdata:/var/lib/postgresql/data
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U netbox -d netbox"]
+      interval: 5s
+      timeout: 5s
+      retries: 15
+    networks:
+      - nb-events-net
+
+  nb-events-redis:
+    image: docker.io/redis:7-alpine
+    container_name: nb-events-redis
+    command: ["redis-server", "--appendonly", "yes"]
+    healthcheck:
+      test: ["CMD", "redis-cli", "ping"]
+      interval: 5s
+      timeout: 5s
+      retries: 15
+    networks:
+      - nb-events-net
+
+  nb-events-netbox:
+    image: docker.io/netboxcommunity/netbox:v4.2.5
+    container_name: nb-events-netbox
+    depends_on:
+      nb-events-postgres:
+        condition: service_healthy
+      nb-events-redis:
+        condition: service_healthy
+    environment:
+      DB_HOST: nb-events-postgres
+      DB_NAME: netbox
+      DB_USER: netbox
+      DB_PASSWORD: netbox-lab-pass-2026
+      REDIS_HOST: nb-events-redis
+      REDIS_PORT: 6379
+      REDIS_DATABASE: 0
+      REDIS_CACHE_HOST: nb-events-redis
+      REDIS_CACHE_PORT: 6379
+      REDIS_CACHE_DATABASE: 1
+      SECRET_KEY: lab-only-dummy-secret-key-not-for-production-2026-netbox-demo-9876543210
+      SUPERUSER_NAME: admin
+      SUPERUSER_EMAIL: admin@lab.internal
+      SUPERUSER_PASSWORD: NetBoxLabDemo2026!
+      SUPERUSER_API_TOKEN: 0123456789abcdef0123456789abcdef01234567
+      SKIP_SUPERUSER: "false"
+      ALLOWED_HOSTS: "*"
+      CORS_ORIGIN_ALLOW_ALL: "True"
+    volumes:
+      - ./configuration/extra.py:/etc/netbox/config/extra.py:ro
+      - nb_events_scripts:/opt/netbox/netbox/scripts
+      - nb_events_media:/opt/netbox/netbox/media
+    ports:
+      - "${BIND_IP:-127.0.0.1}:8085:8080"
+    healthcheck:
+      test: ["CMD-SHELL", "curl -sf http://localhost:8080/login/ > /dev/null"]
+      interval: 10s
+      timeout: 5s
+      retries: 30
+      start_period: 60s
+    networks:
+      - nb-events-net
+
+  nb-events-worker:
+    image: docker.io/netboxcommunity/netbox:v4.2.5
+    container_name: nb-events-worker
+    depends_on:
+      nb-events-netbox:
+        condition: service_healthy
+    command:
+      - /opt/netbox/venv/bin/python
+      - /opt/netbox/netbox/manage.py
+      - rqworker
+    environment:
+      DB_HOST: nb-events-postgres
+      DB_NAME: netbox
+      DB_USER: netbox
+      DB_PASSWORD: netbox-lab-pass-2026
+      REDIS_HOST: nb-events-redis
+      REDIS_PORT: 6379
+      REDIS_DATABASE: 0
+      REDIS_CACHE_HOST: nb-events-redis
+      REDIS_CACHE_PORT: 6379
+      REDIS_CACHE_DATABASE: 1
+      SECRET_KEY: lab-only-dummy-secret-key-not-for-production-2026-netbox-demo-9876543210
+      SKIP_SUPERUSER: "true"
+    volumes:
+      - ./configuration/extra.py:/etc/netbox/config/extra.py:ro
+      - nb_events_scripts:/opt/netbox/netbox/scripts
+      - nb_events_media:/opt/netbox/netbox/media
+    networks:
+      - nb-events-net
+
+  nb-events-receiver:
+    image: docker.io/python:3.12-slim
+    container_name: nb-events-receiver
+    command: ["python3", "/app/server.py"]
+    environment:
+      RECEIVER_PORT: "8086"
+      LAB_WEBHOOK_SECRET: lab-demo-signing-secret-2026
+    volumes:
+      - ./receiver/server.py:/app/server.py:ro
+    ports:
+      - "${BIND_IP:-127.0.0.1}:8086:8086"
+    networks:
+      - nb-events-net
+
+networks:
+  nb-events-net:
+    driver: bridge
+
+volumes:
+  nb_events_pgdata:
+  nb_events_media:
+  nb_events_scripts:

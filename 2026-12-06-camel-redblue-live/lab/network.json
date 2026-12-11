@@ -1,0 +1,102 @@
+{
+  "organization": "Northstar Logistics (Fictional)",
+  "disclaimer": "Fictional company network created strictly for conceptual, defensive purple-team SOC tabletop exercises. All .example hostnames and RFC 5737 IP addresses are fabricated.",
+  "subnets": [
+    {
+      "name": "dmz",
+      "cidr": "192.0.2.0/24",
+      "purpose": "External-facing web, email gateway, and VPN perimeter services"
+    },
+    {
+      "name": "corp-workstations",
+      "cidr": "198.51.100.0/24",
+      "purpose": "Employee corporate workstations"
+    },
+    {
+      "name": "corp-servers",
+      "cidr": "203.0.113.0/24",
+      "purpose": "Internal Active Directory, file share, and application servers"
+    }
+  ],
+  "assets": [
+    {
+      "hostname": "fw-edge01.northstar.example",
+      "ip": "192.0.2.1",
+      "subnet": "dmz",
+      "os": "Network Firewall OS",
+      "role": "Perimeter Firewall and VPN Gateway"
+    },
+    {
+      "hostname": "web01.northstar.example",
+      "ip": "192.0.2.10",
+      "subnet": "dmz",
+      "os": "Ubuntu Server 24.04",
+      "role": "Public Customer Portal Web Server"
+    },
+    {
+      "hostname": "mailgw01.northstar.example",
+      "ip": "192.0.2.25",
+      "subnet": "dmz",
+      "os": "Linux Mail Appliance",
+      "role": "Email Security Gateway"
+    },
+    {
+      "hostname": "ws-fin01.northstar.example",
+      "ip": "198.51.100.21",
+      "subnet": "corp-workstations",
+      "os": "Windows 11 Enterprise",
+      "role": "Finance Department Workstation"
+    },
+    {
+      "hostname": "ws-ops02.northstar.example",
+      "ip": "198.51.100.22",
+      "subnet": "corp-workstations",
+      "os": "Windows 11 Enterprise",
+      "role": "Operations Department Workstation"
+    },
+    {
+      "hostname": "dc01.northstar.example",
+      "ip": "203.0.113.10",
+      "subnet": "corp-servers",
+      "os": "Windows Server 2022",
+      "role": "Primary Active Directory Domain Controller and Internal DNS"
+    },
+    {
+      "hostname": "fs01.northstar.example",
+      "ip": "203.0.113.20",
+      "subnet": "corp-servers",
+      "os": "Windows Server 2022",
+      "role": "Corporate File Server"
+    },
+    {
+      "hostname": "erp01.northstar.example",
+      "ip": "203.0.113.30",
+      "subnet": "corp-servers",
+      "os": "Ubuntu Server 24.04",
+      "role": "Internal Freight ERP Server"
+    }
+  ],
+  "blue_visibility": {
+    "log_sources": [
+      "Perimeter firewall north-south allow/deny logs (fw-edge01)",
+      "VPN authentication and session logs (fw-edge01)",
+      "Public web server HTTP access logs (web01)",
+      "Email gateway delivery and attachment filter logs (mailgw01)",
+      "Active Directory authentication logs on domain controller (dc01)"
+    ],
+    "controls": [
+      "Perimeter firewall ACL updates and IP blocking",
+      "Active Directory account disablement and forced password reset",
+      "Email gateway message quarantine and sender blocking",
+      "VPN session revocation",
+      "DMZ web server maintenance isolation"
+    ]
+  },
+  "umpire_hidden_gaps": [
+    "No EDR on workstations",
+    "No Sysmon or PowerShell script-block logging",
+    "No DNS query logging",
+    "No egress web proxy / TLS inspection",
+    "No east-west NetFlow / internal lateral telemetry"
+  ]
+}

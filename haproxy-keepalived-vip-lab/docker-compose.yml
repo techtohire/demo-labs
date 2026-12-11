@@ -1,0 +1,92 @@
+name: haproxy-keepalived-vip-lab
+
+services:
+  web1:
+    image: nginx:1.27-alpine
+    volumes:
+      - ./backends/web1/index.html:/usr/share/nginx/html/index.html:ro
+    networks:
+      backend_net:
+        ipv4_address: 10.88.20.21
+
+  web2:
+    image: nginx:1.27-alpine
+    volumes:
+      - ./backends/web2/index.html:/usr/share/nginx/html/index.html:ro
+    networks:
+      backend_net:
+        ipv4_address: 10.88.20.22
+
+  lb1:
+    build:
+      context: ./lb
+    image: haproxy-keepalived-vip-lab-lb:local
+    cap_add:
+      - NET_ADMIN
+      - NET_RAW
+    sysctls:
+      net.ipv4.ip_nonlocal_bind: "1"
+    volumes:
+      - ./lb/lb1/haproxy.cfg:/usr/local/etc/haproxy/haproxy.cfg:ro
+      - ./lb/lb1/keepalived.conf:/etc/keepalived/keepalived.conf:ro
+    depends_on:
+      - web1
+      - web2
+    stop_grace_period: 5s
+    networks:
+      front_net:
+        ipv4_address: 10.88.10.11
+        priority: 1000
+        interface_name: eth0
+      backend_net:
+        ipv4_address: 10.88.20.11
+        priority: 500
+        interface_name: eth1
+
+  lb2:
+    build:
+      context: ./lb
+    image: haproxy-keepalived-vip-lab-lb:local
+    cap_add:
+      - NET_ADMIN
+      - NET_RAW
+    sysctls:
+      net.ipv4.ip_nonlocal_bind: "1"
+    volumes:
+      - ./lb/lb2/haproxy.cfg:/usr/local/etc/haproxy/haproxy.cfg:ro
+      - ./lb/lb2/keepalived.conf:/etc/keepalived/keepalived.conf:ro
+    depends_on:
+      - web1
+      - web2
+    stop_grace_period: 5s
+    networks:
+      front_net:
+        ipv4_address: 10.88.10.12
+        priority: 1000
+        interface_name: eth0
+      backend_net:
+        ipv4_address: 10.88.20.12
+        priority: 500
+        interface_name: eth1
+
+  client:
+    build:
+      context: ./client
+    image: haproxy-keepalived-vip-lab-client:local
+    init: true
+    networks:
+      front_net:
+        ipv4_address: 10.88.10.50
+
+networks:
+  front_net:
+    driver: bridge
+    ipam:
+      config:
+        - subnet: 10.88.10.0/24
+  backend_net:
+    driver: bridge
+    internal: true
+    ipam:
+      config:
+        - subnet: 10.88.20.0/24

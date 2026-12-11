@@ -1,0 +1,446 @@
+./tests/run-tests.sh
+BIRD 2 BGP Route Reflector Lab — Automated Test Suite
+Timestamp (UTC): 2026-12-03T15:53:17Z
+Repository:      /home/muse/ag-lab/bird-bgp-route-reflector-lab
+Waiting up to 45s for BGP sessions to reach Established and routes to converge...
+Converged in 4s.
+
+========================================================================
+Check 1: BGP Sessions (Hub-and-Spoke Topology)
+========================================================================
+--- bird-rr1: birdc show protocols ---
+BIRD 2.14 ready.
+Name       Proto      Table      State  Since         Info
+device1    Device     ---        up     15:49:51.526  
+direct1    Direct     ---        up     15:49:51.526  
+ibgp_c1    BGP        ---        up     15:49:55.640  Established   
+ibgp_c2    BGP        ---        up     15:49:55.703  Established   
+ibgp_c3    BGP        ---        up     15:49:55.571  Established   
+  [PASS] bird-rr1 has exactly 3 Established BGP sessions (ibgp_c1,ibgp_c2,ibgp_c3)
+--- bird-c1: birdc show protocols ---
+BIRD 2.14 ready.
+Name       Proto      Table      State  Since         Info
+device1    Device     ---        up     15:49:52.337  
+direct1    Direct     ---        up     15:49:52.337  
+static_routes Static     master4    up     15:49:52.337  
+ibgp_rr1   BGP        ---        up     15:49:55.640  Established   
+  [PASS] bird-c1 has exactly 1 Established BGP session (ibgp_rr1; zero client-to-client sessions)
+--- bird-c2: birdc show protocols ---
+BIRD 2.14 ready.
+Name       Proto      Table      State  Since         Info
+device1    Device     ---        up     15:49:51.793  
+direct1    Direct     ---        up     15:49:51.793  
+static_routes Static     master4    up     15:49:51.793  
+ibgp_rr1   BGP        ---        up     15:49:55.702  Established   
+  [PASS] bird-c2 has exactly 1 Established BGP session (ibgp_rr1; zero client-to-client sessions)
+--- bird-c3: birdc show protocols ---
+BIRD 2.14 ready.
+Name       Proto      Table      State  Since         Info
+device1    Device     ---        up     15:49:52.061  
+direct1    Direct     ---        up     15:49:52.061  
+static_routes Static     master4    up     15:49:52.061  
+ibgp_rr1   BGP        ---        up     15:49:55.571  Established   
+  [PASS] bird-c3 has exactly 1 Established BGP session (ibgp_rr1; zero client-to-client sessions)
+
+========================================================================
+Check 2: Route Exchange Through the Reflector
+========================================================================
+--- bird-c1: birdc show route ---
+BIRD 2.14 ready.
+Table master4:
+198.51.100.0/26      blackhole [static_routes 15:49:52.337] * (200)
+192.0.2.0/24         unicast [direct1 15:49:52.338] * (240)
+	dev eth0
+203.0.113.0/26       unicast [ibgp_rr1 15:49:55.681 from 192.0.2.10] * (100) [i]
+	via 192.0.2.13 on eth0
+198.51.100.64/26     unicast [ibgp_rr1 15:49:55.703 from 192.0.2.10] * (100) [i]
+	via 192.0.2.12 on eth0
+  [PASS] bird-c1 learned 198.51.100.64/26 (from c2) via ibgp_rr1 (from 192.0.2.10)
+  [PASS] bird-c1 learned 203.0.113.0/26 (from c3) via ibgp_rr1 (from 192.0.2.10)
+--- bird-c2: birdc show route ---
+BIRD 2.14 ready.
+Table master4:
+198.51.100.0/26      unicast [ibgp_rr1 15:49:55.703 from 192.0.2.10] * (100) [i]
+	via 192.0.2.11 on eth0
+192.0.2.0/24         unicast [direct1 15:49:51.793] * (240)
+	dev eth0
+203.0.113.0/26       unicast [ibgp_rr1 15:49:55.703 from 192.0.2.10] * (100) [i]
+	via 192.0.2.13 on eth0
+198.51.100.64/26     blackhole [static_routes 15:49:51.793] * (200)
+  [PASS] bird-c2 learned 198.51.100.0/26 (from c1) via ibgp_rr1 (from 192.0.2.10)
+  [PASS] bird-c2 learned 203.0.113.0/26 (from c3) via ibgp_rr1 (from 192.0.2.10)
+--- bird-c3: birdc show route ---
+BIRD 2.14 ready.
+Table master4:
+198.51.100.0/26      unicast [ibgp_rr1 15:49:55.682 from 192.0.2.10] * (100) [i]
+	via 192.0.2.11 on eth0
+192.0.2.0/24         unicast [direct1 15:49:52.062] * (240)
+	dev eth0
+203.0.113.128/26     blackhole [static_routes 15:49:52.061] * (200)
+203.0.113.0/26       blackhole [static_routes 15:49:52.061] * (200)
+198.51.100.64/26     unicast [ibgp_rr1 15:49:55.723 from 192.0.2.10] * (100) [i]
+	via 192.0.2.12 on eth0
+  [PASS] bird-c3 learned 198.51.100.0/26 (from c1) via ibgp_rr1 (from 192.0.2.10)
+  [PASS] bird-c3 learned 198.51.100.64/26 (from c2) via ibgp_rr1 (from 192.0.2.10)
+
+========================================================================
+Check 3: RFC 4456 Reflection Attributes (ORIGINATOR_ID, CLUSTER_LIST, AS_PATH)
+========================================================================
+--- bird-c1: birdc show route all 198.51.100.64/26 ---
+BIRD 2.14 ready.
+Table master4:
+198.51.100.64/26     unicast [ibgp_rr1 15:49:55.703 from 192.0.2.10] * (100) [i]
+	via 192.0.2.12 on eth0
+	Type: BGP univ
+	BGP.origin: IGP
+	BGP.as_path: 
+	BGP.next_hop: 192.0.2.12
+	BGP.local_pref: 100
+	BGP.originator_id: 192.0.2.12
+	BGP.cluster_list: 192.0.2.10
+  [PASS] bird-c1 198.51.100.64/26: BGP.originator_id == 192.0.2.12
+  [PASS] bird-c1 198.51.100.64/26: BGP.cluster_list contains 192.0.2.10
+  [PASS] bird-c1 198.51.100.64/26: BGP.as_path is empty (iBGP reflection)
+--- bird-c1: birdc show route all 203.0.113.0/26 ---
+BIRD 2.14 ready.
+Table master4:
+203.0.113.0/26       unicast [ibgp_rr1 15:49:55.681 from 192.0.2.10] * (100) [i]
+	via 192.0.2.13 on eth0
+	Type: BGP univ
+	BGP.origin: IGP
+	BGP.as_path: 
+	BGP.next_hop: 192.0.2.13
+	BGP.local_pref: 100
+	BGP.originator_id: 192.0.2.13
+	BGP.cluster_list: 192.0.2.10
+  [PASS] bird-c1 203.0.113.0/26: BGP.originator_id == 192.0.2.13
+  [PASS] bird-c1 203.0.113.0/26: BGP.cluster_list contains 192.0.2.10
+  [PASS] bird-c1 203.0.113.0/26: BGP.as_path is empty (iBGP reflection)
+--- bird-c2: birdc show route all 198.51.100.0/26 ---
+BIRD 2.14 ready.
+Table master4:
+198.51.100.0/26      unicast [ibgp_rr1 15:49:55.703 from 192.0.2.10] * (100) [i]
+	via 192.0.2.11 on eth0
+	Type: BGP univ
+	BGP.origin: IGP
+	BGP.as_path: 
+	BGP.next_hop: 192.0.2.11
+	BGP.local_pref: 100
+	BGP.community: (65000,100)
+	BGP.originator_id: 192.0.2.11
+	BGP.cluster_list: 192.0.2.10
+  [PASS] bird-c2 198.51.100.0/26: BGP.originator_id == 192.0.2.11
+  [PASS] bird-c2 198.51.100.0/26: BGP.cluster_list contains 192.0.2.10
+  [PASS] bird-c2 198.51.100.0/26: BGP.as_path is empty (iBGP reflection)
+--- bird-c2: birdc show route all 203.0.113.0/26 ---
+BIRD 2.14 ready.
+Table master4:
+203.0.113.0/26       unicast [ibgp_rr1 15:49:55.703 from 192.0.2.10] * (100) [i]
+	via 192.0.2.13 on eth0
+	Type: BGP univ
+	BGP.origin: IGP
+	BGP.as_path: 
+	BGP.next_hop: 192.0.2.13
+	BGP.local_pref: 100
+	BGP.originator_id: 192.0.2.13
+	BGP.cluster_list: 192.0.2.10
+  [PASS] bird-c2 203.0.113.0/26: BGP.originator_id == 192.0.2.13
+  [PASS] bird-c2 203.0.113.0/26: BGP.cluster_list contains 192.0.2.10
+  [PASS] bird-c2 203.0.113.0/26: BGP.as_path is empty (iBGP reflection)
+--- bird-c3: birdc show route all 198.51.100.0/26 ---
+BIRD 2.14 ready.
+Table master4:
+198.51.100.0/26      unicast [ibgp_rr1 15:49:55.682 from 192.0.2.10] * (100) [i]
+	via 192.0.2.11 on eth0
+	Type: BGP univ
+	BGP.origin: IGP
+	BGP.as_path: 
+	BGP.next_hop: 192.0.2.11
+	BGP.local_pref: 100
+	BGP.community: (65000,100)
+	BGP.originator_id: 192.0.2.11
+	BGP.cluster_list: 192.0.2.10
+  [PASS] bird-c3 198.51.100.0/26: BGP.originator_id == 192.0.2.11
+  [PASS] bird-c3 198.51.100.0/26: BGP.cluster_list contains 192.0.2.10
+  [PASS] bird-c3 198.51.100.0/26: BGP.as_path is empty (iBGP reflection)
+--- bird-c3: birdc show route all 198.51.100.64/26 ---
+BIRD 2.14 ready.
+Table master4:
+198.51.100.64/26     unicast [ibgp_rr1 15:49:55.723 from 192.0.2.10] * (100) [i]
+	via 192.0.2.12 on eth0
+	Type: BGP univ
+	BGP.origin: IGP
+	BGP.as_path: 
+	BGP.next_hop: 192.0.2.12
+	BGP.local_pref: 100
+	BGP.originator_id: 192.0.2.12
+	BGP.cluster_list: 192.0.2.10
+  [PASS] bird-c3 198.51.100.64/26: BGP.originator_id == 192.0.2.12
+  [PASS] bird-c3 198.51.100.64/26: BGP.cluster_list contains 192.0.2.10
+  [PASS] bird-c3 198.51.100.64/26: BGP.as_path is empty (iBGP reflection)
+
+========================================================================
+Check 4: BGP Community Preservation (65000:100 on c1's 198.51.100.0/26)
+========================================================================
+--- bird-c2: 198.51.100.0/26 community line: 	BGP.community: (65000,100) ---
+  [PASS] bird-c2 preserves BGP community (65000,100) on reflected prefix 198.51.100.0/26
+--- bird-c3: 198.51.100.0/26 community line: 	BGP.community: (65000,100) ---
+  [PASS] bird-c3 preserves BGP community (65000,100) on reflected prefix 198.51.100.0/26
+
+========================================================================
+Check 5: Reflector Import Policy (Block 203.0.113.128/26, Allow 203.0.113.0/26)
+========================================================================
+--- bird-c3: birdc show route export ibgp_rr1 ---
+BIRD 2.14 ready.
+Table master4:
+203.0.113.128/26     blackhole [static_routes 15:49:52.061] * (200)
+203.0.113.0/26       blackhole [static_routes 15:49:52.061] * (200)
+--- bird-rr1: birdc show route ---
+BIRD 2.14 ready.
+Table master4:
+198.51.100.0/26      unicast [ibgp_c1 15:49:55.681] * (100) [i]
+	via 192.0.2.11 on eth0
+192.0.2.0/24         unicast [direct1 15:49:51.527] * (240)
+	dev eth0
+203.0.113.0/26       unicast [ibgp_c3 15:49:55.571] * (100) [i]
+	via 192.0.2.13 on eth0
+198.51.100.64/26     unicast [ibgp_c2 15:49:55.703] * (100) [i]
+	via 192.0.2.12 on eth0
+--- bird-rr1: birdc show route filtered ---
+BIRD 2.14 ready.
+Table master4:
+203.0.113.128/26     unicast [ibgp_c3 15:49:55.571] * (100) [i]
+	via 192.0.2.13 on eth0
+  [PASS] bird-c3 routing table contains originated prefix 203.0.113.128/26
+  [PASS] bird-c3 exports 203.0.113.128/26 to ibgp_rr1
+  [PASS] bird-rr1 accepted routing table excludes blocked prefix 203.0.113.128/26
+  [PASS] bird-rr1 filtered table confirms 203.0.113.128/26 was received from ibgp_c3 and rejected by policy
+  [PASS] bird-c1 routing table excludes blocked prefix 203.0.113.128/26
+  [PASS] bird-c2 routing table excludes blocked prefix 203.0.113.128/26
+  [PASS] bird-rr1 accepted routing table contains c3's allowed prefix 203.0.113.0/26
+  [PASS] bird-c1 routing table contains c3's allowed prefix 203.0.113.0/26 (selective policy proven)
+  [PASS] bird-c2 routing table contains c3's allowed prefix 203.0.113.0/26 (selective policy proven)
+
+========================================================================
+Check 6: Clean Teardown and Reproducible Bring-Up
+========================================================================
+Running `make clean`...
+make[1]: Entering directory '/home/muse/ag-lab/bird-bgp-route-reflector-lab'
+docker compose down --volumes --remove-orphans
+ Container bird-rr1 Stopping 
+ Container bird-c1 Stopping 
+ Container bird-c2 Stopping 
+ Container bird-c3 Stopping 
+ Container bird-rr1 Stopped 
+ Container bird-rr1 Removing 
+ Container bird-c1 Stopped 
+ Container bird-c1 Removing 
+ Container bird-rr1 Removed 
+ Container bird-c3 Stopped 
+ Container bird-c3 Removing 
+ Container bird-c2 Stopped 
+ Container bird-c2 Removing 
+ Container bird-c1 Removed 
+ Container bird-c3 Removed 
+ Container bird-c2 Removed 
+ Network bird-bgp-route-reflector-lab_bgp_transit Removing 
+ Network bird-bgp-route-reflector-lab_bgp_transit Removed 
+make[1]: Leaving directory '/home/muse/ag-lab/bird-bgp-route-reflector-lab'
+  [PASS] make clean removed all lab containers cleanly
+Running `make up`...
+make[1]: Entering directory '/home/muse/ag-lab/bird-bgp-route-reflector-lab'
+docker compose up -d --build
+ Image bird-bgp-rr-lab:ubuntu-24.04 Building 
+ Image bird-bgp-rr-lab:ubuntu-24.04 Building 
+ Image bird-bgp-rr-lab:ubuntu-24.04 Building 
+ Image bird-bgp-rr-lab:ubuntu-24.04 Building 
+#1 [internal] load local bake definitions
+#1 reading from stdin 2.01kB done
+#1 DONE 0.0s
+
+#2 [c1 internal] load build definition from Dockerfile
+#2 transferring dockerfile:
+#2 transferring dockerfile: 343B done
+#2 DONE 0.4s
+
+#3 [c1 internal] load metadata for docker.io/library/ubuntu:24.04
+#3 DONE 0.1s
+
+#4 [rr1 internal] load .dockerignore
+#4 transferring context: 2B done
+#4 DONE 0.0s
+
+#5 [rr1 1/2] FROM docker.io/library/ubuntu:24.04@sha256:562111b88caa79c71391c0c4d3c2114a7d5c35915c20561fd893cb1e07929e6b
+#5 resolve docker.io/library/ubuntu:24.04@sha256:562111b88caa79c71391c0c4d3c2114a7d5c35915c20561fd893cb1e07929e6b 0.0s done
+#5 DONE 0.1s
+
+#6 [rr1 2/2] RUN apt-get update     && apt-get install -y --no-install-recommends bird2     && rm -rf /var/lib/apt/lists/*     && mkdir -p /run/bird     && chmod 0755 /etc/bird
+#6 CACHED
+
+#7 [c3] exporting to image
+#7 exporting layers done
+#7 exporting manifest sha256:d31f6b456e4c24917f4ee38df93bfce3fd1f0105a82b3becccef7a8999195144 0.0s done
+#7 exporting config sha256:7399b32cba2ed7edc2474fae4b17b9114bfe7f160484b7a3049e4df997ad3987
+#7 exporting config sha256:7399b32cba2ed7edc2474fae4b17b9114bfe7f160484b7a3049e4df997ad3987 0.0s done
+#7 exporting attestation manifest sha256:90d6193f754f20cdda1956d9b94f4c845cf3682bed6f79685ef63b6ddd30ccb4
+#7 ...
+
+#8 [c2] exporting to image
+#8 exporting layers done
+#8 exporting manifest sha256:ea70d5607a60520f1aabc77a1b79b671f2d8f5df5566b5342226095bf283a473 0.0s done
+#8 exporting config sha256:28c72bf913d3b1656dba7a1a40ecf7d989496d96b3d86dbf68fce7ee33c27ff8 0.0s done
+#8 exporting attestation manifest sha256:837633c71ce1efaa6923302bf5e34c3e251e22d42b46e42da851a1efc541e678 0.1s done
+#8 exporting manifest list sha256:d9f20ec56261375a7fc695173ec642a000feed16394fc4a51e5bb4db0e784aff 0.1s done
+#8 naming to docker.io/library/bird-bgp-rr-lab:ubuntu-24.04 0.0s done
+#8 unpacking to docker.io/library/bird-bgp-rr-lab:ubuntu-24.04 0.1s done
+#8 DONE 0.3s
+
+#7 [c3] exporting to image
+#7 exporting attestation manifest sha256:90d6193f754f20cdda1956d9b94f4c845cf3682bed6f79685ef63b6ddd30ccb4 0.1s done
+#7 exporting manifest list sha256:0c035fad448d0be59c54c0a0cc6ce83f6590c96525f5923d6ed70b0c7c2a87f7 0.1s done
+#7 naming to docker.io/library/bird-bgp-rr-lab:ubuntu-24.04 0.0s done
+#7 unpacking to docker.io/library/bird-bgp-rr-lab:ubuntu-24.04 0.0s done
+#7 DONE 0.4s
+
+#9 [rr1] exporting to image
+#9 exporting layers done
+#9 exporting manifest sha256:35a188100de7143b573561c26a8f13d9d796a3f20fa3fe8c8046227ac63571a7 0.0s done
+#9 exporting config sha256:f3f7d01ed5c4ef249c7305b999b1f0d48dccd39d07cde16de5770b66a8372fd0 0.0s done
+#9 exporting attestation manifest sha256:f345ebcae199d932b77d5b3566ed35b7ab03d67ad458f6d9de5e6cf03a354d5f 0.1s done
+#9 exporting manifest list sha256:2d78e96b1147ee88e863a7e614ecd9a3dcdccd23451b322cffab2edd77e88121 0.1s done
+#9 naming to docker.io/library/bird-bgp-rr-lab:ubuntu-24.04 0.0s done
+#9 unpacking to docker.io/library/bird-bgp-rr-lab:ubuntu-24.04 0.0s done
+#9 DONE 0.4s
+
+#10 [c1] exporting to image
+#10 exporting layers done
+#10 exporting manifest sha256:f3f08cf9b13fd9e2bd746dfb341f6e606b8875f04309881fa5b93866b151eb31 0.0s done
+#10 exporting config sha256:85fa79077ce8723a257b28c87266f2c90e02b4378978751ec8334275a4e2b9a8 0.0s done
+#10 exporting attestation manifest sha256:f080966f0a163270c203950f220321bde7666b60ed529d7d02a5203faa2e9749 0.1s done
+#10 exporting manifest list sha256:3fce0cea63464325f7ef65122d02ba91c99973537583734496b8a30c2f6ff1d4 0.1s done
+#10 naming to docker.io/library/bird-bgp-rr-lab:ubuntu-24.04 0.0s done
+#10 unpacking to docker.io/library/bird-bgp-rr-lab:ubuntu-24.04 0.0s done
+#10 DONE 0.4s
+
+#11 [c2] resolving provenance for metadata file
+#11 DONE 0.1s
+
+#12 [c3] resolving provenance for metadata file
+#12 DONE 0.1s
+
+#13 [rr1] resolving provenance for metadata file
+#13 DONE 0.1s
+
+#14 [c1] resolving provenance for metadata file
+#14 DONE 0.0s
+ Image bird-bgp-rr-lab:ubuntu-24.04 Built 
+ Image bird-bgp-rr-lab:ubuntu-24.04 Built 
+ Image bird-bgp-rr-lab:ubuntu-24.04 Built 
+ Image bird-bgp-rr-lab:ubuntu-24.04 Built 
+ Network bird-bgp-route-reflector-lab_bgp_transit Creating 
+ Network bird-bgp-route-reflector-lab_bgp_transit Created 
+ Container bird-rr1 Creating 
+ Container bird-c1 Creating 
+ Container bird-c3 Creating 
+ Container bird-c2 Creating 
+ Container bird-c1 Created 
+ Container bird-rr1 Created 
+ Container bird-c3 Created 
+ Container bird-c2 Created 
+ Container bird-rr1 Starting 
+ Container bird-c3 Starting 
+ Container bird-c2 Starting 
+ Container bird-c1 Starting 
+ Container bird-rr1 Started 
+ Container bird-c3 Started 
+ Container bird-c2 Started 
+ Container bird-c1 Started 
+make[1]: Leaving directory '/home/muse/ag-lab/bird-bgp-route-reflector-lab'
+Waiting up to 45s for BGP sessions to reach Established and routes to converge...
+Converged in 5s.
+  [PASS] stack rebuilt/started cleanly and BGP converged after make clean && make up
+
+========================================================================
+Check 6a: Re-verify Check 1 (Sessions) After Clean Rebuild
+========================================================================
+--- bird-rr1: birdc show protocols ---
+BIRD 2.14 ready.
+Name       Proto      Table      State  Since         Info
+device1    Device     ---        up     15:53:39.815  
+direct1    Direct     ---        up     15:53:39.815  
+ibgp_c1    BGP        ---        up     15:53:44.460  Established   
+ibgp_c2    BGP        ---        up     15:53:43.710  Established   
+ibgp_c3    BGP        ---        up     15:53:44.619  Established   
+  [PASS] bird-rr1 has exactly 3 Established BGP sessions (ibgp_c1,ibgp_c2,ibgp_c3)
+--- bird-c1: birdc show protocols ---
+BIRD 2.14 ready.
+Name       Proto      Table      State  Since         Info
+device1    Device     ---        up     15:53:43.636  
+direct1    Direct     ---        up     15:53:43.636  
+static_routes Static     master4    up     15:53:43.636  
+ibgp_rr1   BGP        ---        up     15:53:44.460  Established   
+  [PASS] bird-c1 has exactly 1 Established BGP session (ibgp_rr1; zero client-to-client sessions)
+--- bird-c2: birdc show protocols ---
+BIRD 2.14 ready.
+Name       Proto      Table      State  Since         Info
+device1    Device     ---        up     15:53:42.490  
+direct1    Direct     ---        up     15:53:42.490  
+static_routes Static     master4    up     15:53:42.490  
+ibgp_rr1   BGP        ---        up     15:53:43.710  Established   
+  [PASS] bird-c2 has exactly 1 Established BGP session (ibgp_rr1; zero client-to-client sessions)
+--- bird-c3: birdc show protocols ---
+BIRD 2.14 ready.
+Name       Proto      Table      State  Since         Info
+device1    Device     ---        up     15:53:40.805  
+direct1    Direct     ---        up     15:53:40.805  
+static_routes Static     master4    up     15:53:40.805  
+ibgp_rr1   BGP        ---        up     15:53:44.619  Established   
+  [PASS] bird-c3 has exactly 1 Established BGP session (ibgp_rr1; zero client-to-client sessions)
+
+========================================================================
+Check 6b: Re-verify Check 2 (Route Exchange) After Clean Rebuild
+========================================================================
+--- bird-c1: birdc show route ---
+BIRD 2.14 ready.
+Table master4:
+198.51.100.0/26      blackhole [static_routes 15:53:43.636] * (200)
+192.0.2.0/24         unicast [direct1 15:53:43.636] * (240)
+	dev eth0
+203.0.113.0/26       unicast [ibgp_rr1 15:53:44.620 from 192.0.2.10] * (100) [i]
+	via 192.0.2.13 on eth0
+198.51.100.64/26     unicast [ibgp_rr1 15:53:44.460 from 192.0.2.10] * (100) [i]
+	via 192.0.2.12 on eth0
+  [PASS] bird-c1 learned 198.51.100.64/26 (from c2) via ibgp_rr1 (from 192.0.2.10)
+  [PASS] bird-c1 learned 203.0.113.0/26 (from c3) via ibgp_rr1 (from 192.0.2.10)
+--- bird-c2: birdc show route ---
+BIRD 2.14 ready.
+Table master4:
+198.51.100.0/26      unicast [ibgp_rr1 15:53:44.460 from 192.0.2.10] * (100) [i]
+	via 192.0.2.11 on eth0
+192.0.2.0/24         unicast [direct1 15:53:42.491] * (240)
+	dev eth0
+203.0.113.0/26       unicast [ibgp_rr1 15:53:44.620 from 192.0.2.10] * (100) [i]
+	via 192.0.2.13 on eth0
+198.51.100.64/26     blackhole [static_routes 15:53:42.490] * (200)
+  [PASS] bird-c2 learned 198.51.100.0/26 (from c1) via ibgp_rr1 (from 192.0.2.10)
+  [PASS] bird-c2 learned 203.0.113.0/26 (from c3) via ibgp_rr1 (from 192.0.2.10)
+--- bird-c3: birdc show route ---
+BIRD 2.14 ready.
+Table master4:
+198.51.100.0/26      unicast [ibgp_rr1 15:53:44.619 from 192.0.2.10] * (100) [i]
+	via 192.0.2.11 on eth0
+192.0.2.0/24         unicast [direct1 15:53:40.817] * (240)
+	dev eth0
+203.0.113.128/26     blackhole [static_routes 15:53:40.805] * (200)
+203.0.113.0/26       blackhole [static_routes 15:53:40.805] * (200)
+198.51.100.64/26     unicast [ibgp_rr1 15:53:44.619 from 192.0.2.10] * (100) [i]
+	via 192.0.2.12 on eth0
+  [PASS] bird-c3 learned 198.51.100.0/26 (from c1) via ibgp_rr1 (from 192.0.2.10)
+  [PASS] bird-c3 learned 198.51.100.64/26 (from c2) via ibgp_rr1 (from 192.0.2.10)
+
+========================================================================
+Test Summary
+========================================================================
+Passed assertions: 51
+Failed assertions: 0
+RESULT: PASS (all 51 assertions passed)

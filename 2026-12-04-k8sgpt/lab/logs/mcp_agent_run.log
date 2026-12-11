@@ -1,0 +1,90 @@
+========================================================================
+SRE AGENT (gpt-4.1) via k8sgpt's OWN MCP server  [lab envtest cluster, loopback]
+MCP tools: add-filters, analyze, cluster-info, config, get-logs, get-resource, list-events, list-filters, list-integrations, list-namespaces, list-resources, remove-filters
+========================================================================
+
+[user] Triage the 'edge' namespace: run an analysis, list the top issues, and explain specifically WHY the 'api' Deployment has no running pods. Use the k8sgpt tools.
+
+[mcp-call] analyze({"namespace": "edge", "explain": true})
+[result] AI Provider: openai
+
+0: Deployment edge/api()
+- Error: Deployment edge/api has 2 replicas but 0 are available with status running
+Error: Deployment edge/api wants 2 pods running, but none are up and running.
+
+Solution: 1. Run kubectl describe deployment edge/api to check for issues. 2. Check pod logs for errors. 3. Fix image, config, or resource issues. 4. Redeploy.
+1: PersistentVolumeClaim edge/data-pvc()
+- Error: storageclass.storage.k8s.io "nonexistent-fast" not found
+Error: The storage class... [+1613]
+
+[mcp-call] get-resource({"name": "api", "namespace": "edge", "resourceType": "deployment"})
+[result] {
+  "metadata": {
+    "name": "api",
+    "namespace": "edge",
+    "uid": "6165fe1a-9135-484d-ae8f-fca699bec354",
+    "resourceVersion": "117",
+    "generation": 1,
+    "creationTimestamp": "2026-12-05T07:51:57Z",
+    "annotations": {
+      "deployment.kubernetes.io/revision": "1",
+      "kubectl.kubernetes.io/last-applied-configuration": "{\"apiVersion\":\"apps/v1\",\"kind\":\"Deployment\",\"metadata\":{\"annotations\":{},\"name\":\"api\",\"namespace\":\"edge\"},\"spec\":{\"replicas\":2,\"select... [+5549]
+
+[mcp-call] list-resources({"namespace": "edge", "resourceType": "pod"})
+[result] {
+  "metadata": {
+    "resourceVersion": "276"
+  },
+  "items": [
+    {
+      "metadata": {
+        "name": "api-8954989b6-nbs8z",
+        "generateName": "api-8954989b6-",
+        "namespace": "edge",
+        "uid": "091c8b28-e2dd-4380-9c75-90c7ea9905d9",
+        "resourceVersion": "113",
+        "generation": 1,
+        "creationTimestamp": "2026-12-05T07:51:57Z",
+        "labels": {
+          "app": "api",
+          "pod-template-hash": "8954989b6"
+        },
+        "ownerReferences": [
+     ... [+9411]
+
+[mcp-call] list-events({"namespace": "edge", "involvedObjectKind": "Deployment", "involvedObjectName": "api", "limit": 20})
+[result] [
+  {
+    "metadata": {
+      "name": "api.18ee4c3af5bf4c8e",
+      "namespace": "edge",
+      "uid": "2373f189-e214-4861-97f6-f540a5e211ee",
+      "resourceVersion": "104",
+      "creationTimestamp": "2026-12-05T07:51:57Z",
+      "managedFields": [
+        {
+          "manager": "kube-controller-manager",
+          "operation": "Update",
+          "apiVersion": "v1",
+          "time": "2026-12-05T07:51:57Z",
+          "fieldsType": "FieldsV1",
+          "fieldsV1": {
+            "f:count": {},
+... [+964]
+
+[agent] Top issues in the 'edge' namespace:
+1. The 'api' Deployment requests 2 replicas, but 0 pods are running.
+2. PersistentVolumeClaim 'data-pvc' references a non-existent StorageClass.
+3. Service 'web-svc' has no endpoints due to missing pods with the expected label.
+4. Both pods for the 'api' Deployment failed to schedule: "no nodes available to schedule pods".
+5. ConfigMap 'kube-root-ca.crt' is unused.
+
+Why the 'api' Deployment has no running pods:
+- The Deployment's pod template specifies a nodeSelector: disktype=ssd-nonexistent.
+- There are no nodes in the cluster matching this nodeSelector, so the scheduler cannot place the pods.
+- Both pods (api-8954989b6-nbs8z and api-8954989b6-zshnc) are unschedulable for this reason.
+
+Summary: The 'api' Deployment has no running pods because its nodeSelector (disktype=ssd-nonexistent) does not match any available nodes, resulting in unschedulable pods. This is confirmed by both the analysis and pod status.
+
+========================================================================
+[agent] DONE.

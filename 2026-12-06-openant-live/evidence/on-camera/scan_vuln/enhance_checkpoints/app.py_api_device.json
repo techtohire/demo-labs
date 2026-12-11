@@ -1,0 +1,79 @@
+{
+  "id": "app.py:api_device",
+  "context_key": "agent_context",
+  "agent_context": {
+    "include_functions": [
+      {
+        "id": "app.py:api_device",
+        "reason": "Main route handler for /api/device"
+      },
+      {
+        "id": "app.py:get_db",
+        "reason": "Database connection function"
+      }
+    ],
+    "usage_context": "The /api/device endpoint allows GET requests with a 'name' query parameter to search for devices in the database.",
+    "security_classification": "exploitable",
+    "classification_reasoning": "The code contains a SQL query that directly uses user-controlled input ('name' parameter) in a string interpolation. This is a classic SQL injection vulnerability. The 'name' parameter is obtained from the HTTP request's query string, which is a user-controlled input source. Since the code is a route handler, it is directly reachable from user input, making the vulnerability exploitable.",
+    "confidence": 1,
+    "agent_metadata": {
+      "iterations": 3,
+      "total_tokens": 6715,
+      "input_tokens": 6483,
+      "output_tokens": 232,
+      "cost_usd": 0.0,
+      "cost_incomplete": true,
+      "unpriced_models": [
+        "qwen3:8b"
+      ],
+      "usage_details": [
+        {
+          "cached_tokens": 1553
+        },
+        {
+          "cached_tokens": 2046
+        },
+        {
+          "cached_tokens": 2152
+        }
+      ]
+    },
+    "reachability": {
+      "is_entry_point": false,
+      "reachable_from_entry": null,
+      "entry_point_path": null
+    }
+  },
+  "code": {
+    "primary_code": "@app.route(\"/api/device\", methods=[\"GET\"])\ndef api_device():\n    name = request.args.get(\"name\", \"\")\n    if not name:\n        return jsonify({\"error\": \"missing name parameter\"}), 400\n    conn = get_db()\n    try:\n        cur = conn.cursor()\n        query = (\n            \"SELECT id, hostname, mgmt_ip, role, site, vlan, interface, \"\n            f\"os_version, status FROM devices WHERE hostname = '{name}'\"\n        )\n        rows = [dict(row) for row in cur.execute(query).fetchall()]\n        return jsonify({\"count\": len(rows), \"devices\": rows}), 200\n    finally:\n        conn.close()\n\n# ========== File Boundary ==========\n\ndef get_db() -> sqlite3.Connection:\n    conn = sqlite3.connect(DB_PATH)\n    conn.row_factory = sqlite3.Row\n    return conn\n\n// ========== File Boundary ==========\n\n@app.route(\"/api/device\", methods=[\"GET\"])\ndef api_device():\n    name = request.args.get(\"name\", \"\")\n    if not name:\n        return jsonify({\"error\": \"missing name parameter\"}), 400\n    conn = get_db()\n    try:\n        cur = conn.cursor()\n        query = (\n            \"SELECT id, hostname, mgmt_ip, role, site, vlan, interface, \"\n            f\"os_version, status FROM devices WHERE hostname = '{name}'\"\n        )\n        rows = [dict(row) for row in cur.execute(query).fetchall()]\n        return jsonify({\"count\": len(rows), \"devices\": rows}), 200\n    finally:\n        conn.close()\n\n// ========== File Boundary ==========\n\ndef get_db() -> sqlite3.Connection:\n    conn = sqlite3.connect(DB_PATH)\n    conn.row_factory = sqlite3.Row\n    return conn",
+    "primary_origin": {
+      "file_path": "app.py",
+      "start_line": 101,
+      "end_line": 116,
+      "function_name": "api_device",
+      "class_name": null,
+      "deps_inlined": true,
+      "files_included": [
+        "app.py"
+      ],
+      "original_length": 583,
+      "enhanced_length": 1535
+    },
+    "dependencies": [],
+    "dependency_metadata": {
+      "depth": 3,
+      "total_upstream": 1,
+      "total_downstream": 0,
+      "direct_calls": 1,
+      "direct_callers": 0
+    }
+  },
+  "usage": {
+    "input_tokens": 6483,
+    "output_tokens": 232,
+    "cost_usd": 0.0,
+    "unpriced_models": [
+      "qwen3:8b"
+    ]
+  }
+}

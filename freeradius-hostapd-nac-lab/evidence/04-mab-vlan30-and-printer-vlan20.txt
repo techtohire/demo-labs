@@ -1,0 +1,45 @@
+# --- nac-unknown (Unknown Plain Endpoint -> MAB Fallback -> Restricted VLAN 30) ---
+$ docker exec nac-unknown ps -ef
+PID   USER     TIME  COMMAND
+    1 root      0:00 bash /usr/local/bin/entrypoint.sh
+   23 root      0:00 bash /usr/local/bin/entrypoint.sh
+  227 root      0:00 sleep 3
+  228 root      0:00 ps -ef
+
+$ docker exec nac-unknown ip -4 addr show dev lan0
+3: lan0: <BROADCAST,MULTICAST,UP,LOWER_UP> mtu 1450 qdisc noqueue state UNKNOWN group default qlen 1000
+    inet 10.10.30.59/24 brd 10.10.30.255 scope global lan0
+       valid_lft forever preferred_lft forever
+
+$ docker exec nac-unknown ping -c 3 -I lan0 10.10.30.1
+PING 10.10.30.1 (10.10.30.1) from 10.10.30.59 lan0: 56(84) bytes of data.
+64 bytes from 10.10.30.1: icmp_seq=1 ttl=64 time=0.113 ms
+64 bytes from 10.10.30.1: icmp_seq=2 ttl=64 time=0.134 ms
+64 bytes from 10.10.30.1: icmp_seq=3 ttl=64 time=0.133 ms
+
+--- 10.10.30.1 ping statistics ---
+3 packets transmitted, 3 received, 0% packet loss, time 2026ms
+rtt min/avg/max/mdev = 0.113/0.126/0.134/0.009 ms
+
+# --- nac-printer (Known Printer MAC 02:20:00:00:00:01 -> MAB -> Printer VLAN 20) ---
+$ docker exec nac-printer ps -ef
+PID   USER     TIME  COMMAND
+    1 root      0:00 bash /usr/local/bin/entrypoint.sh
+   23 root      0:00 bash /usr/local/bin/entrypoint.sh
+  215 root      0:00 ps -ef
+  223 root      0:00 sleep 3
+
+$ docker exec nac-printer ip -4 addr show dev lan0
+3: lan0: <BROADCAST,MULTICAST,UP,LOWER_UP> mtu 1450 qdisc noqueue state UNKNOWN group default qlen 1000
+    inet 10.10.20.54/24 brd 10.10.20.255 scope global lan0
+       valid_lft forever preferred_lft forever
+
+$ docker exec nac-printer ping -c 3 -I lan0 10.10.20.1
+PING 10.10.20.1 (10.10.20.1) from 10.10.20.54 lan0: 56(84) bytes of data.
+64 bytes from 10.10.20.1: icmp_seq=1 ttl=64 time=0.078 ms
+64 bytes from 10.10.20.1: icmp_seq=2 ttl=64 time=0.109 ms
+64 bytes from 10.10.20.1: icmp_seq=3 ttl=64 time=0.091 ms
+
+--- 10.10.20.1 ping statistics ---
+3 packets transmitted, 3 received, 0% packet loss, time 2061ms
+rtt min/avg/max/mdev = 0.078/0.092/0.109/0.012 ms

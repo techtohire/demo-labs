@@ -1,0 +1,52 @@
+[
+  {
+    "id": "NAT-101",
+    "type": "DNAT",
+    "src_cidr": "0.0.0.0/0",
+    "dst_ip": "198.51.100.10",
+    "translated_ip": "10.20.0.10",
+    "protocol": "tcp",
+    "port": "443",
+    "comment": "Public HTTPS ingress to DMZ web proxy"
+  },
+  {
+    "id": "NAT-102",
+    "type": "DNAT",
+    "src_cidr": "192.0.2.0/24",
+    "dst_ip": "198.51.100.11",
+    "translated_ip": "10.20.0.20",
+    "protocol": "tcp",
+    "port": "8443",
+    "comment": "Partner API gateway to DMZ app node"
+  },
+  {
+    "id": "NAT-103",
+    "type": "SNAT",
+    "src_cidr": "10.20.0.10/32",
+    "dst_ip": "0.0.0.0/0",
+    "translated_ip": "198.51.100.10",
+    "protocol": "any",
+    "port": "any",
+    "comment": "Static egress NAT for DMZ web proxy"
+  },
+  {
+    "id": "NAT-104",
+    "type": "MASQUERADE",
+    "src_cidr": "10.10.0.0/24",
+    "dst_ip": "0.0.0.0/0",
+    "translated_ip": "203.0.113.1",
+    "protocol": "any",
+    "port": "any",
+    "comment": "Default WAN overload for corp LAN"
+  },
+  {
+    "id": "NAT-105",
+    "type": "DNAT",
+    "src_cidr": "203.0.113.0/24",
+    "dst_ip": "198.51.100.53",
+    "translated_ip": "10.20.0.53",
+    "protocol": "udp",
+    "port": "53",
+    "comment": "External authoritative DNS to DMZ resolver"
+  }
+]

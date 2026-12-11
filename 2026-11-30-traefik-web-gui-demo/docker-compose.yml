@@ -1,0 +1,60 @@
+# Redacted sample Docker Compose stack for Official Traefik Proxy (loopback-only)
+# Official Quick Start reference: https://doc.traefik.io/traefik/getting-started/docker/
+#
+# All published host ports are bound strictly to 127.0.0.1 inside the isolated Ubuntu VM.
+# Dashboard credentials are loaded from a mode-600 htpasswd file in ./auth/dashboard.htpasswd
+# (excluded by .gitignore; never commit real credentials).
+
+services:
+  traefik:
+    image: traefik:v3
+    container_name: traefik
+    restart: unless-stopped
+    command:
+      - "--api.dashboard=true"
+      - "--providers.docker=true"
+      - "--providers.docker.exposedbydefault=false"
+      - "--entrypoints.web.address=:80"
+      - "--entrypoints.dashboard.address=:8080"
+      - "--accesslog=true"
+      - "--log.level=INFO"
+    ports:
+      - "127.0.0.1:80:80"
+      - "127.0.0.1:8080:8080"
+    volumes:
+      - /var/run/docker.sock:/var/run/docker.sock:ro
+      - ./auth/dashboard.htpasswd:/etc/traefik/auth/dashboard.htpasswd:ro
+    labels:
+      - "traefik.enable=true"
+      # Protected Traefik Web Dashboard & API on loopback port 8080
+      - "traefik.http.routers.traefik-dashboard.entrypoints=dashboard"
+      - "traefik.http.routers.traefik-dashboard.rule=PathPrefix(`/api`) || PathPrefix(`/dashboard`)"
+      - "traefik.http.routers.traefik-dashboard.service=api@internal"
+      - "traefik.http.routers.traefik-dashboard.middlewares=dashboard-auth"
+      - "traefik.http.middlewares.dashboard-auth.basicauth.usersfile=/etc/traefik/auth/dashboard.htpasswd"
+      - "traefik.http.middlewares.dashboard-auth.basicauth.realm=Traefik Lab Dashboard"
+
+  whoami-web:
+    image: traefik/whoami:latest
+    restart: unless-stopped
+    deploy:
+      replicas: 2
+    labels:
+      - "traefik.enable=true"
+      - "traefik.http.routers.whoami-web.entrypoints=web"
+      - "traefik.http.routers.whoami-web.rule=Host(`whoami.lab.internal`)"
+      - "traefik.http.routers.whoami-web.middlewares=lab-headers"
+      - "traefik.http.middlewares.lab-headers.headers.customresponseheaders.X-Lab-Proxy=Traefik-Loopback-Demo"
+      - "traefik.http.services.whoami-web.loadbalancer.server.port=80"
+
+  whoami-api:
+    image: traefik/whoami:latest
+    container_name: whoami-api
+    restart: unless-stopped
+    labels:
+      - "traefik.enable=true"
+      - "traefik.http.routers.whoami-api.entrypoints=web"
+      - "traefik.http.routers.whoami-api.rule=Host(`api.lab.internal`) && PathPrefix(`/v1`)"
+      - "traefik.http.routers.whoami-api.middlewares=strip-v1,lab-headers"
+      - "traefik.http.middlewares.strip-v1.stripprefix.prefixes=/v1"
+      - "traefik.http.services.whoami-api.loadbalancer.server.port=80"

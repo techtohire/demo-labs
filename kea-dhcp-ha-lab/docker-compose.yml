@@ -1,0 +1,98 @@
+services:
+  kea-primary:
+    image: docker.cloudsmith.io/isc/docker/kea-dhcp4:3.0.0
+    container_name: kea-primary
+    hostname: kea-primary
+    entrypoint:
+      - /bin/sh
+      - -c
+      - rm -f /var/run/kea/*.pid /var/run/kea/kea4-ctrl-socket && exec /usr/sbin/kea-dhcp4 -c /etc/kea/kea-dhcp4.conf
+    cap_add:
+      - NET_RAW
+      - NET_ADMIN
+    volumes:
+      - ./config/kea-primary/kea-dhcp4.conf:/etc/kea/kea-dhcp4.conf:ro
+      - kea_primary_leases:/var/lib/kea
+    networks:
+      dhcp_lab_net:
+        ipv4_address: 172.28.10.11
+
+  kea-standby:
+    image: docker.cloudsmith.io/isc/docker/kea-dhcp4:3.0.0
+    container_name: kea-standby
+    hostname: kea-standby
+    entrypoint:
+      - /bin/sh
+      - -c
+      - rm -f /var/run/kea/*.pid /var/run/kea/kea4-ctrl-socket && exec /usr/sbin/kea-dhcp4 -c /etc/kea/kea-dhcp4.conf
+    cap_add:
+      - NET_RAW
+      - NET_ADMIN
+    volumes:
+      - ./config/kea-standby/kea-dhcp4.conf:/etc/kea/kea-dhcp4.conf:ro
+      - kea_standby_leases:/var/lib/kea
+    networks:
+      dhcp_lab_net:
+        ipv4_address: 172.28.10.12
+
+  client1:
+    build:
+      context: ./docker/client
+      dockerfile: Dockerfile
+    image: kea-dhcp-ha-lab-client:bookworm
+    container_name: client1
+    hostname: client1
+    init: true
+    cap_add:
+      - NET_RAW
+      - NET_ADMIN
+    depends_on:
+      - kea-primary
+      - kea-standby
+    networks:
+      - dhcp_lab_net
+
+  client2:
+    build:
+      context: ./docker/client
+      dockerfile: Dockerfile
+    image: kea-dhcp-ha-lab-client:bookworm
+    container_name: client2
+    hostname: client2
+    init: true
+    cap_add:
+      - NET_RAW
+      - NET_ADMIN
+    depends_on:
+      - kea-primary
+      - kea-standby
+    networks:
+      - dhcp_lab_net
+
+  lab-ctl:
+    build:
+      context: ./docker/client
+      dockerfile: Dockerfile
+    image: kea-dhcp-ha-lab-client:bookworm
+    container_name: lab-ctl
+    hostname: lab-ctl
+    init: true
+    depends_on:
+      - kea-primary
+      - kea-standby
+    networks:
+      dhcp_lab_net:
+        ipv4_address: 172.28.10.20
+
+networks:
+  dhcp_lab_net:
+    driver: bridge
+    ipam:
+      config:
+        - subnet: 172.28.10.0/24
+          gateway: 172.28.10.1
+          ip_range: 172.28.10.224/27
+
+volumes:
+  kea_primary_leases:
+  kea_standby_leases:

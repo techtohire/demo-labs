@@ -1,0 +1,29 @@
+Welcome to the TACACS+ device administration lab. This walkthrough demonstrates centralized authentication, per-command authorization, and per-command accounting across two Linux containers running on an isolated RFC 1918 Docker bridge network.
+
+First, let us check the running Docker Compose stack. Both containers report healthy on the private 10.200.49.0/24 subnet with gateway 10.200.49.1. The TACACS+ server, tacacs-aaa-01.lab.internal, runs at eye pee address 10.200.49.10 listening internally on TCP port 49. The managed network device, edge-rtr-01.lab.internal, runs at eye pee address 10.200.49.20 listening internally on TCP port 22. Neither container publishes any port to the Docker host; every SSH session and TACACS+ exchange stays inside the local bridge network.
+
+Inside tacacs-server, Marc Huber's actively maintained tac_plus-ng daemon runs from Debian bookworm-slim with OpenSSL 3.0.22 and PCRE2 support. It enforces two throwaway lab-only user roles: netadmin in the admin group with privilege level 15 and full command access, and netro in the reed-only group with privilege level 1 and a reed-only policy that permits show commands while denying everything else.
+
+On the managed device container, Ubuntu 24.04 runs OpenSSH configured with PAM backed by upstream pam_tacplus version 1.7.0. Both local stub accounts, netadmin and netro, have locked local passwords, so SSH cannot authenticate them locally and must query tacacs-server over TCP port 49. Once logged in, both users land in a custom Python login shell powered by the maintained tacacs_plus library, which sends a real TACACS+ authorization request before every command and logs start and stop accounting messages when a command runs.
+
+Now we run the automated six-test verification suite against the live containers. All six tests pass with exit code zero. The direct TACACS+ authentication probe confirms valid_auth equals True for netadmin and invalid_auth equals False for the wrong-password fixture.
+
+Next, we step through the live SSH sessions against edge-rtr-01.lab.internal at eye pee address 10.200.49.20.
+
+When netadmin logs in over SSH and runs show version, the device returns hostname edge-rtr-01.lab.internal, TACACS+ server eye pee address 10.200.49.10, and current user netadmin with exit code zero. Next, netadmin runs configure description Lab-Core-Uplink-Verified. The TACACS+ server authorizes the command under the admin profile, and the shell invokes sudo to execute the root-owned device-config helper. The command prints Configuration updated: description Lab-Core-Uplink-Verified and exits zero. Running show running-config confirms the new description is active, and inspecting the file on disk confirms /etc/device-lab/running-config.conf remains owned by root with mode 0644 and contains description Lab-Core-Uplink-Verified.
+
+Now we log in as the reed-only operator, netro. Running show version succeeds with exit code zero and displays current user netro. Running show interfaces also succeeds with exit code zero, displaying loopback and interface eth0 with eye pee address 10.200.49.20/24 in state UP. Running show running-config succeeds as well, letting netro reed the device configuration safely.
+
+Watch what happens when netro attempts a privileged change by running configure description Unauthorized-Change. Before sudo is ever reached, the shell queries tacacs-server, and tac_plus-ng explicitly denies the command under the reed-only policy. The session prints Authorization failed: TACACS+ server denied command configure description Unauthorized-Change for user netro and exits with code 13. Checking /etc/device-lab/running-config.conf confirms the unauthorized change never touches disk and the description remains Lab-Core-Uplink-Verified.
+
+Finally, we test an invalid credential by connecting over SSH as netadmin using the wrong-password lab fixture. OpenSSH rejects the login with Permission denied, please try again, returning exit code 5.
+
+To verify centralized visibility, we inspect the three dedicated log files on tacacs-server under /var/log/tac_plus-ng.
+
+In authentication.log, we see ascii login succeeded entries for valid netadmin and netro SSH sessions, alongside explicit ascii login failed entries whenever the wrong password is supplied.
+
+In authorization.log, we see the admin profile permitting netadmin's show version, configure description Lab-Core-Uplink-Verified, and show running-config commands, the reed-only profile permitting netro's show version, show interfaces, and show running-config commands, and an explicit deny entry blocking netro's configure description Unauthorized-Change attempt.
+
+In accounting.log, we see matching start and stop command entries for both netadmin and netro—tracking netadmin's configure and show commands and netro's permitted show commands—while the denied configure command never executes and produces no command execution entry.
+
+This illustrates why network teams use TACACS+ for device administration: unlike RADIUS, which couples authentication and authorization, TACACS+ separates authentication, authorization, and accounting so a central policy server can inspect and audit individual commands. Keep in mind that classic TACACS+ body obfuscation under RFC 8907 is an MD5-based XOR stream rather than modern encryption, so production deployments pair TACACS+ with encrypted transport such as TACACS+ over TLS or an isolated out-of-band management network.

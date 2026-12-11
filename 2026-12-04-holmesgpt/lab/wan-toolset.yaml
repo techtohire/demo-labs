@@ -1,0 +1,12 @@
+toolsets:
+  wan_router_observability:
+    description: "Read-only access to router edge-rtr1 device logs and config-change archive (SYNTHETIC LAB MOCK)"
+    tags:
+      - cli
+    tools:
+      - name: fetch_router_syslog
+        description: "Return recent syslog lines from router edge-rtr1 (interface up/down, config changes, hardware/interface errors)"
+        command: "cat ./lab/lab/edge-rtr1-syslog.log"
+      - name: fetch_config_change_archive
+        description: "Return the most recent running-config change diff (previous vs current) for router edge-rtr1"
+        command: "cat ./lab/lab/edge-rtr1-config-archive.txt"

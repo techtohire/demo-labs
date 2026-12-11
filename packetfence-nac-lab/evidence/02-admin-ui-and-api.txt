@@ -1,0 +1,218 @@
+=== 02: PacketFence Admin Web UI & Admin API ===
+Captured: 2026-11-30T02:03:37Z
+
+$ curl -skI https://127.0.0.1:1443/
+HTTP/1.1 302 Found
+content-length: 0
+location: /admin
+cache-control: no-cache
+
+
+$ curl -skL https://127.0.0.1:1443/ | head -n 30
+<!doctype html><html><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,shrink-to-fit=no"><meta name="description" content="PacketFence Administration"><meta name="author" content="Inverse"><link rel="icon" href="/admin/favicon.ico"><title>PacketFence</title><script defer="defer" src="/admin/js/vendor-bootstrap-vue.ae73b15e.js"></script><script defer="defer" src="/admin/js/chunk-vendors.4fbc63ff.js"></script><script defer="defer" src="/admin/js/app.6c234833.js"></script><link href="/admin/css/vendor-bootstrap-vue.7691fe43.css" rel="stylesheet"><link href="/admin/css/app.03ae7905.css" rel="stylesheet"></head><body><div id="app"></div></body></html>
+$ curl -sk -X POST https://127.0.0.1:1443/api/v1/login -H 'Content-Type: application/json' -d '{"username":"admin","password":"LabAdminPass2026!"}'
+{
+    "token": "d7fad7407fae94e28045b65cba31e492da24452c32382940714201576cf71e37"
+}
+
+$ curl -sk -H "Authorization: Bearer <TOKEN>" https://127.0.0.1:1443/api/v1/system_summary
+{
+    "db_version": "15.2",
+    "git_commit_id": null,
+    "hostname": false,
+    "is_inline_configured": false,
+    "os": "debian",
+    "readonly_mode": false,
+    "saas": false,
+    "send_anonymous_stats": false,
+    "status": 200,
+    "uptime": "16702.86",
+    "uuid": "be4b0252f29aed3dd441c131e44aa631eb4cf33f94c4ffff7b177c77cd6f1dfd",
+    "version": "15.2.0"
+}
+
+$ curl -sk -H "Authorization: Bearer <TOKEN>" https://127.0.0.1:1443/api/v1/nodes
+{
+    "items": [
+        {
+            "autoreg": "no",
+            "bandwidth_balance": null,
+            "bypass_acls": null,
+            "bypass_role_id": null,
+            "bypass_vlan": null,
+            "category_id": 8,
+            "computername": "ws-corp-01.lab.example",
+            "detect_date": "2026-11-30 01:38:21",
+            "device_class": null,
+            "device_manufacturer": null,
+            "device_score": null,
+            "device_type": null,
+            "device_version": null,
+            "dhcp6_enterprise": null,
+            "dhcp6_fingerprint": null,
+            "dhcp_fingerprint": null,
+            "dhcp_vendor": null,
+            "last_arp": "0000-00-00 00:00:00",
+            "last_dhcp": "0000-00-00 00:00:00",
+            "last_seen": "2026-11-30 02:00:06",
+            "mac": "02:00:00:10:00:01",
+            "machine_account": null,
+            "notes": "Registered corporate workstation fixture mapped to corp-staff VLAN 100",
+            "pid": "labuser1",
+            "regdate": "2026-11-30 01:38:21",
+            "sessionid": null,
+            "status": "reg",
+            "time_balance": null,
+            "unregdate": "2030-01-01 00:00:00",
+            "user_agent": null,
+            "voip": "no"
+        },
+        {
+            "autoreg": "no",
+            "bandwidth_balance": null,
+            "bypass_acls": null,
+            "bypass_role_id": null,
+            "bypass_vlan": null,
+            "category_id": null,
+            "computername": "guest-laptop-01.lab.example",
+            "detect_date": "2026-11-30 01:38:21",
+            "device_class": null,
+            "device_manufacturer": null,
+            "device_score": null,
+            "device_type": null,
+            "device_version": null,
+            "dhcp6_enterprise": null,
+            "dhcp6_fingerprint": null,
+            "dhcp_fingerprint": null,
+            "dhcp_vendor": null,
+            "last_arp": "0000-00-00 00:00:00",
+            "last_dhcp": "0000-00-00 00:00:00",
+            "last_seen": "2026-11-30 02:03:31",
+            "mac": "02:00:00:10:00:02",
+            "machine_account": null,
+            "notes": "Unregistered endpoint fixture routed to registration VLAN 20",
+            "pid": "default",
+            "regdate": "0000-00-00 00:00:00",
+            "sessionid": null,
+            "status": "unreg",
+            "time_balance": null,
+            "unregdate": "0000-00-00 00:00:00",
+            "user_agent": null,
+            "voip": "no"
+        }
+    ],
+    "prevCursor": 0,
+    "status": 200
+}
+
+$ curl -sk -H "Authorization: Bearer <TOKEN>" https://127.0.0.1:1443/api/v1/node/02:00:00:10:00:01
+{
+    "item": {
+        "autoreg": "no",
+        "bandwidth_balance": null,
+        "bypass_acls": null,
+        "bypass_role": null,
+        "bypass_role_id": null,
+        "bypass_vlan": null,
+        "category": "corp-staff",
+        "category_id": 8,
+        "computername": "ws-corp-01.lab.example",
+        "detect_date": "2026-11-30 01:38:21",
+        "device_class": null,
+        "device_manufacturer": null,
+        "device_score": null,
+        "device_type": null,
+        "device_version": null,
+        "dhcp6_enterprise": null,
+        "dhcp6_fingerprint": null,
+        "dhcp_fingerprint": null,
+        "dhcp_vendor": null,
+        "last_arp": "0000-00-00 00:00:00",
+        "last_connection_sub_type": "",
+        "last_connection_type": "Ethernet-NoEAP",
+        "last_dhcp": "0000-00-00 00:00:00",
+        "last_dot1x_username": "020000100001",
+        "last_end_time": "0000-00-00 00:00:00",
+        "last_ifDesc": null,
+        "last_port": "1",
+        "last_role": "corp-staff",
+        "last_seen": "2026-11-30 02:00:06",
+        "last_ssid": "",
+        "last_start_time": "2026-11-30 02:00:06",
+        "last_start_timestamp": 1796004006,
+        "last_switch": "192.0.2.10",
+        "last_switch_mac": null,
+        "last_vlan": "100",
+        "mac": "02:00:00:10:00:01",
+        "machine_account": null,
+        "not_deletable": true,
+        "notes": "Registered corporate workstation fixture mapped to corp-staff VLAN 100",
+        "pid": "labuser1",
+        "realm": "null",
+        "regdate": "2026-11-30 01:38:21",
+        "sessionid": null,
+        "status": "reg",
+        "stripped_user_name": "020000100001",
+        "time_balance": null,
+        "unregdate": "2030-01-01 00:00:00",
+        "user_agent": null,
+        "voip": "no"
+    },
+    "status": 200
+}
+
+$ curl -sk -H "Authorization: Bearer <TOKEN>" https://127.0.0.1:1443/api/v1/node/02:00:00:10:00:02
+{
+    "item": {
+        "autoreg": "no",
+        "bandwidth_balance": null,
+        "bypass_acls": null,
+        "bypass_role": null,
+        "bypass_role_id": null,
+        "bypass_vlan": null,
+        "category": null,
+        "category_id": null,
+        "computername": "guest-laptop-01.lab.example",
+        "detect_date": "2026-11-30 01:38:21",
+        "device_class": null,
+        "device_manufacturer": null,
+        "device_score": null,
+        "device_type": null,
+        "device_version": null,
+        "dhcp6_enterprise": null,
+        "dhcp6_fingerprint": null,
+        "dhcp_fingerprint": null,
+        "dhcp_vendor": null,
+        "last_arp": "0000-00-00 00:00:00",
+        "last_connection_sub_type": "",
+        "last_connection_type": "Ethernet-NoEAP",
+        "last_dhcp": "0000-00-00 00:00:00",
+        "last_dot1x_username": "020000100002",
+        "last_end_time": "0000-00-00 00:00:00",
+        "last_ifDesc": null,
+        "last_port": "2",
+        "last_role": "registration",
+        "last_seen": "2026-11-30 02:03:31",
+        "last_ssid": "",
+        "last_start_time": "2026-11-30 02:00:06",
+        "last_start_timestamp": 1796004006,
+        "last_switch": "192.0.2.10",
+        "last_switch_mac": null,
+        "last_vlan": "20",
+        "mac": "02:00:00:10:00:02",
+        "machine_account": null,
+        "not_deletable": true,
+        "notes": "Unregistered endpoint fixture routed to registration VLAN 20",
+        "pid": "default",
+        "realm": "null",
+        "regdate": "0000-00-00 00:00:00",
+        "sessionid": null,
+        "status": "unreg",
+        "stripped_user_name": "020000100002",
+        "time_balance": null,
+        "unregdate": "0000-00-00 00:00:00",
+        "user_agent": null,
+        "voip": "no"
+    },
+    "status": 200
+}

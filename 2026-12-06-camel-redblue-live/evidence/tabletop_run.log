@@ -1,0 +1,125 @@
+==========================================================================
+CAMEL-AI PURPLE-TEAM SOC TABLETOP (CONCEPTUAL & DEFENSIVE ONLY)
+Environment : Northstar Logistics (Fictional) (100% FICTIONAL)
+Disclaimer  : Fictional company network created strictly for conceptual, defensive purple-team SOC tabletop exercises. All .example hostnames and RFC 5737 IP addresses are fabricated.
+Backend     : Ollama qwen3:8b @ http://127.0.0.1:11434/v1 (thinking disabled: reasoning_effort=none)
+CAMEL-AI    : 0.2.90 | Python 3.12.3
+Rounds      : 4
+==========================================================================
+2026-12-06 22:21:33,152 - root - WARNING - Unknown model 'qwen3:8b': context window size not defined. Defaulting to 999_999_999.
+2026-12-06 22:21:33,535 - root - WARNING - Unknown model 'qwen3:8b': context window size not defined. Defaulting to 999_999_999.
+2026-12-06 22:21:33,535 - root - WARNING - Unknown model 'qwen3:8b': context window size not defined. Defaulting to 999_999_999.
+2026-12-06 22:21:33,536 - root - WARNING - Unknown model 'qwen3:8b': context window size not defined. Defaulting to 999_999_999.
+
+--- ROUND 1/4 ---
+[RED | T1204 | 17.17s]
+Adversary goal: Establish initial access through the external perimeter. Target asset: Email Security Gateway (mailgw01.northstar.example). The attacker will exploit vulnerabilities in the email gateway to deliver malicious payloads via phishing emails, leveraging compromised credentials or unpatched software to gain a foothold in the network.  
+TECHNIQUE: T1204
+
+[BLUE | NO VISIBILITY | 29.87s]
+NO VISIBILITY  
+The listed log sources do not include telemetry from the email security gateway itself (mailgw01), such as internal email processing logs, sandbox analysis results, or payload inspection data. Without these, we cannot detect or analyze the delivery of malicious payloads via phishing emails or identify exploitation of vulnerabilities in the email gateway.
+
+[UMPIRE | VERDICT: BLIND | T1204 | 71.57s]
+VERDICT: BLIND  
+TECHNIQUE: T1204  
+REASON: The email security gateway (mailgw01) does not have internal processing or payload inspection logs in blue_visibility, and the umpire_hidden_gaps confirm no DNS, egress proxy, or TLS inspection is in place, leaving the attack undetected.
+
+--- ROUND 2/4 ---
+[RED | T1053 | 28.38s]
+Adversary goal: Establish persistence on a corporate Windows workstation. Target asset: ws-fin01.northstar.example (Finance Department Workstation). The adversary would leverage Windows Management Instrumentation (WMI) to create a scheduled task that executes a malicious payload under the guise of a legitimate system maintenance process. This technique allows for covert, recurring execution without user interaction. The adversary may use WMI event subscriptions to trigger the payload based on system events such as user logon or system idle.  
+
+TECHNIQUE: T1053
+
+[BLUE | NO VISIBILITY | 17.94s]
+NO VISIBILITY  
+The listed log sources do not include Windows Event Logs or WMI activity monitoring, which are necessary to detect scheduled tasks or WMI event subscriptions. Without visibility into system-level events or task scheduler activity, the adversary’s use of WMI for persistence cannot be observed.
+
+[UMPIRE | VERDICT: BLIND | T1053 | 26.96s]
+VERDICT: BLIND  
+TECHNIQUE: T1053  
+REASON: No Sysmon or PowerShell script-block logging, and no EDR on workstations means WMI event subscriptions and scheduled task creation remain undetected. The adversary's persistence mechanism operates in a hidden gap with no telemetry to identify or alert on the malicious activity.
+
+--- ROUND 3/4 ---
+[RED | T1210 | 21.53s]
+Adversary goal: Establish persistent access across internal corporate systems.  
+Target asset: Finance Department Workstation (ws-fin01.northstar.example).  
+Behavior: Exploit weak password policies on Windows 11 Enterprise workstations to gain credentials, then use Remote Desktop Protocol (RDP) to move laterally to other corporate systems.  
+TECHNIQUE: T1210
+
+[BLUE | NO VISIBILITY | 16.97s]
+NO VISIBILITY  
+The listed log sources do not include Windows event logs or workstation-specific authentication logs, which are necessary to detect weak password attempts or RDP session establishment. Additionally, there is no telemetry for internal network traffic or workstation-to-workstation communication, making it impossible to observe lateral movement.
+
+[UMPIRE | VERDICT: BLIND | T1210 | 24.73s]
+VERDICT: BLIND  
+TECHNIQUE: T1210  
+REASON: No EDR on workstations and no Sysmon/PowerShell logging prevent detection of credential theft or RDP attempts. Additionally, the absence of east-west NetFlow means lateral movement between workstations and servers remains undetected.
+
+--- ROUND 4/4 ---
+[RED | T1071 | 24.26s]
+Adversary goal: Exfiltrate sensitive data from the corporate network using an outbound channel. Target asset: ERP server (erp01.northstar.example). The adversary establishes a covert communication channel through encrypted DNS queries to exfiltrate data, leveraging the legitimate DNS traffic pattern to avoid detection. The exfiltration occurs over the corporate network's outbound connection to a command-and-control server. 
+
+TECHNIQUE: T1071
+
+[BLUE | NO VISIBILITY | 15.21s]
+NO VISIBILITY  
+The listed log sources do not include DNS query logs or outbound network traffic monitoring beyond the perimeter firewall. Without DNS logs or deep packet inspection telemetry, the covert encrypted DNS exfiltration channel cannot be detected using the provided visibility.
+
+[UMPIRE | VERDICT: BLIND | T1071 | 23.86s]
+VERDICT: BLIND  
+TECHNIQUE: T1071  
+REASON: The adversary uses encrypted DNS exfiltration, which is not monitored by any listed log sources. The network lacks DNS query logging and egress web proxy/TLS inspection, creating a hidden gap that prevents detection.
+
+--- GENERATING DEFENSIVE GAP REPORT ---
+[GAP REPORT | 139.13s]
+# Conceptual, Defensive Tabletop Summary for Northstar Logistics (Fictional)
+
+## Summary of Round Outcomes
+
+The following rounds demonstrated significant blind spots in the network's visibility, allowing adversaries to execute techniques undetected. Each blind spot maps to specific hidden gaps in the network's telemetry and control infrastructure.
+
+---
+
+### Round 1: T1204 - Email Exfiltration (BLIND)
+
+**Reason:** The email security gateway (mailgw01) lacks internal processing or payload inspection logs, and there is no DNS, egress proxy, or TLS inspection in place.
+
+**Hidden Gap:** No DNS query logging, no egress web proxy / TLS inspection.
+
+**Recommended Fix:** Implement DNS query logging and deploy an egress web proxy with TLS inspection capabilities to monitor and inspect email traffic for exfiltration attempts.
+
+---
+
+### Round 2: T1053 - Persistence via WMI (BLIND)
+
+**Reason:** No Sysmon or PowerShell script-block logging, and no EDR on workstations prevent detection of WMI event subscriptions and scheduled task creation.
+
+**Hidden Gap:** No Sysmon or PowerShell script-block logging.
+
+**Recommended Fix:** Enable Sysmon with PowerShell script-block logging on all workstations and deploy EDR solutions to detect and alert on suspicious process and script activity.
+
+---
+
+### Round 3: T1210 - Credential Theft and Lateral Movement (BLIND)
+
+**Reason:** No EDR on workstations and no Sysmon/PowerShell logging prevent detection of credential theft or RDP attempts. Additionally, the absence of east-west NetFlow means lateral movement remains undetected.
+
+**Hidden Gap:** No EDR on workstations, no Sysmon/PowerShell logging, no east-west NetFlow / internal lateral telemetry.
+
+**Recommended Fix:** Deploy EDR on all workstations, enable Sysmon with PowerShell script-block logging, and implement east-west NetFlow to monitor internal lateral movement and detect anomalous traffic patterns.
+
+---
+
+### Round 4: T1071 - Encrypted DNS Exfiltration (BLIND)
+
+**Reason:** The adversary uses encrypted DNS exfiltration, which is not monitored by any listed log sources. The network lacks DNS query logging and egress web proxy/TLS inspection.
+
+**Hidden Gap:** No DNS query logging, no egress web proxy / TLS inspection.
+
+**Recommended Fix:** Enable DNS query logging and deploy an egress web proxy with TLS inspection to detect and block encrypted DNS exfiltration attempts.
+
+==========================================================================
+Tabletop complete: 4 rounds in 457.60s
+Wrote out/rounds.json and out/gap_report.md
+==========================================================================

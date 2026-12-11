@@ -1,0 +1,62 @@
+{
+  "router": "rtr-edge-01.lab.example",
+  "table": "main",
+  "routes": [
+    {
+      "destination": "192.0.2.0/26",
+      "next_hop": "direct",
+      "interface": "eth0",
+      "metric": 10,
+      "protocol": "connected",
+      "description": "Core management transit segment"
+    },
+    {
+      "destination": "192.0.2.64/26",
+      "next_hop": "192.0.2.1",
+      "interface": "eth0",
+      "metric": 100,
+      "protocol": "static",
+      "description": "DNS and NTP infrastructure servers"
+    },
+    {
+      "destination": "192.0.2.128/25",
+      "next_hop": "192.0.2.2",
+      "interface": "eth0",
+      "metric": 110,
+      "protocol": "ospf",
+      "description": "Lab monitoring and syslog collectors"
+    },
+    {
+      "destination": "198.51.100.0/25",
+      "next_hop": "direct",
+      "interface": "eth1",
+      "metric": 10,
+      "protocol": "connected",
+      "description": "Application tier primary VLAN"
+    },
+    {
+      "destination": "198.51.100.128/25",
+      "next_hop": "198.51.100.1",
+      "interface": "eth1",
+      "metric": 120,
+      "protocol": "ospf",
+      "description": "Database replication segment"
+    },
+    {
+      "destination": "203.0.113.0/26",
+      "next_hop": "203.0.113.1",
+      "interface": "wg0",
+      "metric": 200,
+      "protocol": "static",
+      "description": "Remote branch tunnel to rtr-branch-02.lab.example"
+    },
+    {
+      "destination": "203.0.113.64/26",
+      "next_hop": "203.0.113.1",
+      "interface": "wg0",
+      "metric": 250,
+      "protocol": "bgp",
+      "description": "Backup disaster-recovery lab segment"
+    }
+  ]
+}

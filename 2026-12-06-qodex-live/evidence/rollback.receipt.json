@@ -1,0 +1,59 @@
+{
+  "kind": "qodex-run-receipt",
+  "schemaVersion": 1,
+  "runId": "133a659f-8f19-4ccf-ba20-3da4cc72d9c0",
+  "startedAt": "2026-12-07T20:24:17.731Z",
+  "endedAt": "2026-12-07T20:32:42.007Z",
+  "cwd": "<HOME>/swarm-qodex/demo-run",
+  "git": null,
+  "scope": "auditor",
+  "budgets": {
+    "granted": {},
+    "consumed": {
+      "tokens": 6469,
+      "costUsd": 0,
+      "wallSec": 504,
+      "iterations": 4
+    }
+  },
+  "verify": {
+    "command": "python3 -m unittest discover -s auditor -v",
+    "exitCode": 1,
+    "ok": false,
+    "outputTail": "test_branch_rtr_02_findings (test_audit.TestCiscoIosAuditor.test_branch_rtr_02_findings) ... ok\ntest_core_sw_01_compliant (test_audit.TestCiscoIosAuditor.test_core_sw_01_compliant) ... ok\ntest_directory_totals (test_audit.TestCiscoIosAuditor.test_directory_totals) ... FAIL\ntest_edge_rtr_01_findings (test_audit.TestCiscoIosAuditor.test_edge_rtr_01_findings) ... FAIL\ntest_snmpv2c_rule_details (test_audit.TestCiscoIosAuditor.test_snmpv2c_rule_details) ... ok\ntest_snmpv3_is_allowed (test_audit.TestCiscoIosAuditor.test_snmpv3_is_allowed) ... ok\n\n======================================================================\nFAIL: test_directory_totals (test_audit.TestCiscoIosAuditor.test_directory_totals)\n----------------------------------------------------------------------\nTraceback (most recent call last):\n  File \"<HOME>/swarm-qodex/demo-run/auditor/test_audit.py\", line 52, in test_directory_totals\n    self.assertEqual(total, 9)\nAssertionError: 10 != 9\n\n======================================================================\nFAIL: test_edge_rtr_01_findings (test_audit.TestCiscoIosAuditor.test_edge_rtr_01_findings)\n----------------------------------------------------------------------\nTraceback (most recent call last):\n  File \"<HOME>/swarm-qodex/demo-run/auditor/test_audit.py\", line 32, in test_edge_rtr_01_findings\n    self.assertEqual(len(findings), 5)\nAssertionError: 6 != 5\n\n----------------------------------------------------------------------\nRan 6 tests in 0.002s\n\nFAILED (failures=2)"
+  },
+  "files": [
+    {
+      "path": "<HOME>/swarm-qodex/demo-run/auditor/audit.py",
+      "reverted": true
+    }
+  ],
+  "actions": [
+    {
+      "seq": 0,
+      "kind": "verify",
+      "name": "python3 -m unittest discover -s auditor -v",
+      "detail": "exit 1",
+      "ok": false,
+      "prevHash": "qodex-run-receipt-genesis-v1",
+      "hash": "65d02f9764b2baa654a031ae8a86f4c632e88162264a1a501f9acf7a55531ea2"
+    },
+    {
+      "seq": 1,
+      "kind": "rollback",
+      "name": "rollbackSession",
+      "detail": "1 file(s) restored, 1 txn(s)",
+      "ok": true,
+      "prevHash": "65d02f9764b2baa654a031ae8a86f4c632e88162264a1a501f9acf7a55531ea2",
+      "hash": "4b20b609b057beca10053c308db6d749c423fb10d0fc6dbfeae72cf47207eeba"
+    }
+  ],
+  "head": "4b20b609b057beca10053c308db6d749c423fb10d0fc6dbfeae72cf47207eeba",
+  "verdict": "ROLLED-BACK",
+  "failReasons": [
+    "verify failed (exit 1): python3 -m unittest discover -s auditor -v"
+  ],
+  "algo": "sha256-chain+hmac-sha256",
+  "keyId": "eaa818ebcf9a",
+  "signature": "93e07c3cf7739c6b6c40c8eabc3123c512fdca0f6a285a963f712a1d0f825805"
+}

@@ -1,0 +1,21 @@
+id: lab-git-head-exposure
+
+info:
+  name: Exposed .git/HEAD Repository Metadata
+  author: lab-security-demo
+  severity: medium
+  description: Detects an exposed .git/HEAD file indicating web-root source repository leakage.
+  tags: exposure,git,lab
+
+http:
+  - method: GET
+    path:
+      - "{{BaseURL}}/.git/HEAD"
+    matchers-condition: and
+    matchers:
+      - type: status
+        status:
+          - 200
+      - type: word
+        words:
+          - "ref: refs/heads/"

@@ -1,0 +1,97 @@
+Failed to import MCPRetriever: No module named 'langchain_mcp_adapters'
+[local-research] Corpus directory: corpus
+[local-research] LLM: ollama:qwen3:8b (reasoning=False)
+[local-research] Embeddings: ollama:nomic-embed-text
+[local-research] Web search: DISABLED (NoOpRetriever)
+[timing] #1 llm (_agenerate) model=qwen3:8b elapsed=41.74s chars_out=400 think_tags=False
+INFO:     [04:00:19] 🔍 Starting the research task for 'Using only the local Northbridge Campus Network documents, write a concise network-engineering decision brief comparing OSPF and IS-IS for the Northbridge Campus Network and recommending which IGP to adopt. Cite the exact local source filenames (for example campus-topology.txt, ospf-assessment.txt, isis-assessment.txt, ops-and-sla-requirements.txt, hardware-and-licensing.txt) for every key metric and hardware or licensing fact, and end with a References section listing only the local filenames used.'...
+INFO:     [04:00:19] 🔧 Network Engineering Agent
+INFO:     [04:00:20] 🌐 Browsing the web to learn more about the task: Using only the local Northbridge Campus Network documents, write a concise network-engineering decision brief comparing OSPF and IS-IS for the Northbridge Campus Network and recommending which IGP to adopt. Cite the exact local source filenames (for example campus-topology.txt, ospf-assessment.txt, isis-assessment.txt, ops-and-sla-requirements.txt, hardware-and-licensing.txt) for every key metric and hardware or licensing fact, and end with a References section listing only the local filenames used....
+INFO:     [04:00:20] 🤔 Planning the research strategy and subtasks...
+[timing] #2 llm (_agenerate) model=qwen3:8b elapsed=15.72s chars_out=169 think_tags=False
+INFO:     [04:00:36] 🗂️ I will conduct my research based on the following queries: ['Compare OSPF and IS-IS for Northbridge Campus Network using local documents', 'Recommend OSPF or IS-IS for Northbridge Campus Network based on local assessment files', 'Using only the local Northbridge Campus Network documents, write a concise network-engineering decision brief comparing OSPF and IS-IS for the Northbridge Campus Network and recommending which IGP to adopt. Cite the exact local source filenames (for example campus-topology.txt, ospf-assessment.txt, isis-assessment.txt, ops-and-sla-requirements.txt, hardware-and-licensing.txt) for every key metric and hardware or licensing fact, and end with a References section listing only the local filenames used.']...
+INFO:     [04:00:36] 
+🔍 Running research for 'Compare OSPF and IS-IS for Northbridge Campus Network using local documents'...
+INFO:     [04:00:36] 📚 Getting relevant content based on query: Compare OSPF and IS-IS for Northbridge Campus Network using local documents...
+INFO:     [04:00:36] 📚 Combined research context: 0 MCP sources, web content
+INFO:     [04:00:36] 
+🔍 Running research for 'Recommend OSPF or IS-IS for Northbridge Campus Network based on local assessment files'...
+INFO:     [04:00:36] 📚 Getting relevant content based on query: Recommend OSPF or IS-IS for Northbridge Campus Network based on local assessment files...
+INFO:     [04:00:36] 📚 Combined research context: 0 MCP sources, web content
+INFO:     [04:00:36] 
+🔍 Running research for 'Using only the local Northbridge Campus Network documents, write a concise network-engineering decision brief comparing OSPF and IS-IS for the Northbridge Campus Network and recommending which IGP to adopt. Cite the exact local source filenames (for example campus-topology.txt, ospf-assessment.txt, isis-assessment.txt, ops-and-sla-requirements.txt, hardware-and-licensing.txt) for every key metric and hardware or licensing fact, and end with a References section listing only the local filenames used.'...
+INFO:     [04:00:36] 📚 Getting relevant content based on query: Using only the local Northbridge Campus Network documents, write a concise network-engineering decision brief comparing OSPF and IS-IS for the Northbridge Campus Network and recommending which IGP to adopt. Cite the exact local source filenames (for example campus-topology.txt, ospf-assessment.txt, isis-assessment.txt, ops-and-sla-requirements.txt, hardware-and-licensing.txt) for every key metric and hardware or licensing fact, and end with a References section listing only the local filenames used....
+INFO:     [04:00:36] 📚 Combined research context: 0 MCP sources, web content
+INFO:     [04:00:36] Finalized research step.
+💸 Total Research Costs: $0.00498
+INFO:     [04:00:36] ✍️ Writing report for 'Using only the local Northbridge Campus Network documents, write a concise network-engineering decision brief comparing OSPF and IS-IS for the Northbridge Campus Network and recommending which IGP to adopt. Cite the exact local source filenames (for example campus-topology.txt, ospf-assessment.txt, isis-assessment.txt, ops-and-sla-requirements.txt, hardware-and-licensing.txt) for every key metric and hardware or licensing fact, and end with a References section listing only the local filenames used.'...
+[32m# Network-Engineering Decision Brief: OSPF vs. IS-IS for the Northbridge Campus Network
+
+[0m
+[32m## Introduction
+
+[0m
+[32mThe Northbridge Campus Network is undergoing a critical phase of expansion and modernization, requiring a robust and scalable Interior Gateway Protocol (IGP) to support its growing infrastructure. The decision between OSPF (Open Shortest Path First) and IS-IS (Intermediate System to Intermediate System) is pivotal for ensuring operational efficiency, cost-effectiveness, and future scalability. This brief evaluates the two protocols based on the Northbridge Campus Network's architectural, operational, and financial requirements, drawing on the provided local documents.
+
+[0m
+[32m## Technical Considerations
+
+[0m
+[32m### OSPF: Dual-Stack and Scalability
+
+[0m
+[32mOSPF is a link-state protocol that supports both IPv4 and IPv6, making it a natural fit for the Northbridge Campus Network's dual-stack requirements. According to the **ospf-assessment.txt** document, OSPFv2 and OSPFv3 are included in the Base License across all 42 core, border, and distribution routers, with no incremental licensing cost ([ospf-assessment.txt](#ospf-assessment.txt)). This is a significant advantage, as it simplifies the licensing model and reduces initial costs.
+
+[0m
+[32mThe **campus-topology.txt** document outlines the current network footprint, which includes 18 buildings and is set to expand to 40 buildings by Year 3. OSPF's ability to support a single backbone area (`Area 0.0.0.0`) with optional stub areas for scalability aligns well with the network's expansion plans ([campus-topology.txt](#campus-topology.txt)). However, the **hardware-and-licensing.txt** document notes that the 12 legacy `DistroStack D2400` units do not support IS-IS and lack RFC 5838 OSPFv3 Address Families, which may necessitate dual-stack OSPF processes until their Year-3 refresh ([hardware-and-licensing.txt](#hardware-and-licensing.txt)).
+
+[0m
+[32m### IS-IS: Scalability and Licensing
+
+[0m
+[32mIS-IS is another link-state protocol that offers similar scalability and performance characteristics as OSPF. However, the **hardware-and-licensing.txt** document highlights that enabling IS-IS on the 24 `DistroStack D3600` units requires upgrading from the Base Routing license to the Advanced Routing Tier at **$1,800 per switch** ([hardware-and-licensing.txt](#hardware-and-licensing.txt)). This represents a significant financial investment, especially considering the potential need for additional licenses for the 12 `DistroStack D2400` units if IS-IS is to be supported.
+
+[0m
+[32m## Operational and Financial Analysis
+
+[0m
+[32m### Licensing Costs
+
+[0m
+[32mThe **hardware-and-licensing.txt** document clearly states that OSPFv2 and standard OSPFv3 are included in the Base License, with no incremental cost ([hardware-and-licensing.txt](#hardware-and-licensing.txt)). In contrast, IS-IS requires an Advanced Routing Tier license, which adds to the operational expenditure. For the 24 `DistroStack D3600` units, this would cost **$43,200** in total, while the 12 `DistroStack D2400` units would require **$114,000** in hardware and **$21,600** in licenses if IS-IS is selected ([hardware-and-licensing.txt](#hardware-and-licensing.txt)).
+
+[0m
+[32m### Automation and Telemetry
+
+[0m
+[32mThe **ops-and-sla-requirements.txt** document emphasizes the need for an IGP that supports automated configuration templating and deterministic neighbor-state telemetry for both IPv4 and IPv6 ([ops-and-sla-requirements.txt](#ops-and-sla-requirements.txt)). OSPF's widespread adoption and extensive tooling make it a more viable option for automation and telemetry, which is crucial for the Northbridge Campus Network's operations.
+
+[0m
+[32m## Recommendation
+
+[0m
+[32mGiven the Northbridge Campus Network's dual-stack requirements, the existing hardware support for OSPF, and the significant financial implications of adopting IS-IS, **OSPF is the recommended IGP**. OSPF's inclusion in the Base License, its support for dual-stack operation, and its scalability make it the optimal choice for the current and future network architecture.
+
+[0m
+[32m## References
+
+[0m
+[32m- campus-topology.txt
+[0m
+[32m- hardware-and-licensing.txt
+[0m
+[32m- ops-and-sla-requirements.txt
+[0m
+[timing] #3 llm (_astream) model=qwen3:8b elapsed=335.82s chars_out=4123 think_tags=False
+[32m- ospf-assessment.txt[0m
+INFO:     [04:06:11] 📝 Report written for 'Using only the local Northbridge Campus Network documents, write a concise network-engineering decision brief comparing OSPF and IS-IS for the Northbridge Campus Network and recommending which IGP to adopt. Cite the exact local source filenames (for example campus-topology.txt, ospf-assessment.txt, isis-assessment.txt, ops-and-sla-requirements.txt, hardware-and-licensing.txt) for every key metric and hardware or licensing fact, and end with a References section listing only the local filenames used.'
+
+=== Research Run Complete ===
+Total elapsed:       394.057s
+  conduct_research:  58.1s
+  write_report:      335.884s
+Model calls:         3 LLM (393.279s), 0 embedding (0s)
+Web searches:        0 (intercepted 1 planner calls)
+Think tags seen:     0
+Brief written:       outputs/brief.md (513 words)
+Timings written:     outputs/timings.json

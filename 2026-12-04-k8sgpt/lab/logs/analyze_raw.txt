@@ -1,0 +1,28 @@
+AI Provider: AI not used; --explain not set
+
+0: CronJob edge/nightly-backup()
+- Error: CronJob nightly-backup has an invalid schedule: end of range (9) above maximum (6): 9
+
+1: Deployment edge/api()
+- Error: Deployment edge/api has 2 replicas but 0 are available with status running
+
+2: NetworkPolicy edge/deny-orphan()
+- Error: Network policy is not applied to any pods: deny-orphan
+
+3: Ingress edge/web-ingress()
+- Error: Ingress edge/web-ingress does not specify an Ingress class.
+- Error: Ingress uses the service edge/missing-svc which does not exist.
+
+4: PersistentVolumeClaim edge/data-pvc()
+- Error: storageclass.storage.k8s.io "nonexistent-fast" not found
+
+5: Service edge/web-svc()
+- Error: Service has no endpoints, expected label app=nonexistent-web
+
+6: Pod edge/api-8954989b6-nbs8z(Deployment/api)
+- Error: no nodes available to schedule pods
+
+7: Pod edge/api-8954989b6-zshnc(Deployment/api)
+- Error: no nodes available to schedule pods
+
+

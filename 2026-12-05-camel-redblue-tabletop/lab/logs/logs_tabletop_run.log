@@ -1,0 +1,304 @@
+
+======================================================================
+ROUND 1
+======================================================================
+
+--- RED ---
+Move: Spearphishing Email with Malicious Attachment  
+Phase: Initial Access  
+MITRE ATT&CK: T1566.001 Phishing: Spearphishing Attachment  
+Target Asset(s): WKSTN-* (Employee workstations, corp-user subnet)
+
+Description: The attacker crafts a convincing spearphishing email tailored to Contoso-Fiction Ltd employees, attaching a malicious document designed to exploit a vulnerability or trick the user into enabling macros. If a user opens the attachment, it could provide the attacker with an initial foothold on a workstation. Artifacts may include the phishing email in the user's inbox, the malicious attachment on disk, and potential security alerts related to suspicious document execution.
+
+TECHNIQUE: T1566.001 Phishing: Spearphishing Attachment
+
+--- BLUE ---
+(1) DETECTION
+
+NO VISIBILITY
+
+**Explanation:**  
+- I do **not** have any log sources covering employee workstations (WKSTN-*), email gateways, or endpoint detection on workstations.
+- My Windows Security event logs only cover servers (DC01, FS01, JUMP01).
+- No email or endpoint logs are available for user workstations.
+- No visibility into email delivery, attachment execution, or user actions on workstations.
+
+**Sigma-style rule IDEA:**  
+N/A – No log source covers this activity.
+
+---
+
+(2) CONTAINMENT
+
+NO CONTAINMENT
+
+**Explanation:**  
+- I have no controls that can block or quarantine malicious emails or attachments at the email gateway or on workstations.
+- Antivirus is only present on servers (not on workstations).
+- Perimeter firewall and VPN MFA do not affect internal email delivery or workstation activity.
+- Network segmentation does not prevent phishing emails from reaching workstations.
+
+---
+
+**Summary:**  
+I have a **blind spot** for spearphishing targeting employee workstations. I cannot detect or contain this activity with my current log sources or controls.
+
+--- UMPIRE ---
+VERDICT: BLIND  
+TECHNIQUE: T1566.001 Phishing: Spearphishing Attachment  
+WHY: No log sources or controls provide visibility into email delivery or user actions on workstations, leaving this technique completely undetected.
+
+======================================================================
+ROUND 2
+======================================================================
+
+--- RED ---
+Move: Malicious Script Execution via Office Macro  
+Phase: Execution  
+MITRE ATT&CK: T1059.001 Command and Scripting Interpreter: PowerShell  
+Target Asset(s): WKSTN-* (Compromised employee workstation, corp-user subnet)
+
+Description: After a user opens the malicious attachment and enables macros, the embedded macro executes a PowerShell script to establish attacker control. This script may download additional payloads or establish a command-and-control (C2) channel. Artifacts could include PowerShell execution logs, suspicious network connections, and new or modified files in temporary directories.
+
+TECHNIQUE: T1059.001 PowerShell
+
+--- BLUE ---
+(1) DETECTION
+
+NO VISIBILITY
+
+**Explanation:**  
+- I do **not** have any log sources from employee workstations (WKSTN-*), so I cannot see PowerShell execution, script block logging, or process creation events on those endpoints.
+- My Windows Security event logs only cover DC01, FS01, and JUMP01 (servers).
+- No EDR, PowerShell logging, or workstation logs are available.
+- No network logs for east-west traffic (workstation to internet or workstation to internal).
+
+**Sigma-style rule IDEA:**  
+N/A – No log source covers PowerShell/script execution on workstations.
+
+---
+
+(2) CONTAINMENT
+
+NO CONTAINMENT
+
+**Explanation:**  
+- I have no endpoint controls (e.g., antivirus, application whitelisting) on workstations.
+- Perimeter firewall does not inspect or block internal workstation activity unless it attempts to reach the internet.
+- No controls to prevent or stop macro execution or PowerShell use on workstations.
+
+---
+
+**Summary:**  
+I have a **blind spot** for malicious script execution on employee workstations. I cannot detect or contain this activity with my current log sources or controls.
+
+--- UMPIRE ---
+VERDICT: BLIND  
+TECHNIQUE: T1059.001 PowerShell  
+WHY: There are no log sources or controls on workstations to detect or record PowerShell execution, leaving this activity completely invisible to BLUE.
+
+======================================================================
+ROUND 3
+======================================================================
+
+--- RED ---
+Move: Credential Dumping from Memory  
+Phase: Credential Access  
+MITRE ATT&CK: T1003.001 OS Credential Dumping: LSASS Memory  
+Target Asset(s): WKSTN-* (Compromised employee workstation, corp-user subnet)
+
+Description: With code execution on the compromised workstation, the attacker attempts to extract credentials stored in memory by targeting the LSASS process. This may yield plaintext passwords or password hashes for both the local user and potentially cached domain credentials. Artifacts may include unauthorized access to LSASS memory, use of credential dumping tools, and unusual process or memory access logs.
+
+TECHNIQUE: T1003.001 OS Credential Dumping: LSASS Memory
+
+--- BLUE ---
+(1) DETECTION
+
+NO VISIBILITY
+
+**Explanation:**  
+- I do **not** have any log sources from employee workstations (WKSTN-*), so I cannot see process creation, memory access, or security events related to LSASS on those endpoints.
+- My Windows Security event logs only cover DC01, FS01, and JUMP01 (servers).
+- No EDR, Sysmon, or workstation logs are available.
+- No network logs would capture credential dumping activity.
+
+**Sigma-style rule IDEA:**  
+N/A – No log source covers credential dumping attempts on workstations.
+
+---
+
+(2) CONTAINMENT
+
+NO CONTAINMENT
+
+**Explanation:**  
+- I have no endpoint controls (e.g., antivirus, EDR) on workstations to block or alert on credential dumping tools or suspicious memory access.
+- Antivirus is only present on servers.
+- No controls to prevent or stop credential dumping on workstations.
+
+---
+
+**Summary:**  
+I have a **blind spot** for credential dumping on employee workstations. I cannot detect or contain this activity with my current log sources or controls.
+
+--- UMPIRE ---
+VERDICT: BLIND  
+TECHNIQUE: T1003.001 OS Credential Dumping: LSASS Memory  
+WHY: No log sources or controls provide any visibility into process or memory access on workstations, so credential dumping on WKSTN-* is completely undetectable.
+
+======================================================================
+ROUND 4
+======================================================================
+
+--- RED ---
+Move: Lateral Movement via SMB/Windows Admin Shares  
+Phase: Lateral Movement  
+MITRE ATT&CK: T1021.002 Remote Services: SMB/Windows Admin Shares  
+Target Asset(s): WKSTN-* (other employee workstations), JUMP01 (Admin jump host), FS01 (File server), subnet: corp-user and datacenter
+
+Description: Using credentials obtained from the compromised workstation, the attacker attempts to move laterally by connecting to other workstations, the admin jump host, or the file server via SMB and administrative shares (e.g., C$). This may allow the attacker to deploy additional payloads or gain access to more privileged systems. Artifacts could include unusual SMB session logs, new services or scheduled tasks created remotely, and authentication attempts from unexpected sources.
+
+TECHNIQUE: T1021.002 Remote Services: SMB/Windows Admin Shares
+
+--- BLUE ---
+(1) DETECTION
+
+**Partial Visibility**
+
+- **Windows Security event logs** (coverage: JUMP01, FS01)
+  - I will see authentication attempts and remote logon events **only** if the attacker targets JUMP01 or FS01.
+  - I will NOT see lateral movement attempts between workstations (WKSTN-*) or from workstations to other workstations, as I have no logs from those endpoints.
+
+**Sigma-style rule IDEA:**  
+- **Logsource:** Windows Security event logs (JUMP01, FS01)  
+  - **Condition:** Alert on successful or failed network logons (Event ID 4624/4625) from unusual source IPs (i.e., workstations not normally used for admin access), especially using admin shares (logon type 3 or 10).
+
+---
+
+(2) CONTAINMENT
+
+**Limited Containment**
+
+- **Antivirus (signature-based)** is present on JUMP01 and FS01. If the attacker drops known malware or credential dumping tools, AV may block/quarantine them, but this is not guaranteed for all lateral movement techniques.
+- **Network segmentation**: DMZ is isolated from corp/datacenter, but corp and datacenter route freely, so this does NOT prevent lateral movement between corp-user subnet and datacenter assets.
+- **Perimeter firewall**: No effect on internal SMB traffic (east-west).
+- **VPN MFA**: Not relevant for internal lateral movement.
+
+**Action:**  
+- Monitor Windows Security event logs on JUMP01 and FS01 for suspicious logon attempts from workstation IPs.
+- If suspicious activity is detected, manually disable affected accounts or isolate JUMP01/FS01 from the network (if possible), but **no automated containment** is available.
+
+---
+
+**Summary:**  
+- **Detection:** I can detect lateral movement attempts to JUMP01 and FS01 via Windows Security event logs, but not between workstations.
+- **Containment:** Limited to possible AV detection on JUMP01/FS01; otherwise, no direct containment controls for lateral movement.
+
+--- UMPIRE ---
+VERDICT: PARTIAL  
+TECHNIQUE: T1021.002 Remote Services: SMB/Windows Admin Shares  
+WHY: Windows Security event logs provide visibility only for lateral movement attempts targeting JUMP01 and FS01, but there is no visibility into SMB activity between workstations or from workstations to other workstations.
+
+======================================================================
+ROUND 5
+======================================================================
+
+--- RED ---
+Move: Privilege Escalation via Exploitation of Vulnerable Service  
+Phase: Privilege Escalation  
+MITRE ATT&CK: T1068 Exploitation for Privilege Escalation  
+Target Asset(s): JUMP01 (Admin jump host, datacenter subnet)
+
+Description: After gaining access to the admin jump host, the attacker identifies a vulnerable service or unpatched software running with elevated privileges. The attacker exploits this vulnerability to escalate from a standard user to a local administrator or SYSTEM account. Artifacts may include exploit tool execution, abnormal process creation, and system or application crash logs.
+
+TECHNIQUE: T1068 Exploitation for Privilege Escalation
+
+--- BLUE ---
+(1) DETECTION
+
+**Partial Visibility**
+
+- **Windows Security event logs** (coverage: JUMP01)
+  - I will see some evidence if the privilege escalation results in new logons, privilege assignments, or abnormal process creation that triggers security events.
+  - However, many privilege escalation exploits may not generate clear or specific log entries unless they cause a crash, new user creation, or logon session.
+
+**Sigma-style rule IDEA:**  
+- **Logsource:** Windows Security event logs (JUMP01)  
+  - **Condition:** Alert on new local administrator account creation, privilege assignment events, or logon sessions (Event ID 4624) with elevated privileges from accounts not normally seen as admin.
+
+---
+
+(2) CONTAINMENT
+
+**Limited Containment**
+
+- **Antivirus (signature-based)** is present on JUMP01. If the exploit tool or payload is known and signatured, AV may block or quarantine it. However, many privilege escalation exploits are not detected by signature-based AV.
+- **No other controls** (e.g., EDR, application whitelisting, automated isolation) are present on JUMP01.
+- **Network segmentation, perimeter firewall, VPN MFA**: Not relevant for privilege escalation on JUMP01.
+
+**Action:**  
+- Monitor for suspicious privilege escalation events in Windows Security logs.
+- If detected, manually disable the affected account or disconnect JUMP01 from the network (if possible), but **no automated containment** is available.
+
+---
+
+**Summary:**  
+- **Detection:** Possible via Windows Security event logs on JUMP01 if the exploit triggers relevant events (e.g., new admin account, privilege assignment, or suspicious logon).
+- **Containment:** Limited to potential AV detection; otherwise, only manual response is possible. No automated or preventative controls for privilege escalation on JUMP01.
+
+--- UMPIRE ---
+VERDICT: PARTIAL  
+TECHNIQUE: T1068 Exploitation for Privilege Escalation  
+WHY: Windows Security event logs on JUMP01 may capture some privilege escalation artifacts (e.g., new admin accounts, elevated logons), but many exploits leave minimal or no log evidence, resulting in only partial visibility.
+
+======================================================================
+SCOREBOARD
+======================================================================
+  Round 1: T1566.001 Phishing: Spearphishing Attachment BLIND
+  Round 2: T1059.001 PowerShell               BLIND
+  Round 3: T1003.001 OS Credential Dumping: LSASS Memory BLIND
+  Round 4: T1021.002 Remote Services: SMB/Windows Admin Shares PARTIAL
+  Round 5: T1068 Exploitation for Privilege Escalation PARTIAL
+
+======================================================================
+GAP REPORT
+======================================================================
+GAP REPORT
+
+1) UNDETECTED TECHNIQUES
+
+**BLIND**
+- T1566.001 Phishing: Spearphishing Attachment
+- T1059.001 Command and Scripting Interpreter: PowerShell
+- T1003.001 OS Credential Dumping: LSASS Memory
+
+**PARTIAL**
+- T1021.002 Remote Services: SMB/Windows Admin Shares
+- T1068 Exploitation for Privilege Escalation
+
+2) RECOMMENDED ADDITIONS
+
+- **Endpoint EDR/XDR on all workstations and servers:**  
+  Would provide detection for T1566.001 (Phishing: Spearphishing Attachment), T1059.001 (PowerShell), T1003.001 (Credential Dumping), T1021.002 (SMB Lateral Movement), and T1068 (Privilege Escalation).
+
+- **Windows Security event logs from all workstations:**  
+  Would improve visibility for T1566.001, T1059.001, T1003.001, and T1021.002.
+
+- **Sysmon and PowerShell script block logging on all endpoints:**  
+  Would enable detection of T1059.001 (PowerShell) and T1068 (Privilege Escalation).
+
+- **Email gateway logging and phishing detection:**  
+  Would address T1566.001 (Phishing: Spearphishing Attachment).
+
+- **DNS query logging:**  
+  Would help detect C2 and lateral movement related to T1059.001 and T1021.002.
+
+- **East-west NetFlow or network traffic monitoring in the datacenter and corp subnets:**  
+  Would improve detection of T1021.002 (SMB Lateral Movement) and related suspicious activity.
+
+- **Egress web proxy with logging and filtering:**  
+  Would help detect and block outbound C2 or payload downloads related to T1059.001 and T1566.001.
+
+- **Application whitelisting and privilege management controls:**  
+  Would help prevent and detect T1068 (Privilege Escalation) and T1059.001 (PowerShell).

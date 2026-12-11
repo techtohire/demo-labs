@@ -1,0 +1,56 @@
+services:
+  rs:
+    image: osrg/gobgp@sha256:681d60ac508e05c60b84930b8ba5fd692128674a92a86bf6089e95838b86a097
+    container_name: gobgp-rs
+    hostname: gobgp-rs
+    entrypoint: ["/go/bin/gobgpd", "-f", "/etc/gobgp/gobgp.toml"]
+    volumes:
+      - ./rs/gobgp.toml:/etc/gobgp/gobgp.toml:ro
+    networks:
+      ix-lan:
+        ipv4_address: 172.30.10.10
+    restart: unless-stopped
+
+  client1:
+    image: quay.io/frrouting/frr:10.4.0
+    container_name: frr-client1
+    hostname: frr-client1
+    cap_add:
+      - NET_ADMIN
+      - NET_RAW
+      - SYS_ADMIN
+    volumes:
+      - ./client1/daemons:/etc/frr/daemons:ro
+      - ./client1/frr.conf:/etc/frr/frr.conf:ro
+    depends_on:
+      - rs
+    networks:
+      ix-lan:
+        ipv4_address: 172.30.10.11
+    restart: unless-stopped
+
+  client2:
+    image: quay.io/frrouting/frr:10.4.0
+    container_name: frr-client2
+    hostname: frr-client2
+    cap_add:
+      - NET_ADMIN
+      - NET_RAW
+      - SYS_ADMIN
+    volumes:
+      - ./client2/daemons:/etc/frr/daemons:ro
+      - ./client2/frr.conf:/etc/frr/frr.conf:ro
+    depends_on:
+      - rs
+    networks:
+      ix-lan:
+        ipv4_address: 172.30.10.12
+    restart: unless-stopped
+
+networks:
+  ix-lan:
+    driver: bridge
+    ipam:
+      config:
+        - subnet: 172.30.10.0/24
+          gateway: 172.30.10.1

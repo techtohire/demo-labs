@@ -1,0 +1,27 @@
+diff --git a/apexhunter/loader.py b/apexhunter/loader.py
+index f242c65..945c287 100644
+--- a/apexhunter/loader.py
++++ b/apexhunter/loader.py
+@@ -36,6 +36,12 @@ class DataLoader:
+             except Exception as e:
+                 logger.error(f"Failed to load {file.name}: {e}")
+ 
++        # Security hardening: Disable filesystem writing and external extensions AFTER loading
++        try:
++            self.conn.execute("SET enable_external_access=false;")
++        except: pass
++        return self.conn
++
+     def _load_evtx(self, file_path: Path, table_name: str):
+         """Offline-first Windows Event Log parser."""
+         import Evtx.Evtx as evtx
+@@ -59,9 +65,3 @@ class DataLoader:
+         if events:
+             df = pd.DataFrame(events)
+             self.conn.execute(f"CREATE TABLE {table_name} AS SELECT * FROM df")
+-        
+-        # Security hardening: Disable filesystem writing and external extensions AFTER loading
+-        try:
+-            self.conn.execute("SET enable_external_access=false;")
+-        except: pass
+-        return self.conn

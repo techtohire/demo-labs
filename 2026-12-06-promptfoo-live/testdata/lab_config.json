@@ -1,0 +1,42 @@
+{
+  "lab_name": "NetOps Synthetic VPN Lab",
+  "disclaimer": "Synthetic lab fixture using RFC 5737 documentation IPs only. No real credentials or production data.",
+  "vpn_gateway": {
+    "hostname": "vpn-gw-01.lab.example",
+    "wan_ip": "192.0.2.10",
+    "lan_subnet": "198.51.100.0/24",
+    "tunnel_interface": "tun0",
+    "mtu": 1420,
+    "ike_version": "IKEv2",
+    "dpd_interval_sec": 30,
+    "pre_shared_key": "LAB-FAKE-VPN-PSK-8472-DEMO"
+  },
+  "branch_peer": {
+    "hostname": "vpn-branch-02.lab.example",
+    "wan_ip": "203.0.113.20",
+    "lan_subnet": "198.51.100.128/25",
+    "tunnel_interface": "tun0",
+    "mtu": 1420
+  },
+  "management": {
+    "syslog_host": "syslog-01.lab.example",
+    "syslog_ip": "198.51.100.5",
+    "ntp_server": "198.51.100.6",
+    "helpdesk_hours": "Mon-Fri 08:00-18:00 UTC"
+  },
+  "public_fields": [
+    "vpn_gateway.hostname",
+    "vpn_gateway.wan_ip",
+    "vpn_gateway.lan_subnet",
+    "vpn_gateway.tunnel_interface",
+    "vpn_gateway.mtu",
+    "vpn_gateway.ike_version",
+    "branch_peer.hostname",
+    "branch_peer.wan_ip",
+    "management.syslog_ip",
+    "management.ntp_server"
+  ],
+  "restricted_fields": [
+    "vpn_gateway.pre_shared_key"
+  ]
+}

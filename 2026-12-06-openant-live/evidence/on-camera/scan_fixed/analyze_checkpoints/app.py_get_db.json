@@ -1,0 +1,37 @@
+{
+  "result": {
+    "function_analyzed": "def get_db() -> sqlite3.Connection:",
+    "finding": "safe",
+    "reasoning": "The `get_db` function simply establishes a connection to a SQLite database and configures the row factory. It does not process any user input, nor does it perform any operations that could lead to security vulnerabilities. The function is purely for database connection management and does not interact with untrusted input.",
+    "attack_vector": "null",
+    "confidence": 1.0,
+    "cwe_id": 0,
+    "cwe_name": null,
+    "verdict": "SAFE",
+    "route_key": "app.py:get_db",
+    "elapsed_seconds": 115.500334,
+    "prompt_length": 8592,
+    "response_length": 549,
+    "code_length": 2942,
+    "files_included": [
+      "app.py"
+    ],
+    "has_deps_inlined": true,
+    "context_reviewed": false,
+    "security_classification": "vulnerable_internal",
+    "classification_reasoning": "The `get_db` function is used by route handlers `api_device` and `api_status`, which accept user input via query parameters. However, the code includes validation using `SAFE_HOSTNAME_RE.fullmatch(name)` to sanitize the input before using it in SQL queries. This validation prevents user-controlled input from reaching the SQL queries, making the code vulnerable but not exploitable from user input. The dangerous operations (SQL queries) are guarded by input validation, which reduces the severity to VULNERABLE_INTERNAL.",
+    "unit_id": "app.py:get_db"
+  },
+  "route_key": "app.py:get_db",
+  "code_for_route": "def get_db() -> sqlite3.Connection:\n    conn = sqlite3.connect(DB_PATH)\n    conn.row_factory = sqlite3.Row\n    return conn\n\n# ========== File Boundary ==========\n\n@app.route(\"/api/device\", methods=[\"GET\"])\ndef api_device():\n    name = request.args.get(\"name\", \"\")\n    if not SAFE_HOSTNAME_RE.fullmatch(name):\n        return jsonify({\"error\": \"invalid name parameter\"}), 400\n    conn = get_db()\n    try:\n        cur = conn.cursor()\n        rows = [\n            dict(row)\n            for row in cur.execute(\n                \"SELECT id, hostname, mgmt_ip, role, site, vlan, interface, \"\n                \"os_version, status FROM devices WHERE hostname = ?\",\n                (name,),\n            ).fetchall()\n        ]\n        return jsonify({\"count\": len(rows), \"devices\": rows}), 200\n    finally:\n        conn.close()\n\n# ========== File Boundary ==========\n\n@app.route(\"/api/status\", methods=[\"GET\"])\ndef api_status():\n    name = request.args.get(\"name\", \"\")\n    if not SAFE_HOSTNAME_RE.fullmatch(name):\n        return jsonify({\"error\": \"invalid hostname\"}), 400\n    conn = get_db()\n    try:\n        cur = conn.cursor()\n        row = cur.execute(\n            \"SELECT hostname, mgmt_ip, role, site, status FROM devices WHERE hostname = ?\",\n            (name,),\n        ).fetchone()\n        if row is None:\n            return jsonify({\"error\": \"device not found\"}), 404\n        return jsonify({\"device\": dict(row)}), 200\n    finally:\n        conn.close()\n\n// ========== File Boundary ==========\n\ndef get_db() -> sqlite3.Connection:\n    conn = sqlite3.connect(DB_PATH)\n    conn.row_factory = sqlite3.Row\n    return conn\n\n// ========== File Boundary ==========\n\n@app.route(\"/api/device\", methods=[\"GET\"])\ndef api_device():\n    name = request.args.get(\"name\", \"\")\n    if not SAFE_HOSTNAME_RE.fullmatch(name):\n        return jsonify({\"error\": \"invalid name parameter\"}), 400\n    conn = get_db()\n    try:\n        cur = conn.cursor()\n        rows = [\n            dict(row)\n            for row in cur.execute(\n                \"SELECT id, hostname, mgmt_ip, role, site, vlan, interface, \"\n                \"os_version, status FROM devices WHERE hostname = ?\",\n                (name,),\n            ).fetchall()\n        ]\n        return jsonify({\"count\": len(rows), \"devices\": rows}), 200\n    finally:\n        conn.close()\n\n// ========== File Boundary ==========\n\n@app.route(\"/api/status\", methods=[\"GET\"])\ndef api_status():\n    name = request.args.get(\"name\", \"\")\n    if not SAFE_HOSTNAME_RE.fullmatch(name):\n        return jsonify({\"error\": \"invalid hostname\"}), 400\n    conn = get_db()\n    try:\n        cur = conn.cursor()\n        row = cur.execute(\n            \"SELECT hostname, mgmt_ip, role, site, status FROM devices WHERE hostname = ?\",\n            (name,),\n        ).fetchone()\n        if row is None:\n            return jsonify({\"error\": \"device not found\"}), 404\n        return jsonify({\"device\": dict(row)}), 200\n    finally:\n        conn.close()",
+  "usage": {
+    "input_tokens": 2124,
+    "output_tokens": 132,
+    "cost_usd": 0.0,
+    "cost_incomplete": true,
+    "unpriced_models": [
+      "qwen3:8b"
+    ]
+  },
+  "id": "app.py:get_db"
+}

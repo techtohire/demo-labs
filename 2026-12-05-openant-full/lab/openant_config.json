@@ -1,0 +1,21 @@
+{
+  "$schema_version": 2,
+  "default_llm": "local-ollama",
+  "llm_providers": {
+    "ollama": {
+      "type": "ollama",
+      "base_url": "http://127.0.0.1:11434/v1"
+    }
+  },
+  "llm_configs": {
+    "local-ollama": {
+      "app_context": {"provider": "ollama", "model": "llama3.1:8b"},
+      "llm_reach": {"provider": "ollama", "model": "llama3.1:8b"},
+      "enhance": {"provider": "ollama", "model": "llama3.1:8b"},
+      "analyze": {"provider": "ollama", "model": "llama3.1:8b"},
+      "verify": {"provider": "ollama", "model": "llama3.1:8b"},
+      "dynamic_test": {"provider": "ollama", "model": "llama3.1:8b"},
+      "report": {"provider": "ollama", "model": "llama3.1:8b"}
+    }
+  }
+}

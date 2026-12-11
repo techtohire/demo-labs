@@ -1,0 +1,7 @@
+id,zone_src,zone_dst,src_cidr,dst_cidr,protocol,port,action,description
+FW-201,wan,dmz,0.0.0.0/0,10.20.0.10/32,tcp,443,allow,Allow inbound HTTPS to DMZ web proxy
+FW-202,wan,dmz,192.0.2.0/24,10.20.0.20/32,tcp,8443,allow,Allow partner subnet to DMZ API node
+FW-203,lan,dmz,10.10.0.0/24,10.20.0.0/24,tcp,443,allow,Allow corp LAN HTTPS to DMZ services
+FW-204,mgmt,dmz,10.30.0.0/24,10.20.0.0/24,tcp,22,allow,Allow NetOps SSH administration to DMZ
+FW-205,lan,wan,10.10.0.0/24,0.0.0.0/0,tcp,443,allow,Allow outbound HTTPS from corp LAN
+FW-206,wan,lan,0.0.0.0/0,10.10.0.0/24,any,any,deny,Block unsolicited WAN traffic to corp LAN

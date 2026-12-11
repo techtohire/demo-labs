@@ -1,0 +1,13 @@
+branch-rtr-02.cfg: FAIL (4 findings)
+  - [HIGH] vty-ssh-only: One or more VTY lines allow Telnet or do not restrict transport input to SSH
+  - [MEDIUM] ntp-configured: No NTP server configured
+  - [MEDIUM] logging-configured: No remote syslog host configured
+  - [HIGH] no-snmpv2c-community: SNMPv2c community string configured
+core-sw-01.cfg: PASS
+edge-rtr-01.cfg: FAIL (5 findings)
+  - [MEDIUM] password-encryption: Missing 'service password-encryption'
+  - [HIGH] http-server-disabled: Unencrypted HTTP server is enabled or not explicitly disabled
+  - [HIGH] ssh-v2: SSH version 2 is not enforced ('ip ssh version 2' missing)
+  - [HIGH] vty-ssh-only: One or more VTY lines allow Telnet or do not restrict transport input to SSH
+  - [HIGH] no-snmpv2c-community: SNMPv2c community string configured
+Total: 9 findings across 3 device(s)

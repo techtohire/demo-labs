@@ -1,0 +1,13 @@
+diff --git a/apexhunter/reporter.py b/apexhunter/reporter.py
+index 22e4bb0..e48f4b6 100644
+--- a/apexhunter/reporter.py
++++ b/apexhunter/reporter.py
+@@ -48,7 +48,7 @@ class Reporter:
+     def export_json(self, filepath: str):
+         """Exports full execution results to JSON."""
+         with open(filepath, 'w') as f:
+-            json.dump({"playbook": self.playbook, "results": self.results}, f, indent=4)
++            json.dump({"playbook": self.playbook, "results": self.results}, f, indent=4, default=lambda o: o.isoformat() if hasattr(o, "isoformat") else str(o))
+ 
+     def export_markdown(self, filepath: str):
+         """Generates a professional Markdown report with Mermaid and ATT&CK mapping."""

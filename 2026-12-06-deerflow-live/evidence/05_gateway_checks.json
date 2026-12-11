@@ -1,0 +1,25 @@
+{
+  "health": {
+    "status": 200,
+    "url": "http://127.0.0.1:8001/health",
+    "body": {
+      "status": "healthy",
+      "service": "deer-flow-gateway"
+    }
+  },
+  "models": {
+    "status": "error",
+    "url": "http://127.0.0.1:8001/api/models",
+    "error": "HTTP Error 401: Unauthorized"
+  },
+  "memory": {
+    "status": "error",
+    "url": "http://127.0.0.1:8001/api/memory",
+    "error": "HTTP Error 401: Unauthorized"
+  },
+  "docs": {
+    "status": 200,
+    "url": "http://127.0.0.1:8001/docs",
+    "body": "\n    <!DOCTYPE html>\n    <html>\n    <head>\n    <meta name=\"viewport\" content=\"width=device-width, initial-scale=1.0\">\n    <link type=\"text/css\" rel=\"stylesheet\" href=\"https://cdn.jsdelivr.net/npm/swagger-ui-dist@5/swagger-ui.css\">\n    <link rel=\"shortcut icon\" href=\"https://fastapi.tiangolo.com/img/favicon.png\">\n    <title>DeerFlow API Gateway - Swagger UI</title>\n    </head>\n    <body>\n    <div i"
+  }
+}

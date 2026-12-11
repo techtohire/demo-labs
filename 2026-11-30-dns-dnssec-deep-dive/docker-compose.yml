@@ -1,0 +1,93 @@
+services:
+  lab-init:
+    image: internetsystemsconsortium/bind9:9.20
+    container_name: dns-lab-init
+    entrypoint: ["/bin/sh", "/scripts/init-lab.sh"]
+    volumes:
+      - ./scripts:/scripts:ro
+      - lab-state:/lab-state
+    networks:
+      dns-lab-net:
+        ipv4_address: 172.30.53.5
+
+  root-ns:
+    image: internetsystemsconsortium/bind9:9.20
+    container_name: dns-root-ns
+    depends_on:
+      lab-init:
+        condition: service_completed_successfully
+    command: ["-g", "-u", "bind", "-c", "/lab-state/conf/named-root.conf"]
+    volumes:
+      - lab-state:/lab-state:ro
+    networks:
+      dns-lab-net:
+        ipv4_address: 172.30.53.10
+
+  tld-ns:
+    image: internetsystemsconsortium/bind9:9.20
+    container_name: dns-tld-ns
+    depends_on:
+      lab-init:
+        condition: service_completed_successfully
+    command: ["-g", "-u", "bind", "-c", "/lab-state/conf/named-tld.conf"]
+    volumes:
+      - lab-state:/lab-state:ro
+    networks:
+      dns-lab-net:
+        ipv4_address: 172.30.53.11
+
+  auth-ns:
+    image: internetsystemsconsortium/bind9:9.20
+    container_name: dns-auth-ns
+    depends_on:
+      lab-init:
+        condition: service_completed_successfully
+    command: ["-g", "-u", "bind", "-c", "/lab-state/conf/named-auth.conf"]
+    volumes:
+      - lab-state:/lab-state
+    networks:
+      dns-lab-net:
+        ipv4_address: 172.30.53.20
+
+  resolver:
+    image: internetsystemsconsortium/bind9:9.20
+    container_name: dns-resolver
+    depends_on:
+      root-ns:
+        condition: service_started
+      tld-ns:
+        condition: service_started
+      auth-ns:
+        condition: service_started
+    command: ["-g", "-u", "bind", "-c", "/lab-state/conf/named-resolver.conf"]
+    volumes:
+      - lab-state:/lab-state
+    networks:
+      dns-lab-net:
+        ipv4_address: 172.30.53.30
+
+  toolbox:
+    image: internetsystemsconsortium/bind9:9.20
+    container_name: dns-toolbox
+    depends_on:
+      resolver:
+        condition: service_started
+    entrypoint: ["/bin/sh", "-c", "sleep infinity"]
+    dns:
+      - 172.30.53.30
+    volumes:
+      - lab-state:/lab-state:ro
+    networks:
+      dns-lab-net:
+        ipv4_address: 172.30.53.50
+
+volumes:
+  lab-state:
+
+networks:
+  dns-lab-net:
+    driver: bridge
+    internal: true
+    ipam:
+      config:
+        - subnet: 172.30.53.0/24

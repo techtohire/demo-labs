@@ -1,0 +1,94 @@
+{
+  "step": "scan",
+  "status": "success",
+  "timestamp": "2026-12-08T08:13:52.503474Z",
+  "duration_seconds": 3658.25,
+  "cost_usd": 0.0,
+  "token_usage": {
+    "input_tokens": 195928,
+    "output_tokens": 7311,
+    "total_tokens": 203239,
+    "cache_read": 159383,
+    "cost_incomplete": true,
+    "unpriced_models": [
+      "qwen3:8b"
+    ]
+  },
+  "summary": {
+    "units_count": 6,
+    "language": "python",
+    "metrics": {
+      "total": 6,
+      "vulnerable": 2,
+      "bypassable": 0,
+      "inconclusive": 1,
+      "protected": 1,
+      "safe": 2,
+      "errors": 0,
+      "verified": 5,
+      "stage2_agreed": 4,
+      "stage2_disagreed": 0,
+      "stage2_disagreed_protected": 0,
+      "needs_review": 1
+    },
+    "steps_completed": [
+      "parse",
+      "app-context",
+      "enhance",
+      "analyze",
+      "verify",
+      "build-output",
+      "report"
+    ],
+    "steps_skipped": [
+      "llm-reachability",
+      "dynamic-test"
+    ],
+    "steps_skipped_reasons": {
+      "llm-reachability": "not_requested",
+      "dynamic-test": "not_requested"
+    },
+    "languages": [],
+    "language_stats": {},
+    "per_language": {},
+    "parse_errors": [],
+    "excluded_languages": {},
+    "degraded": false,
+    "context_source": "generated",
+    "openant_core_path": "~/openant-lab/venv/lib/python3.12/site-packages",
+    "threat_model_warnings": [],
+    "coverage": {
+      "symlinks_skipped": 0,
+      "directories_unreadable": 0,
+      "symlink_examples": [],
+      "unreadable_examples": [],
+      "test_files_skipped": {
+        "python": 0
+      },
+      "languages_without_coverage_data": []
+    },
+    "discovery": {
+      "per_language": {
+        "python": {
+          "directories_excluded": 0,
+          "excluded_dir_names": {},
+          "excluded_dir_examples": {},
+          "excluded_dir_names_overflow": 0
+        }
+      }
+    }
+  },
+  "inputs": {
+    "repo_path": "/home/demo/openant-lab/lab/app_fixed"
+  },
+  "outputs": {
+    "dataset_path": "/home/demo/openant-lab/out/scan_fixed/dataset.json",
+    "enhanced_dataset_path": "/home/demo/openant-lab/out/scan_fixed/dataset_enhanced.json",
+    "results_path": "/home/demo/openant-lab/out/scan_fixed/results.json",
+    "verified_results_path": "/home/demo/openant-lab/out/scan_fixed/results_verified.json",
+    "pipeline_output_path": "/home/demo/openant-lab/out/scan_fixed/pipeline_output.json",
+    "summary_path": "/home/demo/openant-lab/out/scan_fixed/report/SUMMARY_REPORT.md",
+    "dynamic_test_path": null
+  },
+  "errors": []
+}

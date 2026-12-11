@@ -1,0 +1,24 @@
+# PowerDNS Recursor (5.1.10) - Isolated Docker Lab
+incoming:
+  listen:
+    - 0.0.0.0:53
+  allow_from:
+    - 172.30.53.0/24
+    - 127.0.0.0/8
+
+recursor:
+  forward_zones:
+    - zone: lab.example
+      forwarders:
+        - 172.30.53.10
+  security_poll_suffix: ""
+  extended_resolution_errors: true
+
+dnssec:
+  validation: validate
+  log_bogus: true
+  trustanchorfile: /etc/powerdns/recursor-trust-anchors.ds
+
+logging:
+  loglevel: 5
+  common_errors: true

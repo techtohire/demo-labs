@@ -1,0 +1,234 @@
+
+[assistant] First, I will list all devices in the lab to confirm the presence and details of edge-rtr1 before proceeding with the BGP snapshot.
+
+>>> tool: pyats_list_devices 
+{
+  "status": "completed",
+  "devices": {
+    "edge-rtr1": {
+      "os": "iosxe",
+      "type": "router",
+      "platform": "router",
+      "connections": [
+        "cli"
+      ]
+    }
+  }
+}
+
+[assistant] Confirmed: edge-rtr1 is present in the lab and is running IOS-XE. Next, I will take a pre-change snapshot of the BGP feature on edge-rtr1 for later comparison.
+
+>>> tool: pyats_learn_feature {"device_name": "edge-rtr1", "feature": "bgp", "snapshot_label": "before"}
+{
+  "status": "completed",
+  "device": "edge-rtr1",
+  "feature": "bgp",
+  "learned": {
+    "instance": {
+      "default": {
+        "bgp_id": 65001,
+        "vrf": {
+          "default": {
+            "neighbor": {
+              "203.0.113.2": {
+                "remote_as": 65002,
+                "shutdown": false,
+                "bgp_version": 4,
+                "session_state": "Established",
+                "bgp_negotiated_keepalive_timers": {
+                  "keepalive_interval": 60,
+                  "hold_time": 180
+                },
+                "bgp_session_transport": {
+                  "connection": {
+                    "state": "Established",
+                    "last_reset": "never"
+                  },
+                  "transport": {
+                    "local_port": "179",
+                    "local_host": "203.0.113.1",
+                    "foreign_port": "51000",
+                    "foreign_host": "203.0.113.2"
+                  }
+                },
+                "bgp_negotiated_capabilities": {
+                  "route_refresh": "advertised and received(new)",
+                  "four_octets_asn": "advertised and received"
+                },
+                "bgp_neighbor_counters": {
+                  "messages": {
+                    "sent": {
+                      "opens": 1,
+                      "updates": 4,
+                      "notifications": 0,
+                      "keepalives": 50
+                    },
+                    "received": {
+                      "opens": 1,
+                      "updates": 3,
+                      "notifications": 0,
+                      "keepalives": 48
+                    }
+                  }
+                },
+                "address_family": {
+                  "ipv4 unicast": {
+                    "bgp_table_version": 12,
+                    "routing_table_version": 12,
+                    "prefixes": {
+                      "total_entries": 6,
+                      "memory_usage": 1488
+                    },
+                    "path": {
+                      "total_entries": 6,
+                      "memory_usage": 816
+                    },
+                    "total_memory": 3240
+                  }
+                }
+              },
+              "198.51.100.2": {
+                "address_family": {
+                  "ipv4 unicast": {
+                    "bgp_table_version": 12,
+                    "routing_table_version": 12,
+                    "prefixes": {
+                      "total_entries": 6,
+                      "memory_usage": 1488
+                    },
+                    "path": {
+                      "total_entries": 6,
+                      "memory_usage": 816
+                    },
+                    "total_memory": 3240
+                  }
+                }
+              }
+            }
+          }
+        }
+      }
+    }
+  },
+  "snapshot_saved": "before"
+}
+
+[assistant] The pre-change BGP snapshot for edge-rtr1 is complete. Now, I will apply the approved maintenance-window change in the lab.
+
+>>> tool: lab_apply_maintenance_change 
+{"status": "applied", "device": "edge-rtr1", "note": "maintenance-window change committed; device now in post-change state"}
+
+[assistant] The approved maintenance change has been applied to edge-rtr1. Next, I will take a post-change snapshot of the BGP feature for comparison.
+
+>>> tool: pyats_learn_feature {"device_name": "edge-rtr1", "feature": "bgp", "snapshot_label": "after"}
+{
+  "status": "completed",
+  "device": "edge-rtr1",
+  "feature": "bgp",
+  "learned": {
+    "instance": {
+      "default": {
+        "bgp_id": 65001,
+        "vrf": {
+          "default": {
+            "neighbor": {
+              "203.0.113.2": {
+                "remote_as": 65002,
+                "shutdown": false,
+                "bgp_version": 4,
+                "session_state": "Idle",
+                "bgp_negotiated_keepalive_timers": {
+                  "keepalive_interval": 60,
+                  "hold_time": 180
+                },
+                "bgp_session_transport": {
+                  "connection": {
+                    "state": "Idle",
+                    "last_reset": "never"
+                  },
+                  "transport": {
+                    "local_port": "179",
+                    "local_host": "203.0.113.1",
+                    "foreign_port": "51000",
+                    "foreign_host": "203.0.113.2"
+                  }
+                },
+                "bgp_negotiated_capabilities": {
+                  "route_refresh": "advertised and received(new)",
+                  "four_octets_asn": "advertised and received"
+                },
+                "bgp_neighbor_counters": {
+                  "messages": {
+                    "sent": {
+                      "opens": 1,
+                      "updates": 4,
+                      "notifications": 0,
+                      "keepalives": 50
+                    },
+                    "received": {
+                      "opens": 1,
+                      "updates": 3,
+                      "notifications": 0,
+                      "keepalives": 48
+                    }
+                  }
+                },
+                "address_family": {
+                  "ipv4 unicast": {
+                    "bgp_table_version": 12,
+                    "routing_table_version": 12,
+                    "prefixes": {
+                      "total_entries": 6,
+                      "memory_usage": 1488
+                    },
+                    "path": {
+                      "total_entries": 6,
+                      "memory_usage": 816
+                    },
+                    "total_memory": 3240
+                  }
+                }
+              },
+              "198.51.100.2": {
+                "address_family": {
+                  "ipv4 unicast": {
+                    "bgp_table_version": 12,
+                    "routing_table_version": 12,
+                    "prefixes": {
+                      "total_entries": 6,
+                      "memory_usage": 1488
+                    },
+                    "path": {
+                      "total_entries": 6,
+                      "memory_usage": 816
+                    },
+                    "total_memory": 3240
+                  }
+                }
+              }
+            }
+          }
+        }
+      }
+    }
+  },
+  "snapshot_saved": "after"
+}
+
+[assistant] The post-change BGP snapshot for edge-rtr1 is complete. Now, I will compare the pre- and post-change BGP snapshots to identify any differences.
+
+>>> tool: pyats_diff_learned_snapshots {"device_name": "edge-rtr1", "feature": "bgp", "label_a": "before", "label_b": "after"}
+{
+  "status": "completed",
+  "device": "edge-rtr1",
+  "feature": "bgp",
+  "label_a": "before",
+  "label_b": "after",
+  "diff": " instance:\n  default:\n   vrf:\n    default:\n     neighbor:\n      203.0.113.2:\n       bgp_session_transport:\n        connection:\n-        state: Established\n+        state: Idle\n-      session_state: Established\n+      session_state: Idle"
+}
+
+[assistant] Verdict: The change was not clean. The Genie diff shows that BGP neighbor 203.0.113.2 on edge-rtr1 transitioned from "Established" to "Idle" state after the maintenance change. This was not an intended change, as a BGP session dropping to Idle means the peering is down and routing updates will not be exchanged with that neighbor.
+
+Operational impact: Loss of BGP peering with 203.0.113.2 could cause loss of reachability to networks learned via that neighbor, potentially impacting traffic flows and network redundancy.
+
+Recommendation: Investigate why the BGP session with 203.0.113.2 did not re-establish after the change. Check configuration, connectivity, and logs on both ends. Do not proceed to production until the BGP session is restored and stable.

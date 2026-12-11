@@ -1,0 +1,48 @@
+commit ff97d18 fix: complete unterminated string literal in logging_hosts assignment
+
+diff --git a/drift_checker.py b/drift_checker.py
+index deee92f..5c9e522 100644
+--- a/drift_checker.py
++++ b/drift_checker.py
+@@ -94,4 +94,40 @@ def compare_configs(intended_text, running_text):
+ 
+     # Check logging hosts
+     intended_hosts = set(intended['logging_hosts'])
+-    running_hosts = set(running['logging
++    running_hosts = set(running['logging_hosts'])
++    drift.extend(f"Missing logging host: {h}" for h in intended_hosts - running_hosts)
++    drift.extend(f"Extra logging host: {h}" for h in running_hosts - intended_hosts)
++
++    # Check interfaces
++    for interface in intended['interfaces']:
++        running_interface = running['interfaces'].get(interface)
++        if not running_interface:
++            drift.append(f"Missing interface: {interface}")
++            continue
++
++        # Check IP address
++        intended_ip = intended['interfaces'][interface]['ip_address']
++        running_ip = running_interface['ip_address']
++        if intended_ip != running_ip:
++            drift.append(f"Interface {interface} ip address mismatch: intended {intended_ip}, running {running_ip}")
++
++        # Check shutdown state
++        intended_shutdown = intended['interfaces'][interface]['shutdown']
++        running_shutdown = running_interface['shutdown']
++        if intended_shutdown != running_shutdown:
++            state = "shutdown" if running_shutdown else "no shutdown"
++            drift.append(f"Interface {interface} admin state mismatch: intended {('no shutdown' if not intended_shutdown else 'shutdown')}, running {state}")
++
++    # Check static routes
++    intended_routes = set(intended['static_routes'])
++    running_routes = set(running['static_routes'])
++    
++    for route in intended_routes:
++        if route not in running_routes:
++            drift.append(f"Missing static route: {route[0]} {route[1]} via {route[2]}")
++    
++    for route in running_routes:
++        if route not in intended_routes:
++            drift.append(f"Extra static route: {route[0]} {route[1]} via {route[2]}")
++
++    return drift

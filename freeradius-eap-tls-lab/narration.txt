@@ -1,0 +1,55 @@
+1. Overview: What This Lab Does
+
+This lab is a self-contained Docker environment built to prove mutual X.509 certificate authentication over RADIUS using EAP-TLS only, including real Certificate Revocation List, or CRL, enforcement.
+
+Two hardened containers run on a private Docker bridge network named freeradius-eap-tls-lab-net using the 172.29.181.0/24 subnet. Neither container publishes any host ports, neither runs privileged, and both drop all Linux capabilities. Everything is executed inside the containers through docker exec.
+
+The first container, eap-tls-freeradius at eye pee address 172.29.181.10, runs FreeRADIUS 3.2.11 from a pinned Alpine image. Its EAP configuration enables EAP-TLS exclusively — password-based and legacy EAP methods like MD5, GTC, PEAP, TTLS, and MSCHAPv2 are omitted, and the default virtual server explicitly rejects any non-EAP request. On the TLS side, FreeRADIUS enforces TLS 1.2 through TLS 1.3 with modern ECDHE AEAD ciphers, disables TLS session resumption caching so every handshake performs full certificate and CRL verification, and requires the RADIUS Message-Authenticator attribute using a documented throwaway lab shared secret.
+
+The second container, eap-tls-supplicant at eye pee address 172.29.181.20, is built from pinned Ubuntu 24.04 with the official eapoltest package installed. Running as a non-root user, eapol_test drives genuine EAP-TLS exchanges over RADIUS directly against the FreeRADIUS server.
+
+
+2. Certificate Issuance and Revocation Setup
+
+Before the containers start, scripts/setup-ca.sh builds a fresh throwaway OpenSSL PKI inside the gitignored certs directory. Every key is a 2048-bit RSA throwaway lab key generated unencrypted for the lab fixtures, and every run starts from a fresh random 16-byte serial number so nothing is static or committed to Git.
+
+The script creates five PKI pieces:
+
+First, a self-signed Lab Root certificate authority, which serves as the sole trust anchor for both FreeRADIUS and the supplicant. Its private key stays on the host at mode 0600 and is never mounted into any container.
+
+Second, a FreeRADIUS server certificate for radius.lab.local, signed by the Lab Root certificate authority, with the serverAuth extended key usage and subject alternative names covering its DNS names and its container eye pee address, 172.29.181.10.
+
+Third, a valid client certificate for client-valid@lab.local, signed by the Lab Root certificate authority with the clientAuth extended key usage.
+
+Fourth, a second Lab certificate authority client certificate for client-revoked@lab.local. Immediately after issuing it, the script revokes that certificate in the Lab certificate authority database with reason keyCompromise and generates a PEM CRL file, ca.crl. It then copies only the public Lab Root certificate authority file and the CRL into a read-only store directory and creates the OpenSSL issuer hash symlinks — hash dot zero for the certificate authority and hash dot r zero for the CRL. That hash dot r zero symlink is critical because OpenSSL looks up CRLs in FreeRADIUS ca_path by issuer hash.
+
+Fifth, a completely separate Untrusted Rogue certificate authority that signs an untrusted client certificate for client-untrusted@untrusted.local. FreeRADIUS has no knowledge of this rogue certificate authority.
+
+
+3. Server Health and the Accept Proof
+
+Running make test starts by verifying the server itself: both containers are running, docker port confirms zero published host ports, radiusd -C confirms the FreeRADIUS configuration is valid, and the FreeRADIUS startup logs confirm the server is ready to process requests.
+
+Next comes the positive proof. We run eapol_test with valid.conf, presenting the certificate and key for client-valid@lab.local. The supplicant verifies the FreeRADIUS server certificate against the Lab Root certificate authority, and FreeRADIUS verifies the client certificate chain and checks it against the Lab CRL. Because the certificate is trusted and unrevoked, FreeRADIUS logs TLS-Client-Cert-Common-Name equal to client-valid@lab.local, sends a RADIUS Access-Accept, and eapol_test exits zero with SUCCESS.
+
+This confirms that mutual EAP-TLS authentication works end to end when both sides hold valid certificates from the trusted Lab certificate authority.
+
+
+4. The Three Rejection Proofs
+
+An authentication lab is only convincing if it also proves that bad credentials fail for the exact right reasons.
+
+First rejection proof: no client certificate. We run eapol_test with nocert.conf using identity client-nocert@lab.local, where the client certificate and private key are intentionally omitted. The supplicant reports that no private key is configured for EAP-TLS, FreeRADIUS sends RADIUS Access-Reject, and eapol_test exits nonzero with FAILURE. Because EAP-TLS is the only enabled method and non-EAP requests are rejected, a client without a certificate cannot fall back to a password.
+
+Second rejection proof: untrusted certificate authority. We run eapol_test with untrusted.conf, presenting client-untrusted@untrusted.local. Even though this certificate is well-formed and carries the clientAuth extended key usage, it was signed by the separate Untrusted Rogue certificate authority. FreeRADIUS checks the signature against its trusted Lab Root certificate authority, logs OpenSSL error 20 — unable to get local issuer certificate — sends a fatal unknown certificate authority TLS alert, and returns RADIUS Access-Reject. On the supplicant side, eapol_test exits nonzero with FAILURE. This proves FreeRADIUS strictly enforces its trust anchor and will not accept arbitrary self-issued or rogue certificates.
+
+Third rejection proof: revoked certificate via CRL, paired with a selective re-check. We run eapol_test with revoked.conf, presenting client-revoked@lab.local. Unlike the untrusted test, this certificate was genuinely signed by our trusted Lab Root certificate authority — so basic chain validation alone would pass. However, FreeRADIUS has check_crl and check_all_crl enabled and evaluates the CRL through its OpenSSL hash symlink. FreeRADIUS identifies the certificate common name as client-revoked@lab.local, logs OpenSSL error 23 — certificate revoked — sends a fatal certificate revoked TLS alert, and returns RADIUS Access-Reject. eapol_test exits nonzero with FAILURE.
+
+Immediately afterward in the very same test step, the suite runs valid.conf again. client-valid@lab.local still receives RADIUS Access-Accept and SUCCESS. That selective re-check matters: it proves revocation is targeting only the revoked serial number on the CRL, rather than failing closed because of a missing CRL file or a broken trust store.
+
+
+5. Reproducibility and Honest Scope
+
+Finally, Check 6 tests clean teardown and reproducibility by running make clean followed by make up. That removes the containers, the isolated bridge network, and the entire certs directory, then rebuilds everything from scratch with brand-new random certificate serial numbers. The suite verifies that the server certificate serial actually changed, then repeats the valid acceptance check, the CRL error 23 revocation check, and the selective valid re-check to prove the whole environment is deterministic and repeatable.
+
+To be clear about scope, this lab proves EAP-TLS mutual certificate authentication and CRL revocation behavior inside FreeRADIUS, but it is not a production Network Access Control deployment. It runs a single FreeRADIUS container with no redundancy or failover. There is no real switch or NAS authenticator in the path — eapol_test stands in for the supplicant side and speaks RADIUS directly over the bridge network. Because there is no switchport, there is no real 802.1X port enforcement, VLAN assignment, or dynamic ACL control. And the certificate authority is a throwaway local OpenSSL script rather than a production PKI with hardware-protected keys, automated enrollment, or lifecycle renewal. Within those boundaries, every claim in this lab is backed directly by live RADIUS packets and FreeRADIUS OpenSSL logs.

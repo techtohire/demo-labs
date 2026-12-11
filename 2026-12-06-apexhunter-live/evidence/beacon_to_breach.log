@@ -1,0 +1,69 @@
+╭──────────────────────────────────────────────────────────────────────────────╮
+│                                                                              │
+│                                                                              │
+│      █████╗ ██████╗ ███████╗██╗  ██╗██╗  ██╗██╗   ██╗███╗                    │
+│ ██╗████████╗███████╗██████╗                                                  │
+│     ██╔══██╗██╔══██╗██╔════╝╚██╗██╔╝██║  ██║██║   ██║████╗                   │
+│ ██║╚══██╔══╝██╔════╝██╔══██╗                                                 │
+│     ███████║██████╔╝█████╗   ╚███╔╝ ███████║██║   ██║██╔██╗ ██║   ██║        │
+│ █████╗  ██████╔╝                                                             │
+│     ██╔══██║██╔═══╝ ██╔══╝   ██╔██╗ ██╔══██║██║   ██║██║╚██╗██║   ██║        │
+│ ██╔══╝  ██╔══██╗                                                             │
+│     ██║  ██║██║     ███████╗██╔╝ ██╗██║  ██║╚██████╔╝██║ ╚████║   ██║        │
+│ ███████╗██║  ██║                                                             │
+│     ╚═╝  ╚═╝╚═╝     ╚══════╝╚═╝  ╚═╝╚═╝  ╚═╝ ╚═════╝ ╚═╝  ╚═══╝   ╚═╝        │
+│ ╚══════╝╚═╝  ╚═╝                                                             │
+│                                                                              │
+│     >> Autonomous, Agentic Threat Hunting Playbook Executor                  │
+│     Offline-first | Ollama-powered | SOC Automation                          │
+│                                                                              │
+╰──────────────────────────────────────────────────────────────────────────────╯
+
+ApexHunter Execution Report: Beacon to Breach - Autonomous SOC Threat Hunt
+Author: Network Technician Demo Lab
+Hypothesis: A finance workstation was compromised via an Excel-spawned 
+PowerShell beacon to an external C2 host, followed by LSASS credential dumping, 
+NTLM Pass-the-Hash lateral movement to internal servers, and post-compromise 
+persistence and data exfiltration.
+MITRE Techniques: T1071.001, T1566.001, T1059.001, T1003.001, T1550.002, 
+T1053.005, T1041
+
+                            Step Execution Timeline                             
+┏━━━━━━━━━━━━━━━━━━━━━━┳━━━━━━┳━━━━━━━━━━━━┳━━━━━━━━━━━━┳━━━━━━━━━━━━━━━━━━━━━━┓
+┃ Step ID              ┃ Hits ┃ Suspicious ┃ Confidence ┃ LLM Summary          ┃
+┡━━━━━━━━━━━━━━━━━━━━━━╇━━━━━━╇━━━━━━━━━━━━╇━━━━━━━━━━━━╇━━━━━━━━━━━━━━━━━━━━━━┩
+│ step1_c2_beaconing   │    1 │    YES     │ 95%        │ Internal workstation │
+│                      │      │            │            │ WS-FIN-04 is         │
+│                      │      │            │            │ beaconing to         │
+│                      │      │            │            │ confirmed C2         │
+│                      │      │            │            │ infrastructure       │
+│                      │      │            │            │ (OP-BEACON-DEMO) via │
+│                      │      │            │            │ HTTPS.               │
+│                      │      │            │            │ High-confidence      │
+│                      │      │            │            │ indicators and       │
+│                      │      │            │            │ consistent beaconing │
+│                      │      │            │            │ pattern indicate     │
+│                      │      │            │            │ active C2            │
+│                      │      │            │            │ communication.       │
+│ step2_initial_acces… │    1 │    N/A     │ N/A        │ No LLM analysis      │
+│ step3_credential_du… │    2 │    N/A     │ N/A        │ No LLM analysis      │
+│ step4_lateral_movem… │    4 │    N/A     │ N/A        │ No LLM analysis      │
+│ step5_agentic_post_… │    2 │    YES     │ 85%        │ Persistence via      │
+│                      │      │            │            │ scheduled task with  │
+│                      │      │            │            │ SYSTEM privileges    │
+│                      │      │            │            │ and staged archive   │
+│                      │      │            │            │ activity in          │
+│                      │      │            │            │ ProgramData. The     │
+│                      │      │            │            │ PowerShell script    │
+│                      │      │            │            │ and ZIP file may     │
+│                      │      │            │            │ support data         │
+│                      │      │            │            │ exfiltration or      │
+│                      │      │            │            │ lateral movement.    │
+└──────────────────────┴──────┴────────────┴────────────┴──────────────────────┘
+
+JSON Report exported to 
+~/swarm-apexhunter/evidence/beacon_to_breach.json
+Markdown Report exported to 
+~/swarm-apexhunter/evidence/beacon_to_breach.md
+
+(gnome-text-editor:9678): Gtk-WARNING **: 16:54:09.752: Failed to open display

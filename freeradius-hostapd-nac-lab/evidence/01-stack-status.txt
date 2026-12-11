@@ -1,0 +1,22 @@
+$ uname -a
+Linux muse-antigravity 7.0.0-44-generic #44~24.04.1-Ubuntu SMP PREEMPT_DYNAMIC Tue Nov 10 20:33:11 UTC 2 x86_64 x86_64 x86_64 GNU/Linux
+
+$ docker --version
+Docker version 29.10.1, build c48360f
+
+$ docker compose ps
+NAME                IMAGE                                        COMMAND                  SERVICE          CREATED         STATUS                   PORTS
+nac-authenticator   freeradius-hostapd-nac-lab-authenticator     "/usr/local/bin/entr…"   authenticator    2 minutes ago   Up 2 minutes (healthy)   
+nac-bad-employee    freeradius-hostapd-nac-lab-bad-employee      "/usr/local/bin/entr…"   bad-employee     2 minutes ago   Up 2 minutes             
+nac-employee        freeradius-hostapd-nac-lab-employee          "/usr/local/bin/entr…"   employee         2 minutes ago   Up 2 minutes             
+nac-freeradius      freeradius/freeradius-server:3.2.11-alpine   "/docker-entrypoint.…"   freeradius       2 minutes ago   Up 2 minutes (healthy)   1812-1813/udp
+nac-printer         freeradius-hostapd-nac-lab-printer           "/usr/local/bin/entr…"   printer          2 minutes ago   Up 2 minutes             
+nac-unknown         freeradius-hostapd-nac-lab-unknown-device    "/usr/local/bin/entr…"   unknown-device   2 minutes ago   Up 2 minutes             
+
+$ docker inspect -f "{{.Name}} -> Ports: {{json .NetworkSettings.Ports}}" nac-freeradius nac-authenticator nac-employee nac-unknown nac-printer nac-bad-employee
+/nac-freeradius -> Ports: {"1812/udp":null,"1813/udp":null}
+/nac-authenticator -> Ports: {}
+/nac-employee -> Ports: {}
+/nac-unknown -> Ports: {}
+/nac-printer -> Ports: {}
+/nac-bad-employee -> Ports: {}

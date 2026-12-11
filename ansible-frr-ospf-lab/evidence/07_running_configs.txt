@@ -1,0 +1,100 @@
+=== frr-r1 ===
+$ docker exec frr-r1 vtysh -c "show running-config"
+Building configuration...
+
+Current configuration:
+!
+frr version 10.4_git
+frr defaults traditional
+hostname lab-r1
+service integrated-vtysh-config
+!
+interface eth0
+ description Transit to lab-r2
+ ip address 10.12.0.1/30
+ ip ospf area 0
+ ip ospf network point-to-point
+exit
+!
+interface lo
+ description Loopback for lab-r1
+ ip address 198.51.100.1/32
+ ip ospf area 0
+exit
+!
+router ospf
+ ospf router-id 198.51.100.1
+ log-adjacency-changes
+exit
+!
+end
+
+=== frr-r2 ===
+$ docker exec frr-r2 vtysh -c "show running-config"
+Building configuration...
+
+Current configuration:
+!
+frr version 10.4_git
+frr defaults traditional
+hostname lab-r2
+service integrated-vtysh-config
+!
+interface eth0
+ description Transit to lab-r1
+ ip address 10.12.0.2/30
+ ip ospf area 0
+ ip ospf network point-to-point
+exit
+!
+interface eth1
+ description Transit to lab-r3
+ ip address 10.23.0.1/30
+ ip ospf area 0
+ ip ospf network point-to-point
+exit
+!
+interface lo
+ description Loopback for lab-r2
+ ip address 198.51.100.2/32
+ ip ospf area 0
+exit
+!
+router ospf
+ ospf router-id 198.51.100.2
+ log-adjacency-changes
+exit
+!
+end
+
+=== frr-r3 ===
+$ docker exec frr-r3 vtysh -c "show running-config"
+Building configuration...
+
+Current configuration:
+!
+frr version 10.4_git
+frr defaults traditional
+hostname lab-r3
+service integrated-vtysh-config
+!
+interface eth0
+ description Transit to lab-r2
+ ip address 10.23.0.2/30
+ ip ospf area 0
+ ip ospf network point-to-point
+exit
+!
+interface lo
+ description Loopback for lab-r3
+ ip address 198.51.100.3/32
+ ip ospf area 0
+exit
+!
+router ospf
+ ospf router-id 198.51.100.3
+ log-adjacency-changes
+exit
+!
+end
+

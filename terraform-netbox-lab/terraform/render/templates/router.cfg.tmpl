@@ -1,0 +1,49 @@
+! ============================================================================
+! Simulated Branch Router Configuration (Rendered from NetBox Source of Truth)
+! Site:         ${site_name} (${site_slug})
+! Description:  ${site_description}
+! Device:       ${hostname}
+! Primary IPv4: ${primary_ipv4}
+! ============================================================================
+!
+hostname ${hostname}
+!
+! --- Site VLANs (${length(vlans)}) ---
+%{ for v in vlans ~}
+vlan ${v.vid}
+ name ${v.name}
+%{ if v.description != "" ~}
+ ! description: ${v.description}
+%{ endif ~}
+!
+%{ endfor ~}
+! --- Site Prefixes (${length(prefixes)}) ---
+%{ for p in prefixes ~}
+! prefix ${p.prefix}%{ if p.description != "" } - ${p.description}%{ endif }
+%{ endfor ~}
+!
+! --- Router Interfaces (${length(interfaces)}) ---
+%{ for iface in interfaces ~}
+interface ${iface.name}
+%{ if iface.description != "" ~}
+ description ${iface.description}
+%{ endif ~}
+%{ if length(iface.ip_addresses) > 0 ~}
+%{ for addr in iface.ip_addresses ~}
+ ip address ${addr}
+%{ endfor ~}
+%{ else ~}
+ no ip address
+%{ endif ~}
+ no shutdown
+!
+%{ endfor ~}
+! --- NetBox IP Address Inventory (${length(ip_addresses)}) ---
+%{ for ip in ip_addresses ~}
+%{ if ip.dns_name != "" ~}
+ip host ${ip.dns_name} ${split("/", ip.address)[0]}
+%{ endif ~}
+! ipam ${ip.address} | dns=${ip.dns_name != "" ? ip.dns_name : "none"} | desc=${ip.description != "" ? ip.description : "none"}
+%{ endfor ~}
+!
+end

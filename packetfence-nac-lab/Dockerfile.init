@@ -1,0 +1,21 @@
+FROM ghcr.io/inverse-inc/packetfence/pfcmd:v15.2.0
+
+ARG PF_VERSION=v15.2.0
+
+# Fetch official PacketFence v15.2.0 conf/ and raddb/ templates that are shipped
+# in the host DEB package rather than baked into the individual GHCR runtime images.
+# All required utilities (mariadb, htpasswd, openssl, curl, tar, gzip, python3, perl)
+# are already present in ghcr.io/inverse-inc/packetfence/pfcmd:v15.2.0.
+RUN mkdir -p /opt/pf-seed && \
+    curl -fsSL "https://github.com/inverse-inc/packetfence/archive/refs/tags/${PF_VERSION}.tar.gz" \
+    | tar -xz -C /opt/pf-seed --strip-components=1 \
+        "packetfence-${PF_VERSION#v}/conf" \
+        "packetfence-${PF_VERSION#v}/raddb" \
+        "packetfence-${PF_VERSION#v}/html/captive-portal/profile-templates" \
+        "packetfence-${PF_VERSION#v}/html/pfappserver/root/errors"
+
+COPY init/bootstrap.sh /opt/pf-init/bootstrap.sh
+COPY init/configgen.sh /opt/pf-init/configgen.sh
+RUN chmod +x /opt/pf-init/bootstrap.sh /opt/pf-init/configgen.sh
+
+ENTRYPOINT ["/bin/bash"]

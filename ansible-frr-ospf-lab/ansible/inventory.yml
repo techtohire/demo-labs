@@ -1,0 +1,13 @@
+---
+all:
+  vars:
+    ansible_connection: community.docker.docker
+  children:
+    ospf_routers:
+      hosts:
+        frr-r1:
+          ansible_host: frr-r1
+        frr-r2:
+          ansible_host: frr-r2
+        frr-r3:
+          ansible_host: frr-r3

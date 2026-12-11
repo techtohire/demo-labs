@@ -1,0 +1,22 @@
+=================================== FAILURES ===================================
+____________________________ test_ntp_server_change ____________________________
+
+    def test_ntp_server_change():
+        intended = """
+        ntp server 203.0.113.123
+        """
+        running = """
+        ntp server 203.0.113.200
+        """
+        drift = compare_configs(intended, running)
+        # The ntp server line should not appear in missing or extra
+>       assert drift['missing'] == []
+E       AssertionError: assert ['ntp server 203.0.113.123'] == []
+E         
+E         Left contains one more item: 'ntp server 203.0.113.123'
+E         Use -v to get more diff
+
+test_driftcheck.py:88: AssertionError
+=========================== short test summary info ============================
+FAILED test_driftcheck.py::test_ntp_server_change - AssertionError: assert ['...
+1 failed, 4 passed in 0.01s

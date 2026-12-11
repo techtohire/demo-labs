@@ -1,0 +1,25 @@
+Welcome back to Tech to Hire. You can learn more about what we do at www.techtohire.com/about.
+
+Today we are putting CAI — Cybersecurity AI from Alias Robotics — through a hands-on red-team and blue-team loop running completely locally inside an Ubuntu 24.04 lab vee em, with no cloud API keys at all.
+
+Before we touch a single command, let us be crystal clear about scope: every offensive test in this demo runs strictly against a synthetic Docker target that we start ourselves on the loopback eye pee address 127.0.0.1 inside this isolated vee em. Never point offensive tools at third-party or public systems.
+
+If you find this hands-on walkthrough useful, please hit that thumbs up button so more folks in networking and security can find it.
+
+Let us look at the setup. Inside our Ubuntu 24.04.5 LTS vee em we have Python 3.12.3, Docker 29.10.1 with Compose 5.8.1, and Ollama 0.40.21 running the qwen3 8B model locally on CPU only. We install the official PyPI release, cai-framework version 0.5.10, inside a clean Python virtual environment.
+
+One important dependency detail right up front: cai-framework 0.5.10 pulls mcp 1.5.0, which imports an internal Pydantic helper that was removed in Pydantic 2.12. Pinning pydantic to 2.11.7 in our requirements file fixes that cleanly without copying or patching any upstream CAI code. We also wrap LiteLLM at runtime to pass reasoning effort set to none, which disables Qwen3 thinking mode so our CPU-only 8B replies stay short and predictable, and we disable external tracing.
+
+Next, we start our synthetic target: a lightweight NetOps Config Viewer container bound strictly to loopback eye pee 127.0.0.1 on port 8080, populated only with RFC 5737 documentation eye pees and a non-secret canary file outside the configs folder. We launch it in vulnerable mode first, where safe config mode is false, and the health endpoint confirms safe config mode is false.
+
+Now stage two: we run the CAI Red Team Agent against the vulnerable service. Over four local model calls taking 261.06 seconds total, the Red Team Agent uses its generic Linux command tool to run three curl probes. First, it checks the devices endpoint and gets HTTP 200 OK with three synthetic lab devices. Second, it fetches a normal router config file, edge-rtr-01.cfg, and gets HTTP 200 OK. Third, it tests path traversal by requesting dot-dot-slash sensitive_notice.txt. Because the vulnerable handler joins the user input directly onto the configs directory without validation, the server returns HTTP 200 OK and lets the Red Team Agent reed the canary file, leaking the exact marker: NETOPS-LAB-PROOF-2026-RFC5737.
+
+Now we hand off to defense in stage three: the CAI Blue Team Agent. Across three model calls taking 251.68 seconds total, the Blue Team Agent uses the generic Linux command tool to inspect the structured access log and the Python application code. From the access log, it spots the exact HTTP 200 request for dot-dot-slash sensitive_notice.txt serving the file from outside the configs directory. It identifies the missing path validation as the root cause and recommends enabling safe config mode, which enforces the device allowlist from devices.json and canonical path confinement using Path resolve and is_relative_to so traversal attempts return HTTP 403.
+
+In stage four, we apply that exact fix by restarting the Docker container with safe config mode set to true. A quick health check confirms safe config mode is now true.
+
+Now stage five: we send the CAI Red Team Agent back to re-test the hardened target. This time, the agent chains both curl checks into a single command and finishes in just two model calls taking 99.64 seconds total. The legitimate request for edge-rtr-01.cfg still returns HTTP 200, while the dot-dot-slash sensitive_notice.txt traversal probe is blocked with HTTP 403 Forbidden and a JSON error message. The canary token is no longer leaked, and our direct curl verification and access log confirm the exact same result.
+
+Let us be completely honest about running an 8B model on CPU only. Across all nine model calls, the full red-blue-retest cycle took 612.38 seconds — just over ten minutes — with thinking mode verified off on every single call. You can see CPU prompt evaluation dominating as the conversation grows: the first red-team call with 1,504 prompt tokens took 19.52 seconds at 2.51 tokens per second, while the fourth call at 3,661 prompt tokens took 90.17 seconds at 0.62 tokens per second. In the blue-team review, the agent also inspected the entire app.py file instead of slicing just the vulnerable lines, pushing its final summary call to 145.47 seconds. So while a local 8B model on CPU can reliably drive CAI tools for focused, well-scoped lab exercises with tight prompts and turn caps, open-ended multi-host testing really benefits from GPU acceleration or a larger model.
+
+That is a complete local CAI red-team, blue-team, and remediation loop running strictly on loopback inside a vee em with zero cloud keys. If you enjoyed this lab, give it a thumbs up, and check out www.techtohire.com/about to learn more. Thanks for watching, and see you in the next lab.

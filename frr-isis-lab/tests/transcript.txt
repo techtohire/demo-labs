@@ -1,0 +1,629 @@
+FRR IS-IS L1/L2 Fabric Lab — Automated Verification Suite
+Timestamp (UTC): 2026-12-01T13:14:55Z
+[INFO] Waiting up to 90s for all 4 routers to converge...
+[INFO] Fabric converged cleanly in 4s (r3 -> 10.255.0.2/32 via 10.10.13.11, metric 20).
+
+========================================================================
+Check 1: IS-IS Adjacencies (L1 & L2) and Interface Mapping
+========================================================================
+--- Runtime interface IPv4 mappings (Check 1) ---
+[r1]
+1: lo    inet 127.0.0.1/8 scope host lo\       valid_lft forever preferred_lft forever
+1: lo    inet 10.255.0.1/32 brd 10.255.0.1 scope global lo\       valid_lft forever preferred_lft forever
+2: eth0    inet 10.10.12.11/28 brd 10.10.12.15 scope global eth0\       valid_lft forever preferred_lft forever
+3: eth1    inet 10.10.13.11/28 brd 10.10.13.15 scope global eth1\       valid_lft forever preferred_lft forever
+[r2]
+1: lo    inet 127.0.0.1/8 scope host lo\       valid_lft forever preferred_lft forever
+1: lo    inet 10.255.0.2/32 brd 10.255.0.2 scope global lo\       valid_lft forever preferred_lft forever
+2: eth0    inet 10.10.12.12/28 brd 10.10.12.15 scope global eth0\       valid_lft forever preferred_lft forever
+3: eth1    inet 10.10.24.12/28 brd 10.10.24.15 scope global eth1\       valid_lft forever preferred_lft forever
+[r3]
+1: lo    inet 127.0.0.1/8 scope host lo\       valid_lft forever preferred_lft forever
+1: lo    inet 10.255.0.3/32 brd 10.255.0.3 scope global lo\       valid_lft forever preferred_lft forever
+2: eth0    inet 10.10.13.13/28 brd 10.10.13.15 scope global eth0\       valid_lft forever preferred_lft forever
+3: eth1    inet 10.10.34.13/28 brd 10.10.34.15 scope global eth1\       valid_lft forever preferred_lft forever
+[r4]
+1: lo    inet 127.0.0.1/8 scope host lo\       valid_lft forever preferred_lft forever
+1: lo    inet 10.255.0.4/32 brd 10.255.0.4 scope global lo\       valid_lft forever preferred_lft forever
+2: eth0    inet 10.10.24.14/28 brd 10.10.24.15 scope global eth0\       valid_lft forever preferred_lft forever
+3: eth1    inet 10.10.34.14/28 brd 10.10.34.15 scope global eth1\       valid_lft forever preferred_lft forever
+--- r1: show isis neighbor ---
+Area LAB:
+  System Id           Interface   L  State        Holdtime SNPA
+ r2                  eth0        2  Up            30       2020.2020.2020
+ r3                  eth1        2  Up            29       2020.2020.2020
+--- r2: show isis neighbor ---
+Area LAB:
+  System Id           Interface   L  State        Holdtime SNPA
+ r1                  eth0        2  Up            28       2020.2020.2020
+ r4                  eth1        2  Up            29       2020.2020.2020
+--- r3: show isis neighbor ---
+Area LAB:
+  System Id           Interface   L  State        Holdtime SNPA
+ r1                  eth0        2  Up            27       2020.2020.2020
+ r4                  eth1        3  Up            28       2020.2020.2020
+--- r4: show isis neighbor ---
+Area LAB:
+  System Id           Interface   L  State        Holdtime SNPA
+ r2                  eth0        2  Up            29       2020.2020.2020
+ r3                  eth1        3  Up            28       2020.2020.2020
+[PASS] Check 1: All expected L1 and L2 IS-IS adjacencies are Up across r1, r2, r3, r4
+
+========================================================================
+Check 2: IS-IS Link-State Database (LSDB)
+========================================================================
+--- r1: show isis database ---
+Area LAB:
+IS-IS Level-2 link-state database:
+LSP ID                  PduLen  SeqNumber   Chksum  Holdtime  ATT/P/OL
+r1.00-00             *    112   0x00000004  0xe872    1052    0/0/0
+r2.00-00                  112   0x00000004  0x7db8    1045    0/0/0
+r3.00-00                  112   0x00000002  0xbc7d     968    0/0/0
+r4.00-00                  112   0x00000002  0x51c3     985    0/0/0
+    4 LSPs
+--- r3: show isis database ---
+Area LAB:
+IS-IS Level-1 link-state database:
+LSP ID                  PduLen  SeqNumber   Chksum  Holdtime  ATT/P/OL
+r3.00-00             *    101   0x00000002  0xdb6c     960    1/0/0
+r4.00-00                  101   0x00000002  0xd25b     962    1/0/0
+    2 LSPs
+
+IS-IS Level-2 link-state database:
+LSP ID                  PduLen  SeqNumber   Chksum  Holdtime  ATT/P/OL
+r1.00-00                  112   0x00000004  0xe872    1052    0/0/0
+r2.00-00                  112   0x00000004  0x7db8    1044    0/0/0
+r3.00-00             *    112   0x00000002  0xbc7d     968    0/0/0
+r4.00-00                  112   0x00000002  0x51c3     985    0/0/0
+    4 LSPs
+[PASS] Check 2: Backbone L2 LSDB has all 4 router LSPs and Area 0001 L1 LSDB contains r3 and r4 only
+
+========================================================================
+Check 3: IS-IS Route Exchange and End-to-End Loopback Reachability
+========================================================================
+--- r1: show ip route isis ---
+Codes: K - kernel route, C - connected, S - static, R - RIP,
+       O - OSPF, I - IS-IS, B - BGP, E - EIGRP, N - NHRP,
+       T - Table, v - VNC, V - VNC-Direct, A - Babel, F - PBR,
+       f - OpenFabric,
+       > - selected route, * - FIB route, q - queued, r - rejected, b - backup
+       t - trapped, o - offload failure
+
+I   10.10.12.0/28 [115/20] via 10.10.12.12, eth0 inactive, weight 1, 00:02:20
+I   10.10.13.0/28 [115/20] via 10.10.13.13, eth1 inactive, weight 1, 00:03:20
+I>* 10.10.24.0/28 [115/30] via 10.10.12.12, eth0, weight 1, 00:02:20
+I>* 10.10.34.0/28 [115/20] via 10.10.13.13, eth1, weight 1, 00:03:20
+I>* 10.255.0.2/32 [115/10] via 10.10.12.12, eth0, weight 1, 00:02:20
+I>* 10.255.0.3/32 [115/10] via 10.10.13.13, eth1, weight 1, 00:03:20
+I>* 10.255.0.4/32 [115/20] via 10.10.13.13, eth1, weight 1, 00:03:17
+--- r1: show isis route ---
+Area LAB:
+IS-IS L2 IPv4 routing table:
+
+ Prefix         Metric  Interface  Nexthop      Label(s)  
+ ---------------------------------------------------------
+ 10.10.12.0/28  20      eth0       10.10.12.12  -         
+ 10.10.13.0/28  20      eth1       10.10.13.13  -         
+ 10.10.24.0/28  30      eth0       10.10.12.12  -         
+ 10.10.34.0/28  20      eth1       10.10.13.13  -         
+ 10.255.0.1/32  0       -          -            -         
+ 10.255.0.2/32  10      eth0       10.10.12.12  -         
+ 10.255.0.3/32  10      eth1       10.10.13.13  -         
+ 10.255.0.4/32  20      eth1       10.10.13.13  -         
+--- r2: show ip route isis ---
+Codes: K - kernel route, C - connected, S - static, R - RIP,
+       O - OSPF, I - IS-IS, B - BGP, E - EIGRP, N - NHRP,
+       T - Table, v - VNC, V - VNC-Direct, A - Babel, F - PBR,
+       f - OpenFabric,
+       > - selected route, * - FIB route, q - queued, r - rejected, b - backup
+       t - trapped, o - offload failure
+
+I   10.10.12.0/28 [115/20] via 10.10.12.11, eth0 inactive, weight 1, 00:02:20
+I>* 10.10.13.0/28 [115/20] via 10.10.12.11, eth0, weight 1, 00:02:22
+I   10.10.24.0/28 [115/40] via 10.10.24.14, eth1 inactive, weight 1, 00:03:23
+I>* 10.10.34.0/28 [115/30] via 10.10.12.11, eth0, weight 1, 00:02:22
+  *                        via 10.10.24.14, eth1, weight 1, 00:02:22
+I>* 10.255.0.1/32 [115/10] via 10.10.12.11, eth0, weight 1, 00:02:22
+I>* 10.255.0.3/32 [115/20] via 10.10.12.11, eth0, weight 1, 00:02:22
+I>* 10.255.0.4/32 [115/20] via 10.10.24.14, eth1, weight 1, 00:03:23
+--- r2: show isis route ---
+Area LAB:
+IS-IS L2 IPv4 routing table:
+
+ Prefix         Metric  Interface  Nexthop      Label(s)  
+ ---------------------------------------------------------
+ 10.10.12.0/28  20      eth0       10.10.12.11  -         
+ 10.10.13.0/28  20      eth0       10.10.12.11  -         
+ 10.10.24.0/28  40      eth1       10.10.24.14  -         
+ 10.10.34.0/28  30      eth1       10.10.24.14  -         
+                        eth0       10.10.12.11  -         
+ 10.255.0.1/32  10      eth0       10.10.12.11  -         
+ 10.255.0.2/32  0       -          -            -         
+ 10.255.0.3/32  20      eth0       10.10.12.11  -         
+ 10.255.0.4/32  20      eth1       10.10.24.14  -         
+--- r3: show ip route isis ---
+Codes: K - kernel route, C - connected, S - static, R - RIP,
+       O - OSPF, I - IS-IS, B - BGP, E - EIGRP, N - NHRP,
+       T - Table, v - VNC, V - VNC-Direct, A - Babel, F - PBR,
+       f - OpenFabric,
+       > - selected route, * - FIB route, q - queued, r - rejected, b - backup
+       t - trapped, o - offload failure
+
+I>* 10.10.12.0/28 [115/20] via 10.10.13.11, eth0, weight 1, 00:02:21
+I>* 10.10.24.0/28 [115/30] via 10.10.34.14, eth1, weight 1, 00:03:18
+I   10.10.34.0/28 [115/20] via 10.10.34.14, eth1 inactive, weight 1, 00:03:18
+I>* 10.255.0.1/32 [115/10] via 10.10.13.11, eth0, weight 1, 00:03:18
+I>* 10.255.0.2/32 [115/20] via 10.10.13.11, eth0, weight 1, 00:02:21
+I>* 10.255.0.4/32 [115/10] via 10.10.34.14, eth1, weight 1, 00:03:18
+--- r3: show isis route ---
+Area LAB:
+IS-IS L1 IPv4 routing table:
+
+ Prefix         Metric  Interface  Nexthop      Label(s)  
+ ---------------------------------------------------------
+ 10.10.13.0/28  0       -          -            -         
+ 10.10.24.0/28  30      eth1       10.10.34.14  -         
+ 10.10.34.0/28  20      eth1       10.10.34.14  -         
+ 10.255.0.3/32  0       -          -            -         
+ 10.255.0.4/32  10      eth1       10.10.34.14  -         
+
+IS-IS L2 IPv4 routing table:
+
+ Prefix         Metric  Interface  Nexthop      Label(s)  
+ ---------------------------------------------------------
+ 10.10.12.0/28  20      eth0       10.10.13.11  -         
+ 10.10.13.0/28  20      eth0       10.10.13.11  -         
+ 10.10.24.0/28  30      eth1       10.10.34.14  -         
+ 10.10.34.0/28  20      eth1       10.10.34.14  -         
+ 10.255.0.1/32  10      eth0       10.10.13.11  -         
+ 10.255.0.2/32  20      eth0       10.10.13.11  -         
+ 10.255.0.3/32  0       -          -            -         
+ 10.255.0.4/32  10      eth1       10.10.34.14  -         
+--- r4: show ip route isis ---
+Codes: K - kernel route, C - connected, S - static, R - RIP,
+       O - OSPF, I - IS-IS, B - BGP, E - EIGRP, N - NHRP,
+       T - Table, v - VNC, V - VNC-Direct, A - Babel, F - PBR,
+       f - OpenFabric,
+       > - selected route, * - FIB route, q - queued, r - rejected, b - backup
+       t - trapped, o - offload failure
+
+I>* 10.10.12.0/28 [115/30] via 10.10.24.12, eth0, weight 1, 00:02:21
+  *                        via 10.10.34.13, eth1, weight 1, 00:02:21
+I>* 10.10.13.0/28 [115/20] via 10.10.34.13, eth1, weight 1, 00:03:27
+I   10.10.34.0/28 [115/20] via 10.10.34.13, eth1 inactive, weight 1, 00:03:27
+I>* 10.255.0.1/32 [115/20] via 10.10.34.13, eth1, weight 1, 00:03:18
+I>* 10.255.0.2/32 [115/20] via 10.10.24.12, eth0, weight 1, 00:03:27
+I>* 10.255.0.3/32 [115/10] via 10.10.34.13, eth1, weight 1, 00:03:27
+--- r4: show isis route ---
+Area LAB:
+IS-IS L1 IPv4 routing table:
+
+ Prefix         Metric  Interface  Nexthop      Label(s)  
+ ---------------------------------------------------------
+ 10.10.13.0/28  20      eth1       10.10.34.13  -         
+ 10.10.24.0/28  0       -          -            -         
+ 10.10.34.0/28  20      eth1       10.10.34.13  -         
+ 10.255.0.3/32  10      eth1       10.10.34.13  -         
+ 10.255.0.4/32  0       -          -            -         
+
+IS-IS L2 IPv4 routing table:
+
+ Prefix         Metric  Interface  Nexthop      Label(s)  
+ ---------------------------------------------------------
+ 10.10.12.0/28  30      eth0       10.10.24.12  -         
+                        eth1       10.10.34.13  -         
+ 10.10.13.0/28  20      eth1       10.10.34.13  -         
+ 10.10.24.0/28  40      eth0       10.10.24.12  -         
+ 10.10.34.0/28  20      eth1       10.10.34.13  -         
+ 10.255.0.1/32  20      eth1       10.10.34.13  -         
+ 10.255.0.2/32  20      eth0       10.10.24.12  -         
+ 10.255.0.3/32  10      eth1       10.10.34.13  -         
+ 10.255.0.4/32  0       -          -            -         
+--- Ping r3 (10.255.0.3) -> r2 (10.255.0.2) ---
+PING 10.255.0.2 (10.255.0.2) from 10.255.0.3: 56 data bytes
+64 bytes from 10.255.0.2: seq=0 ttl=63 time=0.313 ms
+64 bytes from 10.255.0.2: seq=1 ttl=63 time=0.162 ms
+64 bytes from 10.255.0.2: seq=2 ttl=63 time=0.152 ms
+
+--- 10.255.0.2 ping statistics ---
+3 packets transmitted, 3 packets received, 0% packet loss
+round-trip min/avg/max = 0.152/0.209/0.313 ms
+--- Ping r2 (10.255.0.2) -> r3 (10.255.0.3) ---
+PING 10.255.0.3 (10.255.0.3) from 10.255.0.2: 56 data bytes
+64 bytes from 10.255.0.3: seq=0 ttl=63 time=0.162 ms
+64 bytes from 10.255.0.3: seq=1 ttl=63 time=0.169 ms
+64 bytes from 10.255.0.3: seq=2 ttl=63 time=0.164 ms
+
+--- 10.255.0.3 ping statistics ---
+3 packets transmitted, 3 packets received, 0% packet loss
+round-trip min/avg/max = 0.162/0.165/0.169 ms
+[PASS] Check 3: All routers exchange /32 loopbacks (L1 intra-area + L2 backbone) and farthest loopbacks ping cleanly
+
+========================================================================
+Check 4: Path Evidence Before Failure (r3 -> r2)
+========================================================================
+--- r3: show ip route 10.255.0.2/32 ---
+Routing entry for 10.255.0.2/32
+  Known via "isis", distance 115, metric 20, best
+  Last update 00:02:26 ago
+  * 10.10.13.11, via eth0, weight 1
+
+--- r3: kernel FIB route ---
+10.255.0.2 nhid 10 via 10.10.13.11 dev eth0 proto isis metric 20 
+[INFO] Before failure: r3 -> 10.255.0.2/32 next-hop=10.10.13.11, metric=20
+--- r3: traceroute -n -s 10.255.0.3 10.255.0.2 ---
+traceroute to 10.255.0.2 (10.255.0.2) from 10.255.0.3, 30 hops max, 46 byte packets
+ 1  10.10.13.11  0.006 ms  0.005 ms
+ 2  10.255.0.2  0.004 ms  0.005 ms
+[PASS] Check 4: Before failure r3 reaches 10.255.0.2/32 via 10.10.13.11 (r1), metric 20 (path r3 -> r1 -> r2)
+
+========================================================================
+Check 5: Link Failure Reconvergence (link_r1_r2 down)
+========================================================================
+[INFO] Resolved link_r1_r2 interfaces dynamically: r1=eth0 (10.10.12.11), r2=eth0 (10.10.12.12)
+[INFO] Brought down r1:eth0 and r2:eth0 at epoch 1796130912.837614700
+--- r1: show isis neighbor (after link_r1_r2 down) ---
+Area LAB:
+  System Id           Interface   L  State        Holdtime SNPA
+ r3                  eth1        2  Up            29       2020.2020.2020
+--- r2: show isis neighbor (after link_r1_r2 down) ---
+Area LAB:
+  System Id           Interface   L  State        Holdtime SNPA
+ r4                  eth1        2  Up            29       2020.2020.2020
+[INFO] Measured reconvergence time (link_r1_r2 down -> r3 failover + ping): 2.984s
+--- r3: show ip route 10.255.0.2/32 (after failover) ---
+Routing entry for 10.255.0.2/32
+  Known via "isis", distance 115, metric 30, best
+  Last update 00:00:03 ago
+  * 10.10.34.14, via eth1, weight 1
+
+--- Ping r3 (10.255.0.3) -> r2 (10.255.0.2) over surviving path ---
+PING 10.255.0.2 (10.255.0.2) from 10.255.0.3: 56 data bytes
+64 bytes from 10.255.0.2: seq=0 ttl=63 time=0.085 ms
+64 bytes from 10.255.0.2: seq=1 ttl=63 time=0.162 ms
+64 bytes from 10.255.0.2: seq=2 ttl=63 time=0.163 ms
+
+--- 10.255.0.2 ping statistics ---
+3 packets transmitted, 3 packets received, 0% packet loss
+round-trip min/avg/max = 0.085/0.136/0.163 ms
+--- r3: traceroute -n -s 10.255.0.3 10.255.0.2 (after failover) ---
+traceroute to 10.255.0.2 (10.255.0.2) from 10.255.0.3, 30 hops max, 46 byte packets
+ 1  10.10.34.14  0.016 ms  0.016 ms
+ 2  10.255.0.2  0.014 ms  0.013 ms
+[PASS] Check 5: Reconverged to 10.10.34.14 (r4, metric 30, path r3 -> r4 -> r2) in 2.984s
+
+========================================================================
+Check 6: Link Restore (link_r1_r2 up)
+========================================================================
+[INFO] Restored r1:eth0 and r2:eth0 at epoch 1796130918.660125636
+[INFO] Measured restore time (link_r1_r2 up -> adjacency Up + r3 primary path restored): 26.404s
+--- r1: show isis neighbor (after restore) ---
+Area LAB:
+  System Id           Interface   L  State        Holdtime SNPA
+ r2                  eth0        2  Up            29       2020.2020.2020
+ r3                  eth1        2  Up            28       2020.2020.2020
+--- r2: show isis neighbor (after restore) ---
+Area LAB:
+  System Id           Interface   L  State        Holdtime SNPA
+ r1                  eth0        2  Up            29       2020.2020.2020
+ r4                  eth1        2  Up            29       2020.2020.2020
+--- r3: show ip route 10.255.0.2/32 (after restore) ---
+Routing entry for 10.255.0.2/32
+  Known via "isis", distance 115, metric 20, best
+  Last update 00:00:02 ago
+  * 10.10.13.11, via eth0, weight 1
+
+--- Ping r3 (10.255.0.3) -> r2 (10.255.0.2) after restore ---
+PING 10.255.0.2 (10.255.0.2) from 10.255.0.3: 56 data bytes
+64 bytes from 10.255.0.2: seq=0 ttl=63 time=0.226 ms
+64 bytes from 10.255.0.2: seq=1 ttl=63 time=0.163 ms
+64 bytes from 10.255.0.2: seq=2 ttl=63 time=0.162 ms
+
+--- 10.255.0.2 ping statistics ---
+3 packets transmitted, 3 packets received, 0% packet loss
+round-trip min/avg/max = 0.162/0.183/0.226 ms
+--- r3: traceroute -n -s 10.255.0.3 10.255.0.2 (after restore) ---
+traceroute to 10.255.0.2 (10.255.0.2) from 10.255.0.3, 30 hops max, 46 byte packets
+ 1  10.10.13.11  0.017 ms  0.009 ms
+ 2  10.255.0.2  0.005 ms  0.017 ms
+[PASS] Check 6: r1-r2 adjacency restored and r3 returned to 10.10.13.11 (r1, metric 20) in 26.404s
+
+========================================================================
+Check 7: Clean Teardown and Reproducibility (clean -> up -> Checks 1-3)
+========================================================================
+[INFO] Executing clean teardown...
+[INFO] 'make' not installed on host; running equivalent Makefile recipe for 'clean'
+ Container r1 Stopping 
+ Container r3 Stopping 
+ Container r4 Stopping 
+ Container r2 Stopping 
+ Container r2 Stopped 
+ Container r2 Removing 
+ Container r2 Removed 
+ Container r3 Stopped 
+ Container r3 Removing 
+ Container r1 Stopped 
+ Container r1 Removing 
+ Container r4 Stopped 
+ Container r4 Removing 
+ Container r1 Removed 
+ Container r3 Removed 
+ Container r4 Removed 
+ Network frr-isis-lab_link_r2_r4 Removing 
+ Network frr-isis-lab_link_r3_r4 Removing 
+ Network frr-isis-lab_link_r1_r3 Removing 
+ Network frr-isis-lab_link_r1_r2 Removing 
+ Network frr-isis-lab_link_r2_r4 Removed 
+ Network frr-isis-lab_link_r1_r2 Removed 
+ Network frr-isis-lab_link_r3_r4 Removed 
+ Network frr-isis-lab_link_r1_r3 Removed 
+[INFO] Bringing up fresh fabric...
+[INFO] 'make' not installed on host; running equivalent Makefile recipe for 'up'
+ Network frr-isis-lab_link_r1_r2 Creating 
+ Network frr-isis-lab_link_r2_r4 Creating 
+ Network frr-isis-lab_link_r1_r3 Creating 
+ Network frr-isis-lab_link_r3_r4 Creating 
+ Network frr-isis-lab_link_r1_r2 Created 
+ Network frr-isis-lab_link_r2_r4 Created 
+ Container r2 Creating 
+ Network frr-isis-lab_link_r3_r4 Created 
+ Container r4 Creating 
+ Network frr-isis-lab_link_r1_r3 Created 
+ Container r3 Creating 
+ Container r1 Creating 
+ Container r2 Created 
+ Container r4 Created 
+ Container r3 Created 
+ Container r1 Created 
+ Container r4 Starting 
+ Container r2 Starting 
+ Container r1 Starting 
+ Container r3 Starting 
+ Container r4 Started 
+ Container r2 Started 
+ Container r1 Started 
+ Container r3 Started 
+[INFO] Waiting up to 90s for all 4 routers to converge...
+[INFO] Fabric converged cleanly in 35s (r3 -> 10.255.0.2/32 via 10.10.13.11, metric 20).
+
+========================================================================
+Check 7 / Repro Check 1: IS-IS Adjacencies (L1 & L2) and Interface Mapping
+========================================================================
+--- Runtime interface IPv4 mappings (Check 7 / Repro Check 1) ---
+[r1]
+1: lo    inet 127.0.0.1/8 scope host lo\       valid_lft forever preferred_lft forever
+1: lo    inet 10.255.0.1/32 brd 10.255.0.1 scope global lo\       valid_lft forever preferred_lft forever
+2: eth0    inet 10.10.12.11/28 brd 10.10.12.15 scope global eth0\       valid_lft forever preferred_lft forever
+3: eth1    inet 10.10.13.11/28 brd 10.10.13.15 scope global eth1\       valid_lft forever preferred_lft forever
+[r2]
+1: lo    inet 127.0.0.1/8 scope host lo\       valid_lft forever preferred_lft forever
+1: lo    inet 10.255.0.2/32 brd 10.255.0.2 scope global lo\       valid_lft forever preferred_lft forever
+2: eth1    inet 10.10.24.12/28 brd 10.10.24.15 scope global eth1\       valid_lft forever preferred_lft forever
+3: eth0    inet 10.10.12.12/28 brd 10.10.12.15 scope global eth0\       valid_lft forever preferred_lft forever
+[r3]
+1: lo    inet 127.0.0.1/8 scope host lo\       valid_lft forever preferred_lft forever
+1: lo    inet 10.255.0.3/32 brd 10.255.0.3 scope global lo\       valid_lft forever preferred_lft forever
+2: eth0    inet 10.10.13.13/28 brd 10.10.13.15 scope global eth0\       valid_lft forever preferred_lft forever
+3: eth1    inet 10.10.34.13/28 brd 10.10.34.15 scope global eth1\       valid_lft forever preferred_lft forever
+[r4]
+1: lo    inet 127.0.0.1/8 scope host lo\       valid_lft forever preferred_lft forever
+1: lo    inet 10.255.0.4/32 brd 10.255.0.4 scope global lo\       valid_lft forever preferred_lft forever
+2: eth1    inet 10.10.34.14/28 brd 10.10.34.15 scope global eth1\       valid_lft forever preferred_lft forever
+3: eth0    inet 10.10.24.14/28 brd 10.10.24.15 scope global eth0\       valid_lft forever preferred_lft forever
+--- r1: show isis neighbor ---
+Area LAB:
+  System Id           Interface   L  State        Holdtime SNPA
+ r2                  eth0        2  Up            29       2020.2020.2020
+ r3                  eth1        2  Up            28       2020.2020.2020
+--- r2: show isis neighbor ---
+Area LAB:
+  System Id           Interface   L  State        Holdtime SNPA
+ r1                  eth0        2  Up            29       2020.2020.2020
+ r4                  eth1        2  Up            29       2020.2020.2020
+--- r3: show isis neighbor ---
+Area LAB:
+  System Id           Interface   L  State        Holdtime SNPA
+ r1                  eth0        2  Up            28       2020.2020.2020
+ r4                  eth1        3  Up            28       2020.2020.2020
+--- r4: show isis neighbor ---
+Area LAB:
+  System Id           Interface   L  State        Holdtime SNPA
+ r2                  eth0        2  Up            29       2020.2020.2020
+ r3                  eth1        3  Up            28       2020.2020.2020
+[PASS] Check 7 / Repro Check 1: All expected L1 and L2 IS-IS adjacencies are Up across r1, r2, r3, r4
+
+========================================================================
+Check 7 / Repro Check 2: IS-IS Link-State Database (LSDB)
+========================================================================
+--- r1: show isis database ---
+Area LAB:
+IS-IS Level-2 link-state database:
+LSP ID                  PduLen  SeqNumber   Chksum  Holdtime  ATT/P/OL
+r1.00-00             *    112   0x00000002  0xec70    1158    0/0/0
+r2.00-00                  112   0x00000002  0x81b6    1142    0/0/0
+r3.00-00                  112   0x00000002  0xbc7d    1189    0/0/0
+r4.00-00                  112   0x00000002  0x51c3    1180    0/0/0
+    4 LSPs
+--- r3: show isis database ---
+Area LAB:
+IS-IS Level-1 link-state database:
+LSP ID                  PduLen  SeqNumber   Chksum  Holdtime  ATT/P/OL
+r3.00-00             *    101   0x00000002  0xdb6c    1143    1/0/0
+r4.00-00                  101   0x00000002  0xd25b    1132    1/0/0
+    2 LSPs
+
+IS-IS Level-2 link-state database:
+LSP ID                  PduLen  SeqNumber   Chksum  Holdtime  ATT/P/OL
+r1.00-00                  112   0x00000002  0xec70    1157    0/0/0
+r2.00-00                  112   0x00000002  0x81b6    1142    0/0/0
+r3.00-00             *    112   0x00000002  0xbc7d    1189    0/0/0
+r4.00-00                  112   0x00000002  0x51c3    1180    0/0/0
+    4 LSPs
+[PASS] Check 7 / Repro Check 2: Backbone L2 LSDB has all 4 router LSPs and Area 0001 L1 LSDB contains r3 and r4 only
+
+========================================================================
+Check 7 / Repro Check 3: IS-IS Route Exchange and End-to-End Loopback Reachability
+========================================================================
+--- r1: show ip route isis ---
+Codes: K - kernel route, C - connected, S - static, R - RIP,
+       O - OSPF, I - IS-IS, B - BGP, E - EIGRP, N - NHRP,
+       T - Table, v - VNC, V - VNC-Direct, A - Babel, F - PBR,
+       f - OpenFabric,
+       > - selected route, * - FIB route, q - queued, r - rejected, b - backup
+       t - trapped, o - offload failure
+
+I   10.10.12.0/28 [115/20] via 10.10.12.12, eth0 inactive, weight 1, 00:00:12
+I   10.10.13.0/28 [115/20] via 10.10.13.13, eth1 inactive, weight 1, 00:00:12
+I>* 10.10.24.0/28 [115/30] via 10.10.12.12, eth0, weight 1, 00:00:12
+I>* 10.10.34.0/28 [115/20] via 10.10.13.13, eth1, weight 1, 00:00:12
+I>* 10.255.0.2/32 [115/10] via 10.10.12.12, eth0, weight 1, 00:00:12
+I>* 10.255.0.3/32 [115/10] via 10.10.13.13, eth1, weight 1, 00:00:12
+I>* 10.255.0.4/32 [115/20] via 10.10.13.13, eth1, weight 1, 00:00:10
+--- r1: show isis route ---
+Area LAB:
+IS-IS L2 IPv4 routing table:
+
+ Prefix         Metric  Interface  Nexthop      Label(s)  
+ ---------------------------------------------------------
+ 10.10.12.0/28  20      eth0       10.10.12.12  -         
+ 10.10.13.0/28  20      eth1       10.10.13.13  -         
+ 10.10.24.0/28  30      eth0       10.10.12.12  -         
+ 10.10.34.0/28  20      eth1       10.10.13.13  -         
+ 10.255.0.1/32  0       -          -            -         
+ 10.255.0.2/32  10      eth0       10.10.12.12  -         
+ 10.255.0.3/32  10      eth1       10.10.13.13  -         
+ 10.255.0.4/32  20      eth1       10.10.13.13  -         
+--- r2: show ip route isis ---
+Codes: K - kernel route, C - connected, S - static, R - RIP,
+       O - OSPF, I - IS-IS, B - BGP, E - EIGRP, N - NHRP,
+       T - Table, v - VNC, V - VNC-Direct, A - Babel, F - PBR,
+       f - OpenFabric,
+       > - selected route, * - FIB route, q - queued, r - rejected, b - backup
+       t - trapped, o - offload failure
+
+I   10.10.12.0/28 [115/20] via 10.10.12.11, eth0 inactive, weight 1, 00:00:14
+I>* 10.10.13.0/28 [115/20] via 10.10.12.11, eth0, weight 1, 00:00:14
+I   10.10.24.0/28 [115/40] via 10.10.24.14, eth1 inactive, weight 1, 00:00:14
+I>* 10.10.34.0/28 [115/30] via 10.10.12.11, eth0, weight 1, 00:00:12
+  *                        via 10.10.24.14, eth1, weight 1, 00:00:12
+I>* 10.255.0.1/32 [115/10] via 10.10.12.11, eth0, weight 1, 00:00:14
+I>* 10.255.0.3/32 [115/20] via 10.10.12.11, eth0, weight 1, 00:00:12
+I>* 10.255.0.4/32 [115/20] via 10.10.24.14, eth1, weight 1, 00:00:14
+--- r2: show isis route ---
+Area LAB:
+IS-IS L2 IPv4 routing table:
+
+ Prefix         Metric  Interface  Nexthop      Label(s)  
+ ---------------------------------------------------------
+ 10.10.12.0/28  20      eth0       10.10.12.11  -         
+ 10.10.13.0/28  20      eth0       10.10.12.11  -         
+ 10.10.24.0/28  40      eth1       10.10.24.14  -         
+ 10.10.34.0/28  30      eth1       10.10.24.14  -         
+                        eth0       10.10.12.11  -         
+ 10.255.0.1/32  10      eth0       10.10.12.11  -         
+ 10.255.0.2/32  0       -          -            -         
+ 10.255.0.3/32  20      eth0       10.10.12.11  -         
+ 10.255.0.4/32  20      eth1       10.10.24.14  -         
+--- r3: show ip route isis ---
+Codes: K - kernel route, C - connected, S - static, R - RIP,
+       O - OSPF, I - IS-IS, B - BGP, E - EIGRP, N - NHRP,
+       T - Table, v - VNC, V - VNC-Direct, A - Babel, F - PBR,
+       f - OpenFabric,
+       > - selected route, * - FIB route, q - queued, r - rejected, b - backup
+       t - trapped, o - offload failure
+
+I>* 10.10.12.0/28 [115/20] via 10.10.13.11, eth0, weight 1, 00:00:10
+I>* 10.10.24.0/28 [115/30] via 10.10.34.14, eth1, weight 1, 00:00:10
+I   10.10.34.0/28 [115/20] via 10.10.34.14, eth1 inactive, weight 1, 00:00:10
+I>* 10.255.0.1/32 [115/10] via 10.10.13.11, eth0, weight 1, 00:00:10
+I>* 10.255.0.2/32 [115/20] via 10.10.13.11, eth0, weight 1, 00:00:10
+I>* 10.255.0.4/32 [115/10] via 10.10.34.14, eth1, weight 1, 00:00:10
+--- r3: show isis route ---
+Area LAB:
+IS-IS L1 IPv4 routing table:
+
+ Prefix         Metric  Interface  Nexthop      Label(s)  
+ ---------------------------------------------------------
+ 10.10.13.0/28  0       -          -            -         
+ 10.10.24.0/28  30      eth1       10.10.34.14  -         
+ 10.10.34.0/28  20      eth1       10.10.34.14  -         
+ 10.255.0.3/32  0       -          -            -         
+ 10.255.0.4/32  10      eth1       10.10.34.14  -         
+
+IS-IS L2 IPv4 routing table:
+
+ Prefix         Metric  Interface  Nexthop      Label(s)  
+ ---------------------------------------------------------
+ 10.10.12.0/28  20      eth0       10.10.13.11  -         
+ 10.10.13.0/28  20      eth0       10.10.13.11  -         
+ 10.10.24.0/28  30      eth1       10.10.34.14  -         
+ 10.10.34.0/28  20      eth1       10.10.34.14  -         
+ 10.255.0.1/32  10      eth0       10.10.13.11  -         
+ 10.255.0.2/32  20      eth0       10.10.13.11  -         
+ 10.255.0.3/32  0       -          -            -         
+ 10.255.0.4/32  10      eth1       10.10.34.14  -         
+--- r4: show ip route isis ---
+Codes: K - kernel route, C - connected, S - static, R - RIP,
+       O - OSPF, I - IS-IS, B - BGP, E - EIGRP, N - NHRP,
+       T - Table, v - VNC, V - VNC-Direct, A - Babel, F - PBR,
+       f - OpenFabric,
+       > - selected route, * - FIB route, q - queued, r - rejected, b - backup
+       t - trapped, o - offload failure
+
+I>* 10.10.12.0/28 [115/30] via 10.10.24.12, eth0, weight 1, 00:00:11
+  *                        via 10.10.34.13, eth1, weight 1, 00:00:11
+I>* 10.10.13.0/28 [115/20] via 10.10.34.13, eth1, weight 1, 00:00:17
+I   10.10.34.0/28 [115/20] via 10.10.34.13, eth1 inactive, weight 1, 00:00:17
+I>* 10.255.0.1/32 [115/20] via 10.10.34.13, eth1, weight 1, 00:00:11
+I>* 10.255.0.2/32 [115/20] via 10.10.24.12, eth0, weight 1, 00:00:17
+I>* 10.255.0.3/32 [115/10] via 10.10.34.13, eth1, weight 1, 00:00:17
+--- r4: show isis route ---
+Area LAB:
+IS-IS L1 IPv4 routing table:
+
+ Prefix         Metric  Interface  Nexthop      Label(s)  
+ ---------------------------------------------------------
+ 10.10.13.0/28  20      eth1       10.10.34.13  -         
+ 10.10.24.0/28  0       -          -            -         
+ 10.10.34.0/28  20      eth1       10.10.34.13  -         
+ 10.255.0.3/32  10      eth1       10.10.34.13  -         
+ 10.255.0.4/32  0       -          -            -         
+
+IS-IS L2 IPv4 routing table:
+
+ Prefix         Metric  Interface  Nexthop      Label(s)  
+ ---------------------------------------------------------
+ 10.10.12.0/28  30      eth0       10.10.24.12  -         
+                        eth1       10.10.34.13  -         
+ 10.10.13.0/28  20      eth1       10.10.34.13  -         
+ 10.10.24.0/28  40      eth0       10.10.24.12  -         
+ 10.10.34.0/28  20      eth1       10.10.34.13  -         
+ 10.255.0.1/32  20      eth1       10.10.34.13  -         
+ 10.255.0.2/32  20      eth0       10.10.24.12  -         
+ 10.255.0.3/32  10      eth1       10.10.34.13  -         
+ 10.255.0.4/32  0       -          -            -         
+--- Ping r3 (10.255.0.3) -> r2 (10.255.0.2) ---
+PING 10.255.0.2 (10.255.0.2) from 10.255.0.3: 56 data bytes
+64 bytes from 10.255.0.2: seq=0 ttl=63 time=0.198 ms
+64 bytes from 10.255.0.2: seq=1 ttl=63 time=0.125 ms
+64 bytes from 10.255.0.2: seq=2 ttl=63 time=0.168 ms
+
+--- 10.255.0.2 ping statistics ---
+3 packets transmitted, 3 packets received, 0% packet loss
+round-trip min/avg/max = 0.125/0.163/0.198 ms
+--- Ping r2 (10.255.0.2) -> r3 (10.255.0.3) ---
+PING 10.255.0.3 (10.255.0.3) from 10.255.0.2: 56 data bytes
+64 bytes from 10.255.0.3: seq=0 ttl=63 time=0.198 ms
+64 bytes from 10.255.0.3: seq=1 ttl=63 time=0.159 ms
+64 bytes from 10.255.0.3: seq=2 ttl=63 time=0.160 ms
+
+--- 10.255.0.3 ping statistics ---
+3 packets transmitted, 3 packets received, 0% packet loss
+round-trip min/avg/max = 0.159/0.172/0.198 ms
+[PASS] Check 7 / Repro Check 3: All routers exchange /32 loopbacks (L1 intra-area + L2 backbone) and farthest loopbacks ping cleanly
+[PASS] Check 7: Clean teardown, fresh startup, and Checks 1-3 reproduced cleanly
+
+========================================================================
+SUMMARY
+========================================================================
+ALL CHECKS PASSED (10 passed, 0 failed)

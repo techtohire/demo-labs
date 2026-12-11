@@ -1,0 +1,27 @@
+--- a/iac_scanner/llm/providers.py
++++ b/iac_scanner/llm/providers.py
+@@ -174,11 +174,19 @@ def _make_ollama(role: Role) -> BaseChatModel:
+ 
+     host = os.environ.get("OLLAMA_HOST", "http://localhost:11434")
+     model = _model_for("ollama", role)
++    kwargs: dict[str, Any] = {
++        "model": model,
++        "base_url": host,
++        "temperature": _temperature_for(role),
++    }
++    reasoning_env = os.environ.get("IAC_OLLAMA_REASONING", "").strip().lower()
++    if reasoning_env in ("0", "false", "no", "off"):
++        kwargs["reasoning"] = False
++    elif reasoning_env in ("1", "true", "yes", "on"):
++        kwargs["reasoning"] = True
++    if num_predict := os.environ.get("IAC_OLLAMA_NUM_PREDICT"):
++        kwargs["num_predict"] = int(num_predict)
+     # langchain-ollama is untyped; mypy can't narrow the return — cast to BaseChatModel.
+-    chat: BaseChatModel = ChatOllama(
+-        model=model,
+-        base_url=host,
+-        temperature=_temperature_for(role),
+-    )
++    chat: BaseChatModel = ChatOllama(**kwargs)
+     return chat
+ 

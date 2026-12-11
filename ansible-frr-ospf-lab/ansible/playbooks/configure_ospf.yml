@@ -1,0 +1,148 @@
+---
+- name: Configure FRRouting routers with lab addressing and OSPF Area 0
+  hosts: ospf_routers
+  gather_facts: false
+
+  tasks:
+    - name: Verify FRR vtysh and zebra/ospfd daemons are reachable
+      ansible.builtin.raw: vtysh -c "show daemons"
+      register: frr_daemons
+      changed_when: false
+      failed_when: >-
+        frr_daemons.rc != 0 or
+        ('zebra' not in frr_daemons.stdout) or
+        ('ospfd' not in frr_daemons.stdout)
+
+    - name: Configure router hostname on container and FRR daemons
+      ansible.builtin.raw: |
+        set -e
+        changed=0
+        if [ "$(hostname)" != "{{ router_hostname }}" ]; then
+          hostname "{{ router_hostname }}"
+          changed=1
+        fi
+        current_hosts="$(vtysh -c 'show running-config' | grep '^hostname ' || true)"
+        if [ "$current_hosts" != "hostname {{ router_hostname }}" ]; then
+          python3 -c '
+        import glob, socket, sys
+        target = sys.argv[1]
+        def send(sock, cmd):
+            sock.sendall(cmd.encode() + b"\0")
+            buf = b""
+            while True:
+                chunk = sock.recv(4096)
+                buf += chunk
+                if b"\0" in chunk or not chunk:
+                    break
+            return buf.split(b"\0")[0]
+        for path in sorted(glob.glob("/var/run/frr/*.vty")):
+            s = socket.socket(socket.AF_UNIX, socket.SOCK_STREAM)
+            s.connect(path)
+            send(s, "enable")
+            send(s, "configure terminal")
+            send(s, f"hostname {target}")
+            send(s, "end")
+            s.close()
+        ' "{{ router_hostname }}"
+          changed=1
+        fi
+        if [ "$changed" -eq 1 ]; then
+          vtysh -c 'write memory'
+          echo "HOSTNAME_CHANGED"
+        else
+          echo "HOSTNAME_UNCHANGED"
+        fi
+      register: hostname_apply
+      changed_when: "'HOSTNAME_CHANGED' in hostname_apply.stdout"
+
+    - name: Resolve actual Linux interface names for transit links
+      ansible.builtin.raw: |
+        set -e
+        iface="$(ip -4 -o addr show | awk -v ip='{{ item.bootstrap_ip }}' '$4 == ip {sub(/@.*/, "", $2); print $2; exit}')"
+        if [ -z "$iface" ]; then
+          iface="$(ip -4 -o addr show | awk -v ip='{{ item.cidr }}' '$4 == ip {sub(/@.*/, "", $2); print $2; exit}')"
+        fi
+        if [ -z "$iface" ]; then
+          echo "ERROR: Could not resolve interface for {{ item.description }} ({{ item.bootstrap_ip }} / {{ item.cidr }})" >&2
+          exit 1
+        fi
+        printf '%s\n' "$iface"
+      loop: "{{ transit_interfaces }}"
+      loop_control:
+        label: "{{ item.description }} ({{ item.cidr }})"
+      register: resolved_transit_raw
+      changed_when: false
+
+    - name: Build resolved transit interface list
+      ansible.builtin.set_fact:
+        resolved_transit_interfaces: >-
+          {{
+            (resolved_transit_interfaces | default([])) + [
+              item.item | combine({'name': item.stdout | trim})
+            ]
+          }}
+      loop: "{{ resolved_transit_raw.results }}"
+      loop_control:
+        label: "{{ item.item.description }} -> {{ item.stdout | trim }}"
+
+    - name: Remove Docker bootstrap IPv4 addresses from transit interfaces
+      ansible.builtin.raw: |
+        set -e
+        if ip -4 addr show dev {{ item.name }} | grep -Fq '{{ item.bootstrap_ip }}'; then
+          ip addr del {{ item.bootstrap_ip }} dev {{ item.name }}
+          echo "REMOVED {{ item.bootstrap_ip }} from {{ item.name }}"
+        else
+          echo "ABSENT {{ item.bootstrap_ip }} on {{ item.name }}"
+        fi
+      loop: "{{ resolved_transit_interfaces }}"
+      loop_control:
+        label: "{{ item.name }} ({{ item.bootstrap_ip }})"
+      register: bootstrap_cleanup
+      changed_when: "'REMOVED ' in bootstrap_cleanup.stdout"
+
+    - name: Apply hostname, loopback, transit interfaces, and OSPF Area 0 config via vtysh
+      ansible.builtin.raw: |
+        set -e
+        before="$(vtysh -c 'show running-config')"
+        set -- \
+          -c 'configure terminal' \
+          -c 'hostname {{ router_hostname }}' \
+          -c 'router ospf' \
+          -c 'ospf router-id {{ ospf_router_id }}'
+        {% if ospf_log_adjacency_changes | default(true) %}
+        set -- "$@" -c 'log-adjacency-changes'
+        {% endif %}
+        set -- "$@" \
+          -c 'exit' \
+          -c 'interface {{ loopback.interface }}' \
+          -c 'description {{ loopback.description }}' \
+          -c 'ip address {{ loopback.cidr }}' \
+          -c 'ip ospf area {{ ospf_area }}' \
+          -c 'exit'
+        {% for iface in resolved_transit_interfaces %}
+        set -- "$@" \
+          -c 'interface {{ iface.name }}' \
+          -c 'description {{ iface.description }}' \
+          -c 'ip address {{ iface.cidr }}' \
+          -c 'ip ospf area {{ ospf_area }}' \
+          -c 'ip ospf network {{ ospf_transit_network_type }}' \
+          -c 'no shutdown' \
+          -c 'exit'
+        {% endfor %}
+        set -- "$@" -c 'end'
+        vtysh "$@"
+        after="$(vtysh -c 'show running-config')"
+        if [ "$before" != "$after" ] || [ ! -s /etc/frr/frr.conf ]; then
+          vtysh -c 'write memory'
+          echo "FRR_CONFIG_CHANGED"
+        else
+          echo "FRR_CONFIG_UNCHANGED"
+        fi
+      register: frr_apply
+      changed_when: "'FRR_CONFIG_CHANGED' in frr_apply.stdout"
+
+    - name: Verify OSPF interfaces are active in FRR
+      ansible.builtin.raw: vtysh -c "show ip ospf interface brief"
+      register: ospf_ifaces
+      changed_when: false
+      failed_when: ospf_ifaces.rc != 0

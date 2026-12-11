@@ -1,0 +1,57 @@
+apiVersion: v1
+kind: Namespace
+metadata: {name: edge}
+---
+# 1) Service whose selector matches no pods
+apiVersion: v1
+kind: Service
+metadata: {name: web-svc, namespace: edge}
+spec:
+  selector: {app: nonexistent-web}
+  ports: [{name: http, port: 80, targetPort: 8080}]
+---
+# 2) Ingress pointing at a missing Service
+apiVersion: networking.k8s.io/v1
+kind: Ingress
+metadata: {name: web-ingress, namespace: edge}
+spec:
+  rules:
+  - host: app.example.test
+    http:
+      paths:
+      - path: /
+        pathType: Prefix
+        backend: {service: {name: missing-svc, port: {number: 80}}}
+---
+# 3) Unbound PVC referencing a non-existent StorageClass
+apiVersion: v1
+kind: PersistentVolumeClaim
+metadata: {name: data-pvc, namespace: edge}
+spec:
+  accessModes: [ReadWriteOnce]
+  storageClassName: nonexistent-fast
+  resources: {requests: {storage: 1Gi}}
+---
+# 5) NetworkPolicy whose podSelector selects nothing
+apiVersion: networking.k8s.io/v1
+kind: NetworkPolicy
+metadata: {name: deny-orphan, namespace: edge}
+spec:
+  podSelector: {matchLabels: {app: does-not-exist}}
+  policyTypes: [Ingress]
+---
+# 6) Deployment with pods that cannot be scheduled (nodeSelector matches no node)
+apiVersion: apps/v1
+kind: Deployment
+metadata: {name: api, namespace: edge}
+spec:
+  replicas: 2
+  selector: {matchLabels: {app: api}}
+  template:
+    metadata: {labels: {app: api}}
+    spec:
+      nodeSelector: {disktype: ssd-nonexistent}
+      containers:
+      - name: api
+        image: nginx:1.27.3
+        ports: [{containerPort: 8080}]

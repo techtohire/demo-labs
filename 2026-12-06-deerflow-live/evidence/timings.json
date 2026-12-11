@@ -1,0 +1,105 @@
+{
+  "started_at_utc": "2026-12-07T09:48:10Z",
+  "finished_at_utc": "2026-12-07T10:14:45Z",
+  "models": {
+    "models": [
+      {
+        "name": "qwen3-local",
+        "model": "qwen3:8b",
+        "display_name": "Qwen3 8B (Local Ollama)",
+        "description": null,
+        "supports_thinking": false,
+        "supports_reasoning_effort": false,
+        "reasoning": {
+          "thinking": "unsupported",
+          "effort": null,
+          "history": null,
+          "source": "legacy"
+        }
+      }
+    ],
+    "token_usage": {
+      "enabled": true
+    }
+  },
+  "steps": {
+    "smoke_test_ls_cold_seconds": 388.78,
+    "step1_bgp_brief": {
+      "label": "step1_bgp_brief",
+      "thread_id": "as65100-brief",
+      "elapsed_seconds": 602.18,
+      "tool_calls": [
+        {
+          "t_s": 109.6,
+          "name": "read_file",
+          "args": {
+            "path": "/mnt/netops-notes/as65100-profile.md"
+          }
+        },
+        {
+          "t_s": 109.6,
+          "name": "read_file",
+          "args": {
+            "path": "/mnt/netops-notes/rpki-rov.md"
+          }
+        },
+        {
+          "t_s": 109.6,
+          "name": "read_file",
+          "args": {
+            "path": "/mnt/netops-notes/bgpsec.md"
+          }
+        },
+        {
+          "t_s": 109.6,
+          "name": "read_file",
+          "args": {
+            "path": "/mnt/netops-notes/rfc9234-otc.md"
+          }
+        }
+      ],
+      "usage": {
+        "input_tokens": 15018,
+        "output_tokens": 704,
+        "total_tokens": 15722
+      },
+      "answer_chars": 1617
+    },
+    "step2_correction": {
+      "label": "step2_correction",
+      "thread_id": "as65100-brief",
+      "elapsed_seconds": 271.86,
+      "tool_calls": [],
+      "usage": {
+        "input_tokens": 9441,
+        "output_tokens": 59,
+        "total_tokens": 9500
+      },
+      "answer_chars": 235
+    },
+    "step3_memory_persist": {
+      "passive_extraction_elapsed_seconds": 205.0,
+      "passive_extracted_facts": 2,
+      "passive_scope_gate_rejected": 2,
+      "explicit_fact_fallback_used": true,
+      "explicit_fact_seconds": 0.05,
+      "facts_count": 1,
+      "memory_files": [
+        "data/memory/users/default/agents/__default__/facts/08/fact_ee036337.md",
+        "data/memory/users/default/memory.json"
+      ]
+    },
+    "step4_memory_recall": {
+      "label": "step4_memory_recall",
+      "thread_id": "as65100-recall-fresh",
+      "elapsed_seconds": 48.86,
+      "tool_calls": [],
+      "usage": {
+        "input_tokens": 6225,
+        "output_tokens": 75,
+        "total_tokens": 6300
+      },
+      "answer_chars": 215
+    }
+  }
+}

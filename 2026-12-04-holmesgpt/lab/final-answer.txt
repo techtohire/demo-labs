@@ -1,0 +1,51 @@
+AI: Root cause: At 16:48 UTC, a config change was made on edge-rtr1's
+GigabitEthernet0/1 WAN uplink:
+
+ • Changed from speed auto / duplex auto
+ • To speed 100 / duplex half
+
+The peer (203.0.113.2) remained at speed auto / duplex auto.
+
+Immediately after, the router logged a duplex mismatch and began reporting input
+errors and CRC errors. Prometheus metrics show:
+
+ • RTT and packet loss spiked sharply after 16:48, from normal to >240ms RTT and
+   >8% loss, then sustained high values.
+ • interface_input_errors_total and interface_crc_errors_total began increasing
+   rapidly at the same time.
+
+Syslog confirms:
+
+ • %CDP-4-DUPLEX_MISMATCH: duplex mismatch discovered on GigabitEthernet0/1 (not
+   half duplex), with peer 203.0.113.2
+ • Repeated hardware errors and CRC errors logged every minute after the change.
+
+Remediation:
+
+ • Restore both speed and duplex to "auto" on edge-rtr1's GigabitEthernet0/1 to
+   match the peer.
+ • Alternatively, set both sides to the same fixed speed and duplex (e.g.,
+   100/full) if auto-negotiation is not desired, but both must match.
+
+This will resolve the duplex mismatch, eliminate CRC/input errors, and restore
+normal WAN link performance.
+
+Graphs:
+
+WAN uplink RTT (ms): << {"type": "promql", "tool_name":
+"execute_prometheus_range_query", "tool_call_id":
+"call_ISnsG98YyY8TeCpk2HwaF7uY"} >>
+
+WAN uplink packet loss (%): << {"type": "promql", "tool_name":
+"execute_prometheus_range_query", "tool_call_id":
+"call_qBXKzQ9g7NgdWUVu1eOmwCOe"} >>
+
+Input errors: << {"type": "promql", "tool_name":
+"execute_prometheus_range_query", "tool_call_id":
+"call_0lfQiT4xL5M1LAiRnINzjk75"} >>
+
+CRC errors: << {"type": "promql", "tool_name": "execute_prometheus_range_query",
+"tool_call_id": "call_7WYRaW4DarRASw0s8xW78gpa"} >>
+
+Summary: The WAN link degraded due to a manual config change causing a duplex
+mismatch. Revert to auto-negotiation or match settings on both ends to fix.

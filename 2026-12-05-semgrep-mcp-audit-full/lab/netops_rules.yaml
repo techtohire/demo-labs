@@ -1,0 +1,19 @@
+rules:
+  - id: netops-no-shell-true
+    pattern: subprocess.run(..., shell=True, ...)
+    message: "NetOps policy violation: subprocess.run with shell=True enables OS command injection; pass an argument list with shell=False."
+    languages: [python]
+    severity: ERROR
+  - id: netops-no-unsafe-yaml
+    pattern: yaml.load($DATA, Loader=yaml.UnsafeLoader)
+    message: "NetOps policy violation: yaml.UnsafeLoader allows arbitrary object deserialization; use yaml.safe_load()."
+    languages: [python]
+    severity: ERROR
+  - id: netops-no-sqli-fstring
+    patterns:
+      - pattern: |
+          $Q = f"..."
+          $CUR.execute($Q)
+    message: "NetOps policy violation: string-interpolated SQL query enables SQL injection; use parameterized ? placeholders."
+    languages: [python]
+    severity: ERROR

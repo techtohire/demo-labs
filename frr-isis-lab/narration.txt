@@ -1,0 +1,25 @@
+This lab builds a four-router IS-IS routing fabric using FRRouting containers connected by private, internal bridge networks. No host ports are published, no container runs in privileged mode, and there are no passwords or credentials anywhere in the router configurations.
+
+The topology is a four-router ring split across two IS-IS areas so that Level-1 and Level-2 routing work together. Routers r1 and r2 sit in Area 0000 and run as Level-2-only backbone routers, with NET addresses 49.0000.0000.0000.0001.00 and 49.0000.0000.0000.0002.00 and passive loopback eye pee addresses 10.255.0.1 and 10.255.0.2. Routers r3 and r4 sit in Area 0001 and run as Level-1-2 routers, with NET addresses 49.0001.0000.0000.0003.00 and 49.0001.0000.0000.0004.00 and passive loopback eye pee addresses 10.255.0.3 and 10.255.0.4.
+
+Every inter-router link uses point-to-point IS-IS networking with wide metrics in domain LAB and default IS-IS timers, while each passive loopback carries a metric of zero so path costs add up cleanly. The cross-area links from r1 to r3 and from r2 to r4 run Level-2-only, and the backbone link between r1 and r2 also runs Level-2-only. The link between r3 and r4 runs both Level-1 and Level-2. Running Level-1 between r3 and r4 provides intra-area routing inside Area 0001, and running Level-2 on that same link keeps the Level-2 backbone contiguous around the entire ring so every router learns specific slash-32 loopback prefixes without needing route leaking.
+
+The link metrics create two disjoint paths from r3 to r2. Links r3 to r1, r1 to r2, and r3 to r4 each have a metric of 10, while link r2 to r4 has a metric of 20. That makes the primary path from r3 to r2 go through r1 with a total metric of 20, while the backup path goes through r4 with a total metric of 30.
+
+Once the containers come up, the automated test suite runs seven checks with hard assertions.
+
+First, it verifies interface mappings and IS-IS adjacencies on every router. Routers r1 and r2 each show two Level-2 adjacencies in the Up state, while r3 and r4 show their Level-2 uplinks to the backbone plus a combined Level-1 and Level-2 point-to-point adjacency with each other.
+
+Second, it inspects the Link-State Database. On backbone router r1, the Level-2 database holds four LSP entries, one originated by each router from r1 through r4. On r3, the Level-1 database holds just the two Area 0001 LSP entries for r3 and r4, while its Level-2 database holds all four routers.
+
+Third, it verifies route exchange and loopback reachability. Every router installs the other three routers' slash-32 loopback eye pee prefixes as selected IS-IS routes, with Level-1 routing between r3 and r4 at metric 10 and Level-2 routing across the backbone. End-to-end pings between the farthest loopbacks, from r3 at 10.255.0.3 to r2 at 10.255.0.2 and back, pass with zero packet loss.
+
+Fourth, it checks the baseline forwarding path before any failure. On r3, both the IS-IS routing table and the kernel forwarding table point 10.255.0.2 to next-hop 10.10.13.11 on r1 with metric 20, and traceroute confirms two hops along the primary path r3 to r1 to r2.
+
+Fifth, it proves reconvergence on a remote link failure. The test resolves the backbone link interfaces between r1 and r2 dynamically—eth0 on both routers—and brings them down. Because r3's own interfaces stay up, r3 has no local link-down signal. Instead, r1 and r2 detect the adjacency loss and flood updated LSPs across the fabric. Router r3 receives those LSPs, runs SPF, and switches its next-hop for 10.255.0.2 to 10.10.34.14 on r4 at metric 30. Traceroute confirms the backup path r3 to r4 to r2, loopback ping passes with zero loss, and reconvergence completes in just under three seconds—measured at 2.984 seconds—well within the 30-second limit.
+
+Sixth, it verifies recovery. Bringing eth0 back up on r1 and r2 restores the r1-to-r2 Level-2 adjacency to the Up state. Once the updated LSPs propagate—taking 26.404 seconds under FRRouting's default 30-second LSP regeneration throttle—r3 returns its next-hop for 10.255.0.2 back to 10.10.13.11 on r1 at metric 20, with traceroute and ping both passing along the primary path.
+
+Seventh, it proves clean reproducibility by tearing down all containers and bridge networks, starting the fabric fresh from scratch, converging in 35 seconds, and re-running the adjacency, LSP database, route exchange, and loopback ping checks cleanly.
+
+Finally, the lab is explicit about its limits. Four containers on a single host with default timers are not a production IS-IS design, measured reconvergence and restore times reflect software defaults and container networking rather than hardware forwarding, and configuring every bridge link as point-to-point keeps multi-access DIS election out of scope.

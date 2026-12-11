@@ -1,0 +1,63 @@
+name: Beacon-to-Breach SOC Threat Hunt
+description: Correlates repetitive high-entropy DNS beacons with endpoint Sysmon process creation using DuckDB SQL and local Ollama triage.
+author: Network Technician Lab
+hypothesis: A compromised workstation exhibits repetitive high-entropy DNS queries followed by anomalous PowerShell/binary execution.
+mitre_techniques:
+  - T1071.001
+  - T1568.002
+  - T1059.001
+severity: high
+data_sources:
+  - dns_events
+  - sysmon_logs
+global:
+  llm_model: llama3.1:8b
+  output_formats: [markdown, json]
+
+steps:
+  - id: step_1_dns_beacon
+    description: "Identify internal hosts exceeding 5 DNS queries to distinct suspicious domains"
+    query_type: sql
+    query: >
+      SELECT src_ip, COUNT(DISTINCT query) AS unique_domains, COUNT(*) AS total_queries
+      FROM dns_events
+      WHERE query LIKE '%.c2-sim.example'
+      GROUP BY src_ip
+      HAVING total_queries > 5
+    condition: count > 0
+    enrich_keys: ["src_ip"]
+    output_vars:
+      target_host: "src_ip"
+    next_on_hit: step_2_process_pivot
+    next_on_miss: null
+    llm_instruction: null
+
+  - id: step_2_process_pivot
+    description: "Pivot on {{target_host}} in sysmon_logs for suspicious parent-child process chains"
+    query_type: sql
+    query: >
+      SELECT CAST(timestamp AS VARCHAR) AS timestamp, src_ip, hostname, parent_image, image, command_line, dest_ip, dest_port
+      FROM sysmon_logs
+      WHERE src_ip = '{{target_host}}'
+    condition: count > 0
+    enrich_keys: ["dest_ip"]
+    output_vars:
+      suspect_host_name: "hostname"
+    next_on_hit: step_3_llm_triage
+    next_on_miss: null
+    llm_instruction: null
+
+  - id: step_3_llm_triage
+    description: "Synthesize beacon-to-breach timeline and containment plan for {{target_host}} ({{suspect_host_name}})"
+    query_type: sql
+    query: >
+      SELECT CAST(d.timestamp AS VARCHAR) AS dns_time, d.src_ip, d.query, s.hostname, s.parent_image, s.image, s.dest_ip, s.dest_port
+      FROM dns_events d
+      JOIN sysmon_logs s ON d.src_ip = s.src_ip
+      WHERE d.src_ip = '{{target_host}}'
+    next_on_hit: null
+    next_on_miss: null
+    llm_instruction: >
+      Correlate the synthetic DNS beacons and Sysmon endpoint events for {{target_host}} ({{suspect_host_name}}).
+      Identify the initial vector, C2 destination IP/port, MITRE ATT&CK techniques (T1071.001, T1568.002, T1059.001),
+      and give 3 concrete SOC containment steps.

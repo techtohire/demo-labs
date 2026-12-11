@@ -1,0 +1,13 @@
+# Synthetic Helm values.yaml for kubelint-mcp values_review (placeholder creds only)
+replicaCount: 1
+image:
+  repository: registry.lab.internal/netops-api
+  tag: latest
+securityContext:
+  privileged: true
+  runAsRoot: true
+service:
+  type: NodePort
+  port: 8080
+database:
+  password: "placeholder-helm-password-redacted"

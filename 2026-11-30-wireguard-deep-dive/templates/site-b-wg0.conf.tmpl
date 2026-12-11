@@ -1,0 +1,15 @@
+# Template for Site B WireGuard gateway (wg0)
+# Placeholders below are replaced with fresh throwaway keys by ./setup.sh
+
+[Interface]
+Address = 10.200.0.2/24
+ListenPort = 51820
+PrivateKey = __PLACEHOLDER_SITE_B_PRIVATE_KEY__
+
+[Peer]
+# Site A gateway (and client LAN behind Site A)
+PublicKey = __PLACEHOLDER_SITE_A_PUBLIC_KEY__
+PresharedKey = __PLACEHOLDER_PRESHARED_KEY__
+Endpoint = 172.24.0.10:51820
+AllowedIPs = 10.200.0.1/32, 10.10.1.0/24
+PersistentKeepalive = 25

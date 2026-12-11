@@ -1,0 +1,46 @@
+╭─ Hookline verdict ───────────────────────────────────────────────────────────╮
+│  LIKELY SAFE   score 0/100                                                   │
+│ Score 0/100 from 0 scoring indicators. Suspicious from 35, malicious from    │
+│ 70.                                                                          │
+╰──────────────────────────────────────────────────────────────────────────────╯
+Message                                                                         
+┌─────────────┬────────────────────────────────────────────────────────────────┐
+│ File        │ 03_benign_netops_maint.eml                                     │
+│ Subject     │ [Maintenance Notice] Scheduled BGP Maintenance on              │
+│             │ core-rtr-01.example.net (CHG-2026-0418)                        │
+│ From        │ "Network Operations Center" <noc@example.net>                  │
+│ Return-Path │ noc@example.net                                                │
+│ To          │ "Infrastructure Engineering" <infra-ops@example.net>           │
+│ Date        │ 2026-04-08T09:15:40+00:00                                      │
+│ Message-ID  │ 20260408091540.30418.noc@example.net                           │
+│ SHA-256     │ f34dc95ed4e38e0e6a0e52277f7410b77c59cbd6bb43a8d7744faf9ab9e4b5 │
+│             │ 24                                                             │
+└─────────────┴────────────────────────────────────────────────────────────────┘
+Indicators (1)                                                                  
+┏━━━━━━━━━━┳━━━━━━━━━━━━┳━━━━━━━━━━━━┳━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━┓
+┃ Severity ┃ Type       ┃ Value      ┃ Evidence                                ┃
+┡━━━━━━━━━━╇━━━━━━━━━━━━╇━━━━━━━━━━━━╇━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━┩
+│ info     │ sending_ip │ 192.0.2.10 │ Received header 1 of 1:                 │
+│          │            │            │ mail-out-01.example.net [192.0.2.10]    │
+│          │            │            │ handed the message to                   │
+│          │            │            │ mx-01.example.net. This is the only     │
+│          │            │            │ external address in the chain.          │
+└──────────┴────────────┴────────────┴─────────────────────────────────────────┘
+╭─ Threat intelligence ────────────────────────────────────────────────────────╮
+│ Not used. Threat intelligence is turned off.                                 │
+╰──────────────────────────────────────────────────────────────────────────────╯
+╭─ AI assessment ──────────────────────────────────────────────────────────────╮
+│ Disabled                                                                     │
+│ The verdict is based on deterministic checks only.                           │
+╰──────────────────────────────────────────────────────────────────────────────╯
+╭─ Recommended actions ────────────────────────────────────────────────────────╮
+│ - No action needed; if the message was quarantined it can be released.       │
+│ - If the recipient is still unsure, confirm with the sender through a known  │
+│ channel.                                                                     │
+╰──────────────────────────────────────────────────────────────────────────────╯
+IOCs (1, defanged)     
+┏━━━━━━┳━━━━━━━━━━━━━━┓
+┃ Type ┃ Value        ┃
+┡━━━━━━╇━━━━━━━━━━━━━━┩
+│ IP   │ 192.0.2[.]10 │
+└──────┴──────────────┘

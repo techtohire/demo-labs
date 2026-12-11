@@ -1,0 +1,21 @@
+# Official Checkmk Community Docker Compose (loopback-only lab)
+# Reference: https://docs.checkmk.com/latest/en/introduction_docker.html
+services:
+  checkmk:
+    image: "checkmk/check-mk-community:2.5.0-latest"
+    container_name: "monitoring"
+    env_file:
+      - .env
+    environment:
+      - TZ=America/Los_Angeles
+    volumes:
+      - monitoring:/omd/sites
+    tmpfs:
+      - /opt/omd/sites/cmk/tmp:uid=1000,gid=1000
+    ports:
+      - "127.0.0.1:8080:5000"
+      - "127.0.0.1:8000:8000"
+    restart: unless-stopped
+
+volumes:
+  monitoring:

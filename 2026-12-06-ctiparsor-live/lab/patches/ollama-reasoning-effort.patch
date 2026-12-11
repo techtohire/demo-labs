@@ -1,0 +1,14 @@
+--- a/pipeline/stage3_llm.py
++++ b/pipeline/stage3_llm.py
+@@ -974,8 +974,10 @@
+     elif prov == "ollama":
+         client = _get_ollama_client()
+         _OLLAMA_MODEL = os.environ.get("OLLAMA_MODEL", "llama3.2")
++        _effort = os.environ.get("OLLAMA_REASONING_EFFORT", "").strip()
++        _extra = {"reasoning_effort": _effort} if _effort else None
+         return _call_openai_compatible(client, _OLLAMA_MODEL, system, sanitized_user, "Ollama",
+-                                       sampling=sampling, max_tokens=max_output_tokens)
++                                       extra_body=_extra, sampling=sampling, max_tokens=max_output_tokens)
+     elif prov == "lmstudio":
+         client = _get_lmstudio_client()
+         _LMSTUDIO_MODEL = os.environ.get("LMSTUDIO_MODEL", "lmstudio-model")

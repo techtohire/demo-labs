@@ -1,0 +1,68 @@
+=== 01: Docker Compose Services & Port Bindings ===
+Captured: 2026-11-30T02:03:25Z
+
+$ docker compose ps -a
+NAME                        IMAGE                                                                     COMMAND                  SERVICE                  CREATED          STATUS                      PORTS
+pf-api-frontend             ghcr.io/inverse-inc/packetfence/api-frontend:v15.2.0                      "/usr/local/pf/sbin/…"   api-frontend             12 minutes ago   Up 9 minutes (healthy)      
+pf-configgen                sha256:5a11cec56b36065f65d16c7b9ce6f67283a0d52451582967ad0ca6b38df3e85e   "/bin/bash /opt/pf-i…"   pf-configgen             6 minutes ago    Exited (0) 5 minutes ago    
+pf-haproxy-admin            ghcr.io/inverse-inc/packetfence/haproxy-admin:v15.2.0                     "/usr/sbin/haproxy -…"   haproxy-admin            12 minutes ago   Up 9 minutes (healthy)      127.0.0.1:1443->1443/tcp
+pf-haproxy-portal           ghcr.io/inverse-inc/packetfence/haproxy-portal:v15.2.0                    "/usr/sbin/haproxy -…"   haproxy-portal           12 minutes ago   Up 5 minutes (healthy)      127.0.0.1:8080->80/tcp, 127.0.0.1:8443->443/tcp
+pf-httpd-aaa                ghcr.io/inverse-inc/packetfence/httpd.aaa:v15.2.0                         "/usr/sbin/apache2 -…"   httpd.aaa                13 minutes ago   Up 10 minutes (healthy)     
+pf-httpd-admin-dispatcher   ghcr.io/inverse-inc/packetfence/httpd.admin_dispatcher:v15.2.0            "/usr/local/pf/sbin/…"   httpd.admin_dispatcher   13 minutes ago   Up 10 minutes (healthy)     
+pf-httpd-portal             ghcr.io/inverse-inc/packetfence/httpd.portal:v15.2.0                      "/usr/sbin/apache2 -…"   httpd.portal             13 minutes ago   Up 10 minutes (healthy)     
+pf-init                     sha256:4810019c8b7894bd9e414a04ef04e2e85e3d919ca48a0cbac18d897b17a1c4bf   "/bin/bash /opt/pf-i…"   pf-init                  13 minutes ago   Exited (0) 11 minutes ago   
+pf-mariadb                  mariadb:10.11                                                             "docker-entrypoint.s…"   mariadb                  40 minutes ago   Up 39 minutes (healthy)     3306/tcp
+pf-pfconfig                 ghcr.io/inverse-inc/packetfence/pfconfig:v15.2.0                          "/usr/local/pf/sbin/…"   pfconfig                 13 minutes ago   Up 11 minutes (healthy)     
+pf-pfperl-api               ghcr.io/inverse-inc/packetfence/pfperl-api:v15.2.0                        "/usr/local/pf/sbin/…"   pfperl-api               13 minutes ago   Up 9 minutes (healthy)      
+pf-radiusd-auth             ghcr.io/inverse-inc/packetfence/radiusd-auth:v15.2.0                      "/usr/local/pf/sbin/…"   radiusd-auth             12 minutes ago   Up 3 minutes (healthy)      
+pf-redis-cache              redis:7-alpine                                                            "docker-entrypoint.s…"   redis-cache              40 minutes ago   Up 39 minutes (healthy)     6379/tcp
+pf-redis-queue              redis:7-alpine                                                            "docker-entrypoint.s…"   redis-queue              40 minutes ago   Up 39 minutes (healthy)     6379/tcp
+
+$ docker compose ps --format 'table {{.Name}}\t{{.Image}}\t{{.Status}}\t{{.Ports}}'
+NAME                        IMAGE                                                            STATUS                    PORTS
+pf-api-frontend             ghcr.io/inverse-inc/packetfence/api-frontend:v15.2.0             Up 9 minutes (healthy)    
+pf-haproxy-admin            ghcr.io/inverse-inc/packetfence/haproxy-admin:v15.2.0            Up 9 minutes (healthy)    127.0.0.1:1443->1443/tcp
+pf-haproxy-portal           ghcr.io/inverse-inc/packetfence/haproxy-portal:v15.2.0           Up 5 minutes (healthy)    127.0.0.1:8080->80/tcp, 127.0.0.1:8443->443/tcp
+pf-httpd-aaa                ghcr.io/inverse-inc/packetfence/httpd.aaa:v15.2.0                Up 10 minutes (healthy)   
+pf-httpd-admin-dispatcher   ghcr.io/inverse-inc/packetfence/httpd.admin_dispatcher:v15.2.0   Up 10 minutes (healthy)   
+pf-httpd-portal             ghcr.io/inverse-inc/packetfence/httpd.portal:v15.2.0             Up 10 minutes (healthy)   
+pf-mariadb                  mariadb:10.11                                                    Up 39 minutes (healthy)   3306/tcp
+pf-pfconfig                 ghcr.io/inverse-inc/packetfence/pfconfig:v15.2.0                 Up 11 minutes (healthy)   
+pf-pfperl-api               ghcr.io/inverse-inc/packetfence/pfperl-api:v15.2.0               Up 9 minutes (healthy)    
+pf-radiusd-auth             ghcr.io/inverse-inc/packetfence/radiusd-auth:v15.2.0             Up 3 minutes (healthy)    
+pf-redis-cache              redis:7-alpine                                                   Up 39 minutes (healthy)   6379/tcp
+pf-redis-queue              redis:7-alpine                                                   Up 39 minutes (healthy)   6379/tcp
+
+$ for c in $(docker compose ps -q); do name=$(docker inspect -f '{{.Name}}' "$c" | sed 's|^/||'); ports=$(docker port "$c" | tr '\n' '; '); echo "$name: ${ports:-none (private pf-net only)}"; done | sort
+pf-api-frontend: none (private pf-net only)
+pf-haproxy-admin: 1443/tcp -> 127.0.0.1:1443;
+pf-haproxy-portal: 80/tcp -> 127.0.0.1:8080;443/tcp -> 127.0.0.1:8443;
+pf-httpd-aaa: none (private pf-net only)
+pf-httpd-admin-dispatcher: none (private pf-net only)
+pf-httpd-portal: none (private pf-net only)
+pf-mariadb: none (private pf-net only)
+pf-pfconfig: none (private pf-net only)
+pf-pfperl-api: none (private pf-net only)
+pf-radiusd-auth: none (private pf-net only)
+pf-redis-cache: none (private pf-net only)
+pf-redis-queue: none (private pf-net only)
+
+$ ss -tln | grep -E '127\.0\.0\.1:(1443|8080|8443)\b'
+LISTEN 0      4096       127.0.0.1:8443       0.0.0.0:*          
+LISTEN 0      4096       127.0.0.1:1443       0.0.0.0:*          
+LISTEN 0      4096       127.0.0.1:8080       0.0.0.0:*          
+
+$ docker network inspect pf-net --format '{{range .Containers}}{{.Name}} -> {{.IPv4Address}}{{println}}{{end}}' | sort
+
+pf-api-frontend -> 172.30.0.11/24
+pf-haproxy-admin -> 172.30.0.13/24
+pf-haproxy-portal -> 172.30.0.12/24
+pf-httpd-aaa -> 172.30.0.8/24
+pf-httpd-admin-dispatcher -> 172.30.0.7/24
+pf-httpd-portal -> 172.30.0.6/24
+pf-mariadb -> 172.30.0.3/24
+pf-pfconfig -> 172.30.0.5/24
+pf-pfperl-api -> 172.30.0.9/24
+pf-radiusd-auth -> 172.30.0.10/24
+pf-redis-cache -> 172.30.0.4/24
+pf-redis-queue -> 172.30.0.2/24

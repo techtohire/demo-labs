@@ -1,0 +1,20 @@
+=== inventory_clean.json (Final) (22_test_clean_final.log) ===
+Invalid CIDRs: 0
+Host bits set CIDRs: 0
+Duplicate (site, vlan) pairs: 0
+Overlapping CIDRs: 0
+EXIT_CODE=0
+
+=== inventory_risky.json (Final) (23_test_risky_final.log) ===
+Invalid CIDRs: 1
+	rsk-007: 192.0.2.999/24
+Host bits set CIDRs: 1
+	rsk-005: 198.51.100.5/25 -> 198.51.100.0/25
+Duplicate (site, vlan) pairs: 1
+	('branch-north', 210)
+Overlapping CIDRs: 4
+	rsk-001 and rsk-002
+	rsk-008 and rsk-009
+	rsk-005 and rsk-006
+	rsk-003 and rsk-004
+EXIT_CODE=1

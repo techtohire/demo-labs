@@ -1,0 +1,191 @@
+{
+  "upstream_commit": "cf839a43f6747e3f8d8ad021889d74e0cdbd10a6",
+  "version": "3.1.0",
+  "tshark_version": "4.4.8",
+  "pcap_meta": {
+    "pcap_path": "C:\\Users\\superuser\\ag-lab\\remakes\\pcap-hunter\\evidence\\lab_c2_hunt.pcap",
+    "packet_count": 66,
+    "size_bytes": 10272
+  },
+  "pipeline_result": {
+    "packet_count": 66,
+    "duration_seconds": 1.39,
+    "stages_run": [
+      "pcap_count",
+      "pyshark_pass",
+      "beacon",
+      "carve"
+    ],
+    "warnings": [
+      "zeek_failed"
+    ],
+    "mitre_techniques": [
+      "T1071.001",
+      "T1571",
+      "T1573"
+    ],
+    "attack_mapping": {
+      "attack_version": "19.1",
+      "mapping_schema_version": 2,
+      "techniques": [
+        {
+          "technique_id": "T1071.001",
+          "technique_name": "Application Layer Protocol: Web Protocols",
+          "tactic": "command-and-control",
+          "confidence": 0.8511,
+          "evidence": [
+            "Beaconing detected with score 0.85 to 203.0.113.55 over http",
+            "Beaconing detected with score 0.85 to 192.0.2.15 over data"
+          ],
+          "analytic_id": "DET0027",
+          "data_components": [
+            "Network Traffic: Web Protocols"
+          ],
+          "limitations": [
+            "Beacon periodicity alone does not prove HTTP or web-protocol C2."
+          ],
+          "references": [
+            "https://attack.mitre.org/detectionstrategies/DET0027/"
+          ],
+          "disposition": "unreviewed",
+          "analyst_note": ""
+        },
+        {
+          "technique_id": "T1571",
+          "technique_name": "Non-Standard Port",
+          "tactic": "command-and-control",
+          "confidence": 0.8511,
+          "evidence": [
+            "Beaconing detected with score 0.85 to 203.0.113.55 over http",
+            "Beaconing detected with score 0.85 to 192.0.2.15 over data"
+          ],
+          "analytic_id": "DET0227",
+          "data_components": [
+            "Network Traffic Flow"
+          ],
+          "limitations": [
+            "A non-standard port is not malicious without protocol and asset context."
+          ],
+          "references": [
+            "https://attack.mitre.org/detectionstrategies/DET0227/"
+          ],
+          "disposition": "unreviewed",
+          "analyst_note": ""
+        },
+        {
+          "technique_id": "T1573",
+          "technique_name": "Encrypted Channel",
+          "tactic": "command-and-control",
+          "confidence": 0.8511,
+          "evidence": [
+            "Beaconing detected with score 0.85 to 203.0.113.55 over http",
+            "Beaconing detected with score 0.85 to 192.0.2.15 over data"
+          ],
+          "analytic_id": null,
+          "data_components": [
+            "Network Traffic Flow"
+          ],
+          "limitations": [
+            "Beacon periodicity alone does not prove an encrypted channel."
+          ],
+          "references": [],
+          "disposition": "unreviewed",
+          "analyst_note": ""
+        }
+      ],
+      "tactics_summary": {
+        "command-and-control": 3
+      },
+      "kill_chain_phase": "command-and-control",
+      "overall_severity": "critical"
+    },
+    "capture_metrics": {
+      "packet_count": 66,
+      "parsed_packet_count": 66,
+      "parse_ratio": 1.0,
+      "flow_count": 36,
+      "total_bytes": 9192,
+      "unique_sources": 4,
+      "unique_destinations": 5,
+      "unique_protocols": 4,
+      "unique_ips": 5,
+      "unique_domains": 0,
+      "sampled_flow_count": 0,
+      "first_seen": "2025-12-05T14:00:00+00:00",
+      "last_seen": "2025-12-05T14:15:01.131906+00:00",
+      "duration_seconds": 901.132,
+      "detectors": {
+        "packet_flow": "available",
+        "zeek": "unavailable",
+        "dns": "partial",
+        "tls": "partial",
+        "yara": "unavailable",
+        "osint": "unavailable",
+        "correlation": "unavailable"
+      },
+      "visibility_gaps": [
+        "zeek",
+        "dns",
+        "tls",
+        "yara",
+        "osint",
+        "correlation"
+      ],
+      "pipeline_warnings": [
+        "zeek_failed"
+      ],
+      "limitations": [
+        "One or more pipeline stages reported warnings: zeek_failed",
+        "Zeek protocol logs are unavailable, so application-layer visibility is reduced."
+      ]
+    },
+    "dns_analysis": {},
+    "beacon_df_records": [
+      {
+        "src": "192.0.2.15",
+        "dst": "203.0.113.55",
+        "sport": "49200",
+        "dport": "8080",
+        "proto": "http",
+        "pkts": 16,
+        "mean_gap": 59.98992153803508,
+        "std_gap": 0.6212197994578998,
+        "cv": 0.01035540276651356,
+        "entropy": 2.2322628970242686,
+        "score": 0.8511,
+        "dominant_interval": 59.87,
+        "jitter_pct": 1.0
+      },
+      {
+        "src": "203.0.113.55",
+        "dst": "192.0.2.15",
+        "sport": "8080",
+        "dport": "49200",
+        "proto": "data",
+        "pkts": 16,
+        "mean_gap": 59.98992153803508,
+        "std_gap": 0.621219599654287,
+        "cv": 0.010355399435893886,
+        "entropy": 2.2322628970242686,
+        "score": 0.8511,
+        "dominant_interval": 59.87,
+        "jitter_pct": 1.0
+      }
+    ],
+    "carved_items_count": 16
+  },
+  "llm_hunt_report": "**Threat Hunting Report: Synthetic RFC 5737 Capture Analysis**\n\n---\n\n### **1. Compromised Internal Workstation & C2 Activity**\n\n- **Compromised Internal Workstation IP:** `192.0.2.15`  \n- **C2 Destination IP/Port:** `203.0.113.55:8080`  \n- **Beacon Details:**  \n  - **Beacon Count:** 16 packets  \n  - **Mean Gap:** ~60 seconds  \n  - **Standard Deviation:** ~0.62 seconds  \n  - **CV (Coefficient of Variation):** 1.03%  \n  - **Entropy:** 2.23  \n  - **Score:** 0.8511 (high confidence in C2 activity)  \n  - **Dominant Interval:** ~60 seconds  \n  - **Jitter:** 1.0%  \n\nThis pattern suggests a scheduled C2 communication, likely from a compromised internal workstation to an external C2 server.\n\n---\n\n### **2. DNS Tunneling / High-Entropy Domain Evidence**\n\n- **DNS Analysis Summary:** Empty (`dns_analysis_summary` is `{}`)  \n- **Observation:** No DNS tunneling or high-entropy domain activity was detected.  \n- **Reason:** The capture lacks DNS protocol visibility due to **partial DNS analysis** and **unavailable Zeek logs**.  \n- **Recommendation:** Further analysis of DNS traffic would be required if the capture were enriched with full DNS logs or OSINT data.\n\n---\n\n### **3. MITRE ATT&CK Hypotheses & Pipeline Coverage Caveats**\n\n- **Mapped MITRE Techniques:**  \n  - **T1071.001:** Network Remote Services (e.g., HTTP C2)  \n  - **T1571:** Indicator Removal (e.g., beaconing traffic suppression)  \n  - **T1573:** Indicator Manipulation (e.g., obfuscation of C2 traffic)  \n\n- **Pipeline Coverage Caveats:**  \n  - **Offline Mode:** The analysis was conducted in offline mode without Zeek/OSINT, limiting visibility into application-layer traffic.  \n  - **Missing Logs:** Zeek protocol logs are unavailable, reducing the ability to detect application-layer behaviors.  \n  - **Partial DNS/TLS:** DNS and TLS analysis were only partially available, limiting detection of tunneling or encrypted C2.\n\n---\n\n### **4. Immediate Containment & Forensic Collection Steps**\n\n#### **Immediate Containment:**\n- **Isolate the Compromised Host:** `192.0.2.15` should be isolated from the network to prevent further C2 communication.\n- **Block C2 IP:** Block `203.0.113.55:8080` at the firewall to prevent ongoing exfiltration.\n- **Disable Unnecessary Services:** Disable any non-essential services on the compromised host to reduce attack surface.\n\n#### **Deeper Forensic Collection Steps:**\n- **Capture Full DNS Traffic:** If possible, re-capture DNS traffic to detect any tunneling or high-entropy domains.\n- **Re-run with Zeek/OSINT:** Re-analyze the capture with Zeek and OSINT enabled to improve visibility into application-layer activity.\n- **Extract and Analyze Beaconing Traffic:** Use tools like Wireshark or PCAP Hunter to inspect the beaconing traffic for payloads or command strings.\n- **Check for Indicators of Compromise (IoCs):** Look for additional IoCs such as hashes, IPs, or domains in the beaconing traffic.\n- **Perform Memory Forensics:** If the host is accessible, perform memory analysis to detect any persistence mechanisms or malware artifacts.\n\n---\n\n**Conclusion:**  \nThe synthetic capture indicates a potential C2 beaconing activity from an internal workstation to an external IP. While the analysis is limited by missing Zeek and OSINT data, the beaconing pattern is strong and warrants further investigation. Immediate containment and deeper forensic analysis are recommended to mitigate risk and understand the full scope of the compromise.",
+  "edge_case_corrupt_pcap": {
+    "raised": false,
+    "packet_count": 0,
+    "warnings": [
+      "pcap_count_unavailable",
+      "zeek_failed",
+      "pyshark_no_data"
+    ],
+    "stages_run": [
+      "pyshark_pass",
+      "carve"
+    ]
+  }
+}

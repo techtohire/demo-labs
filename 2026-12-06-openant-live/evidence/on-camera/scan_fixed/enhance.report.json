@@ -1,0 +1,43 @@
+{
+  "step": "enhance",
+  "status": "success",
+  "timestamp": "2026-12-08T07:13:40.174483Z",
+  "duration_seconds": 1281.86,
+  "cost_usd": 0.0,
+  "token_usage": {
+    "input_tokens": 119771,
+    "output_tokens": 2795,
+    "total_tokens": 122566,
+    "cache_read": 110290,
+    "cost_incomplete": true,
+    "unpriced_models": [
+      "qwen3:8b"
+    ]
+  },
+  "summary": {
+    "units_enhanced": 6,
+    "error_count": 0,
+    "classifications": {
+      "vulnerable_internal": 5,
+      "exploitable": 1
+    },
+    "mode": "agentic",
+    "incomplete_count": 0,
+    "total_units": 6
+  },
+  "inputs": {
+    "dataset_path": "/home/demo/openant-lab/out/scan_fixed/dataset.json",
+    "analyzer_output_path": "/home/demo/openant-lab/out/scan_fixed/analyzer_output.json",
+    "repo_path": "/home/demo/openant-lab/lab/app_fixed",
+    "mode": "agentic",
+    "llm": {
+      "provider": "ollama",
+      "model": "qwen3:8b",
+      "thinking": null
+    }
+  },
+  "outputs": {
+    "enhanced_dataset_path": "/home/demo/openant-lab/out/scan_fixed/dataset_enhanced.json"
+  },
+  "errors": []
+}

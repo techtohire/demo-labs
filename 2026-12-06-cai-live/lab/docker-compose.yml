@@ -1,0 +1,17 @@
+services:
+  netops-viewer:
+    build:
+      context: ./app
+      dockerfile: Dockerfile
+    container_name: netops-viewer
+    ports:
+      - "127.0.0.1:8080:8080"
+    environment:
+      - SAFE_CONFIG_MODE=${SAFE_CONFIG_MODE:-false}
+      - DATA_DIR=/app/data
+      - ACCESS_LOG=/app/logs/access.log
+      - PORT=8080
+    volumes:
+      - ./testdata:/app/data:ro
+      - ./logs:/app/logs
+    restart: unless-stopped

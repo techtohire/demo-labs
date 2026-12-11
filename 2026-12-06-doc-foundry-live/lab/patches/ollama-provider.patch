@@ -1,0 +1,216 @@
+diff --git a/src/agents.py b/src/agents.py
+index ccdb96d..0d1026d 100644
+--- a/src/agents.py
++++ b/src/agents.py
+@@ -25,6 +25,7 @@ from __future__ import annotations
+ 
+ import hashlib
+ import json
++import os
+ 
+ import yaml
+ 
+@@ -258,6 +259,19 @@ def corpus_fields(corpus: TestCorpus) -> list[str]:
+ 
+ 
+ def build_corpus(state: FoundryState, provider: LLMProvider) -> dict:
++    corpus_file = os.environ.get("FOUNDRY_CORPUS_FILE", "").strip()
++    if corpus_file:
++        from pathlib import Path as _Path
++        data = json.loads(_Path(corpus_file).read_text(encoding="utf-8"))
++        corpus = TestCorpus(
++            positives=data.get("positives", []),
++            negatives=data.get("negatives", []),
++            notes=data.get("notes", f"Loaded synthetic corpus from {_Path(corpus_file).name}"),
++        )
++        return {"corpus": corpus, "log": [
++            f"[telemetry/corpus] {len(corpus.positives)} synthetic positive / "
++            f"{len(corpus.negatives)} benign events (from {_Path(corpus_file).name})"
++        ]}
+     threat: ThreatContext = state["threat"]
+     behaviors = state.get("behaviors", [])
+     behavior_lines = "\n".join(f"- {b.id}: {b.description} [{b.log_source.category}]" for b in behaviors)
+@@ -422,7 +436,10 @@ def blue_author(state: FoundryState, provider: LLMProvider) -> dict:
+         "A plain YAML list of values already means OR (there is no |in modifier in Sigma). "
+         "Do NOT use aggregations (count/near), |cidr, |base64*, |gt/|gte/|lt/|lte, |fieldref, "
+         "|expand or |windash — a deterministic engine must evaluate this rule, and it will "
+-        "reject anything else.\n\n"
++        "reject anything else.\n"
++        "Do NOT use |cased on Windows filenames (OriginalFileName, Image) — Windows filenames are case-insensitive.\n"
++        "EXACT YAML SYNTAX (no space before |; selection keys are YAML mappings, never lists of |modifiers):\n"
++        "  detection:\n    selection_a:\n      FieldA: 'ValueA'\n    selection_b:\n"        "      CommandLine|contains:\n        - '-flag1'\n        - '-flag2'\n"        "    condition: selection_a and selection_b\n\n"
+         f"Threat: {threat.title}\nTechniques: {threat.attack_techniques}\n"
+         f"Behaviors:\n{behavior_lines}"
+     )
+@@ -434,7 +451,12 @@ def blue_author(state: FoundryState, provider: LLMProvider) -> dict:
+         tag = f"author_r{rnd}"
+         user = base + _evidence_block(state)
+ 
+-    yaml_text = _extract_yaml(provider.complete(system=_BLUE_SYS, user=user, tag=tag))
++    seed_rule = os.environ.get("FOUNDRY_SEED_RULE", "").strip()
++    if rnd == 1 and seed_rule:
++        from pathlib import Path as _Path
++        yaml_text = _Path(seed_rule).read_text(encoding="utf-8").strip()
++    else:
++        yaml_text = _extract_yaml(provider.complete(system=_BLUE_SYS, user=user, tag=tag))
+     parsed = yaml.safe_load(yaml_text)
+     if not isinstance(parsed, dict) or "detection" not in parsed:
+         raise ValueError("authored rule has no detection block")
+@@ -497,7 +519,7 @@ def red_team_propose(state: FoundryState, provider: LLMProvider) -> dict:
+         f"Generate EXACTLY {_RED_ATTACKS} test-fixture log events that probe this Sigma rule "
+         "for coverage gaps — your two strongest, most realistic attacks, not a long list. "
+         "Return a JSON array of two items; each: {id, mutation_class, severity, description, event}. "
+-        "`event` = a process_creation log record (same field names as the rule) describing a "
++        "`event` = a FLAT JSON object with keys Image, OriginalFileName, CommandLine, ParentImage "        "(use RFC 5737 test URLs like http://198.51.100.25/stage.bin and end the JSON array with `]`) describing a "
+         "documented variant of the same behavior — one this rule OUGHT to catch, but might "
+         "miss if it keys on a brittle field. Base each variant on the catalogued techniques "
+         "below.\n\n"
+diff --git a/src/providers.py b/src/providers.py
+index efc1ba0..72301fa 100644
+--- a/src/providers.py
++++ b/src/providers.py
+@@ -375,6 +375,96 @@ class GeminiProvider(_Observable):
+         return text
+ 
+ 
++
++# --------------------------------------------------------------------------- #
++class OllamaProvider(_Observable):
++    """Local Ollama authoring (http://127.0.0.1:11434), stdlib-only, timed."""
++
++    mode = "ollama"
++
++    def __init__(self, cache_dir: Path = _CACHE_DIR):
++        self.host = os.environ.get("OLLAMA_HOST", "http://127.0.0.1:11434").rstrip("/")
++        self.model = os.environ.get("OLLAMA_MODEL", "qwen3:8b")
++        self.think = os.environ.get("OLLAMA_THINK", "0").lower() in ("1", "true", "yes")
++        self.no_cache = os.environ.get("FOUNDRY_NO_CACHE", "0").lower() in ("1", "true", "yes")
++        self.prompt_log = os.environ.get("FOUNDRY_PROMPT_LOG", "")
++        self.name = "ollama:" + self.model
++        self.cache_dir = cache_dir
++        self.cache_dir.mkdir(parents=True, exist_ok=True)
++
++    def _cache_path(self, key: str) -> Path:
++        return self.cache_dir / f"{key}.json"
++
++    def _log_call(self, *, tag: str, elapsed: float, chars: int, cached: bool,
++                  system: str, user: str, text: str) -> None:
++        print(
++            f"  [ollama] tag={tag} model={self.model} think={self.think} "
++            f"elapsed={elapsed:.2f}s chars={chars} cached={cached}",
++            flush=True,
++        )
++        if self.prompt_log:
++            entry = {
++                "tag": tag,
++                "model": self.model,
++                "think": self.think,
++                "elapsed_s": round(elapsed, 3),
++                "chars": chars,
++                "cached": cached,
++                "system": system,
++                "user": user,
++                "response": text,
++            }
++            with open(self.prompt_log, "a", encoding="utf-8") as fh:
++                fh.write(json.dumps(entry) + "\n")
++
++    def complete(self, *, system: str, user: str, tag: str, max_tokens: int = 2048) -> str:
++        import urllib.request
++
++        key = hashlib.sha256(
++            f"ollama:{self.model}:think={self.think}\n{system}\n{user}".encode()
++        ).hexdigest()[:24]
++        cached = self._cache_path(key)
++        t0 = time.monotonic()
++        if not self.no_cache and cached.exists():
++            text = json.loads(cached.read_text(encoding="utf-8"))["text"]
++            self._log_call(tag=tag, elapsed=time.monotonic() - t0, chars=len(text),
++                           cached=True, system=system, user=user, text=text)
++            return self._replay(text, tag)
++
++        payload = {
++            "model": self.model,
++            "stream": False,
++            "think": self.think,
++            "options": {
++                "temperature": 0,
++                "num_predict": min(max_tokens, 1024),
++            },
++            "messages": [
++                {"role": "system", "content": system},
++                {"role": "user", "content": user},
++            ],
++        }
++        req = urllib.request.Request(
++            f"{self.host}/api/chat",
++            data=json.dumps(payload).encode("utf-8"),
++            headers={"Content-Type": "application/json"},
++            method="POST",
++        )
++        with urllib.request.urlopen(req, timeout=300) as resp:
++            data = json.loads(resp.read().decode("utf-8"))
++
++        text = data.get("message", {}).get("content", "")
++        text = re.sub(r"<think>.*?</think>", "", text, flags=re.DOTALL).strip()
++        if not text:
++            raise RuntimeError(f"Ollama returned empty content for tag={tag} (model={self.model})")
++
++        elapsed = time.monotonic() - t0
++        cached.write_text(json.dumps({"tag": tag, "text": text}), encoding="utf-8")
++        self._log_call(tag=tag, elapsed=elapsed, chars=len(text),
++                       cached=False, system=system, user=user, text=text)
++        return self._replay(text, tag, cached=False)
++
++
+ # --------------------------------------------------------------------------- #
+ class FixtureProvider(_Observable):
+     """Offline, keyless authoring: canned responses keyed by node `tag`."""
+@@ -409,6 +499,8 @@ def live_provider_name() -> str | None:
+         return "claude"
+     if os.environ.get("GEMINI_API_KEY") or os.environ.get("GOOGLE_API_KEY"):
+         return "gemini"
++    if os.environ.get("OLLAMA_MODEL") or os.environ.get("OLLAMA_HOST"):
++        return "ollama"
+     return None
+ 
+ 
+@@ -422,6 +514,8 @@ def get_provider(mode: str, fixture_responses: dict[str, str] | None = None) ->
+         return ClaudeProvider()
+     if mode == "gemini":
+         return GeminiProvider()
++    if mode == "ollama":
++        return OllamaProvider()
+     if mode == "fixture":
+         if fixture_responses is None:
+             raise ValueError("fixture mode requires fixture_responses")
+diff --git a/src/run.py b/src/run.py
+index 120fae1..875fa67 100644
+--- a/src/run.py
++++ b/src/run.py
+@@ -76,7 +76,7 @@ def _plan(args) -> tuple[dict, str]:
+ 
+     if args.threat:                     # canned scenario: offline unless forced live
+         fixture = _load_fixture(args.threat)
+-        mode = "gemini" if args.gemini else ("claude" if args.claude else "auto")
++        mode = "ollama" if args.ollama else ("gemini" if args.gemini else ("claude" if args.claude else "auto"))
+         return {
+             "raw_threat": fixture["raw_threat"],
+             "source_type": fixture["source_type"],
+@@ -92,7 +92,7 @@ def _plan(args) -> tuple[dict, str]:
+             "     tests  :  python src/run.py --evals"
+         )
+ 
+-    mode = "gemini" if args.gemini else ("claude" if args.claude else live_provider_name())
++    mode = "ollama" if args.ollama else ("gemini" if args.gemini else ("claude" if args.claude else live_provider_name()))
+     if mode is None:
+         raise SystemExit(
+             "  ✗ a live threat needs a model key: set ANTHROPIC_API_KEY or GEMINI_API_KEY.\n"
+@@ -171,6 +171,7 @@ def main(argv: list[str] | None = None) -> int:
+                     help="run a canned scenario fixture instead (offline, no key)")
+     ap.add_argument("--claude", action="store_true", help="force real Claude authoring")
+     ap.add_argument("--gemini", action="store_true", help="force real Gemini authoring (GEMINI_API_KEY)")
++    ap.add_argument("--ollama", action="store_true", help="force local Ollama authoring (http://127.0.0.1:11434, default qwen3:8b)")
+     ap.add_argument("--approve", metavar="APPROVER", help="mint approval + attempt gated deploy")
+     ap.add_argument("--evals", action="store_true", help="run the deterministic engine test suite")
+     ap.add_argument("--corpus", choices=["model", "atomic"], default="model",

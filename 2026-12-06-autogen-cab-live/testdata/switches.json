@@ -1,0 +1,156 @@
+{
+  "schema_version": "1.0",
+  "addressing_standard": "RFC 5737 TEST-NET only",
+  "networks": {
+    "management": {
+      "cidr": "198.51.100.0/24",
+      "network": "198.51.100.0",
+      "netmask": "255.255.255.0",
+      "wildcard": "0.0.0.255",
+      "vlan_id": 99,
+      "vlan_name": "MGMT"
+    },
+    "corp_data": {
+      "cidr": "192.0.2.0/24",
+      "network": "192.0.2.0",
+      "netmask": "255.255.255.0",
+      "wildcard": "0.0.0.255",
+      "vlan_id": 10,
+      "vlan_name": "CORP-DATA"
+    },
+    "guest_wifi_candidate": {
+      "cidr": "203.0.113.0/24",
+      "network": "203.0.113.0",
+      "netmask": "255.255.255.0",
+      "wildcard": "0.0.0.255",
+      "vlan_id": null,
+      "notes": "Unallocated in baseline; VLANs 50-79 are unused."
+    }
+  },
+  "switches": {
+    "core-sw-1": {
+      "hostname": "core-sw-1",
+      "role": "core-switch",
+      "os": "IOS-XE-Simulated",
+      "mgmt_ip": "198.51.100.11/24",
+      "vlans": {
+        "10": {
+          "id": 10,
+          "name": "CORP-DATA",
+          "state": "active"
+        },
+        "99": {
+          "id": 99,
+          "name": "MGMT",
+          "state": "active"
+        }
+      },
+      "svis": {
+        "Vlan10": {
+          "vlan_id": 10,
+          "description": "Corporate Data Gateway",
+          "ip_address": "192.0.2.1",
+          "netmask": "255.255.255.0",
+          "cidr": "192.0.2.1/24",
+          "acl_in": null,
+          "acl_out": null,
+          "shutdown": false
+        },
+        "Vlan99": {
+          "vlan_id": 99,
+          "description": "Out-of-Band Management",
+          "ip_address": "198.51.100.11",
+          "netmask": "255.255.255.0",
+          "cidr": "198.51.100.11/24",
+          "acl_in": null,
+          "acl_out": null,
+          "shutdown": false
+        }
+      },
+      "acls": {},
+      "baseline_config": [
+        "hostname core-sw-1",
+        "!",
+        "vlan 10",
+        " name CORP-DATA",
+        "!",
+        "vlan 99",
+        " name MGMT",
+        "!",
+        "interface Vlan10",
+        " description Corporate Data Gateway",
+        " ip address 192.0.2.1 255.255.255.0",
+        " no shutdown",
+        "!",
+        "interface Vlan99",
+        " description Out-of-Band Management",
+        " ip address 198.51.100.11 255.255.255.0",
+        " no shutdown",
+        "!",
+        "end"
+      ]
+    },
+    "core-sw-2": {
+      "hostname": "core-sw-2",
+      "role": "core-switch",
+      "os": "IOS-XE-Simulated",
+      "mgmt_ip": "198.51.100.12/24",
+      "vlans": {
+        "10": {
+          "id": 10,
+          "name": "CORP-DATA",
+          "state": "active"
+        },
+        "99": {
+          "id": 99,
+          "name": "MGMT",
+          "state": "active"
+        }
+      },
+      "svis": {
+        "Vlan10": {
+          "vlan_id": 10,
+          "description": "Corporate Data Gateway",
+          "ip_address": "192.0.2.2",
+          "netmask": "255.255.255.0",
+          "cidr": "192.0.2.2/24",
+          "acl_in": null,
+          "acl_out": null,
+          "shutdown": false
+        },
+        "Vlan99": {
+          "vlan_id": 99,
+          "description": "Out-of-Band Management",
+          "ip_address": "198.51.100.12",
+          "netmask": "255.255.255.0",
+          "cidr": "198.51.100.12/24",
+          "acl_in": null,
+          "acl_out": null,
+          "shutdown": false
+        }
+      },
+      "acls": {},
+      "baseline_config": [
+        "hostname core-sw-2",
+        "!",
+        "vlan 10",
+        " name CORP-DATA",
+        "!",
+        "vlan 99",
+        " name MGMT",
+        "!",
+        "interface Vlan10",
+        " description Corporate Data Gateway",
+        " ip address 192.0.2.2 255.255.255.0",
+        " no shutdown",
+        "!",
+        "interface Vlan99",
+        " description Out-of-Band Management",
+        " ip address 198.51.100.12 255.255.255.0",
+        " no shutdown",
+        "!",
+        "end"
+      ]
+    }
+  }
+}

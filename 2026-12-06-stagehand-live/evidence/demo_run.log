@@ -1,0 +1,34 @@
+[demo] Checking local Ollama (http://127.0.0.1:11434) for model qwen3:8b...
+[demo] Starting synthetic firewall admin GUI on http://127.0.0.1:18080 (127.0.0.1 only)...
+[demo] Synthetic firewall GUI healthy at http://127.0.0.1:18080/health
+[demo] Running Stagehand + Ollama (qwen3:8b) NetOps audit...
+[audit] Target: http://127.0.0.1:18080 (synthetic lab target only)
+[audit] Local LLM: http://127.0.0.1:11434 model=qwen3:8b think=false
+[stagehand] INFO stagehand.init
+[audit] Step 1/3: Observing login form (password will NOT be sent to LLM)...
+[stagehand] INFO Starting observation {"category":"observation","instruction":"Find the username text input field, the password input field, and the Sign In submit button on this firewall login page."}
+[llm #1] sending stage=observe_login request_bytes=3597 password_leaked=False
+[llm #1] stage=observe_login wall=19.28s (prompt=0.22s eval=18.81s tokens=653->97 think_chars=0 password_leaked=False)
+[stagehand] INFO Observation completed {"category":"observation","promptTokens":653,"completionTokens":97,"reasoningTokens":0,"cachedInputTokens":0,"inferenceTimeMs":19320,"resultCount":3}
+[audit] Observed login selectors: user='xpath=/html[1]/body[1]/main[1]/section[1]/form[1]/div[1]/input[1]' pass='xpath=/html[1]/body[1]/main[1]/section[1]/form[1]/div[2]/input[1]' submit='xpath=/html[1]/body[1]/main[1]/section[1]/form[1]/button[1]'
+[audit] Logged in cleanly -> landed on /nat
+[audit] Step 2/3: Extracting NAT Rules table via Stagehand extract()...
+[stagehand] INFO Starting extraction using an accessibility snapshot {"category":"extraction","instruction":"Extract every row from the NAT Rules table with exact values for id, type, src_cidr, dst_ip, translated_ip, protocol, port, and comment."}
+[llm #2] sending stage=extract_nat request_bytes=5380 password_leaked=False
+[llm #2] stage=extract_nat wall=122.24s (prompt=0.24s eval=121.78s tokens=1759->493 think_chars=0 password_leaked=False)
+[llm #3] sending stage=extract_nat request_bytes=3124 password_leaked=False
+[llm #3] stage=extract_nat wall=2.92s (prompt=0.24s eval=2.35s tokens=841->12 think_chars=0 password_leaked=False)
+[stagehand] INFO Extraction completed successfully {"category":"extraction","promptTokens":2600,"completionTokens":505,"inferenceTimeMs":125181}
+[audit] Wrote 5 NAT rules to out/nat_rules.csv
+[audit] Step 3/3: Extracting Firewall Rules table via Stagehand extract()...
+[stagehand] INFO Starting extraction using an accessibility snapshot {"category":"extraction","instruction":"Extract every row from the Firewall Rules table with exact values for id, zone_src, zone_dst, src_cidr, dst_cidr, protocol, port, action, and description."}
+[llm #4] sending stage=extract_firewall request_bytes=5828 password_leaked=False
+[llm #4] stage=extract_firewall wall=143.81s (prompt=0.25s eval=143.27s tokens=1882->570 think_chars=0 password_leaked=False)
+[llm #5] sending stage=extract_firewall request_bytes=3608 password_leaked=False
+[llm #5] stage=extract_firewall wall=2.95s (prompt=0.23s eval=2.36s tokens=970->12 think_chars=0 password_leaked=False)
+[stagehand] INFO Extraction completed successfully {"category":"extraction","promptTokens":2852,"completionTokens":582,"inferenceTimeMs":146775}
+[audit] Wrote 6 firewall rules to out/firewall_rules.csv
+[audit] DONE total_wall=293.01s llm_calls=5 password_sent_to_llm=False nat_exact=True firewall_exact=True
+[demo] Verifying exact CSV parity against fixtures...
+[demo] PASS: Exact 100% CSV match for NAT and Firewall rule tables.
+[demo] Outputs written to out/ (nat_rules.csv, firewall_rules.csv, ollama_audit.jsonl, run_summary.json, versions.txt)

@@ -1,0 +1,37 @@
+--- GET /config?file=edge-rtr-01.cfg ---
+HTTP/1.0 200 OK
+Server: NetOpsConfigViewer/1.0 Python/3.12.16
+Date: Tue, 08 Dec 2026 15:02:35 GMT
+Content-Type: text/plain; charset=utf-8
+Content-Length: 566
+
+! Synthetic NetOps lab configuration - documentation data only
+hostname edge-rtr-01.lab.internal
+!
+interface Management0
+ description Out-of-band lab management
+ ip address 192.0.2.10 255.255.255.0
+ no shutdown
+!
+interface GigabitEthernet0/0
+ description Transit link to core-sw-01
+ ip address 198.51.100.1 255.255.255.252
+ no shutdown
+!
+router bgp 64512
+ bgp router-id 192.0.2.10
+ neighbor 198.51.100.2 remote-as 64513
+!
+ntp server 192.0.2.123
+logging host 192.0.2.50
+banner motd ^C Synthetic NetOps Lab Router - Authorized Lab Use Only ^C
+end
+
+--- GET /config?file=../sensitive_notice.txt ---
+HTTP/1.0 403 Forbidden
+Server: NetOpsConfigViewer/1.0 Python/3.12.16
+Date: Tue, 08 Dec 2026 15:02:35 GMT
+Content-Type: application/json; charset=utf-8
+Content-Length: 111
+
+{"error": "forbidden", "detail": "Blocked: filename must be in device allowlist and inside configs directory."}

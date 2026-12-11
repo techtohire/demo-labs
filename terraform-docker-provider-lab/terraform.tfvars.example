@@ -1,0 +1,21 @@
+# Example variable overrides for the Terraform Docker Provider Lab.
+# Copy to terraform.tfvars (gitignored) to customize values locally.
+
+# Prefix for all Docker containers, networks, and volumes created by this lab.
+# Keep the "tfdocker-lab" prefix when running the provided lifecycle test suite.
+project_prefix = "tfdocker-lab"
+
+# Isolated internal Docker bridge network CIDR and gateway.
+network_subnet  = "172.29.42.0/24"
+network_gateway = "172.29.42.1"
+
+# Static IPv4 addresses on the lab bridge network (no host ports are exposed).
+web_ip  = "172.29.42.10"
+data_ip = "172.29.42.20"
+
+# Container images pulled and kept locally by Terraform.
+web_image  = "nginx:1.27-alpine"
+data_image = "redis:7-alpine"
+
+# Logical environment label passed into container environment variables.
+app_env = "lab"

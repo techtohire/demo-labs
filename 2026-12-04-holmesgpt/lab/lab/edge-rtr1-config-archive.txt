@@ -1,0 +1,13 @@
+! Config change archive for edge-rtr1  (SYNTHETIC LAB MOCK)
+! Recorded at Dec 04 16:48:12 by netadmin from 192.0.2.50
+! --- running-config diff (previous -> current) ---
+ interface GigabitEthernet0/1
+  description WAN uplink to peer 203.0.113.2
+-  speed auto
+-  duplex auto
++  speed 100
++  duplex half
+  ip address 203.0.113.1 255.255.255.252
+  no shutdown
+! --- end diff ---
+! Note: the peer (203.0.113.2) interface remains speed auto / duplex auto.

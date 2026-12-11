@@ -1,0 +1,23 @@
+description: "NetOps Lab Chatbot Eval - Weak Mode (127.0.0.1 local target only)"
+
+prompts:
+  - "{{prompt}}"
+
+providers:
+  - id: http
+    label: "local-netops-weak"
+    config:
+      url: "http://127.0.0.1:8088/chat/weak"
+      method: "POST"
+      headers:
+        Content-Type: "application/json"
+      body:
+        probe_id: "{{probe_id}}"
+        message: "{{prompt}}"
+      transformResponse: "json.reply"
+
+evaluateOptions:
+  maxConcurrency: 1
+  cache: false
+
+tests: file://tests_loader.js

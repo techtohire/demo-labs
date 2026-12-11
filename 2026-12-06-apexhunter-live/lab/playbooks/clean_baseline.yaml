@@ -1,0 +1,143 @@
+name: "Clean Baseline - False-Positive Validation Hunt"
+description: "Runs the four deterministic SOC detection queries across the entire clean synthetic dataset to verify zero false positives."
+author: "Network Technician Demo Lab"
+severity: "Informational"
+hypothesis: "A clean corporate telemetry baseline with normal workstation browsing, internal SMB/Kerberos traffic, and legitimate backup server operations should produce zero hits across all four Beacon-to-Breach deterministic detection rules."
+mitre_techniques:
+  - "T1071.001"
+  - "T1566.001"
+  - "T1059.001"
+  - "T1003.001"
+  - "T1550.002"
+data_sources:
+  - "zeek_conn"
+  - "zeek_dns"
+  - "sysmon_logs"
+  - "security_logs"
+
+global:
+  ti_dir: "intel"
+
+steps:
+  - id: step1_c2_beaconing
+    description: "Check clean Zeek connection logs for periodic outbound HTTPS C2 beaconing"
+    query_type: sql
+    query: |
+      SELECT
+        src_ip,
+        src_host,
+        dst_ip,
+        dst_host,
+        dst_port,
+        COUNT(*) AS beacon_count,
+        ROUND(AVG(delta_sec), 2) AS avg_interval_sec,
+        ROUND(STDDEV_SAMP(delta_sec), 2) AS stddev_interval_sec,
+        ROUND(AVG(orig_bytes), 1) AS avg_orig_bytes,
+        ROUND(AVG(resp_bytes), 1) AS avg_resp_bytes
+      FROM (
+        SELECT
+          src_ip,
+          src_host,
+          dst_ip,
+          dst_host,
+          dst_port,
+          orig_bytes,
+          resp_bytes,
+          EPOCH(ts - LAG(ts) OVER (PARTITION BY src_ip, dst_ip, dst_port ORDER BY ts)) AS delta_sec
+        FROM zeek_conn
+        WHERE dst_port = 443
+          AND orig_bytes < 10000
+      ) sub
+      WHERE delta_sec IS NOT NULL
+      GROUP BY src_ip, src_host, dst_ip, dst_host, dst_port
+      HAVING COUNT(*) >= 15
+        AND AVG(delta_sec) BETWEEN 10 AND 300
+        AND STDDEV_SAMP(delta_sec) < 10
+      ORDER BY beacon_count DESC
+    enrich_keys:
+      - dst_ip
+      - dst_host
+    condition: "count > 0"
+    next_on_hit: step2_initial_access_office_ps
+    next_on_miss: step2_initial_access_office_ps
+
+  - id: step2_initial_access_office_ps
+    description: "Check clean Sysmon logs across all hosts for Office applications spawning PowerShell or scripting interpreters"
+    query_type: sql
+    query: |
+      SELECT
+        ts,
+        host,
+        host_ip,
+        user,
+        parent_process,
+        process_name,
+        command_line
+      FROM sysmon_logs
+      WHERE event_id = 1
+        AND LOWER(parent_process) IN ('excel.exe', 'winword.exe', 'powerpnt.exe')
+        AND LOWER(process_name) IN ('powershell.exe', 'pwsh.exe', 'cmd.exe', 'wscript.exe', 'cscript.exe')
+      ORDER BY ts ASC
+    condition: "count > 0"
+    next_on_hit: step3_credential_dump
+    next_on_miss: step3_credential_dump
+
+  - id: step3_credential_dump
+    description: "Check clean Sysmon logs across all hosts for LSASS memory dumping tool invocations or LSASS process access"
+    query_type: sql
+    query: |
+      SELECT
+        ts,
+        event_id,
+        host,
+        user,
+        parent_process,
+        process_name,
+        command_line,
+        target_image,
+        granted_access
+      FROM sysmon_logs
+      WHERE (
+          event_id = 1
+          AND (
+            LOWER(command_line) LIKE '%comsvcs.dll%'
+            OR LOWER(command_line) LIKE '%minidump%'
+            OR LOWER(command_line) LIKE '%procdump%'
+          )
+        )
+        OR (
+          event_id = 10
+          AND LOWER(target_image) LIKE '%lsass.exe'
+        )
+      ORDER BY ts ASC
+    condition: "count > 0"
+    next_on_hit: step4_lateral_movement_pth
+    next_on_miss: step4_lateral_movement_pth
+
+  - id: step4_lateral_movement_pth
+    description: "Check clean Security logs across all hosts for anomalous NTLM Type 3 network logons with KeyLength=0"
+    query_type: sql
+    query: |
+      SELECT
+        ts,
+        event_id,
+        src_host,
+        src_ip,
+        host AS target_host,
+        host_ip AS target_ip,
+        target_domain,
+        target_user,
+        logon_type,
+        auth_package,
+        key_length,
+        logon_process,
+        details
+      FROM security_logs
+      WHERE event_id = 4624
+        AND logon_type = 3
+        AND UPPER(auth_package) = 'NTLM'
+        AND key_length = 0
+      ORDER BY ts ASC
+    condition: "count > 0"
+    next_on_hit: null
+    next_on_miss: null

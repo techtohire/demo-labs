@@ -1,0 +1,60 @@
+frr defaults traditional
+hostname pe2
+log syslog informational
+!
+__OSPF_INTERFACES__router ospf
+ ospf router-id 10.255.0.4
+ network 10.255.0.4/32 area 0
+ network 10.0.34.0/24 area 0
+exit
+!
+mpls ldp
+ router-id 10.255.0.4
+ !
+ address-family ipv4
+  discovery transport-address 10.255.0.4
+  !
+__LDP_INTERFACES__ exit-address-family
+ !
+exit
+!
+router bgp 65000
+ bgp router-id 10.255.0.4
+ no bgp default ipv4-unicast
+ neighbor 10.255.0.1 remote-as 65000
+ neighbor 10.255.0.1 update-source lo
+ !
+ address-family ipv4 vpn
+  neighbor 10.255.0.1 activate
+  neighbor 10.255.0.1 next-hop-self
+ exit-address-family
+exit
+!
+router bgp 65000 vrf vrf-alpha
+ bgp router-id 10.255.0.4
+ !
+ address-family ipv4 unicast
+  redistribute connected
+  label vpn export auto
+  rd vpn export 65000:100
+  rt vpn both 65000:100
+  export vpn
+  import vpn
+ exit-address-family
+exit
+!
+router bgp 65000 vrf vrf-beta
+ bgp router-id 10.255.0.4
+ !
+ address-family ipv4 unicast
+  redistribute connected
+  label vpn export auto
+  rd vpn export 65000:200
+  rt vpn both 65000:200
+  export vpn
+  import vpn
+ exit-address-family
+exit
+!
+line vty
+!

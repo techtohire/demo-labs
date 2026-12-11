@@ -1,0 +1,91 @@
+{
+  "version": "5.1.1",
+  "mcp_url": "http://127.0.0.1:18087/mcp",
+  "health": {
+    "status": "healthy",
+    "timestamp": "2026-12-05T13:48:19.817200+00:00",
+    "version": "5.1.1",
+    "mcp_protocol_version": "2026-07-28",
+    "legacy_handshake_protocol_version": "2025-11-25",
+    "supported_protocol_versions": [
+      "2026-07-28",
+      "2025-11-25",
+      "2025-06-18",
+      "2025-03-26",
+      "2024-11-05"
+    ]
+  },
+  "ready": {
+    "status": "healthy",
+    "timestamp": "2026-12-05T13:48:20.490924+00:00",
+    "version": "5.1.1",
+    "mcp_protocol_version": "2026-07-28",
+    "legacy_handshake_protocol_version": "2025-11-25",
+    "supported_protocol_versions": [
+      "2026-07-28",
+      "2025-11-25",
+      "2025-06-18",
+      "2025-03-26",
+      "2024-11-05"
+    ],
+    "transport": {
+      "streamable_http": "enabled"
+    },
+    "clusters": {
+      "multi_cluster": false,
+      "default": "default",
+      "configured": [
+        "default"
+      ]
+    },
+    "authentication": {
+      "mode": "bearer",
+      "bearer_enabled": true,
+      "oauth_enabled": false,
+      "authless": false
+    },
+    "services": {
+      "wazuh_manager": "healthy",
+      "wazuh_indexer": "healthy",
+      "memory": "healthy",
+      "mcp": "healthy"
+    },
+    "vulnerability_tools": {
+      "available": true,
+      "note": "Wazuh Indexer configured"
+    },
+    "metrics": {
+      "active_sessions": 0,
+      "total_sessions": 0
+    },
+    "endpoints": {
+      "recommended": "/mcp (Streamable HTTP - 2026-07-28 + legacy)",
+      "authentication": "/auth/token",
+      "monitoring": [
+        "/health",
+        "/ready",
+        "/metrics"
+      ]
+    }
+  },
+  "readonly_tool_count": 41,
+  "write_tool_visible_in_readonly": false,
+  "scenario_1": {
+    "validate_connection": "Connection Validation:\n{\n  \"status\": \"connected\",\n  \"details\": {\n    \"data\": {\n      \"title\": \"Wazuh API REST\",\n      \"api_version\": \"4.14.11\",\n      \"revision\": 41411,\n      \"hostname\": \"wazuh-master\"\n    },\n    \"error\": 0\n  }\n}",
+    "agents": "Wazuh Agents:\n{\n  \"data\": {\n    \"affected_items\": [\n      {\n        \"id\": \"001\",\n        \"name\": \"edge-fw-01.lab.internal\",\n        \"ip\": \"192.0.2.10\",\n        \"status\": \"active\",\n        \"os\": {\n          \"name\": \"Ubuntu\",\n          \"version\": \"24.04.1 LTS\",\n          \"platform\": \"ubuntu\"\n        },\n        \"version\": \"Wazuh v4.14.11\",\n        \"group\": [\n          \"perimeter\",\n          \"default\"\n        ],\n        \"lastKeepAlive\": \"2026-12-05T13:47:16.000+0000\",\n        \"node_name\": \"wazuh-master\"\n      },\n      {\n        \"id\": \"002\",\n        \"name\": \"web-dmz-02.lab.internal\",\n        \"ip\": \"192.0.2.20\",\n        \"status\": \"active\",\n        \"os\": {\n          \"name\": \"Ubuntu\",\n          \"version\": \"24.04.1 LTS\",\n          \"platform\": \"ubuntu\"\n        },\n        \"version\": \"Wazuh v4.14.11\",\n        \"group\": [\n          \"dmz\",\n          \"default\"\n        ],\n        \"lastKeepAlive\": \"2026-12-05T13:47:16.000+0000\",\n        \"node_name\": \"wazuh-master\"\n      },\n      {\n        \"id\": \"003\",\n        \"name\": \"db-core-03.lab.internal\",\n        \"ip\": \"192.0.2.30\",\n        \"status\": \"disconnected\",\n        \"os\": {\n          \"name\": \"Rocky Linux\",\n          \"version\": \"9.4\",\n          \"platform\": \"rocky\"\n        },\n        \"version\": \"Wazuh v4.14.11\",\n        \"group\": [\n          \"database\"\n        ],\n        \"lastKeepAlive\": \"2026-12-05T10:48:16.000+0000\",\n        \"node_name\": \"wazuh-master\"\n      }\n    ],\n    \"total_affected_items\": 3,\n    \"total_failed_items\": 0\n  },\n  \"error\": 0\n}",
+    "alert_summary": "Alert Summary:\n{\n  \"data\": {\n    \"time_range\": \"24h\",\n    \"group_by\": \"rule.level\",\n    \"total_alerts\": 3,\n    \"alerts_sampled\": 3,\n    \"truncated\": false,\n    \"groups\": {\n      \"12\": 1,\n      \"10\": 1,\n      \"7\": 1\n    }\n  }\n}"
+  },
+  "scenario_2": {
+    "high_severity_alerts": "Wazuh Alerts:\n{\"data\": {\"affected_items\": [{\"timestamp\": \"2026-12-05T13:44:16.000+0000\", \"agent\": {\"id\": \"001\", \"name\": \"edge-fw-01.lab.internal\"}, \"rule\": {\"id\": \"5763\", \"level\": 12, \"description\": \"sshd: brute force trying to get access to the system (18 failures followed by login)\", \"groups\": [\"syslog\", \"sshd\", \"authentication_failures\", \"attack\"], \"mitre\": {\"id\": [\"T1110.001\", \"T1078\"], \"tactic\": [\"Credential Access\", \"Initial Access\"], \"technique\": [\"Password Guessing\", \"Valid Accounts\"]}}, \"srcip\": \"198.51.100.44\", \"full_log\": \"Dec  5 13:40:01 edge-fw-01 sshd[9102]: Accepted password for root from 198.51.100.44 port 51422 ssh2\"}, {\"timestamp\": \"2026-12-05T13:46:16.000+0000\", \"agent\": {\"id\": \"001\", \"name\": \"edge-fw-01.lab.internal\"}, \"rule\": {\"id\": \"550\", \"level\": 10, \"description\": \"Integrity checksum changed: /etc/sudoers modified immediately after SSH login\", \"groups\": [\"ossec\", \"syscheck\", \"syscheck_entry_modified\"], \"mitre\": {\"id\": [\"T1548.003\"], \"tactic\": [\"Privilege Escalation\"], \"technique\": [\"Sudo and Sudo Caching\"]}}, \"srcip\": \"198.51.100.44\", \"syscheck\": {\"path\": \"/etc/sudoers\", \"event\": \"modified\"}, \"full_log\": \"File '/etc/sudoers' checksum changed. Size changed from 1669 to 1712.\"}], \"total_affected_items\": 2, \"total_failed_items\": 0, \"failed_items\": []}}",
+    "critical_vulnerabilities": "Critical Vulnerabilities:\n{\"data\": {\"affected_items\": [{\"id\": \"CVE-2024-6387\", \"severity\": \"Critical\", \"cve\": \"CVE-2024-6387\", \"description\": \"Unauthenticated remote code execution in OpenSSH server.\", \"reference\": null, \"published_at\": null, \"package\": {\"name\": \"openssh-server\", \"version\": \"1:9.6p1-3ubuntu13\"}, \"agent\": {\"id\": \"001\", \"name\": \"edge-fw-01.lab.internal\"}}], \"total_affected_items\": 1, \"total_failed_items\": 0, \"failed_items\": []}}"
+  },
+  "scenario_3": {
+    "cluster_health": "Cluster Health:\n{\n  \"data\": {\n    \"n_connected_nodes\": 1,\n    \"nodes\": {\n      \"wazuh-master\": {\n        \"info\": {\n          \"name\": \"wazuh-master\",\n          \"type\": \"master\",\n          \"version\": \"4.14.11\"\n        }\n      }\n    }\n  },\n  \"error\": 0\n}",
+    "llm_soc_triage": "### Summary:\n\n**(1) Highest-severity attack chain:**\n\n- **Host:** `edge-fw-01.lab.internal` (Agent ID: 001)  \n- **Source IP:** `198.51.100.44`  \n- **MITRE ATT&CK IDs:**  \n  - **T1110.001** (Password Guessing) \u2013 *Initial Access*  \n  - **T1078** (Valid Accounts) \u2013 *Initial Access*  \n  - **T1548.003** (Sudo and Sudo Caching) \u2013 *Privilege Escalation*  \n- **Timeline:**  \n  - **13:40:01:** SSH brute force attempt succeeded (root login)  \n  - **13:44:16:** Sudoers file integrity check triggered (modified after login)\n\n**(2) Critical CVE on the same host:**\n\n- **CVE-2024-6387** \u2013 *Unauthenticated remote code execution in OpenSSH server*  \n- **Affected package:** `openssh-server` (version: `1:9.6p1-3ubuntu13`)  \n- **Severity:** Critical\n\n**(3) Disconnected agent:**\n\n- **Agent ID:** 003  \n- **Name:** `db-core-03.lab.internal`  \n- **OS:** Rocky Linux 9.4  \n- **Status:** Disconnected\n\n**(4) Recommended immediate containment actions:**\n\n- **Isolate the compromised host (`edge-fw-01.lab.internal`)** from the network to prevent lateral movement.  \n- **Change all administrative passwords**, including root and sudoers.  \n- **Revoke SSH access for the compromised IP (`198.51.100.44`)** and investigate its origin.  \n- **Verify and patch the critical vulnerability (CVE-2024-6387)** on `edge-fw-01.lab.internal`.  \n- **Investigate the integrity of `/etc/sudoers`** and ensure no unauthorized modifications.  \n- **Reconnect and validate the status of the disconnected agent (`db-core-03.lab.internal`)**.  \n- **Enable Wazuh agent monitoring and alerting** for real-time visibility.  \n\n**Note:** All actions must be approved by a human before enabling `wazuh:write` privileges."
+  },
+  "edge_cases": {
+    "unauthenticated_mcp_status": 401,
+    "legacy_sse_status": 410,
+    "blocked_write_with_read_scope": "Insufficient permissions: tool 'wazuh_block_ip' requires 'wazuh:write' scope. Your token has scopes: ['wazuh:read']. Request a token with 'wazuh:write' scope to use this tool."
+  }
+}

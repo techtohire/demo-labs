@@ -1,0 +1,219 @@
+{
+  "id": null,
+  "uid": "netflow-anomaly-overview",
+  "title": "NetFlow & IPFIX Anomaly Detection",
+  "tags": ["netflow", "ipfix", "goflow2", "security"],
+  "timezone": "browser",
+  "schemaVersion": 39,
+  "version": 1,
+  "refresh": "5s",
+  "time": { "from": "now-15m", "to": "now" },
+  "panels": [
+    {
+      "id": 1,
+      "type": "stat",
+      "title": "Total Flow Records (5m)",
+      "gridPos": { "h": 5, "w": 6, "x": 0, "y": 0 },
+      "datasource": { "type": "loki", "uid": "loki-flows" },
+      "targets": [
+        {
+          "expr": "sum(count_over_time({job=\"goflow2\"} [5m]))",
+          "refId": "A"
+        }
+      ],
+      "fieldConfig": {
+        "defaults": {
+          "unit": "short",
+          "color": { "mode": "thresholds" },
+          "thresholds": {
+            "mode": "absolute",
+            "steps": [
+              { "color": "blue", "value": null },
+              { "color": "green", "value": 1 }
+            ]
+          }
+        }
+      }
+    },
+    {
+      "id": 2,
+      "type": "stat",
+      "title": "Max Unique Dst Ports / Src (1m)",
+      "gridPos": { "h": 5, "w": 6, "x": 6, "y": 0 },
+      "datasource": { "type": "loki", "uid": "loki-flows" },
+      "targets": [
+        {
+          "expr": "max(count by (src_addr) (sum by (src_addr, dst_port) (count_over_time({job=\"goflow2\"} | json | src_addr =~ \"192\\\\.0\\\\.2\\\\..*\" [1m]))))",
+          "refId": "A"
+        }
+      ],
+      "fieldConfig": {
+        "defaults": {
+          "unit": "short",
+          "color": { "mode": "thresholds" },
+          "thresholds": {
+            "mode": "absolute",
+            "steps": [
+              { "color": "green", "value": null },
+              { "color": "orange", "value": 10 },
+              { "color": "red", "value": 25 }
+            ]
+          }
+        }
+      }
+    },
+    {
+      "id": 3,
+      "type": "stat",
+      "title": "Peak Throughput to Web (B/s, 1m)",
+      "gridPos": { "h": 5, "w": 6, "x": 12, "y": 0 },
+      "datasource": { "type": "loki", "uid": "loki-flows" },
+      "targets": [
+        {
+          "expr": "max(sum by (src_addr) (sum_over_time({job=\"goflow2\"} | json | src_addr =~ \"192\\\\.0\\\\.2\\\\..*\" | dst_addr = \"10.198.51.10\" | unwrap bytes [1m])) / 60)",
+          "refId": "A"
+        }
+      ],
+      "fieldConfig": {
+        "defaults": {
+          "unit": "Bps",
+          "color": { "mode": "thresholds" },
+          "thresholds": {
+            "mode": "absolute",
+            "steps": [
+              { "color": "green", "value": null },
+              { "color": "orange", "value": 500000 },
+              { "color": "red", "value": 1000000 }
+            ]
+          }
+        }
+      }
+    },
+    {
+      "id": 4,
+      "type": "stat",
+      "title": "Outbound Transfer to Fileserver (1m)",
+      "gridPos": { "h": 5, "w": 6, "x": 18, "y": 0 },
+      "datasource": { "type": "loki", "uid": "loki-flows" },
+      "targets": [
+        {
+          "expr": "max(sum by (src_addr) (sum_over_time({job=\"goflow2\"} | json | src_addr =~ \"192\\\\.0\\\\.2\\\\..*\" | dst_addr = \"10.198.51.20\" | unwrap bytes [1m])))",
+          "refId": "A"
+        }
+      ],
+      "fieldConfig": {
+        "defaults": {
+          "unit": "decbytes",
+          "color": { "mode": "thresholds" },
+          "thresholds": {
+            "mode": "absolute",
+            "steps": [
+              { "color": "green", "value": null },
+              { "color": "orange", "value": 10000000 },
+              { "color": "red", "value": 20000000 }
+            ]
+          }
+        }
+      }
+    },
+    {
+      "id": 5,
+      "type": "timeseries",
+      "title": "Pattern 1: Unique Destination Ports per Source IP (1m window)",
+      "gridPos": { "h": 8, "w": 8, "x": 0, "y": 5 },
+      "datasource": { "type": "loki", "uid": "loki-flows" },
+      "targets": [
+        {
+          "expr": "count by (src_addr) (sum by (src_addr, dst_port) (count_over_time({job=\"goflow2\"} | json | src_addr =~ \"192\\\\.0\\\\.2\\\\..*\" | dst_addr =~ \"198\\\\.51\\\\.100\\\\..*\" [1m])))",
+          "legendFormat": "{{src_addr}}",
+          "refId": "A"
+        }
+      ],
+      "fieldConfig": {
+        "defaults": {
+          "unit": "short",
+          "custom": { "lineWidth": 2, "fillOpacity": 15 },
+          "thresholds": {
+            "mode": "absolute",
+            "steps": [
+              { "color": "green", "value": null },
+              { "color": "red", "value": 25 }
+            ]
+          }
+        }
+      }
+    },
+    {
+      "id": 6,
+      "type": "timeseries",
+      "title": "Pattern 2: Traffic Spike Rate to lab-web (Bytes/sec)",
+      "gridPos": { "h": 8, "w": 8, "x": 8, "y": 5 },
+      "datasource": { "type": "loki", "uid": "loki-flows" },
+      "targets": [
+        {
+          "expr": "sum by (src_addr) (sum_over_time({job=\"goflow2\"} | json | src_addr =~ \"192\\\\.0\\\\.2\\\\..*\" | dst_addr = \"10.198.51.10\" | unwrap bytes [1m])) / 60",
+          "legendFormat": "{{src_addr}} -> lab-web",
+          "refId": "A"
+        }
+      ],
+      "fieldConfig": {
+        "defaults": {
+          "unit": "Bps",
+          "custom": { "lineWidth": 2, "fillOpacity": 15 },
+          "thresholds": {
+            "mode": "absolute",
+            "steps": [
+              { "color": "green", "value": null },
+              { "color": "red", "value": 1000000 }
+            ]
+          }
+        }
+      }
+    },
+    {
+      "id": 7,
+      "type": "timeseries",
+      "title": "Pattern 3: Outbound Volume to lab-fileserver (Bytes / 1m)",
+      "gridPos": { "h": 8, "w": 8, "x": 16, "y": 5 },
+      "datasource": { "type": "loki", "uid": "loki-flows" },
+      "targets": [
+        {
+          "expr": "sum by (src_addr, dst_addr) (sum_over_time({job=\"goflow2\"} | json | src_addr =~ \"192\\\\.0\\\\.2\\\\..*\" | dst_addr = \"10.198.51.20\" | unwrap bytes [1m]))",
+          "legendFormat": "{{src_addr}} -> {{dst_addr}}",
+          "refId": "A"
+        }
+      ],
+      "fieldConfig": {
+        "defaults": {
+          "unit": "decbytes",
+          "custom": { "lineWidth": 2, "fillOpacity": 15 },
+          "thresholds": {
+            "mode": "absolute",
+            "steps": [
+              { "color": "green", "value": null },
+              { "color": "red", "value": 20000000 }
+            ]
+          }
+        }
+      }
+    },
+    {
+      "id": 8,
+      "type": "logs",
+      "title": "Live IPFIX / NetFlow Flow Records (goflow2 JSON)",
+      "gridPos": { "h": 9, "w": 24, "x": 0, "y": 13 },
+      "datasource": { "type": "loki", "uid": "loki-flows" },
+      "targets": [
+        {
+          "expr": "{job=\"goflow2\"} | json | src_addr =~ \"192\\\\.0\\\\.2\\\\..*\" | line_format \"{{.type}} | {{.src_addr}}:{{.src_port}} -> {{.dst_addr}}:{{.dst_port}} | proto={{.proto}} | bytes={{.bytes}} | pkts={{.packets}} | tcp_flags={{.tcp_flags}}\"",
+          "refId": "A"
+        }
+      ],
+      "options": {
+        "showTime": true,
+        "wrapLogMessage": false,
+        "sortOrder": "Descending"
+      }
+    }
+  ]
+}

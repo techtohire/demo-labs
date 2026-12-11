@@ -1,0 +1,437 @@
+{
+  "report_id": "ecf23731-6147-4ad8-96c6-3bf8c9633929",
+  "generated_at": "2026-12-07T17:24:11.017337Z",
+  "tool_version": "0.1.0",
+  "source_file": "01_homoglyph_phish.eml",
+  "email": {
+    "message_id": "20260406142211.98421.alerts@xn--exmple-4nf.example",
+    "subject": "URGENT: Immediate SSO Password Reset Required - Account Suspension in 2 Hours",
+    "date": "2026-04-06T14:22:11Z",
+    "from_address": {
+      "display_name": "IT Security Helpdesk",
+      "address": "alerts@xn--exmple-4nf.example"
+    },
+    "reply_to": [
+      {
+        "display_name": "Account Verification Desk",
+        "address": "recovery-desk@auth-verify.example"
+      }
+    ],
+    "return_path": "bounce-9842@xn--exmple-4nf.example",
+    "to": [
+      {
+        "display_name": "Jordan Carter",
+        "address": "jordan.carter@example.com"
+      }
+    ],
+    "cc": [],
+    "headers": [
+      {
+        "name": "Return-Path",
+        "value": "<bounce-9842@xn--exmple-4nf.example>"
+      },
+      {
+        "name": "Delivered-To",
+        "value": "jordan.carter@example.com"
+      },
+      {
+        "name": "Received",
+        "value": "from mail-gw-04.example.org (mail-gw-04.example.org [198.51.100.42])\tby mx-01.example.com (Postfix) with ESMTPS id 4B8F2C109A\tfor <jordan.carter@example.com>; Mon, 06 Apr 2026 14:22:18 +0000 (UTC)"
+      },
+      {
+        "name": "Received-SPF",
+        "value": "fail (mx-01.example.com: domain of alerts@xn--exmple-4nf.example does not designate 198.51.100.42 as permitted sender)\treceiver=mx-01.example.com; client-ip=198.51.100.42; helo=mail-gw-04.example.org;"
+      },
+      {
+        "name": "Authentication-Results",
+        "value": "mx-01.example.com;\tspf=fail (sender IP is 198.51.100.42) smtp.mailfrom=alerts@xn--exmple-4nf.example;\tdkim=fail (signature verification failed) header.d=xn--exmple-4nf.example;\tdmarc=fail (p=REJECT sp=REJECT dis=NONE) header.from=xn--exmple-4nf.example"
+      },
+      {
+        "name": "From",
+        "value": "IT Security Helpdesk <alerts@xn--exmple-4nf.example>"
+      },
+      {
+        "name": "Reply-To",
+        "value": "Account Verification Desk <recovery-desk@auth-verify.example>"
+      },
+      {
+        "name": "To",
+        "value": "Jordan Carter <jordan.carter@example.com>"
+      },
+      {
+        "name": "Subject",
+        "value": "URGENT: Immediate SSO Password Reset Required - Account Suspension in 2 Hours"
+      },
+      {
+        "name": "Date",
+        "value": "Mon, 06 Apr 2026 14:22:11 +0000"
+      },
+      {
+        "name": "Message-ID",
+        "value": "<20260406142211.98421.alerts@xn--exmple-4nf.example>"
+      },
+      {
+        "name": "MIME-Version",
+        "value": "1.0"
+      },
+      {
+        "name": "Content-Type",
+        "value": "multipart/alternative; boundary=\"----=_Part_40912_882104\""
+      }
+    ],
+    "authentication_results": [
+      {
+        "method": "spf",
+        "result": "fail",
+        "properties": {
+          "smtp.mailfrom": "alerts@xn--exmple-4nf.example"
+        },
+        "authserv_id": "mx-01.example.com",
+        "header_index": 0
+      },
+      {
+        "method": "dkim",
+        "result": "fail",
+        "properties": {
+          "header.d": "xn--exmple-4nf.example"
+        },
+        "authserv_id": "mx-01.example.com",
+        "header_index": 0
+      },
+      {
+        "method": "dmarc",
+        "result": "fail",
+        "properties": {
+          "header.from": "xn--exmple-4nf.example"
+        },
+        "authserv_id": "mx-01.example.com",
+        "header_index": 0
+      }
+    ],
+    "received": [
+      {
+        "raw": "from mail-gw-04.example.org (mail-gw-04.example.org [198.51.100.42]) by mx-01.example.com (Postfix) with ESMTPS id 4B8F2C109A for <jordan.carter@example.com>; Mon, 06 Apr 2026 14:22:18 +0000 (UTC)",
+        "from_host": "mail-gw-04.example.org",
+        "from_ip": "198.51.100.42",
+        "by_host": "mx-01.example.com",
+        "timestamp": "2026-04-06T14:22:18Z"
+      }
+    ],
+    "text_body": "ACTION REQUIRED: Corporate SSO Security Alert\n\nHello Jordan Carter (Employee ID: EMP-40912),\n\nOur identity gateway detected an unauthorized sign-in attempt on your account\n(jordan.carter@example.com) from 203.0.113.77 at 14:15 UTC.\n\nYour corporate SSO password and MFA session have been flagged for mandatory\nre-verification. If you do not reset your credentials within 2 hours, your\naccount and VPN access will be automatically suspended.\n\nVerify your identity and reset your password immediately:\nhttps://login.xn--exmple-4nf.example/sso/verify?user=jordan.carter@example.com&ref=40912\n\nIf you experience issues signing in, reply directly or call the emergency\nhelpdesk line at +1-555-019-4821, or email support@exаmple.example.\n\nRegards,\nIT Security Helpdesk\nExample Corp Identity Operations",
+    "html_body": "<!DOCTYPE html>\n<html lang=\"en\">\n<head><meta charset=\"utf-8\"><title>SSO Security Alert</title></head>\n<body style=\"font-family: Arial, sans-serif; color: #222222;\">\n  <h2 style=\"color: #b00020;\">ACTION REQUIRED: Corporate SSO Security Alert</h2>\n  <p>Hello Jordan Carter (Employee ID: <strong>EMP-40912</strong>),</p>\n  <p>Our identity gateway detected an unauthorized sign-in attempt on your account\n     (<code>jordan.carter@example.com</code>) from <strong>203.0.113.77</strong> at 14:15 UTC.</p>\n  <p>Your corporate SSO password and MFA session have been flagged for mandatory\n     re-verification. Failure to confirm your credentials within <strong>2 hours</strong>\n     will result in immediate suspension of your email and VPN access.</p>\n  <p>\n    <a href=\"https://login.xn--exmple-4nf.example/sso/verify?user=jordan.carter@example.com&amp;ref=40912\">https://sso.example.com/account/password-reset</a>\n  </p>\n  <p>Need assistance? Call the emergency helpdesk line at <strong>+1-555-019-4821</strong>\n     or contact <code>support@exаmple.example</code>.</p>\n  <p>Regards,<br>IT Security Helpdesk<br>Example Corp Identity Operations</p>\n</body>\n</html>",
+    "html_text": "SSO Security Alert\n\nACTION REQUIRED: Corporate SSO Security Alert\n\nHello Jordan Carter (Employee ID: EMP-40912),\n\nOur identity gateway detected an unauthorized sign-in attempt on your account\n(jordan.carter@example.com) from 203.0.113.77 at 14:15 UTC.\n\nYour corporate SSO password and MFA session have been flagged for mandatory\nre-verification. Failure to confirm your credentials within 2 hours\nwill result in immediate suspension of your email and VPN access.\n\nhttps://sso.example.com/account/password-reset\n\nNeed assistance? Call the emergency helpdesk line at +1-555-019-4821\nor contact support@exаmple.example.\n\nRegards,\nIT Security Helpdesk\nExample Corp Identity Operations",
+    "hidden_text": [],
+    "links": [
+      {
+        "url": "https://login.xn--exmple-4nf.example/sso/verify?user=jordan.carter@example.com&ref=40912",
+        "text": "https://sso.example.com/account/password-reset",
+        "origin": "html_anchor"
+      },
+      {
+        "url": "https://login.xn--exmple-4nf.example/sso/verify?user=jordan.carter@example.com&ref=40912",
+        "text": "",
+        "origin": "plain_text"
+      },
+      {
+        "url": "https://sso.example.com/account/password-reset",
+        "text": "",
+        "origin": "plain_text"
+      }
+    ],
+    "attachments": [],
+    "defects": [],
+    "size_bytes": 3445,
+    "sha256": "73afa372ee089182c7dc3cb5905cbc8e61959184e85aeb0fbc904640d85b5fb5"
+  },
+  "indicators": [
+    {
+      "type": "spf_fail",
+      "value": "spf=fail (xn--exmple-4nf.example)",
+      "severity": "medium",
+      "evidence": "mx-01.example.com recorded spf=fail (xn--exmple-4nf.example): the sending server is not authorised to send mail for this domain.",
+      "source": "headers",
+      "id": "f2ae5c908983"
+    },
+    {
+      "type": "dkim_fail",
+      "value": "dkim=fail (xn--exmple-4nf.example)",
+      "severity": "medium",
+      "evidence": "mx-01.example.com recorded dkim=fail (xn--exmple-4nf.example): the signature did not verify, so the message was altered or not signed by that domain.",
+      "source": "headers",
+      "id": "cb3884972109"
+    },
+    {
+      "type": "dmarc_fail",
+      "value": "dmarc=fail (xn--exmple-4nf.example)",
+      "severity": "high",
+      "evidence": "mx-01.example.com recorded dmarc=fail (xn--exmple-4nf.example): neither SPF nor DKIM passed for the domain shown in the From header.",
+      "source": "headers",
+      "id": "b693ce6682a2"
+    },
+    {
+      "type": "reply_to_mismatch",
+      "value": "recovery-desk@auth-verify.example",
+      "severity": "medium",
+      "evidence": "Replies go to recovery-desk@auth-verify.example, at auth-verify.example, not to the sender's domain xn--exmple-4nf.example (alerts@xn--exmple-4nf.example).",
+      "source": "headers",
+      "id": "709d85c90ecc"
+    },
+    {
+      "type": "sending_ip",
+      "value": "198.51.100.42",
+      "severity": "info",
+      "evidence": "Received header 1 of 1: mail-gw-04.example.org [198.51.100.42] handed the message to mx-01.example.com. This is the only external address in the chain.",
+      "source": "headers",
+      "id": "b05a65634a96"
+    },
+    {
+      "type": "punycode_domain",
+      "value": "xn--exmple-4nf.example",
+      "severity": "medium",
+      "evidence": "xn--exmple-4nf.example (in the From address, Return-Path, links; as login.xn--exmple-4nf.example) is an internationalised domain that displays as 'exаmple.example'. Lookalike letters from other alphabets can make it pass for a familiar name. Non-ASCII characters: U+0430 CYRILLIC SMALL LETTER A.",
+      "source": "domains",
+      "id": "38d7f63d6199"
+    },
+    {
+      "type": "homoglyph_domain",
+      "value": "xn--exmple-4nf.example",
+      "severity": "critical",
+      "evidence": "xn--exmple-4nf.example (in the From address, Return-Path, links; as login.xn--exmple-4nf.example) is visually identical to example.com: 'exаmple' uses letters from another alphabet in place of Latin ones. Non-ASCII characters: U+0430 CYRILLIC SMALL LETTER A.",
+      "source": "domains",
+      "id": "d8976a163bd5"
+    },
+    {
+      "type": "link_text_mismatch",
+      "value": "https://login.xn--exmple-4nf.example/sso/verify?user=jordan.carter@example.com&ref=40912",
+      "severity": "high",
+      "evidence": "The link text shows sso.example.com, but clicking it goes to login.xn--exmple-4nf.example. Showing one address and linking to another is a core phishing technique.",
+      "source": "links",
+      "id": "0bf0b414f9e2"
+    },
+    {
+      "type": "credential_login_path",
+      "value": "https://login.xn--exmple-4nf.example/sso/verify?user=jordan.carter@example.com&ref=40912",
+      "severity": "medium",
+      "evidence": "The link leads to a page whose address suggests a login or account check (sso, verify) on login.xn--exmple-4nf.example, which is not one of the protected domains.",
+      "source": "links",
+      "id": "a008517cd90e"
+    },
+    {
+      "type": "urgency_language",
+      "value": "urgent; immediate; within 2 hours; action required",
+      "severity": "medium",
+      "evidence": "Found 4 pressure or secrecy phrase(s): 'urgent', 'immediate', 'within 2 hours', 'action required'.",
+      "source": "language",
+      "id": "43450540e267"
+    },
+    {
+      "type": "credential_request",
+      "value": "confirm your credentials; verify your identity; unauthorized sign-in attempt",
+      "severity": "high",
+      "evidence": "Found 3 credential request phrase(s): 'confirm your credentials', 'verify your identity', 'unauthorized sign-in attempt'.",
+      "source": "language",
+      "id": "4528c6f54dbe"
+    }
+  ],
+  "threat_intel": {
+    "status": "disabled",
+    "providers": [],
+    "results": [],
+    "problems": [],
+    "note": "Threat intelligence is turned off.",
+    "duration_ms": 0.0
+  },
+  "ai": {
+    "status": "completed",
+    "provider": "ollama",
+    "model": "qwen3:8b",
+    "attempts": 1,
+    "duration_ms": 150926.8186050001,
+    "redacted": true,
+    "error": null,
+    "notes": [
+      "18 item(s) of personal data were redacted before sending."
+    ],
+    "assessment": {
+      "phishing_likelihood": 95,
+      "attack_type": "credential_phishing",
+      "tactics": [
+        "homoglyph domain",
+        "link text mismatch",
+        "credential request",
+        "urgency language",
+        "reply-to mismatch",
+        "dmarc failure",
+        "spf failure",
+        "dkim failure",
+        "punycode domain",
+        "credential login path"
+      ],
+      "explanation": "The email contains multiple red flags: a homoglyph domain (xn--exmple-4nf.example) that visually resembles example.com, mismatched link text and destinations, a credential request, urgency language, and a reply-to address that does not match the sender's domain. Additionally, SPF, DKIM, and DMARC checks all failed, indicating the email is not authenticated. These are classic indicators of a phishing attempt designed to steal credentials.",
+      "recommended_actions": [
+        "Block the homoglyph domain (xn--exmple-4nf.example) in DNS and email systems.",
+        "Warn the recipient about the phishing attempt and advise against clicking any links.",
+        "Investigate the source of the email and any potential compromise of internal systems.",
+        "Update SPF, DKIM, and DMARC records for the domain to prevent similar attacks.",
+        "Monitor for any follow-up phishing attempts or credential misuse."
+      ]
+    }
+  },
+  "verdict": {
+    "label": "malicious",
+    "score": 100.0,
+    "mode": "combined",
+    "suspicious_threshold": 35.0,
+    "malicious_threshold": 70.0,
+    "contributions": [
+      {
+        "source": "indicator",
+        "label": "homoglyph_domain",
+        "points": 50.0,
+        "indicator_id": "d8976a163bd5",
+        "note": "critical severity"
+      },
+      {
+        "source": "ai",
+        "label": "ai_assessment",
+        "points": 36.0,
+        "indicator_id": null,
+        "note": "phishing likelihood 95/100; adds up to 40 points above 50 and can never subtract"
+      },
+      {
+        "source": "indicator",
+        "label": "dmarc_fail",
+        "points": 30.0,
+        "indicator_id": "b693ce6682a2",
+        "note": "high severity"
+      },
+      {
+        "source": "indicator",
+        "label": "link_text_mismatch",
+        "points": 30.0,
+        "indicator_id": "0bf0b414f9e2",
+        "note": "high severity"
+      },
+      {
+        "source": "indicator",
+        "label": "credential_request",
+        "points": 30.0,
+        "indicator_id": "4528c6f54dbe",
+        "note": "high severity"
+      },
+      {
+        "source": "indicator",
+        "label": "spf_fail",
+        "points": 15.0,
+        "indicator_id": "f2ae5c908983",
+        "note": "medium severity"
+      },
+      {
+        "source": "indicator",
+        "label": "dkim_fail",
+        "points": 15.0,
+        "indicator_id": "cb3884972109",
+        "note": "medium severity"
+      },
+      {
+        "source": "indicator",
+        "label": "reply_to_mismatch",
+        "points": 15.0,
+        "indicator_id": "709d85c90ecc",
+        "note": "medium severity"
+      },
+      {
+        "source": "indicator",
+        "label": "punycode_domain",
+        "points": 15.0,
+        "indicator_id": "38d7f63d6199",
+        "note": "medium severity"
+      },
+      {
+        "source": "indicator",
+        "label": "credential_login_path",
+        "points": 15.0,
+        "indicator_id": "a008517cd90e",
+        "note": "medium severity"
+      },
+      {
+        "source": "indicator",
+        "label": "urgency_language",
+        "points": 15.0,
+        "indicator_id": "43450540e267",
+        "note": "medium severity"
+      }
+    ],
+    "summary": "Score 100/100 from 10 scoring indicators and 36 AI point(s) (raw total 266, capped). Suspicious from 35, malicious from 70."
+  },
+  "iocs": {
+    "urls": [
+      "https://login.xn--exmple-4nf.example/sso/verify?user=jordan.carter@example.com&ref=40912"
+    ],
+    "domains": [
+      "xn--exmple-4nf.example",
+      "auth-verify.example"
+    ],
+    "ip_addresses": [
+      "198.51.100.42"
+    ],
+    "email_addresses": [
+      "alerts@xn--exmple-4nf.example",
+      "recovery-desk@auth-verify.example",
+      "bounce-9842@xn--exmple-4nf.example"
+    ],
+    "sha256_hashes": []
+  },
+  "mitre_techniques": [
+    {
+      "technique_id": "T1566",
+      "name": "Phishing",
+      "tactic": "Initial Access",
+      "indicator_ids": [
+        "d8976a163bd5",
+        "b693ce6682a2",
+        "0bf0b414f9e2",
+        "4528c6f54dbe",
+        "f2ae5c908983",
+        "cb3884972109",
+        "709d85c90ecc",
+        "38d7f63d6199",
+        "a008517cd90e",
+        "43450540e267"
+      ]
+    },
+    {
+      "technique_id": "T1566.002",
+      "name": "Phishing: Spearphishing Link",
+      "tactic": "Initial Access",
+      "indicator_ids": [
+        "0bf0b414f9e2",
+        "a008517cd90e"
+      ]
+    },
+    {
+      "technique_id": "T1598.003",
+      "name": "Phishing for Information: Spearphishing Link",
+      "tactic": "Reconnaissance",
+      "indicator_ids": [
+        "4528c6f54dbe"
+      ]
+    },
+    {
+      "technique_id": "T1656",
+      "name": "Impersonation",
+      "tactic": "Defense Evasion",
+      "indicator_ids": [
+        "d8976a163bd5"
+      ]
+    }
+  ],
+  "recommended_actions": [
+    "Quarantine the message and remove other copies from all mailboxes (search by sender, subject and Message-ID).",
+    "Block the sender and link domains: xn--exmple-4nf[.]example, auth-verify[.]example.",
+    "Block the URLs and IP addresses listed as IOCs at the proxy and firewall.",
+    "Ask recipients whether they clicked or entered credentials; for anyone who did, reset the password, revoke active sessions and review MFA registrations."
+  ],
+  "warnings": [],
+  "duration_ms": 150937.5840619998
+}

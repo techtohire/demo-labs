@@ -1,0 +1,60 @@
+# =============================================================================
+# FreeRADIUS EAP-TLS Lab — EAP Module Configuration (EAP-TLS ONLY)
+# =============================================================================
+# Only EAP-TLS is enabled here. Password-based or legacy EAP types (MD5, GTC,
+# PEAP, TTLS, MSCHAPv2) are intentionally omitted so authentication strictly
+# requires mutual X.509 certificate verification against the Lab Root CA and
+# its Certificate Revocation List (CRL).
+# =============================================================================
+
+eap {
+    default_eap_type            = tls
+    timer_expire                = 60
+    ignore_unknown_eap_types    = no
+    cisco_accounting_username_bug = no
+    max_sessions                = ${max_requests}
+
+    tls-config tls-common {
+        # Throwaway unencrypted (-nodes) lab server key and cert signed by Lab CA.
+        # No private_key_password is set because server.key is unencrypted.
+        private_key_file        = /etc/raddb/certs/server/server.key
+        certificate_file        = /etc/raddb/certs/server/server.crt
+
+        # Trusted CA certificate and OpenSSL-hashed CA/CRL directory.
+        # /etc/raddb/certs/ca-store contains ONLY ca.crt, ca.crl, <hash>.0,
+        # and <hash>.r0 (never the CA private key).
+        ca_file                 = /etc/raddb/certs/ca-store/ca.crt
+        ca_path                 = /etc/raddb/certs/ca-store
+
+        # Explicit TLS protocol bounds and modern AEAD cipher list.
+        # TLS 1.2–1.3 are permitted; legacy TLS 1.0/1.1 are disabled.
+        tls_min_version         = "1.2"
+        tls_max_version         = "1.3"
+        cipher_list             = "ECDHE-ECDSA-AES256-GCM-SHA384:ECDHE-RSA-AES256-GCM-SHA384:ECDHE-ECDSA-AES128-GCM-SHA256:ECDHE-RSA-AES128-GCM-SHA256:ECDHE-ECDSA-CHACHA20-POLY1305:ECDHE-RSA-CHACHA20-POLY1305"
+        cipher_server_preference = yes
+        # Empty ecdh_curve lets OpenSSL 3.x negotiate its full modern curve list (X25519, P-256, etc.).
+        ecdh_curve              = ""
+
+        # Enforce real OpenSSL CRL verification against ca_path (<hash>.r0).
+        check_crl               = yes
+        check_all_crl           = yes
+        allow_expired_crl       = no
+
+        # Disable TLS session resumption cache so every test performs a full
+        # certificate and CRL verification handshake.
+        cache {
+            enable              = no
+        }
+
+        verify {
+        }
+
+        ocsp {
+            enable              = no
+        }
+    }
+
+    tls {
+        tls = tls-common
+    }
+}

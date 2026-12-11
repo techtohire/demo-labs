@@ -1,0 +1,78 @@
+╭──────────────────────────────────────────────────────────────────────────────╮
+│                                                                              │
+│                                                                              │
+│      █████╗ ██████╗ ███████╗██╗  ██╗██╗  ██╗██╗   ██╗███╗                    │
+│ ██╗████████╗███████╗██████╗                                                  │
+│     ██╔══██╗██╔══██╗██╔════╝╚██╗██╔╝██║  ██║██║   ██║████╗                   │
+│ ██║╚══██╔══╝██╔════╝██╔══██╗                                                 │
+│     ███████║██████╔╝█████╗   ╚███╔╝ ███████║██║   ██║██╔██╗ ██║   ██║        │
+│ █████╗  ██████╔╝                                                             │
+│     ██╔══██║██╔═══╝ ██╔══╝   ██╔██╗ ██╔══██║██║   ██║██║╚██╗██║   ██║        │
+│ ██╔══╝  ██╔══██╗                                                             │
+│     ██║  ██║██║     ███████╗██╔╝ ██╗██║  ██║╚██████╔╝██║ ╚████║   ██║        │
+│ ███████╗██║  ██║                                                             │
+│     ╚═╝  ╚═╝╚═╝     ╚══════╝╚═╝  ╚═╝╚═╝  ╚═╝ ╚═════╝ ╚═╝  ╚═══╝   ╚═╝        │
+│ ╚══════╝╚═╝  ╚═╝                                                             │
+│                                                                              │
+│     >> Autonomous, Agentic Threat Hunting Playbook Executor                  │
+│     Offline-first | Ollama-powered | SOC Automation                          │
+│                                                                              │
+╰──────────────────────────────────────────────────────────────────────────────╯
+
+ApexHunter Execution Report: Beaconing + Lateral Movement Hunt (Synthetic Lab)
+Author: SOC Hunt Team (lab)
+Hypothesis: A compromised internal host is beaconing to an external C2 on a 
+fixed interval and is being used to move laterally and dump credentials.
+MITRE Techniques: T1071.001, T1021.002, T1003.001, T1053.005, T1059.001
+
+                            Step Execution Timeline                             
+┏━━━━━━━━━━━━━━━━━━━━━━┳━━━━━━┳━━━━━━━━━━━━┳━━━━━━━━━━━━┳━━━━━━━━━━━━━━━━━━━━━━┓
+┃ Step ID              ┃ Hits ┃ Suspicious ┃ Confidence ┃ LLM Summary          ┃
+┡━━━━━━━━━━━━━━━━━━━━━━╇━━━━━━╇━━━━━━━━━━━━╇━━━━━━━━━━━━╇━━━━━━━━━━━━━━━━━━━━━━┩
+│ step_1_beaconing     │    1 │    YES     │ 85%        │ The connection group │
+│                      │      │            │            │ is highly suspicious │
+│                      │      │            │            │ as it matches known  │
+│                      │      │            │            │ malicious patterns   │
+│                      │      │            │            │ associated with an   │
+│                      │      │            │            │ APT beacon C2. The   │
+│                      │      │            │            │ destination IP is    │
+│                      │      │            │            │ part of a known      │
+│                      │      │            │            │ malicious indicator. │
+│ step_2_c2_dns        │    3 │    YES     │ 75%        │ The domain           │
+│                      │      │            │            │ 'sync.cdn-update.te… │
+│                      │      │            │            │ is queried           │
+│                      │      │            │            │ frequently and is    │
+│                      │      │            │            │ identified as a C2   │
+│                      │      │            │            │ callback domain, but │
+│                      │      │            │            │ more evidence is     │
+│                      │      │            │            │ needed to confirm it │
+│                      │      │            │            │ as a threat.         │
+│ step_3_lateral       │    7 │    YES     │ 85%        │ The beacon host is   │
+│                      │      │            │            │ repeatedly accessing │
+│                      │      │            │            │ critical shares and  │
+│                      │      │            │            │ performing logons,   │
+│                      │      │            │            │ indicating potential │
+│                      │      │            │            │ lateral movement and │
+│                      │      │            │            │ pass-the-hash        │
+│                      │      │            │            │ attack. The user     │
+│                      │      │            │            │ 'svc_backup' is      │
+│                      │      │            │            │ suspicious and       │
+│                      │      │            │            │ should be further    │
+│                      │      │            │            │ investigated.        │
+│ step_4_credaccess    │    1 │    YES     │ 95%        │ A non-system tool,   │
+│                      │      │            │            │ 'svc_update.exe',    │
+│                      │      │            │            │ opened LSASS with    │
+│                      │      │            │            │ the access mask      │
+│                      │      │            │            │ 0x1010, indicating a │
+│                      │      │            │            │ potential credential │
+│                      │      │            │            │ dumping attempt. The │
+│                      │      │            │            │ process is running   │
+│                      │      │            │            │ on host 192.0.2.10   │
+│                      │      │            │            │ with SYSTEM user.    │
+│ step_5_agentic_init… │    1 │    YES     │ 80%        │ Timeline: Initial    │
+│                      │      │            │            │ access and execution │
+│                      │      │            │            │ of a beacon on host  │
+│                      │      │            │            │ 192.0.2.15 by user   │
+│                      │      │            │            │ 'alice'.             │
+└──────────────────────┴──────┴────────────┴────────────┴──────────────────────┘
+Critical Error: Object of type Timestamp is not JSON serializable

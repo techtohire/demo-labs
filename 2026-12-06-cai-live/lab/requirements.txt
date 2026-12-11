@@ -1,0 +1,10 @@
+# Pinned official upstream CAI release and core runtime dependencies
+# Verified on Ubuntu 24.04 with Python 3.12.3
+# Note: cai-framework==0.5.10 pulls mcp==1.5.0, which imports
+# pydantic._internal._typing_extra.eval_type_backport (removed in pydantic>=2.12).
+# Pinning pydantic==2.11.7 fixes MCPServer / generic_linux_command cleanly.
+cai-framework==0.5.10
+openai==1.75.0
+litellm==1.68.0
+pydantic==2.11.7
+mcp==1.5.0

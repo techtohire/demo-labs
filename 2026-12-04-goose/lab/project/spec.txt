@@ -1,0 +1,62 @@
+BUILD SPEC — netcheck: a network health triage CLI (Python 3, stdlib only)
+
+GOAL
+Build a small, useful command-line tool a network engineer can run to triage several
+devices at once. It reads saved command outputs from a directory and flags problems.
+
+INPUT
+A data directory (default ./data) containing, per device, two files:
+  <device>_bgp.txt         = the output of "show ip bgp summary"
+  <device>_interfaces.txt  = the output of "show interfaces"
+Device name is the filename prefix (e.g. core-rtr-1).
+
+DETECTION RULES
+1. BGP down neighbors: in "show ip bgp summary", each neighbor row ends with a
+   State/PfxRcd column. If that value is an integer, the session is Established (up) and
+   the integer is the prefixes received. If it is NON-numeric (e.g. Idle, Active, Connect,
+   OpenSent, OpenConfirm), the neighbor is DOWN — flag it.
+2. Interface error spikes: in "show interfaces", for each interface read the counters
+   "input errors", "CRC", and "output errors". Flag the interface if ANY of those counters
+   exceeds a threshold (default 1000, make it a --threshold option).
+
+OUTPUT
+- Print a concise human summary to stdout grouped by device.
+- Write report.csv with columns: device,type,item,detail,severity
+- Write report.md: a markdown report with a per-device section listing flagged items.
+- Exit with a non-zero status if any problems were found (CI-friendly), else 0.
+
+CLI
+  python netcheck.py [--data DIR] [--threshold N] [--csv report.csv] [--md report.md]
+
+TESTS (pytest, in test_netcheck.py)
+Write thorough tests for the parsing and detection, INCLUDING these edge cases:
+  - a neighbor in "Active" state AND one in "Idle" state are BOTH flagged as down
+  - a neighbor with a numeric PfxRcd is NOT flagged
+  - an interface with input errors or CRC or output errors over the threshold is flagged,
+    and a clean interface is not
+  - an administratively down interface with all-zero counters is NOT flagged as an error spike
+Run the tests with "python -m pytest -q". If any test fails, fix the code and re-run until
+all tests pass.
+
+WORKFLOW
+First write a short PLAN (a few bullet points). Then implement netcheck.py and
+test_netcheck.py, run the tests, fix any failures, and finally run
+"python netcheck.py --data data" and show report.csv and report.md.
+Keep it stdlib-only (no third-party imports in netcheck.py).
+
+EXPECTED FINDINGS (your pytest tests MUST load the ACTUAL files in ./data and assert these)
+Parse the real "show" output format in ./data exactly as Cisco IOS prints it, for example:
+  - a BGP row:  "198.51.100.6    4        65003     221     225      412    0    0 00:00:14       Idle"
+  - an interface counters block printed across lines like:
+        "GigabitEthernet0/1 is up, line protocol is up"
+        "     15234 input errors, 9876 CRC, 120 frame, 0 overrun, 300 ignored"
+        "     455 output errors, 0 collisions, 12 interface resets"
+Assert these exact findings against ./data:
+  - core-rtr-1: BGP neighbor 198.51.100.6 is DOWN (Idle); interface GigabitEthernet0/1 is
+    flagged for an error spike; neighbor 198.51.100.2 (142 prefixes) is NOT flagged.
+  - core-rtr-2: interface GigabitEthernet0/2 is flagged (output errors 7321); no BGP neighbor down.
+  - core-rtr-3: BGP neighbor 203.0.113.41 is DOWN (Active); interface GigabitEthernet0/1 is
+    administratively down with all-zero counters and must NOT be flagged.
+Note: in "show interfaces" the counter name FOLLOWS the number (e.g. "15234 input errors,"),
+and an interface spans multiple lines, so parse by interface block, not line-by-line.
+Only after all tests pass, run "python netcheck.py --data data" and show report.csv + report.md.

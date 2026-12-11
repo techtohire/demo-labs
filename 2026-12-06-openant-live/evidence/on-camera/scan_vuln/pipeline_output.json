@@ -1,0 +1,166 @@
+{
+  "repository": {
+    "name": "app_vuln",
+    "url": "",
+    "language": "python",
+    "commit_sha": null
+  },
+  "analysis_date": "2026-12-08T07:04:29.070018+00:00",
+  "application_type": "web_app",
+  "per_language": {},
+  "parse_errors": [],
+  "excluded_languages": {},
+  "degraded": false,
+  "coverage": {
+    "symlinks_skipped": 0,
+    "directories_unreadable": 0,
+    "symlink_examples": [],
+    "unreadable_examples": [],
+    "test_files_skipped": {
+      "python": 0
+    },
+    "languages_without_coverage_data": []
+  },
+  "discovery": {
+    "per_language": {
+      "python": {
+        "directories_excluded": 0,
+        "excluded_dir_names": {},
+        "excluded_dir_examples": {},
+        "excluded_dir_names_overflow": 0
+      }
+    }
+  },
+  "context_source": "generated",
+  "attacker_model": {
+    "kind": "browser_only",
+    "attacker": "Remote attacker with browser access, no server-side access, no admin credentials."
+  },
+  "threat_model_warnings": [],
+  "pipeline_stats": {
+    "total_units": 6,
+    "reachable_units": 6,
+    "original_units": 6,
+    "reachability_filter_applied": true,
+    "reachability_reduction_percentage": 0.0,
+    "reachability_warnings": [],
+    "effective_processing_level": "reachable",
+    "pruned_orphan_count": 0,
+    "pruned_in_dead_cluster_count": 0,
+    "pruned_forward_called_by_reachable_count": 0,
+    "pruned_by_file": {},
+    "findings_input": 5,
+    "units_analyzed_total": 6,
+    "downgraded": 0,
+    "upgraded": 0,
+    "same_model_verification": true,
+    "parsed_units": 6,
+    "units_analyzed": 6,
+    "stage1_errors": 0,
+    "processing_level": "reachable",
+    "costs": {
+      "parse": {
+        "actual": 0.0
+      },
+      "app-context": {
+        "actual": 0.0
+      },
+      "enhance": {
+        "actual": 0.0
+      },
+      "analyze": {
+        "actual": 0.0
+      },
+      "verify": {
+        "actual": 0.0
+      }
+    },
+    "durations": {
+      "parse": 0.06,
+      "app-context": 87.9,
+      "enhance": 1901.79,
+      "analyze": 783.56,
+      "verify": 980.17
+    },
+    "skipped_steps": [
+      {
+        "step": "llm-reachability",
+        "reason": "not_requested"
+      },
+      {
+        "step": "dynamic-test",
+        "reason": "not_requested"
+      }
+    ]
+  },
+  "results": {
+    "vulnerable": 2,
+    "vulnerable_before_dedup": 2,
+    "deduplicated": 0,
+    "safe": 2,
+    "protected": 0,
+    "inconclusive": 0,
+    "inconclusive_findings": [
+      {
+        "file": "app.py",
+        "function": "api_status",
+        "cwe_id": 0,
+        "attack_vector": "null",
+        "reasoning": "The function uses parameterized queries to prevent SQL injection, and validates input against a regex pattern (SAFE_HOSTNAME_RE) before using it in the database query. Since the input is sanitized and the query is parameterized, there is no vulnerability in this function."
+      }
+    ],
+    "errors": 0,
+    "needs_review": 2,
+    "total": 6
+  },
+  "findings": [
+    {
+      "id": "VULN-58cf2d",
+      "identity_key": "58cf2d57c46a",
+      "name": "vulnerable",
+      "short_name": "VULNERABLE",
+      "location": {
+        "file": "app.py",
+        "function": "api_ping"
+      },
+      "cwe_id": 78,
+      "cwe_name": "Command Injection",
+      "stage1_verdict": "VULNERABLE",
+      "stage2_verdict": "agreed",
+      "verification_explanation": "The function `api_ping` accepts user-controlled input via the `host` parameter in the URL query string. This input is directly interpolated into a shell command using `subprocess.check_output` with `shell=True`. An attacker can inject arbitrary commands by providing a malicious `host` value, such as `127.0.0.1; rm -rf /`, which would execute the malicious command on the server, leading to command injection. This is a clear vulnerability as it allows an attacker to execute arbitrary commands on the server, potentially leading to full system compromise.",
+      "confidence": 1.0,
+      "severity": "critical",
+      "severity_source": "model",
+      "description": "The code uses 'subprocess.check_output' with 'shell=True' and accepts user-controlled input in the 'host' parameter. An attacker can inject arbitrary commands by providing a malicious 'host' value, such as '127.0.0.1; rm -rf /'. This would execute the malicious command on the server, leading to command injection.",
+      "vulnerable_code": null,
+      "vulnerable_code_section": "",
+      "impact": "GET /api/ping?host=127.0.0.1; rm -rf /",
+      "suggested_fix": null,
+      "steps_to_reproduce": "GET /api/ping?host=127.0.0.1; rm -rf /\n\nVerification: The function `api_ping` accepts user-controlled input via the `host` parameter in the URL query string. This input is directly interpolated into a shell command using `subprocess.check_output` with `shell=True`. An attacker can inject arbitrary commands by providing a malicious `host` value, such as `127.0.0.1; rm -rf /`, which would execute the malicious command on the server, leading to command injection. This is a clear vulnerability as it allows an attacker to execute arbitrary commands on the server, potentially leading to full system compromise."
+    },
+    {
+      "id": "VULN-1b489d",
+      "identity_key": "1b489d729961",
+      "name": "vulnerable",
+      "short_name": "VULNERABLE",
+      "location": {
+        "file": "app.py",
+        "function": "api_device"
+      },
+      "cwe_id": 89,
+      "cwe_name": "SQL Injection",
+      "stage1_verdict": "VULNERABLE",
+      "stage2_verdict": "agreed",
+      "verification_explanation": "The code directly interpolates user-controlled input ('name' parameter from the HTTP query string) into a SQL query without any sanitization or parameterization. This allows an attacker to inject malicious SQL code by providing a specially crafted 'name' parameter. For example, an attacker could send a request with 'name' set to 'example'; DROP TABLE devices;-- which would result in the deletion of the 'devices' table. This is a classic SQL injection vulnerability.",
+      "confidence": 0.9,
+      "severity": "critical",
+      "severity_source": "model",
+      "description": "The code directly interpolates user-controlled input ('name' parameter from the HTTP query string) into a SQL query without any sanitization or parameterization. This allows an attacker to inject malicious SQL code by providing a specially crafted 'name' parameter. For example, an attacker could send a request with 'name' set to 'example'; DROP TABLE devices;-- which would result in the deletion of the 'devices' table. This is a classic SQL injection vulnerability.",
+      "vulnerable_code": null,
+      "vulnerable_code_section": "",
+      "impact": "GET /api/device?name=example'; DROP TABLE devices;--",
+      "suggested_fix": null,
+      "steps_to_reproduce": "GET /api/device?name=example'; DROP TABLE devices;--\n\nVerification: The code directly interpolates user-controlled input ('name' parameter from the HTTP query string) into a SQL query without any sanitization or parameterization. This allows an attacker to inject malicious SQL code by providing a specially crafted 'name' parameter. For example, an attacker could send a request with 'name' set to 'example'; DROP TABLE devices;-- which would result in the deletion of the 'devices' table. This is a classic SQL injection vulnerability."
+    }
+  ]
+}

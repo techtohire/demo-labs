@@ -1,0 +1,21 @@
+general_login:
+  prompt: "Username: "
+  commands:
+    "netops":
+      new_state: general_password
+general_password:
+  prompt: "Password: "
+  commands:
+    "labonly":
+      new_state: general_enable
+general_enable:
+  prompt: "%N#"
+  commands:
+    "term length 0": ""
+    "term width 0": ""
+    "terminal length 0": ""
+    "terminal width 0": ""
+    "show version": |2
+      Cisco IOS XE Software, Version 17.09.04
+      cisco CSR1000V (VXE) processor
+      edge-rtr1 uptime is 2 hours

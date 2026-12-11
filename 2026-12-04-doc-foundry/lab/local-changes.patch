@@ -1,0 +1,132 @@
+diff --git a/src/providers.py b/src/providers.py
+index efc1ba0..ac833db 100644
+--- a/src/providers.py
++++ b/src/providers.py
+@@ -50,6 +50,7 @@ from pathlib import Path
+ from typing import Protocol
+ 
+ _MODEL = "claude-opus-4-8"
++_OPENAI_MODEL = os.environ.get("FOUNDRY_OPENAI_MODEL", "gpt-4.1")
+ _CACHE_DIR = Path(__file__).resolve().parent.parent / ".cache"
+ 
+ # Cached bytes replay instantly; that flashes past the eye. Pace them at a
+@@ -395,6 +396,62 @@ class FixtureProvider(_Observable):
+         return self._replay(self._responses[tag], tag)
+ 
+ 
++# --------------------------------------------------------------------------- #
++class OpenAIProvider(_Observable):
++    """Real OpenAI authoring (gpt-4.1), temperature 0, same on-disk cache as Claude.
++
++    Added as a drop-in provider for environments that have OPENAI_API_KEY instead of
++    ANTHROPIC_API_KEY / GEMINI_API_KEY. The authoring seam is the ONLY thing this
++    touches: the model still merely *proposes* a rule. engine.py / evaluator.py /
++    governance.py recompute the TP/FP verdict and the gate deterministically, exactly
++    as with any other provider, so swapping the author model cannot change the proof.
++    """
++    name = "openai:" + _OPENAI_MODEL
++    mode = "openai"
++
++    def __init__(self, cache_dir: Path = _CACHE_DIR):
++        self.cache_dir = cache_dir
++        self.cache_dir.mkdir(parents=True, exist_ok=True)
++        try:
++            import openai  # noqa: F401
++        except ImportError as e:  # pragma: no cover
++            raise RuntimeError("openai SDK not installed; `pip install openai`") from e
++
++    def _cache_path(self, key: str) -> Path:
++        return self.cache_dir / f"{key}.json"
++
++    def complete(self, *, system: str, user: str, tag: str, max_tokens: int = 2048) -> str:
++        key = hashlib.sha256(f"{_OPENAI_MODEL}\n{system}\n{user}".encode()).hexdigest()[:24]
++        cached = self._cache_path(key)
++        if cached.exists():
++            return self._replay(json.loads(cached.read_text(encoding="utf-8"))["text"], tag)
++        from openai import OpenAI
++        client = OpenAI()
++        msgs = [{"role": "system", "content": system}, {"role": "user", "content": user}]
++        if self.on_token is None:
++            resp = client.chat.completions.create(
++                model=_OPENAI_MODEL, temperature=0, max_tokens=max(4096, max_tokens), messages=msgs)
++            text = resp.choices[0].message.content or ""
++        else:
++            self._emit(tag, "open")
++            parts: list[str] = []
++            try:
++                stream = client.chat.completions.create(
++                    model=_OPENAI_MODEL, temperature=0, max_tokens=max(4096, max_tokens),
++                    messages=msgs, stream=True)
++                for chunk in stream:
++                    piece = (chunk.choices[0].delta.content or "") if chunk.choices else ""
++                    if piece:
++                        parts.append(piece); self._emit(tag, "token", chunk=piece)
++            except Exception:
++                self._emit(tag, "reset"); raise
++            text = "".join(parts); self._emit(tag, "close")
++        if not text.strip():
++            raise RuntimeError(f"OpenAI returned an empty response for tag={tag!r} (not cached).")
++        cached.write_text(json.dumps({"tag": tag, "text": text}), encoding="utf-8")
++        return text
++
++
+ # --------------------------------------------------------------------------- #
+ def live_provider_name() -> str | None:
+     """
+@@ -405,6 +462,8 @@ def live_provider_name() -> str | None:
+     offline-by-default — auto silently reaching for a live model would spend API
+     quota on every plain `python src/run.py`.
+     """
++    if os.environ.get("OPENAI_API_KEY"):
++        return "openai"
+     if os.environ.get("ANTHROPIC_API_KEY"):
+         return "claude"
+     if os.environ.get("GEMINI_API_KEY") or os.environ.get("GOOGLE_API_KEY"):
+@@ -418,6 +477,8 @@ def get_provider(mode: str, fixture_responses: dict[str, str] | None = None) ->
+           'claude' -> force Claude (errors without a key).
+           'fixture' -> force offline fixture.
+     """
++    if mode == "openai":
++        return OpenAIProvider()
+     if mode == "claude":
+         return ClaudeProvider()
+     if mode == "gemini":
+@@ -427,6 +488,8 @@ def get_provider(mode: str, fixture_responses: dict[str, str] | None = None) ->
+             raise ValueError("fixture mode requires fixture_responses")
+         return FixtureProvider(fixture_responses)
+     # auto
++    if os.environ.get("OPENAI_API_KEY"):
++        return OpenAIProvider()
+     if os.environ.get("ANTHROPIC_API_KEY"):
+         return ClaudeProvider()
+     if fixture_responses is None:
+diff --git a/src/run.py b/src/run.py
+index 120fae1..165b337 100644
+--- a/src/run.py
++++ b/src/run.py
+@@ -76,7 +76,7 @@ def _plan(args) -> tuple[dict, str]:
+ 
+     if args.threat:                     # canned scenario: offline unless forced live
+         fixture = _load_fixture(args.threat)
+-        mode = "gemini" if args.gemini else ("claude" if args.claude else "auto")
++        mode = "openai" if args.openai else ("gemini" if args.gemini else ("claude" if args.claude else "auto"))
+         return {
+             "raw_threat": fixture["raw_threat"],
+             "source_type": fixture["source_type"],
+@@ -92,7 +92,7 @@ def _plan(args) -> tuple[dict, str]:
+             "     tests  :  python src/run.py --evals"
+         )
+ 
+-    mode = "gemini" if args.gemini else ("claude" if args.claude else live_provider_name())
++    mode = "openai" if args.openai else ("gemini" if args.gemini else ("claude" if args.claude else live_provider_name()))
+     if mode is None:
+         raise SystemExit(
+             "  ✗ a live threat needs a model key: set ANTHROPIC_API_KEY or GEMINI_API_KEY.\n"
+@@ -171,6 +171,7 @@ def main(argv: list[str] | None = None) -> int:
+                     help="run a canned scenario fixture instead (offline, no key)")
+     ap.add_argument("--claude", action="store_true", help="force real Claude authoring")
+     ap.add_argument("--gemini", action="store_true", help="force real Gemini authoring (GEMINI_API_KEY)")
++    ap.add_argument("--openai", action="store_true", help="force real OpenAI authoring (OPENAI_API_KEY)")
+     ap.add_argument("--approve", metavar="APPROVER", help="mint approval + attempt gated deploy")
+     ap.add_argument("--evals", action="store_true", help="run the deterministic engine test suite")
+     ap.add_argument("--corpus", choices=["model", "atomic"], default="model",

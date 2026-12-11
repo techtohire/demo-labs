@@ -1,0 +1,824 @@
+=== 1. Checking local Ollama service ===
+Ollama reachable at http://127.0.0.1:11434
+=== 2. Setting up Python virtual environment ===
+Collecting gpt-researcher==0.17.0 (from -r requirements.txt (line 1))
+  Downloading gpt_researcher-0.17.0-py3-none-any.whl.metadata (26 kB)
+Collecting aiofiles>=23.2.1 (from gpt-researcher==0.17.0->-r requirements.txt (line 1))
+  Downloading aiofiles-25.1.0-py3-none-any.whl.metadata (6.3 kB)
+Collecting aiohappyeyeballs>=2.6.1 (from gpt-researcher==0.17.0->-r requirements.txt (line 1))
+  Downloading aiohappyeyeballs-2.7.1-py3-none-any.whl.metadata (5.9 kB)
+Collecting aiohttp>=3.12.0 (from gpt-researcher==0.17.0->-r requirements.txt (line 1))
+  Downloading aiohttp-3.14.5-cp312-cp312-manylinux2014_x86_64.manylinux_2_17_x86_64.manylinux_2_28_x86_64.whl.metadata (8.3 kB)
+Collecting aiosignal>=1.3.2 (from gpt-researcher==0.17.0->-r requirements.txt (line 1))
+  Downloading aiosignal-1.4.0-py3-none-any.whl.metadata (3.7 kB)
+Collecting annotated-types>=0.7.0 (from gpt-researcher==0.17.0->-r requirements.txt (line 1))
+  Downloading annotated_types-0.8.0-py3-none-any.whl.metadata (15 kB)
+Collecting anyio>=4.9.0 (from gpt-researcher==0.17.0->-r requirements.txt (line 1))
+  Downloading anyio-4.16.0-py3-none-any.whl.metadata (4.7 kB)
+Collecting arxiv>=2.0.0 (from gpt-researcher==0.17.0->-r requirements.txt (line 1))
+  Downloading arxiv-4.1.0-py3-none-any.whl.metadata (5.9 kB)
+Collecting attrs>=25.3.0 (from gpt-researcher==0.17.0->-r requirements.txt (line 1))
+  Downloading attrs-26.1.0-py3-none-any.whl.metadata (8.8 kB)
+Collecting backoff>=2.2.1 (from gpt-researcher==0.17.0->-r requirements.txt (line 1))
+  Downloading backoff-2.2.1-py3-none-any.whl.metadata (14 kB)
+Collecting beautifulsoup4>=4.12.2 (from gpt-researcher==0.17.0->-r requirements.txt (line 1))
+  Downloading beautifulsoup4-4.15.0-py3-none-any.whl.metadata (3.8 kB)
+Collecting brotli>=1.2.0 (from gpt-researcher==0.17.0->-r requirements.txt (line 1))
+  Downloading brotli-1.2.1-cp312-cp312-manylinux2014_x86_64.manylinux_2_17_x86_64.whl.metadata (6.1 kB)
+Collecting certifi>=2025.4.26 (from gpt-researcher==0.17.0->-r requirements.txt (line 1))
+  Downloading certifi-2026.11.20-py3-none-any.whl.metadata (2.5 kB)
+Collecting cffi>=1.17.1 (from gpt-researcher==0.17.0->-r requirements.txt (line 1))
+  Downloading cffi-2.1.1-cp312-cp312-manylinux2014_x86_64.manylinux_2_17_x86_64.whl.metadata (2.5 kB)
+Collecting chardet>=5.2.0 (from gpt-researcher==0.17.0->-r requirements.txt (line 1))
+  Downloading chardet-7.7.0-cp312-cp312-manylinux2014_x86_64.manylinux_2_17_x86_64.manylinux_2_28_x86_64.whl.metadata (10 kB)
+Collecting charset-normalizer>=3.4.2 (from gpt-researcher==0.17.0->-r requirements.txt (line 1))
+  Downloading charset_normalizer-3.5.3-cp312-cp312-manylinux1_x86_64.manylinux_2_28_x86_64.manylinux_2_5_x86_64.whl.metadata (43 kB)
+Collecting click>=8.1.0 (from gpt-researcher==0.17.0->-r requirements.txt (line 1))
+  Downloading click-8.5.1-py3-none-any.whl.metadata (2.6 kB)
+Collecting colorama>=0.4.6 (from gpt-researcher==0.17.0->-r requirements.txt (line 1))
+  Downloading colorama-0.4.6-py2.py3-none-any.whl.metadata (17 kB)
+Collecting cryptography>=45.0.2 (from gpt-researcher==0.17.0->-r requirements.txt (line 1))
+  Downloading cryptography-51.0.1-cp311-abi3-manylinux_2_34_x86_64.whl.metadata (4.5 kB)
+Collecting cssselect2>=0.8.0 (from gpt-researcher==0.17.0->-r requirements.txt (line 1))
+  Downloading cssselect2-0.10.1-py3-none-any.whl.metadata (2.9 kB)
+Collecting dataclasses-json>=0.6.7 (from gpt-researcher==0.17.0->-r requirements.txt (line 1))
+  Downloading dataclasses_json-0.6.7-py3-none-any.whl.metadata (25 kB)
+Collecting distro>=1.9.0 (from gpt-researcher==0.17.0->-r requirements.txt (line 1))
+  Downloading distro-1.9.0-py3-none-any.whl.metadata (6.8 kB)
+Collecting docopt>=0.6.2 (from gpt-researcher==0.17.0->-r requirements.txt (line 1))
+  Downloading docopt-0.6.2.tar.gz (25 kB)
+  Installing build dependencies: started
+  Installing build dependencies: finished with status 'done'
+  Getting requirements to build wheel: started
+  Getting requirements to build wheel: finished with status 'done'
+  Preparing metadata (pyproject.toml): started
+  Preparing metadata (pyproject.toml): finished with status 'done'
+Collecting duckduckgo-search>=4.1.1 (from gpt-researcher==0.17.0->-r requirements.txt (line 1))
+  Downloading duckduckgo_search-8.1.1-py3-none-any.whl.metadata (16 kB)
+Collecting emoji>=2.14.1 (from gpt-researcher==0.17.0->-r requirements.txt (line 1))
+  Downloading emoji-2.16.0-py3-none-any.whl.metadata (5.7 kB)
+Collecting fastapi>=0.104.1 (from gpt-researcher==0.17.0->-r requirements.txt (line 1))
+  Downloading fastapi-0.165.2-py3-none-any.whl.metadata (27 kB)
+Collecting feedparser>=6.0.11 (from gpt-researcher==0.17.0->-r requirements.txt (line 1))
+  Downloading feedparser-6.0.14-py3-none-any.whl.metadata (2.7 kB)
+Collecting filelock>=3.18.0 (from gpt-researcher==0.17.0->-r requirements.txt (line 1))
+  Downloading filelock-4.3.3-py3-none-any.whl.metadata (2.3 kB)
+Collecting filetype>=1.2.0 (from gpt-researcher==0.17.0->-r requirements.txt (line 1))
+  Downloading filetype-1.2.0-py2.py3-none-any.whl.metadata (6.5 kB)
+Collecting fonttools>=4.58.0 (from gpt-researcher==0.17.0->-r requirements.txt (line 1))
+  Downloading fonttools-4.69.1-cp312-cp312-manylinux2014_x86_64.manylinux_2_17_x86_64.whl.metadata (147 kB)
+Collecting frozenlist>=1.6.0 (from gpt-researcher==0.17.0->-r requirements.txt (line 1))
+  Downloading frozenlist-1.8.0-cp312-cp312-manylinux1_x86_64.manylinux_2_28_x86_64.manylinux_2_5_x86_64.whl.metadata (20 kB)
+Collecting fsspec>=2025.5.1 (from gpt-researcher==0.17.0->-r requirements.txt (line 1))
+  Downloading fsspec-2026.9.0-py3-none-any.whl.metadata (10 kB)
+Collecting greenlet>=3.2.2 (from gpt-researcher==0.17.0->-r requirements.txt (line 1))
+  Downloading greenlet-3.5.6-cp312-cp312-manylinux_2_24_x86_64.manylinux_2_28_x86_64.whl.metadata (3.8 kB)
+Collecting h11>=0.16.0 (from gpt-researcher==0.17.0->-r requirements.txt (line 1))
+  Downloading h11-0.16.0-py3-none-any.whl.metadata (8.3 kB)
+Collecting html5lib>=1.1 (from gpt-researcher==0.17.0->-r requirements.txt (line 1))
+  Downloading html5lib-1.1-py2.py3-none-any.whl.metadata (16 kB)
+Collecting htmldocx>=0.0.6 (from gpt-researcher==0.17.0->-r requirements.txt (line 1))
+  Downloading htmldocx-0.0.6-py3-none-any.whl.metadata (1.9 kB)
+Collecting httpcore>=1.0.9 (from gpt-researcher==0.17.0->-r requirements.txt (line 1))
+  Downloading httpcore-1.0.9-py3-none-any.whl.metadata (21 kB)
+Collecting httpx>=0.28.1 (from gpt-researcher==0.17.0->-r requirements.txt (line 1))
+  Downloading httpx-0.29.0-py3-none-any.whl.metadata (7.1 kB)
+Collecting httpx-aiohttp>=0.1.4 (from gpt-researcher==0.17.0->-r requirements.txt (line 1))
+  Downloading httpx_aiohttp-0.3.0-py3-none-any.whl.metadata (3.1 kB)
+Collecting httpx-sse>=0.4.0 (from gpt-researcher==0.17.0->-r requirements.txt (line 1))
+  Downloading httpx_sse-0.4.3-py3-none-any.whl.metadata (9.7 kB)
+Collecting huggingface-hub>=0.32.0 (from gpt-researcher==0.17.0->-r requirements.txt (line 1))
+  Downloading huggingface_hub-2.6.0-py3-none-any.whl.metadata (16 kB)
+Collecting idna>=3.10 (from gpt-researcher==0.17.0->-r requirements.txt (line 1))
+  Downloading idna-3.21-py3-none-any.whl.metadata (7.2 kB)
+Collecting importlib-metadata>=8.7.0 (from gpt-researcher==0.17.0->-r requirements.txt (line 1))
+  Downloading importlib_metadata-10.2.0-py3-none-any.whl.metadata (4.6 kB)
+Collecting jinja2>=3.1.6 (from gpt-researcher==0.17.0->-r requirements.txt (line 1))
+  Downloading jinja2-3.1.6-py3-none-any.whl.metadata (2.9 kB)
+Collecting jiter>=0.10.0 (from gpt-researcher==0.17.0->-r requirements.txt (line 1))
+  Downloading jiter-0.19.0-cp312-cp312-manylinux2014_x86_64.manylinux_2_17_x86_64.whl.metadata (5.2 kB)
+Collecting joblib>=1.5.1 (from gpt-researcher==0.17.0->-r requirements.txt (line 1))
+  Downloading joblib-1.6.0-py3-none-any.whl.metadata (6.5 kB)
+Collecting json-repair>=0.44.0 (from gpt-researcher==0.17.0->-r requirements.txt (line 1))
+  Downloading json_repair-0.64.10-py3-none-any.whl.metadata (21 kB)
+Collecting json5>=0.12.0 (from gpt-researcher==0.17.0->-r requirements.txt (line 1))
+  Downloading json5-0.17.3-py3-none-any.whl.metadata (27 kB)
+Collecting jsonpatch>=1.33 (from gpt-researcher==0.17.0->-r requirements.txt (line 1))
+  Downloading jsonpatch-1.48-py3-none-any.whl.metadata (4.9 kB)
+Collecting jsonpointer>=3.0.0 (from gpt-researcher==0.17.0->-r requirements.txt (line 1))
+  Downloading jsonpointer-3.12-py3-none-any.whl.metadata (2.7 kB)
+Collecting jsonschema>=4.23.0 (from gpt-researcher==0.17.0->-r requirements.txt (line 1))
+  Downloading jsonschema-4.26.0-py3-none-any.whl.metadata (7.6 kB)
+Collecting jsonschema-specifications>=2025.4.1 (from gpt-researcher==0.17.0->-r requirements.txt (line 1))
+  Downloading jsonschema_specifications-2025.9.1-py3-none-any.whl.metadata (2.9 kB)
+Collecting kiwisolver>=1.4.5 (from gpt-researcher==0.17.0->-r requirements.txt (line 1))
+  Downloading kiwisolver-1.5.1-cp312-cp312-manylinux2014_x86_64.manylinux_2_17_x86_64.whl.metadata (5.2 kB)
+Collecting langchain>=1.0.0 (from gpt-researcher==0.17.0->-r requirements.txt (line 1))
+  Downloading langchain-1.5.2-py3-none-any.whl.metadata (6.1 kB)
+Collecting langchain-classic>=1.0.0 (from gpt-researcher==0.17.0->-r requirements.txt (line 1))
+  Downloading langchain_classic-1.1.0-py3-none-any.whl.metadata (5.2 kB)
+Collecting langchain-community>=0.4.0 (from gpt-researcher==0.17.0->-r requirements.txt (line 1))
+  Downloading langchain_community-0.4.2-py3-none-any.whl.metadata (3.4 kB)
+Collecting langchain-core>=1.0.0 (from gpt-researcher==0.17.0->-r requirements.txt (line 1))
+  Downloading langchain_core-1.9.2-py3-none-any.whl.metadata (4.8 kB)
+Collecting langchain-ollama>=1.0.0 (from gpt-researcher==0.17.0->-r requirements.txt (line 1))
+  Downloading langchain_ollama-1.2.0-py3-none-any.whl.metadata (3.3 kB)
+Collecting langchain-openai>=1.0.0 (from gpt-researcher==0.17.0->-r requirements.txt (line 1))
+  Downloading langchain_openai-1.8.8-py3-none-any.whl.metadata (3.5 kB)
+Collecting langchain-text-splitters>=1.0.0 (from gpt-researcher==0.17.0->-r requirements.txt (line 1))
+  Downloading langchain_text_splitters-1.2.0-py3-none-any.whl.metadata (3.6 kB)
+Collecting langdetect>=1.0.9 (from gpt-researcher==0.17.0->-r requirements.txt (line 1))
+  Downloading langdetect-1.0.9.tar.gz (981 kB)
+     ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━ 981.5/981.5 kB 26.4 MB/s  0:00:00
+  Installing build dependencies: started
+  Installing build dependencies: finished with status 'done'
+  Getting requirements to build wheel: started
+  Getting requirements to build wheel: finished with status 'done'
+  Preparing metadata (pyproject.toml): started
+  Preparing metadata (pyproject.toml): finished with status 'done'
+Collecting langgraph>=0.2.76 (from gpt-researcher==0.17.0->-r requirements.txt (line 1))
+  Downloading langgraph-1.2.25-py3-none-any.whl.metadata (4.9 kB)
+Collecting langgraph-checkpoint>=2.0.26 (from gpt-researcher==0.17.0->-r requirements.txt (line 1))
+  Downloading langgraph_checkpoint-4.3.2-py3-none-any.whl.metadata (6.7 kB)
+Collecting langgraph-cli>=0.2.10 (from gpt-researcher==0.17.0->-r requirements.txt (line 1))
+  Downloading langgraph_cli-0.5.0-py3-none-any.whl.metadata (11 kB)
+Collecting langgraph-sdk>=0.1.70 (from gpt-researcher==0.17.0->-r requirements.txt (line 1))
+  Downloading langgraph_sdk-0.4.14-py3-none-any.whl.metadata (5.1 kB)
+Collecting langsmith>=0.3.42 (from gpt-researcher==0.17.0->-r requirements.txt (line 1))
+  Downloading langsmith-0.16.10-py3-none-any.whl.metadata (40 kB)
+Collecting litellm>=1.71.0 (from gpt-researcher==0.17.0->-r requirements.txt (line 1))
+  Downloading litellm-1.112.3-cp310-abi3-manylinux_2_28_x86_64.whl.metadata (50 kB)
+Collecting loguru>=0.7.3 (from gpt-researcher==0.17.0->-r requirements.txt (line 1))
+  Downloading loguru-0.8.0-py3-none-any.whl.metadata (23 kB)
+Collecting lxml>=5.4.0 (from gpt-researcher==0.17.0->-r requirements.txt (line 1))
+  Downloading lxml-6.2.1-cp312-cp312-manylinux_2_26_x86_64.manylinux_2_28_x86_64.whl.metadata (4.6 kB)
+Collecting markdown>=3.8 (from gpt-researcher==0.17.0->-r requirements.txt (line 1))
+  Downloading markdown-3.11.4-py3-none-any.whl.metadata (5.1 kB)
+Collecting markdown2>=2.5.3 (from gpt-researcher==0.17.0->-r requirements.txt (line 1))
+  Downloading markdown2-2.5.6-py3-none-any.whl.metadata (2.1 kB)
+Collecting markupsafe>=3.0.2 (from gpt-researcher==0.17.0->-r requirements.txt (line 1))
+  Downloading markupsafe-3.0.4-cp312-cp312-manylinux2014_x86_64.manylinux_2_17_x86_64.manylinux_2_28_x86_64.whl.metadata (2.7 kB)
+Collecting marshmallow>=3.26.1 (from gpt-researcher==0.17.0->-r requirements.txt (line 1))
+  Downloading marshmallow-4.4.0-py3-none-any.whl.metadata (6.8 kB)
+Collecting mcp<2.0.0,>=1.9.1 (from gpt-researcher==0.17.0->-r requirements.txt (line 1))
+  Downloading mcp-1.30.0-py3-none-any.whl.metadata (9.3 kB)
+Collecting md2pdf>=1.0.1 (from gpt-researcher==0.17.0->-r requirements.txt (line 1))
+  Downloading md2pdf-5.0.0-py3-none-any.whl.metadata (9.0 kB)
+Collecting mistune>=3.1.3 (from gpt-researcher==0.17.0->-r requirements.txt (line 1))
+  Downloading mistune-3.4.0-py3-none-any.whl.metadata (2.1 kB)
+Collecting multidict>=6.4.4 (from gpt-researcher==0.17.0->-r requirements.txt (line 1))
+  Downloading multidict-7.2.1-cp312-cp312-manylinux2014_x86_64.manylinux_2_17_x86_64.manylinux_2_28_x86_64.whl.metadata (6.1 kB)
+Collecting mypy-extensions>=1.1.0 (from gpt-researcher==0.17.0->-r requirements.txt (line 1))
+  Downloading mypy_extensions-1.2.0-py3-none-any.whl.metadata (1.1 kB)
+Collecting nest-asyncio>=1.6.0 (from gpt-researcher==0.17.0->-r requirements.txt (line 1))
+  Downloading nest_asyncio-1.6.0-py3-none-any.whl.metadata (2.8 kB)
+Collecting nltk>=3.9.1 (from gpt-researcher==0.17.0->-r requirements.txt (line 1))
+  Downloading nltk-3.10.4-py3-none-any.whl.metadata (5.0 kB)
+Collecting numpy<2.6.0,>=2.0.0 (from gpt-researcher==0.17.0->-r requirements.txt (line 1))
+  Downloading numpy-2.5.5-cp312-cp312-manylinux_2_27_x86_64.manylinux_2_28_x86_64.whl.metadata (6.6 kB)
+Collecting olefile>=0.47 (from gpt-researcher==0.17.0->-r requirements.txt (line 1))
+  Downloading olefile-0.47-py2.py3-none-any.whl.metadata (9.7 kB)
+Collecting ollama>=0.4.8 (from gpt-researcher==0.17.0->-r requirements.txt (line 1))
+  Downloading ollama-0.6.5-py3-none-any.whl.metadata (8.0 kB)
+Collecting openai>=1.82.0 (from gpt-researcher==0.17.0->-r requirements.txt (line 1))
+  Downloading openai-3.66.0-py3-none-any.whl.metadata (44 kB)
+Collecting orjson>=3.10.18 (from gpt-researcher==0.17.0->-r requirements.txt (line 1))
+  Downloading orjson-3.13.0-cp312-cp312-manylinux_2_17_x86_64.manylinux2014_x86_64.whl.metadata (42 kB)
+Collecting ormsgpack>=1.10.0 (from gpt-researcher==0.17.0->-r requirements.txt (line 1))
+  Downloading ormsgpack-1.13.1-cp312-cp312-manylinux2014_x86_64.manylinux_2_17_x86_64.whl.metadata (3.2 kB)
+Collecting packaging>=24.2 (from gpt-researcher==0.17.0->-r requirements.txt (line 1))
+  Downloading packaging-26.4-py3-none-any.whl.metadata (3.5 kB)
+Collecting pillow>=11.2.1 (from gpt-researcher==0.17.0->-r requirements.txt (line 1))
+  Downloading pillow-13.0.0-cp312-cp312-manylinux_2_27_x86_64.manylinux_2_28_x86_64.whl.metadata (9.1 kB)
+Collecting primp>=0.15.0 (from gpt-researcher==0.17.0->-r requirements.txt (line 1))
+  Downloading primp-2.0.2-cp310-abi3-manylinux2014_x86_64.manylinux_2_17_x86_64.whl.metadata (4.2 kB)
+Collecting propcache>=0.3.1 (from gpt-researcher==0.17.0->-r requirements.txt (line 1))
+  Downloading propcache-0.5.4-cp312-cp312-manylinux2014_x86_64.manylinux_2_17_x86_64.manylinux_2_28_x86_64.whl.metadata (25 kB)
+Collecting psutil>=6.0.0 (from gpt-researcher==0.17.0->-r requirements.txt (line 1))
+  Downloading psutil-7.2.2-cp36-abi3-manylinux2010_x86_64.manylinux_2_12_x86_64.manylinux_2_28_x86_64.whl.metadata (22 kB)
+Collecting pycparser>=2.22 (from gpt-researcher==0.17.0->-r requirements.txt (line 1))
+  Downloading pycparser-3.12-py3-none-any.whl.metadata (9.7 kB)
+Collecting pydantic>=2.11.5 (from gpt-researcher==0.17.0->-r requirements.txt (line 1))
+  Downloading pydantic-2.14.4-py3-none-any.whl.metadata (143 kB)
+Collecting pydantic-core>=2.33.2 (from gpt-researcher==0.17.0->-r requirements.txt (line 1))
+  Downloading pydantic_core-2.50.5-cp312-cp312-manylinux2014_x86_64.manylinux_2_17_x86_64.whl.metadata (6.6 kB)
+Collecting pydantic-settings>=2.9.1 (from gpt-researcher==0.17.0->-r requirements.txt (line 1))
+  Downloading pydantic_settings-2.16.4-py3-none-any.whl.metadata (4.0 kB)
+Collecting pydyf>=0.11.0 (from gpt-researcher==0.17.0->-r requirements.txt (line 1))
+  Downloading pydyf-0.13.0-py3-none-any.whl.metadata (2.6 kB)
+Collecting pymupdf>=1.26.0 (from gpt-researcher==0.17.0->-r requirements.txt (line 1))
+  Downloading pymupdf-2.2-cp311-abi3-manylinux_2_28_x86_64.whl.metadata (26 kB)
+Collecting pypdf>=5.5.0 (from gpt-researcher==0.17.0->-r requirements.txt (line 1))
+  Downloading pypdf-7.3.1-py3-none-any.whl.metadata (7.6 kB)
+Collecting pyphen>=0.17.2 (from gpt-researcher==0.17.0->-r requirements.txt (line 1))
+  Downloading pyphen-0.19.0-py3-none-any.whl.metadata (3.1 kB)
+Collecting python-docx>=1.1.2 (from gpt-researcher==0.17.0->-r requirements.txt (line 1))
+  Downloading python_docx-1.2.0-py3-none-any.whl.metadata (2.0 kB)
+Collecting python-dotenv>=1.1.0 (from gpt-researcher==0.17.0->-r requirements.txt (line 1))
+  Downloading python_dotenv-1.2.4-py3-none-any.whl.metadata (29 kB)
+Collecting python-iso639>=2025.2.18 (from gpt-researcher==0.17.0->-r requirements.txt (line 1))
+  Downloading python_iso639-2026.11.7-py3-none-any.whl.metadata (15 kB)
+Collecting python-magic>=0.4.27 (from gpt-researcher==0.17.0->-r requirements.txt (line 1))
+  Downloading python_magic-0.4.27-py2.py3-none-any.whl.metadata (5.8 kB)
+Collecting python-multipart>=0.0.20 (from gpt-researcher==0.17.0->-r requirements.txt (line 1))
+  Downloading python_multipart-0.0.34-py3-none-any.whl.metadata (6.3 kB)
+Collecting python-oxmsg>=0.0.2 (from gpt-researcher==0.17.0->-r requirements.txt (line 1))
+  Downloading python_oxmsg-0.0.2-py3-none-any.whl.metadata (5.0 kB)
+Collecting pyyaml>=6.0.2 (from gpt-researcher==0.17.0->-r requirements.txt (line 1))
+  Downloading pyyaml-6.0.4-cp312-cp312-manylinux2014_x86_64.manylinux_2_17_x86_64.manylinux_2_28_x86_64.whl.metadata (2.3 kB)
+Collecting rapidfuzz>=3.13.0 (from gpt-researcher==0.17.0->-r requirements.txt (line 1))
+  Downloading rapidfuzz-3.14.7-cp312-cp312-manylinux_2_27_x86_64.manylinux_2_28_x86_64.whl.metadata (12 kB)
+Collecting referencing>=0.36.2 (from gpt-researcher==0.17.0->-r requirements.txt (line 1))
+  Downloading referencing-0.37.0-py3-none-any.whl.metadata (2.8 kB)
+Collecting regex>=2024.11.6 (from gpt-researcher==0.17.0->-r requirements.txt (line 1))
+  Downloading regex-2026.12.6-cp312-cp312-manylinux2014_x86_64.manylinux_2_17_x86_64.manylinux_2_28_x86_64.whl.metadata (42 kB)
+Collecting requests>=2.32.3 (from gpt-researcher==0.17.0->-r requirements.txt (line 1))
+  Downloading requests-2.34.2-py3-none-any.whl.metadata (4.8 kB)
+Collecting requests-toolbelt>=1.0.0 (from gpt-researcher==0.17.0->-r requirements.txt (line 1))
+  Downloading requests_toolbelt-1.0.0-py2.py3-none-any.whl.metadata (14 kB)
+Collecting rpds-py>=0.25.1 (from gpt-researcher==0.17.0->-r requirements.txt (line 1))
+  Downloading rpds_py-2026.9.1-cp312-cp312-manylinux_2_17_x86_64.manylinux2014_x86_64.whl.metadata (4.1 kB)
+Collecting sgmllib3k>=1.0.0 (from gpt-researcher==0.17.0->-r requirements.txt (line 1))
+  Downloading sgmllib3k-1.0.0.tar.gz (5.8 kB)
+  Installing build dependencies: started
+  Installing build dependencies: finished with status 'done'
+  Getting requirements to build wheel: started
+  Getting requirements to build wheel: finished with status 'done'
+  Preparing metadata (pyproject.toml): started
+  Preparing metadata (pyproject.toml): finished with status 'done'
+Collecting six>=1.17.0 (from gpt-researcher==0.17.0->-r requirements.txt (line 1))
+  Downloading six-1.17.0-py2.py3-none-any.whl.metadata (1.7 kB)
+Collecting sniffio>=1.3.1 (from gpt-researcher==0.17.0->-r requirements.txt (line 1))
+  Downloading sniffio-1.3.1-py3-none-any.whl.metadata (3.9 kB)
+Collecting soupsieve>=2.7 (from gpt-researcher==0.17.0->-r requirements.txt (line 1))
+  Downloading soupsieve-4.1.4-py3-none-any.whl.metadata (4.4 kB)
+Collecting sqlalchemy>=2.0.41 (from gpt-researcher==0.17.0->-r requirements.txt (line 1))
+  Downloading sqlalchemy-2.1.10-cp312-cp312-manylinux2014_x86_64.manylinux_2_17_x86_64.manylinux_2_28_x86_64.whl.metadata (9.7 kB)
+Collecting sse-starlette>=2.3.5 (from gpt-researcher==0.17.0->-r requirements.txt (line 1))
+  Downloading sse_starlette-3.7.1-py3-none-any.whl.metadata (15 kB)
+Collecting starlette>=0.46.2 (from gpt-researcher==0.17.0->-r requirements.txt (line 1))
+  Downloading starlette-1.10.0-py3-none-any.whl.metadata (6.6 kB)
+Collecting tenacity>=9.1.2 (from gpt-researcher==0.17.0->-r requirements.txt (line 1))
+  Downloading tenacity-9.2.1-py3-none-any.whl.metadata (1.4 kB)
+Collecting tiktoken>=0.9.0 (from gpt-researcher==0.17.0->-r requirements.txt (line 1))
+  Downloading tiktoken-0.14.0-cp312-cp312-manylinux_2_28_x86_64.whl.metadata (6.7 kB)
+Collecting tinycss2>=1.4.0 (from gpt-researcher==0.17.0->-r requirements.txt (line 1))
+  Downloading tinycss2-1.5.1-py3-none-any.whl.metadata (3.0 kB)
+Collecting tinyhtml5>=2.0.0 (from gpt-researcher==0.17.0->-r requirements.txt (line 1))
+  Downloading tinyhtml5-2.1.0-py3-none-any.whl.metadata (2.9 kB)
+Collecting tokenizers>=0.21.1 (from gpt-researcher==0.17.0->-r requirements.txt (line 1))
+  Downloading tokenizers-0.23.3-cp310-abi3-manylinux_2_17_x86_64.manylinux2014_x86_64.whl.metadata (9.8 kB)
+Collecting tqdm>=4.67.1 (from gpt-researcher==0.17.0->-r requirements.txt (line 1))
+  Downloading tqdm-4.70.1-py3-none-any.whl.metadata (57 kB)
+Collecting typing-extensions>=4.13.2 (from gpt-researcher==0.17.0->-r requirements.txt (line 1))
+  Downloading typing_extensions-4.16.0-py3-none-any.whl.metadata (3.3 kB)
+Collecting typing-inspect>=0.9.0 (from gpt-researcher==0.17.0->-r requirements.txt (line 1))
+  Downloading typing_inspect-0.9.0-py3-none-any.whl.metadata (1.5 kB)
+Collecting typing-inspection>=0.4.1 (from gpt-researcher==0.17.0->-r requirements.txt (line 1))
+  Downloading typing_inspection-0.4.5-py3-none-any.whl.metadata (2.6 kB)
+Collecting unstructured>=0.17.2 (from gpt-researcher==0.17.0->-r requirements.txt (line 1))
+  Downloading unstructured-0.27.39-py3-none-any.whl.metadata (31 kB)
+Collecting unstructured-client>=0.35.0 (from gpt-researcher==0.17.0->-r requirements.txt (line 1))
+  Downloading unstructured_client-0.47.0-py3-none-any.whl.metadata (23 kB)
+Collecting urllib3>=2.4.0 (from gpt-researcher==0.17.0->-r requirements.txt (line 1))
+  Downloading urllib3-2.8.0-py3-none-any.whl.metadata (7.4 kB)
+Collecting uvicorn>=0.34.2 (from gpt-researcher==0.17.0->-r requirements.txt (line 1))
+  Downloading uvicorn-0.56.0-py3-none-any.whl.metadata (6.8 kB)
+Collecting weasyprint>=65.1 (from gpt-researcher==0.17.0->-r requirements.txt (line 1))
+  Downloading weasyprint-70.0-py3-none-any.whl.metadata (3.8 kB)
+Collecting webencodings>=0.5.1 (from gpt-researcher==0.17.0->-r requirements.txt (line 1))
+  Downloading webencodings-0.6.1-py3-none-any.whl.metadata (3.4 kB)
+Collecting websockets>=15.0.1 (from gpt-researcher==0.17.0->-r requirements.txt (line 1))
+  Downloading websockets-17.4-cp312-cp312-manylinux1_x86_64.manylinux_2_28_x86_64.manylinux_2_5_x86_64.whl.metadata (6.3 kB)
+Collecting win32-setctime>=1.2.0 (from gpt-researcher==0.17.0->-r requirements.txt (line 1))
+  Downloading win32_setctime-1.2.1-py3-none-any.whl.metadata (2.7 kB)
+Collecting wrapt>=1.17.2 (from gpt-researcher==0.17.0->-r requirements.txt (line 1))
+  Downloading wrapt-2.5.2-cp312-cp312-manylinux1_x86_64.manylinux_2_28_x86_64.manylinux_2_5_x86_64.whl.metadata (7.6 kB)
+Collecting yarl>=1.20.0 (from gpt-researcher==0.17.0->-r requirements.txt (line 1))
+  Downloading yarl-1.25.1-cp312-cp312-manylinux2014_x86_64.manylinux_2_17_x86_64.manylinux_2_28_x86_64.whl.metadata (111 kB)
+Collecting zipp>=3.21.0 (from gpt-researcher==0.17.0->-r requirements.txt (line 1))
+  Downloading zipp-4.1.2-py3-none-any.whl.metadata (3.6 kB)
+Collecting zopfli>=0.2.3.post1 (from gpt-researcher==0.17.0->-r requirements.txt (line 1))
+  Downloading zopfli-0.4.3-cp310-abi3-manylinux2014_x86_64.manylinux_2_17_x86_64.whl.metadata (3.5 kB)
+Collecting zstandard>=0.23.0 (from gpt-researcher==0.17.0->-r requirements.txt (line 1))
+  Downloading zstandard-0.26.0-cp312-cp312-manylinux2014_x86_64.manylinux_2_17_x86_64.whl.metadata (3.1 kB)
+Collecting pyjwt>=2.10.1 (from pyjwt[crypto]>=2.10.1->mcp<2.0.0,>=1.9.1->gpt-researcher==0.17.0->-r requirements.txt (line 1))
+  Downloading pyjwt-2.15.1-py3-none-any.whl.metadata (3.5 kB)
+Collecting marshmallow>=3.26.1 (from gpt-researcher==0.17.0->-r requirements.txt (line 1))
+  Downloading marshmallow-3.26.2-py3-none-any.whl.metadata (7.3 kB)
+Collecting annotated-doc>=0.0.2 (from fastapi>=0.104.1->gpt-researcher==0.17.0->-r requirements.txt (line 1))
+  Downloading annotated_doc-0.0.7-py3-none-any.whl.metadata (6.4 kB)
+Collecting opentelemetry-api>=1.44.0 (from fastapi>=0.104.1->gpt-researcher==0.17.0->-r requirements.txt (line 1))
+  Downloading opentelemetry_api-1.46.1-py3-none-any.whl.metadata (1.5 kB)
+Collecting feedparser-sgmllib<3,>=2 (from feedparser>=6.0.11->gpt-researcher==0.17.0->-r requirements.txt (line 1))
+  Downloading feedparser_sgmllib-2.1.0-py3-none-any.whl.metadata (926 bytes)
+Collecting hf-xet<2.0.0,>=1.8.0 (from huggingface-hub>=0.32.0->gpt-researcher==0.17.0->-r requirements.txt (line 1))
+  Downloading hf_xet-1.8.0-cp38-abi3-manylinux2014_x86_64.manylinux_2_17_x86_64.whl.metadata (4.9 kB)
+Collecting httpx2<3,>=2.0.0 (from huggingface-hub>=0.32.0->gpt-researcher==0.17.0->-r requirements.txt (line 1))
+  Downloading httpx2-2.18.1-py3-none-any.whl.metadata (9.7 kB)
+Collecting httpcore2==2.18.1 (from httpx2<3,>=2.0.0->huggingface-hub>=0.32.0->gpt-researcher==0.17.0->-r requirements.txt (line 1))
+  Downloading httpcore2-2.18.1-py3-none-any.whl.metadata (31 kB)
+Collecting truststore>=0.10 (from httpx2<3,>=2.0.0->huggingface-hub>=0.32.0->gpt-researcher==0.17.0->-r requirements.txt (line 1))
+  Downloading truststore-0.10.5-py3-none-any.whl.metadata (4.5 kB)
+Collecting lazy-importer>=0.1 (from importlib-metadata>=8.7.0->gpt-researcher==0.17.0->-r requirements.txt (line 1))
+  Downloading lazy_importer-0.1.0-py3-none-any.whl.metadata (7.3 kB)
+Collecting cloudpickle>=3.0 (from joblib>=1.5.1->gpt-researcher==0.17.0->-r requirements.txt (line 1))
+  Downloading cloudpickle-3.1.3-py3-none-any.whl.metadata (7.1 kB)
+Collecting langchain-protocol>=0.0.22 (from langchain-core>=1.0.0->gpt-researcher==0.17.0->-r requirements.txt (line 1))
+  Downloading langchain_protocol-0.0.22-py3-none-any.whl.metadata (2.4 kB)
+Collecting uuid-utils>=0.12.0 (from langchain-core>=1.0.0->gpt-researcher==0.17.0->-r requirements.txt (line 1))
+  Downloading uuid_utils-1.3.0-cp310-abi3-manylinux2014_x86_64.manylinux_2_17_x86_64.whl.metadata (6.4 kB)
+Collecting langgraph-prebuilt<1.2.0,>=1.1.3 (from langgraph>=0.2.76->gpt-researcher==0.17.0->-r requirements.txt (line 1))
+  Downloading langgraph_prebuilt-1.1.3-py3-none-any.whl.metadata (6.9 kB)
+Collecting xxhash>=3.5.0 (from langgraph>=0.2.76->gpt-researcher==0.17.0->-r requirements.txt (line 1))
+  Downloading xxhash-4.1.0-cp312-cp312-manylinux2014_x86_64.manylinux_2_17_x86_64.manylinux_2_28_x86_64.whl.metadata (18 kB)
+Collecting uuid-utils>=0.12.0 (from langchain-core>=1.0.0->gpt-researcher==0.17.0->-r requirements.txt (line 1))
+  Downloading uuid_utils-0.20.0-cp310-abi3-manylinux2014_x86_64.manylinux_2_17_x86_64.whl.metadata (6.4 kB)
+Collecting pathspec>=0.11.0 (from langgraph-cli>=0.2.10->gpt-researcher==0.17.0->-r requirements.txt (line 1))
+  Downloading pathspec-1.1.1-py3-none-any.whl.metadata (14 kB)
+Collecting fastuuid<1.0,>=0.14.0 (from litellm>=1.71.0->gpt-researcher==0.17.0->-r requirements.txt (line 1))
+  Downloading fastuuid-0.14.0-cp312-cp312-manylinux_2_17_x86_64.manylinux2014_x86_64.whl.metadata (1.1 kB)
+Collecting importlib-metadata>=8.7.0 (from gpt-researcher==0.17.0->-r requirements.txt (line 1))
+  Downloading importlib_metadata-8.9.0-py3-none-any.whl.metadata (4.5 kB)
+Collecting boto3<2.0,>=1.43.117 (from litellm>=1.71.0->gpt-researcher==0.17.0->-r requirements.txt (line 1))
+  Downloading boto3-1.44.20-py3-none-any.whl.metadata (7.6 kB)
+Collecting botocore<1.45.0,>=1.44.20 (from boto3<2.0,>=1.43.117->litellm>=1.71.0->gpt-researcher==0.17.0->-r requirements.txt (line 1))
+  Downloading botocore-1.44.20-py3-none-any.whl.metadata (5.6 kB)
+Collecting jmespath<2.0.0,>=0.7.1 (from boto3<2.0,>=1.43.117->litellm>=1.71.0->gpt-researcher==0.17.0->-r requirements.txt (line 1))
+  Downloading jmespath-1.1.0-py3-none-any.whl.metadata (7.6 kB)
+Collecting s3transfer<0.20.0,>=0.19.0 (from boto3<2.0,>=1.43.117->litellm>=1.71.0->gpt-researcher==0.17.0->-r requirements.txt (line 1))
+  Downloading s3transfer-0.19.3-py3-none-any.whl.metadata (1.7 kB)
+Collecting python-dateutil<3.0.0,>=2.1 (from botocore<1.45.0,>=1.44.20->boto3<2.0,>=1.43.117->litellm>=1.71.0->gpt-researcher==0.17.0->-r requirements.txt (line 1))
+  Downloading python_dateutil-2.9.0.post0-py2.py3-none-any.whl.metadata (8.4 kB)
+Collecting h2<5,>=3 (from httpx[http2]<1.0,>=0.28.0->litellm>=1.71.0->gpt-researcher==0.17.0->-r requirements.txt (line 1))
+  Downloading h2-4.4.1-py3-none-any.whl.metadata (3.8 kB)
+Collecting hyperframe<7,>=6.1 (from h2<5,>=3->httpx[http2]<1.0,>=0.28.0->litellm>=1.71.0->gpt-researcher==0.17.0->-r requirements.txt (line 1))
+  Downloading hyperframe-6.1.0-py3-none-any.whl.metadata (4.3 kB)
+Collecting hpack<5,>=4.2 (from h2<5,>=3->httpx[http2]<1.0,>=0.28.0->litellm>=1.71.0->gpt-researcher==0.17.0->-r requirements.txt (line 1))
+  Downloading hpack-4.2.0-py3-none-any.whl.metadata (3.3 kB)
+Collecting pygments>=2.20 (from md2pdf>=1.0.1->gpt-researcher==0.17.0->-r requirements.txt (line 1))
+  Downloading pygments-2.21.0-py3-none-any.whl.metadata (2.5 kB)
+Collecting pymdown-extensions>=11 (from md2pdf>=1.0.1->gpt-researcher==0.17.0->-r requirements.txt (line 1))
+  Downloading pymdown_extensions-13.1.2-py3-none-any.whl.metadata (2.8 kB)
+Collecting python-frontmatter>=1.1 (from md2pdf>=1.0.1->gpt-researcher==0.17.0->-r requirements.txt (line 1))
+  Downloading python_frontmatter-1.3.0-py3-none-any.whl.metadata (4.4 kB)
+Collecting defusedxml (from nltk>=3.9.1->gpt-researcher==0.17.0->-r requirements.txt (line 1))
+  Downloading defusedxml-0.7.1-py2.py3-none-any.whl.metadata (32 kB)
+Collecting networkx (from pymupdf>=1.26.0->gpt-researcher==0.17.0->-r requirements.txt (line 1))
+  Downloading networkx-3.7-py3-none-any.whl.metadata (6.7 kB)
+Collecting onnxruntime (from pymupdf>=1.26.0->gpt-researcher==0.17.0->-r requirements.txt (line 1))
+  Downloading onnxruntime-1.32.0-cp312-cp312-manylinux_2_28_x86_64.whl.metadata (5.8 kB)
+Collecting pymupdf-layout==2.2 (from pymupdf>=1.26.0->gpt-researcher==0.17.0->-r requirements.txt (line 1))
+  Downloading pymupdf_layout-2.2-py3-none-any.whl.metadata (657 bytes)
+Collecting tabulate (from pymupdf>=1.26.0->gpt-researcher==0.17.0->-r requirements.txt (line 1))
+  Downloading tabulate-0.10.0-py3-none-any.whl.metadata (40 kB)
+Collecting pymupdf4llm==2.2 (from pymupdf>=1.26.0->gpt-researcher==0.17.0->-r requirements.txt (line 1))
+  Downloading pymupdf4llm-2.2-py3-none-any.whl.metadata (648 bytes)
+Collecting installer<1.0.0,>=0.7.0 (from unstructured>=0.17.2->gpt-researcher==0.17.0->-r requirements.txt (line 1))
+  Downloading installer-0.7.0-py3-none-any.whl.metadata (936 bytes)
+Collecting nh3<1.0.0,>=0.3.0 (from unstructured>=0.17.2->gpt-researcher==0.17.0->-r requirements.txt (line 1))
+  Downloading nh3-0.3.8-cp39-abi3-manylinux2014_x86_64.manylinux_2_17_x86_64.whl.metadata (2.0 kB)
+Collecting numba<1.0.0,>=0.60.0 (from unstructured>=0.17.2->gpt-researcher==0.17.0->-r requirements.txt (line 1))
+  Downloading numba-0.68.1-cp312-cp312-manylinux_2_27_x86_64.manylinux_2_28_x86_64.whl.metadata (2.8 kB)
+Collecting spacy<4.0.0,>=3.7.0 (from unstructured>=0.17.2->gpt-researcher==0.17.0->-r requirements.txt (line 1))
+  Downloading spacy-3.8.18-cp312-cp312-manylinux_2_24_x86_64.manylinux_2_28_x86_64.whl.metadata (28 kB)
+Collecting llvmlite<0.51,>=0.50.0dev0 (from numba<1.0.0,>=0.60.0->unstructured>=0.17.2->gpt-researcher==0.17.0->-r requirements.txt (line 1))
+  Downloading llvmlite-0.50.0-cp312-cp312-manylinux_2_27_x86_64.manylinux_2_28_x86_64.whl.metadata (5.1 kB)
+Collecting spacy-legacy<3.1.0,>=3.0.11 (from spacy<4.0.0,>=3.7.0->unstructured>=0.17.2->gpt-researcher==0.17.0->-r requirements.txt (line 1))
+  Downloading spacy_legacy-3.0.12-py2.py3-none-any.whl.metadata (2.8 kB)
+Collecting spacy-loggers<2.0.0,>=1.0.0 (from spacy<4.0.0,>=3.7.0->unstructured>=0.17.2->gpt-researcher==0.17.0->-r requirements.txt (line 1))
+  Downloading spacy_loggers-1.0.5-py3-none-any.whl.metadata (23 kB)
+Collecting murmurhash<1.1.0,>=0.28.0 (from spacy<4.0.0,>=3.7.0->unstructured>=0.17.2->gpt-researcher==0.17.0->-r requirements.txt (line 1))
+  Downloading murmurhash-1.0.16-cp312-cp312-manylinux1_x86_64.manylinux2014_x86_64.manylinux_2_17_x86_64.manylinux_2_5_x86_64.whl.metadata (2.3 kB)
+Collecting cymem<2.1.0,>=2.0.2 (from spacy<4.0.0,>=3.7.0->unstructured>=0.17.2->gpt-researcher==0.17.0->-r requirements.txt (line 1))
+  Downloading cymem-2.0.16-cp312-cp312-manylinux2014_x86_64.manylinux_2_17_x86_64.whl.metadata (9.7 kB)
+Collecting preshed!=3.0.14,<3.1.0,>=3.0.2 (from spacy<4.0.0,>=3.7.0->unstructured>=0.17.2->gpt-researcher==0.17.0->-r requirements.txt (line 1))
+  Downloading preshed-3.0.16-cp312-cp312-manylinux2014_x86_64.manylinux_2_17_x86_64.whl.metadata (16 kB)
+Collecting thinc<8.4.0,>=8.3.12 (from spacy<4.0.0,>=3.7.0->unstructured>=0.17.2->gpt-researcher==0.17.0->-r requirements.txt (line 1))
+  Downloading thinc-8.3.14-cp312-cp312-manylinux_2_27_x86_64.manylinux_2_28_x86_64.whl.metadata (14 kB)
+Collecting wasabi<1.2.0,>=0.9.1 (from spacy<4.0.0,>=3.7.0->unstructured>=0.17.2->gpt-researcher==0.17.0->-r requirements.txt (line 1))
+  Downloading wasabi-1.1.3-py3-none-any.whl.metadata (28 kB)
+Collecting srsly<3.0.0,>=2.5.3 (from spacy<4.0.0,>=3.7.0->unstructured>=0.17.2->gpt-researcher==0.17.0->-r requirements.txt (line 1))
+  Downloading srsly-2.5.6-cp312-cp312-manylinux2014_x86_64.manylinux_2_17_x86_64.whl.metadata (20 kB)
+Collecting catalogue<2.1.0,>=2.0.6 (from spacy<4.0.0,>=3.7.0->unstructured>=0.17.2->gpt-researcher==0.17.0->-r requirements.txt (line 1))
+  Downloading catalogue-2.0.10-py3-none-any.whl.metadata (14 kB)
+Collecting weasel<2.0.0,>=1.0.1 (from spacy<4.0.0,>=3.7.0->unstructured>=0.17.2->gpt-researcher==0.17.0->-r requirements.txt (line 1))
+  Downloading weasel-1.0.1-py3-none-any.whl.metadata (4.8 kB)
+Collecting confection<2.0.0,>=1.3.4 (from spacy<4.0.0,>=3.7.0->unstructured>=0.17.2->gpt-researcher==0.17.0->-r requirements.txt (line 1))
+  Downloading confection-1.3.4-py3-none-any.whl.metadata (19 kB)
+Collecting typer<1.0.0,>=0.3.0 (from spacy<4.0.0,>=3.7.0->unstructured>=0.17.2->gpt-researcher==0.17.0->-r requirements.txt (line 1))
+  Downloading typer-0.29.3-py3-none-any.whl.metadata (16 kB)
+Collecting setuptools (from spacy<4.0.0,>=3.7.0->unstructured>=0.17.2->gpt-researcher==0.17.0->-r requirements.txt (line 1))
+  Using cached setuptools-84.2.1-py3-none-any.whl.metadata (6.6 kB)
+Collecting blis<1.4.0,>=1.3.0 (from thinc<8.4.0,>=8.3.12->spacy<4.0.0,>=3.7.0->unstructured>=0.17.2->gpt-researcher==0.17.0->-r requirements.txt (line 1))
+  Downloading blis-1.3.4-cp312-cp312-manylinux2014_x86_64.manylinux_2_17_x86_64.manylinux_2_28_x86_64.whl.metadata (8.4 kB)
+Collecting shellingham>=1.3.0 (from typer<1.0.0,>=0.3.0->spacy<4.0.0,>=3.7.0->unstructured>=0.17.2->gpt-researcher==0.17.0->-r requirements.txt (line 1))
+  Downloading shellingham-1.5.4-py2.py3-none-any.whl.metadata (3.5 kB)
+Collecting rich>=13.8.0 (from typer<1.0.0,>=0.3.0->spacy<4.0.0,>=3.7.0->unstructured>=0.17.2->gpt-researcher==0.17.0->-r requirements.txt (line 1))
+  Downloading rich-15.0.0-py3-none-any.whl.metadata (18 kB)
+Collecting pypdfium2>=5.6.0 (from unstructured-client>=0.35.0->gpt-researcher==0.17.0->-r requirements.txt (line 1))
+  Downloading pypdfium2-5.15.2-py3-none-manylinux_2_17_x86_64.manylinux2014_x86_64.whl.metadata (64 kB)
+Collecting cloudpathlib>=0.7.0 (from weasel<2.0.0,>=1.0.1->spacy<4.0.0,>=3.7.0->unstructured>=0.17.2->gpt-researcher==0.17.0->-r requirements.txt (line 1))
+  Downloading cloudpathlib-0.26.0-py3-none-any.whl.metadata (16 kB)
+Collecting smart-open>=5.2.1 (from smart-open[http]>=5.2.1->weasel<2.0.0,>=1.0.1->spacy<4.0.0,>=3.7.0->unstructured>=0.17.2->gpt-researcher==0.17.0->-r requirements.txt (line 1))
+  Downloading smart_open-10.0.3-py3-none-any.whl.metadata (25 kB)
+Collecting markdown-it-py>=2.2.0 (from rich>=13.8.0->typer<1.0.0,>=0.3.0->spacy<4.0.0,>=3.7.0->unstructured>=0.17.2->gpt-researcher==0.17.0->-r requirements.txt (line 1))
+  Downloading markdown_it_py-4.3.0-py3-none-any.whl.metadata (7.9 kB)
+Collecting mdurl~=0.1 (from markdown-it-py>=2.2.0->rich>=13.8.0->typer<1.0.0,>=0.3.0->spacy<4.0.0,>=3.7.0->unstructured>=0.17.2->gpt-researcher==0.17.0->-r requirements.txt (line 1))
+  Downloading mdurl-0.1.2-py3-none-any.whl.metadata (1.6 kB)
+Collecting flatbuffers (from onnxruntime->pymupdf>=1.26.0->gpt-researcher==0.17.0->-r requirements.txt (line 1))
+  Downloading flatbuffers-25.12.19-py2.py3-none-any.whl.metadata (1.0 kB)
+Collecting protobuf>=4.25.8 (from onnxruntime->pymupdf>=1.26.0->gpt-researcher==0.17.0->-r requirements.txt (line 1))
+  Downloading protobuf-7.36.2-cp310-abi3-manylinux2014_x86_64.whl.metadata (595 bytes)
+Downloading gpt_researcher-0.17.0-py3-none-any.whl (230 kB)
+Downloading mcp-1.30.0-py3-none-any.whl (234 kB)
+Downloading httpx-0.29.0-py3-none-any.whl (73 kB)
+Downloading httpcore-1.0.9-py3-none-any.whl (78 kB)
+Downloading numpy-2.5.5-cp312-cp312-manylinux_2_27_x86_64.manylinux_2_28_x86_64.whl (15.7 MB)
+   ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━ 15.7/15.7 MB 84.8 MB/s  0:00:00
+Downloading pydantic-2.14.4-py3-none-any.whl (494 kB)
+Downloading pydantic_core-2.50.5-cp312-cp312-manylinux2014_x86_64.manylinux_2_17_x86_64.whl (2.3 MB)
+   ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━ 2.3/2.3 MB 55.0 MB/s  0:00:00
+Downloading aiofiles-25.1.0-py3-none-any.whl (14 kB)
+Downloading aiohappyeyeballs-2.7.1-py3-none-any.whl (15 kB)
+Downloading aiohttp-3.14.5-cp312-cp312-manylinux2014_x86_64.manylinux_2_17_x86_64.manylinux_2_28_x86_64.whl (1.9 MB)
+   ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━ 1.9/1.9 MB 54.2 MB/s  0:00:00
+Downloading multidict-7.2.1-cp312-cp312-manylinux2014_x86_64.manylinux_2_17_x86_64.manylinux_2_28_x86_64.whl (516 kB)
+Downloading yarl-1.25.1-cp312-cp312-manylinux2014_x86_64.manylinux_2_17_x86_64.manylinux_2_28_x86_64.whl (117 kB)
+Downloading aiosignal-1.4.0-py3-none-any.whl (7.5 kB)
+Downloading annotated_types-0.8.0-py3-none-any.whl (13 kB)
+Downloading anyio-4.16.0-py3-none-any.whl (134 kB)
+Downloading arxiv-4.1.0-py3-none-any.whl (13 kB)
+Downloading lxml-6.2.1-cp312-cp312-manylinux_2_26_x86_64.manylinux_2_28_x86_64.whl (5.3 MB)
+   ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━ 5.3/5.3 MB 80.3 MB/s  0:00:00
+Downloading requests-2.34.2-py3-none-any.whl (73 kB)
+Downloading charset_normalizer-3.5.3-cp312-cp312-manylinux1_x86_64.manylinux_2_28_x86_64.manylinux_2_5_x86_64.whl (257 kB)
+Downloading idna-3.21-py3-none-any.whl (69 kB)
+Downloading urllib3-2.8.0-py3-none-any.whl (135 kB)
+Downloading attrs-26.1.0-py3-none-any.whl (67 kB)
+Downloading backoff-2.2.1-py3-none-any.whl (15 kB)
+Downloading beautifulsoup4-4.15.0-py3-none-any.whl (109 kB)
+Downloading brotli-1.2.1-cp312-cp312-manylinux2014_x86_64.manylinux_2_17_x86_64.whl (1.4 MB)
+   ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━ 1.4/1.4 MB 40.1 MB/s  0:00:00
+Downloading certifi-2026.11.20-py3-none-any.whl (127 kB)
+Downloading cffi-2.1.1-cp312-cp312-manylinux2014_x86_64.manylinux_2_17_x86_64.whl (221 kB)
+Downloading chardet-7.7.0-cp312-cp312-manylinux2014_x86_64.manylinux_2_17_x86_64.manylinux_2_28_x86_64.whl (1.7 MB)
+   ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━ 1.7/1.7 MB 47.6 MB/s  0:00:00
+Downloading click-8.5.1-py3-none-any.whl (126 kB)
+Downloading colorama-0.4.6-py2.py3-none-any.whl (25 kB)
+Downloading cryptography-51.0.1-cp311-abi3-manylinux_2_34_x86_64.whl (4.9 MB)
+   ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━ 4.9/4.9 MB 42.8 MB/s  0:00:00
+Downloading cssselect2-0.10.1-py3-none-any.whl (15 kB)
+Downloading dataclasses_json-0.6.7-py3-none-any.whl (28 kB)
+Downloading marshmallow-3.26.2-py3-none-any.whl (50 kB)
+Downloading typing_inspect-0.9.0-py3-none-any.whl (8.8 kB)
+Downloading distro-1.9.0-py3-none-any.whl (20 kB)
+Downloading duckduckgo_search-8.1.1-py3-none-any.whl (18 kB)
+Downloading emoji-2.16.0-py3-none-any.whl (610 kB)
+   ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━ 610.9/610.9 kB 17.4 MB/s  0:00:00
+Downloading fastapi-0.165.2-py3-none-any.whl (160 kB)
+Downloading annotated_doc-0.0.7-py3-none-any.whl (5.3 kB)
+Downloading feedparser-6.0.14-py3-none-any.whl (80 kB)
+Downloading feedparser_sgmllib-2.1.0-py3-none-any.whl (11 kB)
+Downloading filelock-4.3.3-py3-none-any.whl (245 kB)
+Downloading filetype-1.2.0-py2.py3-none-any.whl (19 kB)
+Downloading fonttools-4.69.1-cp312-cp312-manylinux2014_x86_64.manylinux_2_17_x86_64.whl (6.7 MB)
+   ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━ 6.7/6.7 MB 73.5 MB/s  0:00:00
+Downloading frozenlist-1.8.0-cp312-cp312-manylinux1_x86_64.manylinux_2_28_x86_64.manylinux_2_5_x86_64.whl (242 kB)
+Downloading fsspec-2026.9.0-py3-none-any.whl (221 kB)
+Downloading greenlet-3.5.6-cp312-cp312-manylinux_2_24_x86_64.manylinux_2_28_x86_64.whl (621 kB)
+   ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━ 621.4/621.4 kB 18.1 MB/s  0:00:00
+Downloading h11-0.16.0-py3-none-any.whl (37 kB)
+Downloading html5lib-1.1-py2.py3-none-any.whl (112 kB)
+Downloading htmldocx-0.0.6-py3-none-any.whl (9.5 kB)
+Downloading httpx_aiohttp-0.3.0-py3-none-any.whl (10 kB)
+Downloading httpx_sse-0.4.3-py3-none-any.whl (9.0 kB)
+Downloading huggingface_hub-2.6.0-py3-none-any.whl (867 kB)
+   ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━ 867.1/867.1 kB 25.9 MB/s  0:00:00
+Downloading hf_xet-1.8.0-cp38-abi3-manylinux2014_x86_64.manylinux_2_17_x86_64.whl (4.3 MB)
+   ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━ 4.3/4.3 MB 80.9 MB/s  0:00:00
+Downloading httpx2-2.18.1-py3-none-any.whl (99 kB)
+Downloading httpcore2-2.18.1-py3-none-any.whl (87 kB)
+Downloading jinja2-3.1.6-py3-none-any.whl (134 kB)
+Downloading jiter-0.19.0-cp312-cp312-manylinux2014_x86_64.manylinux_2_17_x86_64.whl (338 kB)
+Downloading joblib-1.6.0-py3-none-any.whl (306 kB)
+Downloading cloudpickle-3.1.3-py3-none-any.whl (22 kB)
+Downloading json_repair-0.64.10-py3-none-any.whl (55 kB)
+Downloading json5-0.17.3-py3-none-any.whl (34 kB)
+Downloading jsonpatch-1.48-py3-none-any.whl (27 kB)
+Downloading jsonpointer-3.12-py3-none-any.whl (10 kB)
+Downloading jsonschema-4.26.0-py3-none-any.whl (90 kB)
+Downloading jsonschema_specifications-2025.9.1-py3-none-any.whl (18 kB)
+Downloading kiwisolver-1.5.1-cp312-cp312-manylinux2014_x86_64.manylinux_2_17_x86_64.whl (1.5 MB)
+   ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━ 1.5/1.5 MB 38.8 MB/s  0:00:00
+Downloading langchain-1.5.2-py3-none-any.whl (176 kB)
+Downloading langchain_core-1.9.2-py3-none-any.whl (595 kB)
+   ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━ 595.7/595.7 kB 30.4 MB/s  0:00:00
+Downloading langgraph-1.2.25-py3-none-any.whl (265 kB)
+Downloading langgraph_checkpoint-4.3.2-py3-none-any.whl (58 kB)
+Downloading langgraph_prebuilt-1.1.3-py3-none-any.whl (42 kB)
+Downloading langgraph_sdk-0.4.14-py3-none-any.whl (171 kB)
+Downloading langsmith-0.16.10-py3-none-any.whl (1.1 MB)
+   ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━ 1.1/1.1 MB 33.1 MB/s  0:00:00
+Downloading typing_extensions-4.16.0-py3-none-any.whl (45 kB)
+Downloading uuid_utils-0.20.0-cp310-abi3-manylinux2014_x86_64.manylinux_2_17_x86_64.whl (331 kB)
+Downloading langchain_classic-1.1.0-py3-none-any.whl (1.0 MB)
+   ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━ 1.0/1.0 MB 31.8 MB/s  0:00:00
+Downloading langchain_text_splitters-1.2.0-py3-none-any.whl (38 kB)
+Downloading langchain_community-0.4.2-py3-none-any.whl (2.4 MB)
+   ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━ 2.4/2.4 MB 51.6 MB/s  0:00:00
+Downloading pydantic_settings-2.16.4-py3-none-any.whl (85 kB)
+Downloading pyyaml-6.0.4-cp312-cp312-manylinux2014_x86_64.manylinux_2_17_x86_64.manylinux_2_28_x86_64.whl (849 kB)
+   ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━ 849.2/849.2 kB 25.0 MB/s  0:00:00
+Downloading sqlalchemy-2.1.10-cp312-cp312-manylinux2014_x86_64.manylinux_2_17_x86_64.manylinux_2_28_x86_64.whl (4.8 MB)
+   ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━ 4.8/4.8 MB 61.5 MB/s  0:00:00
+Downloading tenacity-9.2.1-py3-none-any.whl (32 kB)
+Downloading langchain_ollama-1.2.0-py3-none-any.whl (31 kB)
+Downloading langchain_openai-1.8.8-py3-none-any.whl (159 kB)
+Downloading langchain_protocol-0.0.22-py3-none-any.whl (7.6 kB)
+Downloading langgraph_cli-0.5.0-py3-none-any.whl (101 kB)
+Downloading litellm-1.112.3-cp310-abi3-manylinux_2_28_x86_64.whl (54.7 MB)
+   ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━ 54.7/54.7 MB 74.7 MB/s  0:00:00
+Downloading boto3-1.44.20-py3-none-any.whl (140 kB)
+Downloading botocore-1.44.20-py3-none-any.whl (17.5 MB)
+   ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━ 17.5/17.5 MB 82.5 MB/s  0:00:00
+Downloading fastuuid-0.14.0-cp312-cp312-manylinux_2_17_x86_64.manylinux2014_x86_64.whl (278 kB)
+Downloading h2-4.4.1-py3-none-any.whl (62 kB)
+Downloading hpack-4.2.0-py3-none-any.whl (34 kB)
+Downloading hyperframe-6.1.0-py3-none-any.whl (13 kB)
+Downloading importlib_metadata-8.9.0-py3-none-any.whl (27 kB)
+Downloading jmespath-1.1.0-py3-none-any.whl (20 kB)
+Downloading openai-3.66.0-py3-none-any.whl (2.5 MB)
+   ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━ 2.5/2.5 MB 56.4 MB/s  0:00:00
+Downloading python_dateutil-2.9.0.post0-py2.py3-none-any.whl (229 kB)
+Downloading python_dotenv-1.2.4-py3-none-any.whl (23 kB)
+Downloading s3transfer-0.19.3-py3-none-any.whl (90 kB)
+Downloading tiktoken-0.14.0-cp312-cp312-manylinux_2_28_x86_64.whl (1.2 MB)
+   ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━ 1.2/1.2 MB 48.5 MB/s  0:00:00
+Downloading tokenizers-0.23.3-cp310-abi3-manylinux_2_17_x86_64.manylinux2014_x86_64.whl (3.4 MB)
+   ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━ 3.4/3.4 MB 74.8 MB/s  0:00:00
+Downloading loguru-0.8.0-py3-none-any.whl (69 kB)
+Downloading markdown-3.11.4-py3-none-any.whl (119 kB)
+Downloading markdown2-2.5.6-py3-none-any.whl (59 kB)
+Downloading markupsafe-3.0.4-cp312-cp312-manylinux2014_x86_64.manylinux_2_17_x86_64.manylinux_2_28_x86_64.whl (22 kB)
+Downloading md2pdf-5.0.0-py3-none-any.whl (9.9 kB)
+Downloading mistune-3.4.0-py3-none-any.whl (70 kB)
+Downloading mypy_extensions-1.2.0-py3-none-any.whl (5.1 kB)
+Downloading nest_asyncio-1.6.0-py3-none-any.whl (5.2 kB)
+Downloading nltk-3.10.4-py3-none-any.whl (1.7 MB)
+   ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━ 1.7/1.7 MB 48.8 MB/s  0:00:00
+Downloading olefile-0.47-py2.py3-none-any.whl (114 kB)
+Downloading ollama-0.6.5-py3-none-any.whl (16 kB)
+Downloading opentelemetry_api-1.46.1-py3-none-any.whl (65 kB)
+Downloading orjson-3.13.0-cp312-cp312-manylinux_2_17_x86_64.manylinux2014_x86_64.whl (130 kB)
+Downloading ormsgpack-1.13.1-cp312-cp312-manylinux2014_x86_64.manylinux_2_17_x86_64.whl (273 kB)
+Downloading packaging-26.4-py3-none-any.whl (140 kB)
+Downloading pathspec-1.1.1-py3-none-any.whl (57 kB)
+Downloading pillow-13.0.0-cp312-cp312-manylinux_2_27_x86_64.manylinux_2_28_x86_64.whl (7.1 MB)
+   ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━ 7.1/7.1 MB 73.8 MB/s  0:00:00
+Downloading primp-2.0.2-cp310-abi3-manylinux2014_x86_64.manylinux_2_17_x86_64.whl (6.6 MB)
+   ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━ 6.6/6.6 MB 79.9 MB/s  0:00:00
+Downloading propcache-0.5.4-cp312-cp312-manylinux2014_x86_64.manylinux_2_17_x86_64.manylinux_2_28_x86_64.whl (250 kB)
+Downloading psutil-7.2.2-cp36-abi3-manylinux2010_x86_64.manylinux_2_12_x86_64.manylinux_2_28_x86_64.whl (155 kB)
+Downloading pycparser-3.12-py3-none-any.whl (62 kB)
+Downloading pydyf-0.13.0-py3-none-any.whl (8.1 kB)
+Downloading pygments-2.21.0-py3-none-any.whl (1.3 MB)
+   ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━ 1.3/1.3 MB 35.8 MB/s  0:00:00
+Downloading pyjwt-2.15.1-py3-none-any.whl (33 kB)
+Downloading pymdown_extensions-13.1.2-py3-none-any.whl (286 kB)
+Downloading pymupdf-2.2-cp311-abi3-manylinux_2_28_x86_64.whl (69.0 MB)
+   ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━ 69.0/69.0 MB 86.3 MB/s  0:00:00
+Downloading pymupdf_layout-2.2-py3-none-any.whl (1.0 kB)
+Downloading pymupdf4llm-2.2-py3-none-any.whl (1.0 kB)
+Downloading pypdf-7.3.1-py3-none-any.whl (437 kB)
+Downloading pyphen-0.19.0-py3-none-any.whl (2.1 MB)
+   ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━ 2.1/2.1 MB 53.0 MB/s  0:00:00
+Downloading python_docx-1.2.0-py3-none-any.whl (252 kB)
+Downloading python_frontmatter-1.3.0-py3-none-any.whl (10 kB)
+Downloading python_iso639-2026.11.7-py3-none-any.whl (168 kB)
+Downloading python_magic-0.4.27-py2.py3-none-any.whl (13 kB)
+Downloading python_multipart-0.0.34-py3-none-any.whl (32 kB)
+Downloading python_oxmsg-0.0.2-py3-none-any.whl (31 kB)
+Downloading rapidfuzz-3.14.7-cp312-cp312-manylinux_2_27_x86_64.manylinux_2_28_x86_64.whl (3.2 MB)
+   ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━ 3.2/3.2 MB 61.4 MB/s  0:00:00
+Downloading referencing-0.37.0-py3-none-any.whl (26 kB)
+Downloading regex-2026.12.6-cp312-cp312-manylinux2014_x86_64.manylinux_2_17_x86_64.manylinux_2_28_x86_64.whl (822 kB)
+   ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━ 822.7/822.7 kB 36.9 MB/s  0:00:00
+Downloading requests_toolbelt-1.0.0-py2.py3-none-any.whl (54 kB)
+Downloading rpds_py-2026.9.1-cp312-cp312-manylinux_2_17_x86_64.manylinux2014_x86_64.whl (371 kB)
+Downloading six-1.17.0-py2.py3-none-any.whl (11 kB)
+Downloading sniffio-1.3.1-py3-none-any.whl (10 kB)
+Downloading soupsieve-4.1.4-py3-none-any.whl (62 kB)
+Downloading sse_starlette-3.7.1-py3-none-any.whl (18 kB)
+Downloading starlette-1.10.0-py3-none-any.whl (80 kB)
+Downloading tinycss2-1.5.1-py3-none-any.whl (28 kB)
+Downloading tinyhtml5-2.1.0-py3-none-any.whl (39 kB)
+Downloading tqdm-4.70.1-py3-none-any.whl (80 kB)
+Downloading truststore-0.10.5-py3-none-any.whl (19 kB)
+Downloading typing_inspection-0.4.5-py3-none-any.whl (14 kB)
+Downloading unstructured-0.27.39-py3-none-any.whl (1.7 MB)
+   ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━ 1.7/1.7 MB 38.1 MB/s  0:00:00
+Downloading installer-0.7.0-py3-none-any.whl (453 kB)
+Downloading nh3-0.3.8-cp39-abi3-manylinux2014_x86_64.manylinux_2_17_x86_64.whl (837 kB)
+   ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━ 837.4/837.4 kB 34.4 MB/s  0:00:00
+Downloading numba-0.68.1-cp312-cp312-manylinux_2_27_x86_64.manylinux_2_28_x86_64.whl (3.9 MB)
+   ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━ 3.9/3.9 MB 73.4 MB/s  0:00:00
+Downloading llvmlite-0.50.0-cp312-cp312-manylinux_2_27_x86_64.manylinux_2_28_x86_64.whl (59.7 MB)
+   ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━ 59.7/59.7 MB 96.4 MB/s  0:00:00
+Downloading spacy-3.8.18-cp312-cp312-manylinux_2_24_x86_64.manylinux_2_28_x86_64.whl (35.5 MB)
+   ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━ 35.5/35.5 MB 96.3 MB/s  0:00:00
+Downloading catalogue-2.0.10-py3-none-any.whl (17 kB)
+Downloading confection-1.3.4-py3-none-any.whl (35 kB)
+Downloading cymem-2.0.16-cp312-cp312-manylinux2014_x86_64.manylinux_2_17_x86_64.whl (274 kB)
+Downloading murmurhash-1.0.16-cp312-cp312-manylinux1_x86_64.manylinux2014_x86_64.manylinux_2_17_x86_64.manylinux_2_5_x86_64.whl (132 kB)
+Downloading preshed-3.0.16-cp312-cp312-manylinux2014_x86_64.manylinux_2_17_x86_64.whl (982 kB)
+   ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━ 982.6/982.6 kB 35.5 MB/s  0:00:00
+Downloading spacy_legacy-3.0.12-py2.py3-none-any.whl (29 kB)
+Downloading spacy_loggers-1.0.5-py3-none-any.whl (22 kB)
+Downloading srsly-2.5.6-cp312-cp312-manylinux2014_x86_64.manylinux_2_17_x86_64.whl (1.3 MB)
+   ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━ 1.3/1.3 MB 51.1 MB/s  0:00:00
+Downloading thinc-8.3.14-cp312-cp312-manylinux_2_27_x86_64.manylinux_2_28_x86_64.whl (4.3 MB)
+   ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━ 4.3/4.3 MB 82.6 MB/s  0:00:00
+Downloading blis-1.3.4-cp312-cp312-manylinux2014_x86_64.manylinux_2_17_x86_64.manylinux_2_28_x86_64.whl (14.3 MB)
+   ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━ 14.3/14.3 MB 83.5 MB/s  0:00:00
+Downloading typer-0.29.3-py3-none-any.whl (121 kB)
+Downloading unstructured_client-0.47.0-py3-none-any.whl (173 kB)
+Downloading wasabi-1.1.3-py3-none-any.whl (27 kB)
+Downloading weasel-1.0.1-py3-none-any.whl (51 kB)
+Downloading wrapt-2.5.2-cp312-cp312-manylinux1_x86_64.manylinux_2_28_x86_64.manylinux_2_5_x86_64.whl (250 kB)
+Downloading cloudpathlib-0.26.0-py3-none-any.whl (66 kB)
+Downloading pypdfium2-5.15.2-py3-none-manylinux_2_17_x86_64.manylinux2014_x86_64.whl (4.0 MB)
+   ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━ 4.0/4.0 MB 67.7 MB/s  0:00:00
+Downloading rich-15.0.0-py3-none-any.whl (310 kB)
+Downloading markdown_it_py-4.3.0-py3-none-any.whl (96 kB)
+Downloading mdurl-0.1.2-py3-none-any.whl (10.0 kB)
+Downloading shellingham-1.5.4-py2.py3-none-any.whl (9.8 kB)
+Downloading smart_open-10.0.3-py3-none-any.whl (77 kB)
+Downloading uvicorn-0.56.0-py3-none-any.whl (88 kB)
+Downloading weasyprint-70.0-py3-none-any.whl (328 kB)
+Downloading webencodings-0.6.1-py3-none-any.whl (8.7 kB)
+Downloading websockets-17.4-cp312-cp312-manylinux1_x86_64.manylinux_2_28_x86_64.manylinux_2_5_x86_64.whl (226 kB)
+Downloading win32_setctime-1.2.1-py3-none-any.whl (4.2 kB)
+Downloading xxhash-4.1.0-cp312-cp312-manylinux2014_x86_64.manylinux_2_17_x86_64.manylinux_2_28_x86_64.whl (472 kB)
+Downloading zipp-4.1.2-py3-none-any.whl (10 kB)
+Downloading zopfli-0.4.3-cp310-abi3-manylinux2014_x86_64.manylinux_2_17_x86_64.whl (829 kB)
+   ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━ 829.4/829.4 kB 27.0 MB/s  0:00:00
+Downloading zstandard-0.26.0-cp312-cp312-manylinux2014_x86_64.manylinux_2_17_x86_64.whl (5.6 MB)
+   ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━ 5.6/5.6 MB 83.1 MB/s  0:00:00
+Downloading defusedxml-0.7.1-py2.py3-none-any.whl (25 kB)
+Downloading networkx-3.7-py3-none-any.whl (2.1 MB)
+   ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━ 2.1/2.1 MB 62.1 MB/s  0:00:00
+Downloading onnxruntime-1.32.0-cp312-cp312-manylinux_2_28_x86_64.whl (27.8 MB)
+   ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━ 27.8/27.8 MB 87.1 MB/s  0:00:00
+Downloading protobuf-7.36.2-cp310-abi3-manylinux2014_x86_64.whl (343 kB)
+Downloading flatbuffers-25.12.19-py2.py3-none-any.whl (26 kB)
+Using cached setuptools-84.2.1-py3-none-any.whl (876 kB)
+Downloading tabulate-0.10.0-py3-none-any.whl (39 kB)
+Building wheels for collected packages: docopt, langdetect, sgmllib3k
+  Building wheel for docopt (pyproject.toml): started
+  Building wheel for docopt (pyproject.toml): finished with status 'done'
+  Created wheel for docopt: filename=docopt-0.6.2-py2.py3-none-any.whl size=13781 sha256=a18718cb021fade6ff5c7dcea9239bc0f5430a20719ac3286ae09b3ba21b13fe
+  Stored in directory: ~/.cache/pip/wheels/1a/bf/a1/4cee4f7678c68c5875ca89eaccf460593539805c3906722228
+  Building wheel for langdetect (pyproject.toml): started
+  Building wheel for langdetect (pyproject.toml): finished with status 'done'
+  Created wheel for langdetect: filename=langdetect-1.0.9-py3-none-any.whl size=993332 sha256=f49b0a94f7284962fd4854bccbcb8df1b32322d3ce8a132d4f6f5a28aa8943ac
+  Stored in directory: ~/.cache/pip/wheels/c1/67/88/e844b5b022812e15a52e4eaa38a1e709e99f06f6639d7e3ba7
+  Building wheel for sgmllib3k (pyproject.toml): started
+  Building wheel for sgmllib3k (pyproject.toml): finished with status 'done'
+  Created wheel for sgmllib3k: filename=sgmllib3k-1.0.0-py3-none-any.whl size=6090 sha256=c562ae555237eee0efe9812492741cc0d75926d9c35f2c916c4a0ee270cab5e4
+  Stored in directory: ~/.cache/pip/wheels/03/f5/1a/23761066dac1d0e8e683e5fdb27e12de53209d05a4a37e6246
+Successfully built docopt langdetect sgmllib3k
+Installing collected packages: sgmllib3k, flatbuffers, filetype, docopt, brotli, zstandard, zopfli, zipp, xxhash, wrapt, win32-setctime, websockets, webencodings, wasabi, uuid-utils, urllib3, typing-extensions, truststore, tqdm, tenacity, tabulate, spacy-loggers, spacy-legacy, soupsieve, sniffio, six, shellingham, setuptools, rpds-py, regex, rapidfuzz, pyyaml, python-multipart, python-magic, python-iso639, python-dotenv, pyphen, pypdfium2, pypdf, pyjwt, pygments, pydyf, pycparser, psutil, protobuf, propcache, primp, pillow, pathspec, packaging, ormsgpack, orjson, olefile, numpy, nh3, networkx, nest-asyncio, mypy-extensions, murmurhash, multidict, mistune, mdurl, markupsafe, markdown2, markdown, lxml, loguru, llvmlite, kiwisolver, jsonpointer, json5, json-repair, jmespath, jiter, installer, idna, hyperframe, httpx-sse, hpack, hf-xet, h11, greenlet, fsspec, frozenlist, fonttools, filelock, feedparser-sgmllib, fastuuid, emoji, distro, defusedxml, cymem, confection, colorama, cloudpickle, cloudpathlib, click, charset-normalizer, chardet, certifi, catalogue, backoff, attrs, annotated-types, annotated-doc, aiohappyeyeballs, aiofiles, yarl, uvicorn, typing-inspection, typing-inspect, tinyhtml5, tinycss2, srsly, sqlalchemy, smart-open, requests, referencing, python-oxmsg, python-frontmatter, python-docx, python-dateutil, pymdown-extensions, pydantic-core, preshed, opentelemetry-api, onnxruntime, numba, marshmallow, markdown-it-py, langdetect, langchain-protocol, jsonpatch, joblib, jinja2, importlib-metadata, httpcore2, httpcore, html5lib, h2, feedparser, duckduckgo-search, cffi, blis, beautifulsoup4, anyio, aiosignal, tiktoken, starlette, rich, requests-toolbelt, pydantic, nltk, jsonschema-specifications, httpx2, httpx, htmldocx, dataclasses-json, cssselect2, cryptography, botocore, arxiv, aiohttp, weasyprint, unstructured-client, typer, thinc, sse-starlette, s3transfer, pydantic-settings, openai, ollama, langsmith, jsonschema, huggingface-hub, httpx-aiohttp, fastapi, weasel, tokenizers, md2pdf, mcp, langchain-core, boto3, spacy, litellm, langgraph-sdk, langgraph-checkpoint, langchain-text-splitters, langchain-openai, langchain-ollama, unstructured, langgraph-prebuilt, langgraph-cli, langchain-classic, langgraph, langchain-community, langchain, pymupdf4llm, pymupdf-layout, pymupdf, gpt-researcher
+
+Successfully installed aiofiles-25.1.0 aiohappyeyeballs-2.7.1 aiohttp-3.14.5 aiosignal-1.4.0 annotated-doc-0.0.7 annotated-types-0.8.0 anyio-4.16.0 arxiv-4.1.0 attrs-26.1.0 backoff-2.2.1 beautifulsoup4-4.15.0 blis-1.3.4 boto3-1.44.20 botocore-1.44.20 brotli-1.2.1 catalogue-2.0.10 certifi-2026.11.20 cffi-2.1.1 chardet-7.7.0 charset-normalizer-3.5.3 click-8.5.1 cloudpathlib-0.26.0 cloudpickle-3.1.3 colorama-0.4.6 confection-1.3.4 cryptography-51.0.1 cssselect2-0.10.1 cymem-2.0.16 dataclasses-json-0.6.7 defusedxml-0.7.1 distro-1.9.0 docopt-0.6.2 duckduckgo-search-8.1.1 emoji-2.16.0 fastapi-0.165.2 fastuuid-0.14.0 feedparser-6.0.14 feedparser-sgmllib-2.1.0 filelock-4.3.3 filetype-1.2.0 flatbuffers-25.12.19 fonttools-4.69.1 frozenlist-1.8.0 fsspec-2026.9.0 gpt-researcher-0.17.0 greenlet-3.5.6 h11-0.16.0 h2-4.4.1 hf-xet-1.8.0 hpack-4.2.0 html5lib-1.1 htmldocx-0.0.6 httpcore-1.0.9 httpcore2-2.18.1 httpx-0.29.0 httpx-aiohttp-0.3.0 httpx-sse-0.4.3 httpx2-2.18.1 huggingface-hub-2.6.0 hyperframe-6.1.0 idna-3.21 importlib-metadata-8.9.0 installer-0.7.0 jinja2-3.1.6 jiter-0.19.0 jmespath-1.1.0 joblib-1.6.0 json-repair-0.64.10 json5-0.17.3 jsonpatch-1.48 jsonpointer-3.12 jsonschema-4.26.0 jsonschema-specifications-2025.9.1 kiwisolver-1.5.1 langchain-1.5.2 langchain-classic-1.1.0 langchain-community-0.4.2 langchain-core-1.9.2 langchain-ollama-1.2.0 langchain-openai-1.8.8 langchain-protocol-0.0.22 langchain-text-splitters-1.2.0 langdetect-1.0.9 langgraph-1.2.25 langgraph-checkpoint-4.3.2 langgraph-cli-0.5.0 langgraph-prebuilt-1.1.3 langgraph-sdk-0.4.14 langsmith-0.16.10 litellm-1.112.3 llvmlite-0.50.0 loguru-0.8.0 lxml-6.2.1 markdown-3.11.4 markdown-it-py-4.3.0 markdown2-2.5.6 markupsafe-3.0.4 marshmallow-3.26.2 mcp-1.30.0 md2pdf-5.0.0 mdurl-0.1.2 mistune-3.4.0 multidict-7.2.1 murmurhash-1.0.16 mypy-extensions-1.2.0 nest-asyncio-1.6.0 networkx-3.7 nh3-0.3.8 nltk-3.10.4 numba-0.68.1 numpy-2.5.5 olefile-0.47 ollama-0.6.5 onnxruntime-1.32.0 openai-3.66.0 opentelemetry-api-1.46.1 orjson-3.13.0 ormsgpack-1.13.1 packaging-26.4 pathspec-1.1.1 pillow-13.0.0 preshed-3.0.16 primp-2.0.2 propcache-0.5.4 protobuf-7.36.2 psutil-7.2.2 pycparser-3.12 pydantic-2.14.4 pydantic-core-2.50.5 pydantic-settings-2.16.4 pydyf-0.13.0 pygments-2.21.0 pyjwt-2.15.1 pymdown-extensions-13.1.2 pymupdf-2.2 pymupdf-layout-2.2 pymupdf4llm-2.2 pypdf-7.3.1 pypdfium2-5.15.2 pyphen-0.19.0 python-dateutil-2.9.0.post0 python-docx-1.2.0 python-dotenv-1.2.4 python-frontmatter-1.3.0 python-iso639-2026.11.7 python-magic-0.4.27 python-multipart-0.0.34 python-oxmsg-0.0.2 pyyaml-6.0.4 rapidfuzz-3.14.7 referencing-0.37.0 regex-2026.12.6 requests-2.34.2 requests-toolbelt-1.0.0 rich-15.0.0 rpds-py-2026.9.1 s3transfer-0.19.3 setuptools-84.2.1 sgmllib3k-1.0.0 shellingham-1.5.4 six-1.17.0 smart-open-10.0.3 sniffio-1.3.1 soupsieve-4.1.4 spacy-3.8.18 spacy-legacy-3.0.12 spacy-loggers-1.0.5 sqlalchemy-2.1.10 srsly-2.5.6 sse-starlette-3.7.1 starlette-1.10.0 tabulate-0.10.0 tenacity-9.2.1 thinc-8.3.14 tiktoken-0.14.0 tinycss2-1.5.1 tinyhtml5-2.1.0 tokenizers-0.23.3 tqdm-4.70.1 truststore-0.10.5 typer-0.29.3 typing-extensions-4.16.0 typing-inspect-0.9.0 typing-inspection-0.4.5 unstructured-0.27.39 unstructured-client-0.47.0 urllib3-2.8.0 uuid-utils-0.20.0 uvicorn-0.56.0 wasabi-1.1.3 weasel-1.0.1 weasyprint-70.0 webencodings-0.6.1 websockets-17.4 win32-setctime-1.2.1 wrapt-2.5.2 xxhash-4.1.0 yarl-1.25.1 zipp-4.1.2 zopfli-0.4.3 zstandard-0.26.0
+=== 3. Recording installed package versions ===
+gpt-researcher==0.17.0
+langchain-ollama==1.2.0
+ollama==0.6.5
+langchain-community==0.4.2
+langchain-core==1.9.2
+python-dotenv==1.2.4
+=== 4. Listing local corpus files ===
+campus-topology.txt
+hardware-and-licensing.txt
+isis-assessment.txt
+ops-and-sla-requirements.txt
+ospf-assessment.txt
+=== 5. Running GPT Researcher (local-only, no web search) ===
+Failed to import MCPRetriever: No module named 'langchain_mcp_adapters'
+[local-research] Corpus directory: corpus
+[local-research] LLM: ollama:qwen3:8b (reasoning=False)
+[local-research] Embeddings: ollama:nomic-embed-text
+[local-research] Web search: DISABLED (NoOpRetriever)
+[timing] #1 llm (_agenerate) model=qwen3:8b elapsed=45.31s chars_out=539 think_tags=False
+INFO:     [03:26:59] 🔍 Starting the research task for 'Using only the local Northbridge Campus Network documents, write a concise network-engineering decision brief comparing OSPF and IS-IS for the Northbridge Campus Network and recommending which IGP to adopt. Cite the exact local source filenames (for example campus-topology.txt, ospf-assessment.txt, isis-assessment.txt, ops-and-sla-requirements.txt, hardware-and-licensing.txt) for every key metric and hardware or licensing fact, and end with a References section listing only the local filenames used.'...
+INFO:     [03:26:59] 🔧 Network Engineering Agent
+INFO:     [03:27:00] 🌐 Browsing the web to learn more about the task: Using only the local Northbridge Campus Network documents, write a concise network-engineering decision brief comparing OSPF and IS-IS for the Northbridge Campus Network and recommending which IGP to adopt. Cite the exact local source filenames (for example campus-topology.txt, ospf-assessment.txt, isis-assessment.txt, ops-and-sla-requirements.txt, hardware-and-licensing.txt) for every key metric and hardware or licensing fact, and end with a References section listing only the local filenames used....
+INFO:     [03:27:00] 🤔 Planning the research strategy and subtasks...
+[timing] #2 llm (_agenerate) model=qwen3:8b elapsed=15.56s chars_out=169 think_tags=False
+INFO:     [03:27:15] 🗂️ I will conduct my research based on the following queries: ['Compare OSPF and IS-IS for Northbridge Campus Network using local documents', 'Recommend OSPF or IS-IS for Northbridge Campus Network based on local assessment files', 'Using only the local Northbridge Campus Network documents, write a concise network-engineering decision brief comparing OSPF and IS-IS for the Northbridge Campus Network and recommending which IGP to adopt. Cite the exact local source filenames (for example campus-topology.txt, ospf-assessment.txt, isis-assessment.txt, ops-and-sla-requirements.txt, hardware-and-licensing.txt) for every key metric and hardware or licensing fact, and end with a References section listing only the local filenames used.']...
+INFO:     [03:27:15] 
+🔍 Running research for 'Compare OSPF and IS-IS for Northbridge Campus Network using local documents'...
+INFO:     [03:27:15] 📚 Getting relevant content based on query: Compare OSPF and IS-IS for Northbridge Campus Network using local documents...
+INFO:     [03:27:15] 📚 Combined research context: 0 MCP sources, web content
+INFO:     [03:27:15] 
+🔍 Running research for 'Recommend OSPF or IS-IS for Northbridge Campus Network based on local assessment files'...
+INFO:     [03:27:15] 📚 Getting relevant content based on query: Recommend OSPF or IS-IS for Northbridge Campus Network based on local assessment files...
+INFO:     [03:27:15] 📚 Combined research context: 0 MCP sources, web content
+INFO:     [03:27:15] 
+🔍 Running research for 'Using only the local Northbridge Campus Network documents, write a concise network-engineering decision brief comparing OSPF and IS-IS for the Northbridge Campus Network and recommending which IGP to adopt. Cite the exact local source filenames (for example campus-topology.txt, ospf-assessment.txt, isis-assessment.txt, ops-and-sla-requirements.txt, hardware-and-licensing.txt) for every key metric and hardware or licensing fact, and end with a References section listing only the local filenames used.'...
+INFO:     [03:27:15] 📚 Getting relevant content based on query: Using only the local Northbridge Campus Network documents, write a concise network-engineering decision brief comparing OSPF and IS-IS for the Northbridge Campus Network and recommending which IGP to adopt. Cite the exact local source filenames (for example campus-topology.txt, ospf-assessment.txt, isis-assessment.txt, ops-and-sla-requirements.txt, hardware-and-licensing.txt) for every key metric and hardware or licensing fact, and end with a References section listing only the local filenames used....
+INFO:     [03:27:15] 📚 Combined research context: 0 MCP sources, web content
+INFO:     [03:27:15] Finalized research step.
+💸 Total Research Costs: $0.005415
+INFO:     [03:27:15] ✍️ Writing report for 'Using only the local Northbridge Campus Network documents, write a concise network-engineering decision brief comparing OSPF and IS-IS for the Northbridge Campus Network and recommending which IGP to adopt. Cite the exact local source filenames (for example campus-topology.txt, ospf-assessment.txt, isis-assessment.txt, ops-and-sla-requirements.txt, hardware-and-licensing.txt) for every key metric and hardware or licensing fact, and end with a References section listing only the local filenames used.'...
+# Network-Engineering Decision Brief: OSPF vs. IS-IS for Northbridge Campus Network
+
+
+## Introduction
+
+
+The Northbridge Campus Network is undergoing a critical phase of expansion and modernization, requiring a strategic decision on the Interior Gateway Protocol (IGP) to be deployed. This brief compares OSPF and IS-IS based on the local Northbridge Campus Network documents, focusing on operational, licensing, and architectural considerations. The goal is to recommend the most suitable IGP for the network's long-term stability and scalability.
+
+
+## Operational and Architectural Considerations
+
+
+### OSPF: Dual-Stack and Scalability
+
+
+OSPFv2 and OSPFv3 are included in the Base License across all 42 core, border, and distribution routers, with no incremental licensing cost ([hardware-and-licensing.txt](hardware-and-licensing.txt)). The Northbridge Campus Network's current footprint includes 18 buildings, with a planned expansion to 40 buildings, increasing the number of distribution routers from 36 to 80 ([ops-and-sla-requirements.txt](ops-and-sla-requirements.txt)). OSPF is well-suited for this scale, as modern control planes can handle 40–100 routers in a single area ([ospf-assessment.txt](ospf-assessment.txt)).
+
+
+The Northbridge Campus Network design proposes a single backbone area (`Area 0.0.0.0`) for the core routers and optional stub or totally stubby areas for each district. This design minimizes SPF calculation scope while maintaining a contiguous core ([ospf-assessment.txt](ospf-assessment.txt)).
+
+
+### IS-IS: Licensing and Hardware Constraints
+
+
+IS-IS is available as an Advanced License feature on certain hardware, but its deployment is constrained by hardware and licensing costs. Enabling IS-IS on the 24 `DistroStack D3600` units requires an upgrade to the Advanced Routing Tier at **$1,800 per switch**, totaling **$43,200** ([hardware-and-licensing.txt](hardware-and-licensing.txt)). Additionally, the 12 legacy `DistroStack D2400` units do not support IS-IS and will reach end-of-support in Year 3, necessitating replacement at a cost of **$114,000 per unit** ([hardware-and-licensing.txt](hardware-and-licensing.txt)).
+
+
+## Licensing and Cost Implications
+
+
+| IGP       | Base License | Advanced License | Cost Implications |
+
+|----------|--------------|------------------|-------------------|
+
+| OSPF     | Included     | Not Required     | No incremental cost |
+
+| IS-IS    | Not Included | Required         | $1,800 per switch ($43,200 total) |
+
+
+The cost of deploying IS-IS is significantly higher than OSPF, especially considering the need to replace legacy hardware and upgrade licenses. The Northbridge Campus Network's budget constraints and the availability of OSPF in the Base License make it a more cost-effective option ([hardware-and-licensing.txt](hardware-and-licensing.txt)).
+
+
+## Automation and Telemetry Constraints
+
+
+Both OSPF and IS-IS must support automated configuration templating and deterministic telemetry for IPv4 and IPv6. However, OSPF is more widely supported and has a larger ecosystem of tools and scripts, which aligns with the Northbridge Campus Network's automation and telemetry requirements ([ops-and-sla-requirements.txt](ops-and-sla-requirements.txt)).
+
+
+## Recommendation
+
+
+Given the operational scalability, licensing cost, and automation compatibility, OSPF is the recommended IGP for the Northbridge Campus Network. IS-IS, while a viable option, incurs significant licensing and hardware replacement costs, which may not be feasible within the current budget and timeline.
+
+
+## References
+
+
+- campus-topology.txt
+
+- hardware-and-licensing.txt
+
+- ops-and-sla-requirements.txt
+
+- ospf-assessment.txt
+
+[timing] #3 llm (_astream) model=qwen3:8b elapsed=300.30s chars_out=3678 think_tags=False
+- isis-assessment.txt
+INFO:     [03:32:16] 📝 Report written for 'Using only the local Northbridge Campus Network documents, write a concise network-engineering decision brief comparing OSPF and IS-IS for the Northbridge Campus Network and recommending which IGP to adopt. Cite the exact local source filenames (for example campus-topology.txt, ospf-assessment.txt, isis-assessment.txt, ops-and-sla-requirements.txt, hardware-and-licensing.txt) for every key metric and hardware or licensing fact, and end with a References section listing only the local filenames used.'
+
+=== Research Run Complete ===
+Total elapsed:       361.926s
+  conduct_research:  61.535s
+  write_report:      300.368s
+Model calls:         3 LLM (361.168s), 0 embedding (0s)
+Web searches:        0 (intercepted 1 planner calls)
+Think tags seen:     0
+Brief written:       ~/swarm-gptr/outputs/brief.md (462 words)
+Timings written:     ~/swarm-gptr/outputs/timings.json
+=== 6. Verifying citations against local corpus ===
+=== Citation Verification Summary ===
+Brief:            brief.md
+Corpus files:     5
+Total citations:  12
+Matched (valid):  12
+Unmatched (fail): 0
+Cited sources:    5/5 (campus-topology.txt, hardware-and-licensing.txt, isis-assessment.txt, ops-and-sla-requirements.txt, ospf-assessment.txt)
+
+Result: PASS
+Wrote JSON report: ~/swarm-gptr/outputs/citation_report.json
+=== Demo complete ===

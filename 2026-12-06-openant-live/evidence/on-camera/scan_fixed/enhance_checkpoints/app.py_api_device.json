@@ -1,0 +1,100 @@
+{
+  "id": "app.py:api_device",
+  "context_key": "agent_context",
+  "agent_context": {
+    "include_functions": [
+      {
+        "id": "app.py:api_device",
+        "reason": "Main function under analysis"
+      },
+      {
+        "id": "app.py:get_db",
+        "reason": "Database connection function"
+      }
+    ],
+    "usage_context": "The `api_device` function is a route handler for the `/api/device` endpoint, which accepts a `name` parameter from HTTP GET requests. It uses this parameter in a SQL query to fetch device data from a SQLite database.",
+    "security_classification": "vulnerable_internal",
+    "classification_reasoning": "The code contains a SQL query that uses user-controlled input (`name`) directly in the query string. This is a potential SQL injection vulnerability. However, the code does not have any user input reachability to this dangerous operation because the `name` parameter is not directly used in the SQL query; it is first checked against a regular expression (`SAFE_HOSTNAME_RE`). Since the `SAFE_HOSTNAME_RE` is not defined in the codebase, we cannot confirm that it is a valid security control. Therefore, the code is vulnerable but not reachable from user input, making it VULNERABLE_INTERNAL.",
+    "confidence": 0.85,
+    "agent_metadata": {
+      "iterations": 10,
+      "total_tokens": 25706,
+      "input_tokens": 25030,
+      "output_tokens": 676,
+      "cost_usd": 0.0,
+      "cost_incomplete": true,
+      "unpriced_models": [
+        "qwen3:8b"
+      ],
+      "usage_details": [
+        {
+          "cached_tokens": 1553
+        },
+        {
+          "cached_tokens": 2053
+        },
+        {
+          "cached_tokens": 2159
+        },
+        {
+          "cached_tokens": 2280
+        },
+        {
+          "cached_tokens": 2344
+        },
+        {
+          "cached_tokens": 2410
+        },
+        {
+          "cached_tokens": 2472
+        },
+        {
+          "cached_tokens": 2672
+        },
+        {
+          "cached_tokens": 2732
+        },
+        {
+          "cached_tokens": 2794
+        }
+      ]
+    },
+    "reachability": {
+      "is_entry_point": false,
+      "reachable_from_entry": null,
+      "entry_point_path": null
+    }
+  },
+  "code": {
+    "primary_code": "@app.route(\"/api/device\", methods=[\"GET\"])\ndef api_device():\n    name = request.args.get(\"name\", \"\")\n    if not SAFE_HOSTNAME_RE.fullmatch(name):\n        return jsonify({\"error\": \"invalid name parameter\"}), 400\n    conn = get_db()\n    try:\n        cur = conn.cursor()\n        rows = [\n            dict(row)\n            for row in cur.execute(\n                \"SELECT id, hostname, mgmt_ip, role, site, vlan, interface, \"\n                \"os_version, status FROM devices WHERE hostname = ?\",\n                (name,),\n            ).fetchall()\n        ]\n        return jsonify({\"count\": len(rows), \"devices\": rows}), 200\n    finally:\n        conn.close()\n\n# ========== File Boundary ==========\n\ndef get_db() -> sqlite3.Connection:\n    conn = sqlite3.connect(DB_PATH)\n    conn.row_factory = sqlite3.Row\n    return conn\n\n// ========== File Boundary ==========\n\n@app.route(\"/api/device\", methods=[\"GET\"])\ndef api_device():\n    name = request.args.get(\"name\", \"\")\n    if not SAFE_HOSTNAME_RE.fullmatch(name):\n        return jsonify({\"error\": \"invalid name parameter\"}), 400\n    conn = get_db()\n    try:\n        cur = conn.cursor()\n        rows = [\n            dict(row)\n            for row in cur.execute(\n                \"SELECT id, hostname, mgmt_ip, role, site, vlan, interface, \"\n                \"os_version, status FROM devices WHERE hostname = ?\",\n                (name,),\n            ).fetchall()\n        ]\n        return jsonify({\"count\": len(rows), \"devices\": rows}), 200\n    finally:\n        conn.close()\n\n// ========== File Boundary ==========\n\ndef get_db() -> sqlite3.Connection:\n    conn = sqlite3.connect(DB_PATH)\n    conn.row_factory = sqlite3.Row\n    return conn",
+    "primary_origin": {
+      "file_path": "app.py",
+      "start_line": 103,
+      "end_line": 121,
+      "function_name": "api_device",
+      "class_name": null,
+      "deps_inlined": true,
+      "files_included": [
+        "app.py"
+      ],
+      "original_length": 651,
+      "enhanced_length": 1671
+    },
+    "dependencies": [],
+    "dependency_metadata": {
+      "depth": 3,
+      "total_upstream": 1,
+      "total_downstream": 0,
+      "direct_calls": 1,
+      "direct_callers": 0
+    }
+  },
+  "usage": {
+    "input_tokens": 25030,
+    "output_tokens": 676,
+    "cost_usd": 0.0,
+    "unpriced_models": [
+      "qwen3:8b"
+    ]
+  }
+}

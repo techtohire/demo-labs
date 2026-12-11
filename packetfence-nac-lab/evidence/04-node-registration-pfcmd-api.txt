@@ -1,0 +1,371 @@
+=== 04: Node Registration, Role & VLAN Mapping (pfcmd + Admin API) ===
+Captured: 2026-11-30T02:04:45Z
+
+$ docker exec pf-pfperl-api /usr/local/pf/bin/pfcmd version
+PacketFence 15.2.0
+
+$ docker exec pf-pfperl-api /usr/local/pf/bin/pfcmd node view all
+2
+mac|computername|pid|category|status|bypass_vlan|voip|detect_date|regdate|unregdate|last_connection_type|last_switch|last_port|last_vlan|last_ssid|last_dot1x_username|user_agent|dhcp_fingerprint|last_arp|last_dhcp|notes
+02:00:00:10:00:01|ws-corp-01.lab.example|labuser1|corp-staff|reg||no|2026-11-30 01:38:21|2026-11-30 01:38:21|2030-01-01 00:00:00|Wired MAC Auth|192.0.2.10|1|100||020000100001|||0000-00-00 00:00:00|0000-00-00 00:00:00|Registered corporate workstation fixture mapped to corp-staff VLAN 100
+02:00:00:10:00:02|guest-laptop-01.lab.example|default||unreg||no|2026-11-30 01:38:21|||Wired MAC Auth|192.0.2.10|2|20||020000100002|||0000-00-00 00:00:00|0000-00-00 00:00:00|Unregistered endpoint fixture routed to registration VLAN 20
+
+$ docker exec pf-pfperl-api /usr/local/pf/bin/pfcmd node view 02:00:00:10:00:01
+mac|computername|pid|category|status|bypass_vlan|voip|detect_date|regdate|unregdate|last_connection_type|last_switch|last_port|last_vlan|last_ssid|last_dot1x_username|user_agent|dhcp_fingerprint|last_arp|last_dhcp|notes
+02:00:00:10:00:01|ws-corp-01.lab.example|labuser1|corp-staff|reg||no|2026-11-30 01:38:21|2026-11-30 01:38:21|2030-01-01 00:00:00|Ethernet-NoEAP|192.0.2.10|1|100||020000100001|||0000-00-00 00:00:00|0000-00-00 00:00:00|Registered corporate workstation fixture mapped to corp-staff VLAN 100
+
+$ docker exec pf-pfperl-api /usr/local/pf/bin/pfcmd node view 02:00:00:10:00:02
+mac|computername|pid|category|status|bypass_vlan|voip|detect_date|regdate|unregdate|last_connection_type|last_switch|last_port|last_vlan|last_ssid|last_dot1x_username|user_agent|dhcp_fingerprint|last_arp|last_dhcp|notes
+02:00:00:10:00:02|guest-laptop-01.lab.example|default||unreg||no|2026-11-30 01:38:21|0000-00-00 00:00:00|0000-00-00 00:00:00|Ethernet-NoEAP|192.0.2.10|2|20||020000100002|||0000-00-00 00:00:00|0000-00-00 00:00:00|Unregistered endpoint fixture routed to registration VLAN 20
+
+$ docker exec pf-pfperl-api /usr/local/pf/bin/pfcmd switchconfig get 192.0.2.10
+id|ip|type|mode|inlineTrigger|VoIPEnabled|vlans|normalVlan|registrationVlan|isolationVlan|guestVlan|voiceVlan|inlineVlan|customVlan1|customVlan2|customVlan3|customVlan4|customVlan5|uplink|deauthMethod|cliTransport|cliUser|cliPwd|cliEnablePwd|wsTransport|wsUser|wsPwd|SNMPVersionTrap|SNMPCommunityTrap|SNMPUserNameTrap|SNMPAuthProtocolTrap|SNMPAuthPasswordTrap|SNMPPrivProtocolTrap|SNMPPrivPasswordTrap|SNMPVersion|SNMPCommunityRead|SNMPCommunityWrite|SNMPEngineID|SNMPUserNameRead|SNMPAuthProtocolRead|SNMPAuthPasswordRead|SNMPPrivProtocolRead|SNMPPrivPasswordRead|SNMPUserNameWrite|SNMPAuthProtocolWrite|SNMPAuthPasswordWrite|SNMPPrivProtocolWrite|SNMPPrivPasswordWrite|radiusSecret|controllerIp|roles|macSearchesMaxNb|macSearchesSleepInterval
+192.0.2.10||PacketFence::Standard|production||N|1,2,3,4,5|1|20|30|200|5|6||||||||Telnet||||http|||1|public||||||1|public|private||||||||||||LabRadiusSecret2026|||30|2
+
+$ curl -sk -H "Authorization: Bearer <TOKEN>" https://127.0.0.1:1443/api/v1/config/switch/192.0.2.10
+{
+    "item": {
+        "ACLsLimit": 20,
+        "AccessListMap": "N",
+        "AccessListMapping": null,
+        "ControllerRoleMapping": [
+            {
+                "controller_role": "corp-staff",
+                "role": "corp-staff"
+            },
+            {
+                "controller_role": "default",
+                "role": "default"
+            },
+            {
+                "controller_role": "guest",
+                "role": "guest"
+            },
+            {
+                "controller_role": "inline",
+                "role": "inline"
+            },
+            {
+                "controller_role": "isolation",
+                "role": "isolation"
+            },
+            {
+                "controller_role": "",
+                "role": "macDetection"
+            },
+            {
+                "controller_role": "",
+                "role": "normal"
+            },
+            {
+                "controller_role": "registration",
+                "role": "registration"
+            },
+            {
+                "controller_role": "voice",
+                "role": "voice"
+            }
+        ],
+        "DownloadableACLsLimit": 384,
+        "ExternalPortalEnforcement": "N",
+        "InterfaceMap": null,
+        "InterfaceMapping": null,
+        "NetworkFromMapping": null,
+        "NetworkMap": null,
+        "NetworkMapping": null,
+        "PostMfaValidation": "N",
+        "REJECTVlan": "-1",
+        "RoleMap": "Y",
+        "SNMPAuthPasswordRead": null,
+        "SNMPAuthPasswordTrap": null,
+        "SNMPAuthPasswordWrite": null,
+        "SNMPAuthProtocolRead": null,
+        "SNMPAuthProtocolTrap": null,
+        "SNMPAuthProtocolWrite": null,
+        "SNMPCommunityRead": "public",
+        "SNMPCommunityTrap": "public",
+        "SNMPCommunityWrite": "private",
+        "SNMPEngineID": null,
+        "SNMPPrivPasswordRead": null,
+        "SNMPPrivPasswordTrap": null,
+        "SNMPPrivPasswordWrite": null,
+        "SNMPPrivProtocolRead": null,
+        "SNMPPrivProtocolTrap": null,
+        "SNMPPrivProtocolWrite": null,
+        "SNMPUseConnector": "Y",
+        "SNMPUserNameRead": null,
+        "SNMPUserNameTrap": null,
+        "SNMPUserNameWrite": null,
+        "SNMPVersion": "1",
+        "SNMPVersionTrap": "1",
+        "UrlMap": "N",
+        "UrlMapping": null,
+        "UseDownloadableACLs": "N",
+        "UsePushACLs": "N",
+        "VlanMap": "Y",
+        "VlanMapping": [
+            {
+                "role": "REJECT",
+                "vlan": "-1"
+            },
+            {
+                "role": "corp-staff",
+                "vlan": "100"
+            },
+            {
+                "role": "default",
+                "vlan": "10"
+            },
+            {
+                "role": "guest",
+                "vlan": "200"
+            },
+            {
+                "role": "inline",
+                "vlan": "6"
+            },
+            {
+                "role": "isolation",
+                "vlan": "30"
+            },
+            {
+                "role": "normal",
+                "vlan": "1"
+            },
+            {
+                "role": "registration",
+                "vlan": "20"
+            },
+            {
+                "role": "voice",
+                "vlan": "5"
+            }
+        ],
+        "VoIPCDPDetect": "Y",
+        "VoIPDHCPDetect": "Y",
+        "VoIPEnabled": "N",
+        "VoIPFullAuthorization": "N",
+        "VoIPLLDPDetect": "Y",
+        "VpnMap": "N",
+        "VpnMapping": null,
+        "cliAccess": "N",
+        "cliEnablePwd": "",
+        "cliPwd": "",
+        "cliTransport": "Telnet",
+        "cliUser": "",
+        "coaPort": null,
+        "controllerIp": null,
+        "corp-staffRole": "corp-staff",
+        "corp-staffVlan": "100",
+        "deauthMethod": null,
+        "deauthOnPrevious": "N",
+        "defaultRole": "default",
+        "defaultVlan": "10",
+        "description": "sw-access-01.lab.example (RFC 5737 synthetic lab switch)",
+        "disconnectPort": null,
+        "group": null,
+        "guestRole": "guest",
+        "guestVlan": "200",
+        "id": "192.0.2.10",
+        "inlineRole": "inline",
+        "inlineTrigger": [],
+        "inlineVlan": "6",
+        "isolationRole": "isolation",
+        "isolationVlan": "30",
+        "macDetectionRole": "",
+        "macSearchesMaxNb": 30,
+        "macSearchesSleepInterval": 2,
+        "mac_trigger": null,
+        "mode": "production",
+        "normalRole": "",
+        "normalVlan": "1",
+        "not_deletable": false,
+        "not_sortable": false,
+        "port_trigger": null,
+        "radiusDeauthUseConnector": "Y",
+        "radiusSecret": "LabRadiusSecret2026",
+        "registrationRole": "registration",
+        "registrationVlan": "20",
+        "ssid_trigger": null,
+        "type": "PacketFence::Standard",
+        "uplink": null,
+        "uplink_dynamic": "dynamic",
+        "useCoA": "Y",
+        "useSNMP": "Y",
+        "voiceRole": "voice",
+        "voiceVlan": "5",
+        "wsPwd": "",
+        "wsTransport": "http",
+        "wsUser": ""
+    },
+    "status": 200
+}
+
+$ curl -sk -H "Authorization: Bearer <TOKEN>" https://127.0.0.1:1443/api/v1/config/roles
+{
+    "items": [
+        {
+            "acls": null,
+            "acls_enabled": "enabled",
+            "children": null,
+            "fingerbank_dynamic_access_list": null,
+            "id": "default",
+            "include_parent_acls": null,
+            "inherit_role": "disabled",
+            "inherit_vlan": "disabled",
+            "inherit_web_auth_url": "disabled",
+            "max_nodes_per_pid": 0,
+            "not_deletable": true,
+            "not_sortable": true,
+            "notes": "Default fallback VLAN role (VLAN 10)",
+            "parent_id": ""
+        },
+        {
+            "acls": null,
+            "acls_enabled": "enabled",
+            "children": null,
+            "fingerbank_dynamic_access_list": null,
+            "id": "guest",
+            "include_parent_acls": null,
+            "inherit_role": "disabled",
+            "inherit_vlan": "disabled",
+            "inherit_web_auth_url": "disabled",
+            "max_nodes_per_pid": 0,
+            "not_deletable": true,
+            "not_sortable": true,
+            "notes": "Synthetic guest access role (VLAN 200)",
+            "parent_id": ""
+        },
+        {
+            "acls": null,
+            "acls_enabled": "enabled",
+            "children": null,
+            "fingerbank_dynamic_access_list": null,
+            "id": "gaming",
+            "include_parent_acls": null,
+            "inherit_role": "disabled",
+            "inherit_vlan": "disabled",
+            "inherit_web_auth_url": "disabled",
+            "max_nodes_per_pid": 0,
+            "not_deletable": true,
+            "not_sortable": true,
+            "notes": "Gaming devices",
+            "parent_id": ""
+        },
+        {
+            "acls": null,
+            "acls_enabled": "enabled",
+            "children": null,
+            "fingerbank_dynamic_access_list": null,
+            "id": "voice",
+            "include_parent_acls": null,
+            "inherit_role": "disabled",
+            "inherit_vlan": "disabled",
+            "inherit_web_auth_url": "disabled",
+            "max_nodes_per_pid": 0,
+            "not_deletable": true,
+            "not_sortable": true,
+            "notes": "VoIP devices",
+            "parent_id": ""
+        },
+        {
+            "acls": null,
+            "acls_enabled": "enabled",
+            "children": null,
+            "fingerbank_dynamic_access_list": null,
+            "id": "REJECT",
+            "include_parent_acls": null,
+            "inherit_role": "disabled",
+            "inherit_vlan": "disabled",
+            "inherit_web_auth_url": "disabled",
+            "max_nodes_per_pid": 0,
+            "not_deletable": true,
+            "not_sortable": true,
+            "notes": "Reject role (Used to block access)",
+            "parent_id": ""
+        },
+        {
+            "acls": null,
+            "acls_enabled": "enabled",
+            "children": null,
+            "fingerbank_dynamic_access_list": null,
+            "id": "User",
+            "include_parent_acls": null,
+            "inherit_role": "disabled",
+            "inherit_vlan": "disabled",
+            "inherit_web_auth_url": "disabled",
+            "max_nodes_per_pid": 0,
+            "not_deletable": true,
+            "not_sortable": true,
+            "notes": "User role",
+            "parent_id": ""
+        },
+        {
+            "acls": null,
+            "acls_enabled": "enabled",
+            "children": null,
+            "fingerbank_dynamic_access_list": null,
+            "id": "Machine",
+            "include_parent_acls": null,
+            "inherit_role": "disabled",
+            "inherit_vlan": "disabled",
+            "inherit_web_auth_url": "disabled",
+            "max_nodes_per_pid": 0,
+            "not_deletable": true,
+            "not_sortable": true,
+            "notes": "Machine role",
+            "parent_id": ""
+        },
+        {
+            "acls": null,
+            "acls_enabled": "enabled",
+            "children": null,
+            "fingerbank_dynamic_access_list": null,
+            "id": "registration",
+            "include_parent_acls": null,
+            "inherit_role": "disabled",
+            "inherit_vlan": "disabled",
+            "inherit_web_auth_url": "disabled",
+            "max_nodes_per_pid": 0,
+            "not_deletable": false,
+            "not_sortable": false,
+            "notes": "Unregistered device registration role (VLAN 20)",
+            "parent_id": null
+        },
+        {
+            "acls": null,
+            "acls_enabled": "enabled",
+            "children": null,
+            "fingerbank_dynamic_access_list": null,
+            "id": "isolation",
+            "include_parent_acls": null,
+            "inherit_role": "disabled",
+            "inherit_vlan": "disabled",
+            "inherit_web_auth_url": "disabled",
+            "max_nodes_per_pid": 0,
+            "not_deletable": false,
+            "not_sortable": false,
+            "notes": "Quarantine / isolation role (VLAN 30)",
+            "parent_id": null
+        },
+        {
+            "acls": null,
+            "acls_enabled": "enabled",
+            "children": null,
+            "fingerbank_dynamic_access_list": null,
+            "id": "corp-staff",
+            "include_parent_acls": null,
+            "inherit_role": "disabled",
+            "inherit_vlan": "disabled",
+            "inherit_web_auth_url": "disabled",
+            "max_nodes_per_pid": 0,
+            "not_deletable": false,
+            "not_sortable": false,
+            "notes": "Synthetic corporate staff role (VLAN 100)",
+            "parent_id": null
+        }
+    ],
+    "prevCursor": 0,
+    "status": 200,
+    "total_count": 10
+}

@@ -1,0 +1,43 @@
+{
+  "upstream_repo": "https://github.com/assafelovic/gpt-researcher",
+  "upstream_commit": "38bfe68",
+  "package_version": "0.17.0",
+  "llm_and_embedding": "ollama:llama3.1:8b (127.0.0.1:11434, 100% offline)",
+  "report_source": "local",
+  "local_docs": [
+    "01-wan-architecture.md",
+    "02-incident-postmortem-inc4409.md",
+    "03-change-policy-sop.md"
+  ],
+  "scenario1_network_brief": {
+    "elapsed_seconds": 31.68,
+    "report_chars": 2604,
+    "web_urls_used": [],
+    "zero_web_verified": true,
+    "ground_truth_hits": {
+      "65100": true,
+      "INC-4409": true,
+      "-25.8": true,
+      "90": true,
+      "300": true,
+      "CAB-NET-014": true,
+      "5": true
+    },
+    "report_text": "# AS 65100 WAN Architecture and Incident Analysis\n\n## WAN Architecture Overview\n\nThe AS 65100 WAN architecture is specified in the \"Enterprise WAN Architecture Specification (Synthetic RFC 5737 Lab)\" document ([01-wan-architecture.md](#01-wan-architecture.md)). The architecture consists of two primary circuits:\n\n| Circuit | Description | BGP Local Preference |\n| --- | --- | --- |\n| ISP-A | 10 Gbps MPLS on edge-rtr-01 interface xe-0/0/0 (198.51.100.0/30) | 200 |\n| ISP-B | 2 Gbps DIA + IPsec on edge-rtr-02 interface xe-0/0/1 (203.0.113.0/30) | 100 |\n\nThe fast failover standard is Bidirectional Forwarding Detection (BFD) with a minimum interval of 300ms and a multiplier of 3 (900ms detection time) ([01-wan-architecture.md](#01-wan-architecture.md)).\n\n## Incident Analysis: INC-4409\n\nThe incident INC-4409 occurred due to a degraded SFP+ optic on edge-rtr-01, causing the RX optical power to drop to -25.8 dBm with 480 CRC input errors per minute ([02-incident-postmortem-inc4409.md](#02-incident-postmortem-inc4409.md)). As a result, traffic was blackholed for 90 seconds (full BGP hold timer) until operators manually lowered Local Preference below 100 to drain AS 65100 traffic onto ISP-B.\n\n## CAB-NET-014 Pre-Change and Rollback Requirements\n\nThe Network Change Advisory Board Standard Operating Procedure (CAB-NET-014) specifies the following pre-change and rollback requirements ([03-change-policy-sop.md](#03-change-policy-sop.md)):\n\n### Mandatory Pre-Change Checks\n\n| Check | Description |\n| --- | --- |\n| BGP summary prefix counts | Capture BGP summary prefix counts |\n| BFD session state UP | Verify BFD session state UP on both ISP-A and ISP-B |\n| Optical RX power above -18.0 dBm | Confirm optical RX power above -18.0 dBm |\n\n### Mandatory Rollback Trigger\n\n| Trigger | Description |\n| --- | --- |\n| BGP prefix count drop | Immediate rollback if received BGP prefix count drops by more than 5 percent |\n| Packet loss exceeds 1 percent | Immediate rollback if packet loss exceeds 1 percent for 30 seconds |\n\n## Conclusion\n\nThe AS 65100 WAN architecture is a complex system with multiple circuits and failover mechanisms. The incident INC-4409 highlights the importance of monitoring and maintaining the health of the SFP+ optics and the BFD sessions. The CAB-NET-014 pre-change and rollback requirements provide a framework for ensuring the stability and reliability of the WAN architecture.\n\n## References\n\n* [01-wan-architecture.md](#01-wan-architecture.md)\n* [02-incident-postmortem-inc4409.md](#02-incident-postmortem-inc4409.md)\n* [03-change-policy-sop.md](#03-change-policy-sop.md)"
+  },
+  "scenario2_cutover_checklist": {
+    "elapsed_seconds": 26.06,
+    "report_chars": 2711,
+    "web_urls_used": [],
+    "zero_web_verified": true,
+    "report_text": "# Pre-Maintenance Checklist for Replacing SFP+ Optic on edge-rtr-01 xe-0/0/0\n\n## Introduction\n\nThe purpose of this report is to provide a bulleted pre-maintenance checklist for replacing the SFP+ optic on edge-rtr-01 xe-0/0/0, strictly based on the local CAB-NET-014 SOP and INC-4409 postmortem. This checklist aims to ensure that all necessary checks and verifications are performed before and during the maintenance window to prevent potential disruptions to the network.\n\n## Maintenance Window\n\nAccording to the CAB-NET-014 SOP, the approved maintenance window for this task is between 02:00 and 04:00 UTC on Sunday ([CAB-NET-014](#CAB-NET-014)).\n\n## Pre-Maintenance Checks\n\nThe following pre-maintenance checks must be performed before starting the maintenance:\n\n### 1. Capture BGP Summary Prefix Counts\n\nVerify that BGP summary prefix counts are captured and recorded ([CAB-NET-014](#CAB-NET-014)).\n\n### 2. Verify BFD Session State\n\nVerify that the BFD session state is UP on both ISP-A and ISP-B ([CAB-NET-014](#CAB-NET-014)).\n\n### 3. Confirm Optical RX Power\n\nConfirm that the optical RX power is above -18.0 dBm ([INC-4409](#INC-4409)).\n\n## BFD Timers\n\nThe BFD timers must be verified and confirmed to be set as follows:\n\n| Timer | Value |\n| --- | --- |\n| Minimum Interval | 300ms |\n| Multiplier | 3 |\n| Detection Time | 900ms |\n\nThese values are specified in the CAB-NET-014 SOP ([CAB-NET-014](#CAB-NET-014)).\n\n## Rollback Trigger\n\nThe rollback trigger must be set to trigger an immediate rollback if any of the following conditions are met:\n\n| Condition | Value |\n| --- | --- |\n| BGP Prefix Count Drop | 5% |\n| Packet Loss | 1% for 30 seconds |\n\nThese values are specified in the CAB-NET-014 SOP ([CAB-NET-014](#CAB-NET-014)).\n\n## Conclusion\n\nIn conclusion, the pre-maintenance checklist for replacing the SFP+ optic on edge-rtr-01 xe-0/0/0 must include the following tasks:\n\n* Capture BGP summary prefix counts\n* Verify BFD session state on both ISP-A and ISP-B\n* Confirm optical RX power above -18.0 dBm\n* Verify BFD timers (300ms minimum interval, 3 multiplier, 900ms detection time)\n* Set rollback trigger for BGP prefix count drop (5%) and packet loss (1% for 30 seconds)\n\nBy following this checklist, network administrators can ensure that the maintenance is performed safely and efficiently, minimizing the risk of disruptions to the network.\n\n## References\n\n### CAB-NET-014\n\n[CAB-NET-014](#CAB-NET-014): Network Change Advisory Board Standard Operating Procedure (CAB-NET-014)\n\n### INC-4409\n\n[INC-4409](#INC-4409): Incident Postmortem INC-4409: Primary WAN Brownout & Delayed Failover\n\n## Source Documents\n\n* 01-wan-architecture.md\n* 02-incident-postmortem-inc4409.md\n* 03-change-policy-sop.md"
+  },
+  "scenario3_empty_docs_guardrail": {
+    "elapsed_seconds": 2.36,
+    "error": "ValueError: \ud83e\udd37 Failed to load any documents!",
+    "sources_count": 0,
+    "report_preview": ""
+  },
+  "total_elapsed_seconds": 63.45,
+  "noop_retriever_intercepted_calls": 2
+}

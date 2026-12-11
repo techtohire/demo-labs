@@ -1,0 +1,48 @@
+=== Open Interpreter Live-Lab Verification Checks ===
+LAB_DIR=~/swarm-oi
+EVIDENCE_DIR=~/swarm-oi/evidence
+
+--- [1/6] Venv & Exact Pinned Versions ---
+[PASS] Venv Python is 3.12.x (Python 3.12.3)
+[PASS] open-interpreter imports cleanly in venv (pkg_resources fix active)
+open-interpreter==0.4.3, setuptools==80.10.2, wheel==0.48.0
+[PASS] Installed venv packages match exact pins in requirements.txt
+[PASS] Recorded versions.txt matches live venv package versions, model, and local api_base
+
+--- [2/6] Local Ollama & Zero Cloud API Keys ---
+[PASS] Ollama reachable at http://127.0.0.1:11434 with model qwen3:8b
+[PASS] No cloud API keys set in environment
+[PASS] run_tasks.py enforces offline mode and local 127.0.0.1:11434 endpoint
+
+--- [3/6] Sandbox Isolation & Fixture Integrity ---
+[PASS] Unprivileged sandbox user 'oi-sandbox' exists (uid=995)
+[PASS] Sandbox dir owned by oi-sandbox with restricted mode 2770 (no world access)
+[PASS] Sandbox user can read/write inside sandbox dir
+[PASS] Sandbox user blocked from listing $HOME
+[PASS] Sandbox user blocked from writing outside sandbox dir
+[PASS] Sandbox user blocked from writing to /etc/resolv.conf
+[PASS] Sandbox user has no sudo privileges
+[PASS] run_tasks.py sandbox guard actively refuses execution outside sandbox user/dir
+[PASS] Original fixture resolv.lab.conf outside sandbox is intact (unmodified)
+[PASS] Read-only JSON fixtures (routes.json, subnets.json) untouched in sandbox
+
+--- [4/6] Open Interpreter Task Outputs ---
+[PASS] Sandbox resolv.lab.conf matches evidence snapshot resolv.lab.conf.after
+[PASS] resolv.lab.conf was modified in place and diff recorded
+OBSERVED: 198.51.100.53 kept; primary 192.0.2.53 dropped by model bug (documented real mistake)
+[PASS] resolv.lab.conf remediation validated (typo/invalid/duplicate removed, directives preserved, valid RFC 5737 IPs)
+[PASS] routes_summary.txt exists in sandbox and matches evidence snapshot
+[PASS] routes_summary.txt accurately summarizes all 7 fictional RFC 5737 routes
+[PASS] duplicate_subnets.txt exists in sandbox and matches evidence snapshot
+[PASS] duplicate_subnets.txt accurately identifies duplicate CIDR 198.51.100.64/26 and both conflicting allocations
+
+--- [5/6] Model Call Timings & Structured Report ---
+Verified 3 tasks, 6 timed LLM calls, total_wall=306.51s, llm_wall=302.98s
+[PASS] Timings recorded for every model call across all 3 tasks in run_report.json and run_tasks.log
+
+--- [6/6] Hygiene & Privacy Checks ---
+[PASS] Reserved on-camera directory ~/oi-lab does NOT exist
+[PASS] No public/stray IPs, secrets, or Windows drive letters in fixtures or current-run evidence
+[PASS] Zero home directory paths in ~/swarm-oi/evidence
+
+=== Summary: 28 passed, 0 failed ===

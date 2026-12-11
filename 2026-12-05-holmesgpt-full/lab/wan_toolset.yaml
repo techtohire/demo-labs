@@ -1,0 +1,21 @@
+toolsets:
+  wan_sre_readonly:
+    description: "Read-only WAN link alerts, optical/interface metrics, router syslogs, and change tickets on isolated 127.0.0.1 lab"
+    tags:
+      - core
+    tools:
+      - name: "get_active_alerts"
+        description: "Fetch currently firing WAN link alerts from the local monitoring API"
+        command: "curl -s http://127.0.0.1:18192/alerts"
+      - name: "get_wan_interface_metrics"
+        description: "Fetch WAN-PRIMARY (et-0/0/0) and WAN-BACKUP (et-0/0/1) utilization, packet loss, CRC errors, and SFP+ optical RX power"
+        command: "curl -s http://127.0.0.1:18192/metrics"
+      - name: "get_router_syslogs"
+        description: "Fetch recent chassis, optical alarm, CRC error, and BGP syslog events from edge-rtr-01.lab.internal"
+        command: "curl -s http://127.0.0.1:18192/logs"
+      - name: "get_recent_changes"
+        description: "Fetch recent NetOps/field-ops maintenance change tickets"
+        command: "curl -s http://127.0.0.1:18192/changes"
+      - name: "get_wan_incident_bundle"
+        description: "Fetch the complete WAN incident telemetry bundle (active alerts, optical/interface metrics, router syslogs, and recent maintenance change tickets) in one read-only call"
+        command: "curl -s http://127.0.0.1:18192/bundle"

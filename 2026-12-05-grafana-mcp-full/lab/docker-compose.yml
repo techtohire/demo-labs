@@ -1,0 +1,36 @@
+name: remake-grafana-mcp
+
+services:
+  exporter:
+    image: python:3.12-alpine
+    container_name: remake-graf-exporter
+    command: ["python", "/app/exporter.py"]
+    volumes:
+      - ./exporter.py:/app/exporter.py:ro
+    ports:
+      - "127.0.0.1:19105:9105"
+
+  prometheus:
+    image: prom/prometheus:v3.16.0
+    container_name: remake-graf-prom
+    volumes:
+      - ./prometheus.yml:/etc/prometheus/prometheus.yml:ro
+    ports:
+      - "127.0.0.1:19090:9090"
+    depends_on:
+      - exporter
+
+  grafana:
+    image: grafana/grafana-oss:13.0.2
+    container_name: remake-graf-grafana
+    environment:
+      GF_SECURITY_ADMIN_USER: admin
+      GF_SECURITY_ADMIN_PASSWORD: ${GRAFANA_ADMIN_PASS:-grafana-lab-pass}
+      GF_USERS_DEFAULT_THEME: light
+      GF_AUTH_ANONYMOUS_ENABLED: "false"
+    volumes:
+      - ./datasource.yml:/etc/grafana/provisioning/datasources/datasource.yml:ro
+    ports:
+      - "127.0.0.1:13000:3000"
+    depends_on:
+      - prometheus

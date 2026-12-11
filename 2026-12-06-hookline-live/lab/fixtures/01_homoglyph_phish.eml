@@ -1,0 +1,68 @@
+Return-Path: <bounce-9842@xn--exmple-4nf.example>
+Delivered-To: jordan.carter@example.com
+Received: from mail-gw-04.example.org (mail-gw-04.example.org [198.51.100.42])
+	by mx-01.example.com (Postfix) with ESMTPS id 4B8F2C109A
+	for <jordan.carter@example.com>; Mon, 06 Apr 2026 14:22:18 +0000 (UTC)
+Received-SPF: fail (mx-01.example.com: domain of alerts@xn--exmple-4nf.example does not designate 198.51.100.42 as permitted sender)
+	receiver=mx-01.example.com; client-ip=198.51.100.42; helo=mail-gw-04.example.org;
+Authentication-Results: mx-01.example.com;
+	spf=fail (sender IP is 198.51.100.42) smtp.mailfrom=alerts@xn--exmple-4nf.example;
+	dkim=fail (signature verification failed) header.d=xn--exmple-4nf.example;
+	dmarc=fail (p=REJECT sp=REJECT dis=NONE) header.from=xn--exmple-4nf.example
+From: "IT Security Helpdesk" <alerts@xn--exmple-4nf.example>
+Reply-To: "Account Verification Desk" <recovery-desk@auth-verify.example>
+To: "Jordan Carter" <jordan.carter@example.com>
+Subject: URGENT: Immediate SSO Password Reset Required - Account Suspension in 2 Hours
+Date: Mon, 06 Apr 2026 14:22:11 +0000
+Message-ID: <20260406142211.98421.alerts@xn--exmple-4nf.example>
+MIME-Version: 1.0
+Content-Type: multipart/alternative; boundary="----=_Part_40912_882104"
+
+------=_Part_40912_882104
+Content-Type: text/plain; charset="utf-8"
+Content-Transfer-Encoding: 8bit
+
+ACTION REQUIRED: Corporate SSO Security Alert
+
+Hello Jordan Carter (Employee ID: EMP-40912),
+
+Our identity gateway detected an unauthorized sign-in attempt on your account
+(jordan.carter@example.com) from 203.0.113.77 at 14:15 UTC.
+
+Your corporate SSO password and MFA session have been flagged for mandatory
+re-verification. If you do not reset your credentials within 2 hours, your
+account and VPN access will be automatically suspended.
+
+Verify your identity and reset your password immediately:
+https://login.xn--exmple-4nf.example/sso/verify?user=jordan.carter@example.com&ref=40912
+
+If you experience issues signing in, reply directly or call the emergency
+helpdesk line at +1-555-019-4821, or email support@exаmple.example.
+
+Regards,
+IT Security Helpdesk
+Example Corp Identity Operations
+------=_Part_40912_882104
+Content-Type: text/html; charset="utf-8"
+Content-Transfer-Encoding: 8bit
+
+<!DOCTYPE html>
+<html lang="en">
+<head><meta charset="utf-8"><title>SSO Security Alert</title></head>
+<body style="font-family: Arial, sans-serif; color: #222222;">
+  <h2 style="color: #b00020;">ACTION REQUIRED: Corporate SSO Security Alert</h2>
+  <p>Hello Jordan Carter (Employee ID: <strong>EMP-40912</strong>),</p>
+  <p>Our identity gateway detected an unauthorized sign-in attempt on your account
+     (<code>jordan.carter@example.com</code>) from <strong>203.0.113.77</strong> at 14:15 UTC.</p>
+  <p>Your corporate SSO password and MFA session have been flagged for mandatory
+     re-verification. Failure to confirm your credentials within <strong>2 hours</strong>
+     will result in immediate suspension of your email and VPN access.</p>
+  <p>
+    <a href="https://login.xn--exmple-4nf.example/sso/verify?user=jordan.carter@example.com&amp;ref=40912">https://sso.example.com/account/password-reset</a>
+  </p>
+  <p>Need assistance? Call the emergency helpdesk line at <strong>+1-555-019-4821</strong>
+     or contact <code>support@exаmple.example</code>.</p>
+  <p>Regards,<br>IT Security Helpdesk<br>Example Corp Identity Operations</p>
+</body>
+</html>
+------=_Part_40912_882104--

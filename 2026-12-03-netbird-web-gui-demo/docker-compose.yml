@@ -1,0 +1,45 @@
+services:
+  netbird-server:
+    image: netbirdio/netbird-server:latest
+    container_name: netbird-server
+    restart: unless-stopped
+    networks:
+      - netbird
+    ports:
+      - "127.0.0.1:3478:3478/udp"
+    env_file:
+      - ./secrets.env
+    volumes:
+      - netbird_data:/var/lib/netbird
+      - ./config.yaml:/etc/netbird/config.yaml:ro
+    command: ["--config", "/etc/netbird/config.yaml"]
+
+  dashboard:
+    image: netbirdio/dashboard:latest
+    container_name: netbird-dashboard
+    restart: unless-stopped
+    networks:
+      - netbird
+    env_file:
+      - ./dashboard.env
+
+  proxy:
+    image: nginx:1.27-alpine
+    container_name: netbird-proxy
+    restart: unless-stopped
+    networks:
+      - netbird
+    ports:
+      - "127.0.0.1:18080:80"
+    volumes:
+      - ./nginx.conf:/etc/nginx/conf.d/default.conf:ro
+    depends_on:
+      - netbird-server
+      - dashboard
+
+networks:
+  netbird:
+    driver: bridge
+
+volumes:
+  netbird_data:

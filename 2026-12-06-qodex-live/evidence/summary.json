@@ -1,0 +1,26 @@
+{
+  "model": "qwen3:8b",
+  "prompts": {
+    "green": "Read auditor/audit.py. Replace the '# 7. no-snmpv2c-community (high) \u2014 TODO: implement check here' line in audit_config() using edit_text with code at 4-space indentation that checks: if any(line.startswith('snmp-server community ') for line in stripped): and appends Finding(rule_id='no-snmpv2c-community', severity='high', device=device, message='SNMPv2c community string configured'). Edit ONLY auditor/audit.py and stop.",
+    "rollback": "Read auditor/audit.py. Using edit_text, remove the '# 3. ssh-v2 (high)' if-block from audit_config() in auditor/audit.py so it no longer checks 'ip ssh version 2'. Edit ONLY auditor/audit.py and stop."
+  },
+  "timings_sec": {
+    "prewarm": 8.4,
+    "green": 850.29,
+    "rollback": 505.36
+  },
+  "exit_codes": {
+    "baseline_tests": 1,
+    "prewarm": 0,
+    "green_qodex": 0,
+    "green_tests": 0,
+    "green_cli": 1,
+    "rollback_qodex": 1,
+    "rollback_post_tests": 0,
+    "verify_green": 0,
+    "verify_rollback": 0,
+    "verify_tampered": 1
+  },
+  "rollback_diff_bytes": 0,
+  "outside_scope_files": ""
+}

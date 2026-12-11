@@ -1,0 +1,120 @@
+Detected dumb terminal, disabling fancy input and pretty output.
+
+Aider v0.86.2
+Main model: openai/gpt-4.1 with diff edit format
+Weak model: openai/gpt-4.1-mini
+Git repo: .git with 5 files
+Repo-map: using 4096 tokens, auto refresh
+Added driftcheck.py to the chat.
+Added test_driftcheck.py to the chat.
+
+driftcheck.py
+```python
+<<<<<<< SEARCH
+def compare_configs(intended_text: str, running_text: str) -> dict:
+    """
+    Compare intended and running configs.
+    Returns dict with keys: missing, extra, changed.
+    """
+    intended_lines = normalize_lines(intended_text.splitlines())
+    running_lines = normalize_lines(running_text.splitlines())
+
+    # Parse interfaces
+    intended_ifaces = parse_interfaces(intended_lines)
+    running_ifaces = parse_interfaces(running_lines)
+
+    # Global lines (not in interface blocks)
+    intended_globals = extract_globals(intended_lines)
+    running_globals = extract_globals(running_lines)
+
+    missing = sorted(list(intended_globals - running_globals))
+    extra = sorted(list(running_globals - intended_globals))
+
+    changed = []
+    # For each interface present in both
+    for iface in set(intended_ifaces.keys()).union(running_ifaces.keys()):
+        i_attrs = intended_ifaces.get(iface, {})
+        r_attrs = running_ifaces.get(iface, {})
+        all_keys = set(i_attrs.keys()).union(r_attrs.keys())
+        for key in all_keys:
+            i_val = i_attrs.get(key)
+            r_val = r_attrs.get(key)
+            if i_val != r_val:
+                changed.append({
+                    'interface': iface,
+                    'attribute': key,
+                    'intended': i_val,
+                    'running': r_val
+                })
+    return {'missing': missing, 'extra': extra, 'changed': changed}
+=======
+def compare_configs(intended_text: str, running_text: str) -> dict:
+    """
+    Compare intended and running configs.
+    Returns dict with keys: missing, extra, changed.
+    """
+    intended_lines = normalize_lines(intended_text.splitlines())
+    running_lines = normalize_lines(running_text.splitlines())
+
+    # Parse interfaces
+    intended_ifaces = parse_interfaces(intended_lines)
+    running_ifaces = parse_interfaces(running_lines)
+
+    # Global lines (not in interface blocks)
+    intended_globals = extract_globals(intended_lines)
+    running_globals = extract_globals(running_lines)
+
+    # Handle ntp server drift as 'changed', not missing/extra
+    def extract_ntp_server(globals_set):
+        for line in globals_set:
+            if line.startswith('ntp server '):
+                return line[len('ntp server '):].strip()
+        return None
+
+    intended_ntp = extract_ntp_server(intended_globals)
+    running_ntp = extract_ntp_server(running_globals)
+
+    # Remove ntp server lines from globals before diffing
+    intended_globals_no_ntp = set(l for l in intended_globals if not l.startswith('ntp server '))
+    running_globals_no_ntp = set(l for l in running_globals if not l.startswith('ntp server '))
+
+    missing = sorted(list(intended_globals_no_ntp - running_globals_no_ntp))
+    extra = sorted(list(running_globals_no_ntp - intended_globals_no_ntp))
+
+    changed = []
+    # For each interface present in both
+    for iface in set(intended_ifaces.keys()).union(running_ifaces.keys()):
+        i_attrs = intended_ifaces.get(iface, {})
+        r_attrs = running_ifaces.get(iface, {})
+        all_keys = set(i_attrs.keys()).union(r_attrs.keys())
+        for key in all_keys:
+            i_val = i_attrs.get(key)
+            r_val = r_attrs.get(key)
+            if i_val != r_val:
+                changed.append({
+                    'interface': iface,
+                    'attribute': key,
+                    'intended': i_val,
+                    'running': r_val
+                })
+
+    # If ntp server is present in either config, and differs, report as changed
+    if intended_ntp is not None or running_ntp is not None:
+        if intended_ntp != running_ntp:
+            changed.append({
+                'interface': None,
+                'attribute': 'ntp_server',
+                'intended': intended_ntp,
+                'running': running_ntp
+            })
+
+    return {'missing': missing, 'extra': extra, 'changed': changed}
+>>>>>>> REPLACE
+```
+
+Tokens: 4.3k sent, 847 received. Cost: $0.02 message, $0.02 session.
+Applied edit to driftcheck.py
+Commit f8ab862 fix: report changed ntp server in 'changed' list and exclude from
+missing/extra
+.....                                                                    [100%]
+5 passed in 0.01s

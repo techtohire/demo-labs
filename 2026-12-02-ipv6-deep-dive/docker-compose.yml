@@ -1,0 +1,156 @@
+services:
+  r1:
+    image: frrouting/frr:v8.4.1
+    container_name: ipv6lab-r1
+    hostname: r1
+    cap_add:
+      - NET_ADMIN
+      - SYS_ADMIN
+      - NET_RAW
+    sysctls:
+      - net.ipv6.conf.all.disable_ipv6=0
+      - net.ipv6.conf.default.disable_ipv6=0
+      - net.ipv6.conf.all.forwarding=1
+      - net.ipv6.conf.default.forwarding=1
+    entrypoint:
+      - /bin/sh
+      - -c
+      - |
+        LINK_A_IF=""
+        LINK_B_IF=""
+        for dev in /sys/class/net/eth*; do
+          name=$$(basename "$$dev")
+          mac=$$(cat "$$dev/address")
+          ip -6 addr flush dev "$$name" scope global || true
+          if [ "$$mac" = "02:10:00:00:00:01" ]; then LINK_A_IF="$$name"; fi
+          if [ "$$mac" = "02:10:00:00:02:01" ]; then LINK_B_IF="$$name"; fi
+        done
+        sed -e "s/__LINK_A_IF__/$${LINK_A_IF}/g" -e "s/__LINK_B_IF__/$${LINK_B_IF}/g" /etc/frr/frr.conf.tmpl > /etc/frr/frr.conf
+        chown frr:frr /etc/frr/frr.conf
+        exec /sbin/tini -- /usr/lib/frr/docker-start
+    volumes:
+      - ./frr/daemons:/etc/frr/daemons:ro
+      - ./frr/frr.conf.tmpl:/etc/frr/frr.conf.tmpl:ro
+      - ./frr/vtysh.conf:/etc/frr/vtysh.conf:ro
+    networks:
+      link_a:
+        priority: 200
+        ipv4_address: 172.31.101.2
+        mac_address: "02:10:00:00:00:01"
+      link_b:
+        priority: 100
+        ipv4_address: 172.31.102.2
+        mac_address: "02:10:00:00:02:01"
+
+  kea6:
+    image: docker.cloudsmith.io/isc/docker/kea-dhcp6:2.6.2
+    container_name: ipv6lab-kea6
+    hostname: kea6
+    cap_add:
+      - NET_ADMIN
+      - NET_RAW
+    sysctls:
+      - net.ipv6.conf.all.disable_ipv6=0
+      - net.ipv6.conf.default.disable_ipv6=0
+    command:
+      - /bin/sh
+      - -c
+      - |
+        sleep 2
+        exec supervisord -c /etc/supervisor/supervisord.conf
+    volumes:
+      - ./kea/kea-dhcp6.conf:/etc/kea/kea-dhcp6.conf:ro
+    networks:
+      link_a:
+        ipv4_address: 172.31.101.6
+        mac_address: "02:10:00:00:00:06"
+    depends_on:
+      - r1
+
+  h1:
+    build:
+      context: .
+      dockerfile: Dockerfile.host
+    container_name: ipv6lab-h1
+    hostname: h1
+    stop_grace_period: 1s
+    cap_add:
+      - NET_ADMIN
+      - NET_RAW
+    sysctls:
+      - net.ipv6.conf.all.disable_ipv6=0
+      - net.ipv6.conf.default.disable_ipv6=0
+    environment:
+      - HOST_ROLE=slaac
+    networks:
+      link_a:
+        ipv4_address: 172.31.101.11
+        mac_address: "02:10:00:00:00:11"
+    depends_on:
+      - r1
+      - kea6
+
+  h2:
+    build:
+      context: .
+      dockerfile: Dockerfile.host
+    container_name: ipv6lab-h2
+    hostname: h2
+    stop_grace_period: 1s
+    cap_add:
+      - NET_ADMIN
+      - NET_RAW
+    sysctls:
+      - net.ipv6.conf.all.disable_ipv6=0
+      - net.ipv6.conf.default.disable_ipv6=0
+    environment:
+      - HOST_ROLE=slaac
+    networks:
+      link_a:
+        ipv4_address: 172.31.101.12
+        mac_address: "02:10:00:00:00:12"
+    depends_on:
+      - r1
+      - kea6
+
+  srv1:
+    build:
+      context: .
+      dockerfile: Dockerfile.host
+    container_name: ipv6lab-srv1
+    hostname: srv1
+    stop_grace_period: 1s
+    cap_add:
+      - NET_ADMIN
+      - NET_RAW
+    sysctls:
+      - net.ipv6.conf.all.disable_ipv6=0
+      - net.ipv6.conf.default.disable_ipv6=0
+      - net.ipv6.conf.all.accept_ra=0
+      - net.ipv6.conf.default.accept_ra=0
+    environment:
+      - HOST_ROLE=server
+      - STATIC_IPV6=2001:db8:10:2::10/64
+      - DEFAULT_GW_IPV6=2001:db8:10:2::1
+    networks:
+      link_b:
+        ipv4_address: 172.31.102.10
+        mac_address: "02:10:00:00:02:10"
+    depends_on:
+      - r1
+
+networks:
+  link_a:
+    driver: bridge
+    enable_ipv6: true
+    ipam:
+      config:
+        - subnet: 172.31.101.0/24
+        - subnet: fd00:10:1::/64
+  link_b:
+    driver: bridge
+    enable_ipv6: true
+    ipam:
+      config:
+        - subnet: 172.31.102.0/24
+        - subnet: fd00:10:2::/64

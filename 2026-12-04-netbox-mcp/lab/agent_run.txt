@@ -1,0 +1,63 @@
+=== MCP server connected (stdio). Tools exposed by netbox-mcp-server: ===
+  - netbox_get_objects
+  - netbox_get_object_by_id
+  - netbox_get_changelogs
+  - netbox_search_objects
+  - netbox_get_available_prefixes
+
+################ Q1: At site LAB-DC1, which devices have unused interfaces? Treat an interface as unused if it is disabled, OR enabled but has no cable and zero IP addresses. List each device with its unused interfaces.
+  >> tool call: netbox_get_objects({"object_type": "dcim.device", "filters": {"site": "LAB-DC1"}, "fields": ["id", "name"], "limit": 50})
+     << {"count":4,"next":null,"previous":null,"results":[{"id":1,"url":"/api/dcim/devices/1/","display":"router1","name":"router1","device_type":{"id":1,"display":"LabOS-1000","manufacturer":{"id":1,"name":"Lab Vendor","slug":"lab-vendor","display":"Lab Vendor"},"model":"LabOS-1000","slug":"labos-1000"},"role":{"id":1,"name":"Router","slug":"router","display":"Router"},"device_role":{"id":1,"name":"Router","slug":"router","display":"Router"},"site":{"id":1,"url":"/api/dcim/sites/1/","display":"LAB-DC1","name":"LAB-DC1","slug":"lab-dc1"},"status":{"value":"active","label":"Active"},"primary_ip4":null}...(truncated)
+  >> tool call: netbox_get_objects({"object_type": "dcim.interface", "filters": {"device_id": 1}, "fields": ["id", "name", "enabled", "cable", "device", "count_ipaddresses"], "limit": 100})
+     << {"count":4,"next":null,"previous":null,"results":[{"id":1,"url":"/api/dcim/interfaces/1/","display":"router1 GigabitEthernet0/0","device":{"id":1,"url":"/api/dcim/devices/1/","display":"router1","name":"router1"},"name":"GigabitEthernet0/0","enabled":true,"description":"UPLINK to router2","type":{"value":"1000base-t","label":"1000BASE-T (1GE)"},"cable":{"id":1},"mark_connected":true,"untagged_vlan":null,"count_ipaddresses":1},{"id":2,"url":"/api/dcim/interfaces/2/","display":"router1 GigabitEthernet0/1","device":{"id":1,"url":"/api/dcim/devices/1/","display":"router1","name":"router1"},"name":...(truncated)
+  >> tool call: netbox_get_objects({"object_type": "dcim.interface", "filters": {"device_id": 2}, "fields": ["id", "name", "enabled", "cable", "device", "count_ipaddresses"], "limit": 100})
+     << {"count":3,"next":null,"previous":null,"results":[{"id":5,"url":"/api/dcim/interfaces/5/","display":"router2 GigabitEthernet0/0","device":{"id":2,"url":"/api/dcim/devices/2/","display":"router2","name":"router2"},"name":"GigabitEthernet0/0","enabled":true,"description":"UPLINK to router1","type":{"value":"1000base-t","label":"1000BASE-T (1GE)"},"cable":{"id":1},"mark_connected":true,"untagged_vlan":null,"count_ipaddresses":1},{"id":6,"url":"/api/dcim/interfaces/6/","display":"router2 GigabitEthernet0/1","device":{"id":2,"url":"/api/dcim/devices/2/","display":"router2","name":"router2"},"name":...(truncated)
+  >> tool call: netbox_get_objects({"object_type": "dcim.interface", "filters": {"device_id": 3}, "fields": ["id", "name", "enabled", "cable", "device", "count_ipaddresses"], "limit": 100})
+     << {"count":4,"next":null,"previous":null,"results":[{"id":8,"url":"/api/dcim/interfaces/8/","display":"switch1 GigabitEthernet1/0/1","device":{"id":3,"url":"/api/dcim/devices/3/","display":"switch1","name":"switch1"},"name":"GigabitEthernet1/0/1","enabled":true,"description":"UPLINK to router1","type":{"value":"1000base-t","label":"1000BASE-T (1GE)"},"cable":{"id":2},"mark_connected":true,"untagged_vlan":null,"count_ipaddresses":1},{"id":9,"url":"/api/dcim/interfaces/9/","display":"switch1 GigabitEthernet1/0/2","device":{"id":3,"url":"/api/dcim/devices/3/","display":"switch1","name":"switch1"},"...(truncated)
+  >> tool call: netbox_get_objects({"object_type": "dcim.interface", "filters": {"device_id": 4}, "fields": ["id", "name", "enabled", "cable", "device", "count_ipaddresses"], "limit": 100})
+     << {"count":2,"next":null,"previous":null,"results":[{"id":12,"url":"/api/dcim/interfaces/12/","display":"switch2 GigabitEthernet1/0/1","device":{"id":4,"url":"/api/dcim/devices/4/","display":"switch2","name":"switch2"},"name":"GigabitEthernet1/0/1","enabled":true,"description":"","type":{"value":"1000base-t","label":"1000BASE-T (1GE)"},"cable":null,"mark_connected":false,"untagged_vlan":{"id":30,"url":"/api/ipam/vlans/30/","display":"30 (VOICE)","vid":30,"name":"VOICE"},"count_ipaddresses":0},{"id":13,"url":"/api/dcim/interfaces/13/","display":"switch2 GigabitEthernet1/0/2","device":{"id":4,"url...(truncated)
+  ANSWER: Devices at site LAB-DC1 with unused interfaces (disabled, or enabled but no cable and zero IPs):
+
+- router1: GigabitEthernet0/2 (disabled)
+- router2: GigabitEthernet0/1 (disabled)
+- switch1: GigabitEthernet1/0/3 (enabled, no cable, zero IPs), GigabitEthernet1/0/4 (disabled)
+- switch2: GigabitEthernet1/0/2 (disabled)
+
+No other interfaces on these devices meet the unused criteria.
+
+################ Q2: What is in VLAN 20? Show the VLAN itself, any prefixes assigned to it, and any interfaces whose untagged VLAN is 20.
+  >> tool call: netbox_get_objects({"object_type": "ipam.vlan", "filters": {"vid": 20}, "fields": ["id", "name", "vid", "site", "status"]})
+     << {"count":1,"next":null,"previous":null,"results":[{"id":20,"url":"/api/ipam/vlans/20/","display":"20 (USERS)","vid":20,"name":"USERS","site":{"id":1,"url":"/api/dcim/sites/1/","display":"LAB-DC1","name":"LAB-DC1","slug":"lab-dc1"},"status":{"value":"active","label":"Active"}}]}
+  >> tool call: netbox_get_objects({"object_type": "ipam.prefix", "filters": {"vlan_id": 20}, "fields": ["id", "prefix", "vlan"]})
+     << {"count":1,"next":null,"previous":null,"results":[{"id":4,"url":"/api/ipam/prefixes/4/","display":"203.0.113.0/24","prefix":"203.0.113.0/24","family":{"value":4,"label":"IPv4"},"site":{"id":1,"url":"/api/dcim/sites/1/","display":"LAB-DC1","name":"LAB-DC1","slug":"lab-dc1"},"vlan":{"id":20,"url":"/api/ipam/vlans/20/","display":"20 (USERS)","vid":20,"name":"USERS"},"vrf":null,"status":{"value":"active","label":"Active"},"description":"USERS access subnet"}]}
+  >> tool call: netbox_get_objects({"object_type": "dcim.interface", "filters": {"untagged_vlan_id": 20}, "fields": ["id", "name", "device", "untagged_vlan"]})
+     << {"count":2,"next":null,"previous":null,"results":[{"id":9,"url":"/api/dcim/interfaces/9/","display":"switch1 GigabitEthernet1/0/2","device":{"id":3,"url":"/api/dcim/devices/3/","display":"switch1","name":"switch1"},"name":"GigabitEthernet1/0/2","enabled":true,"description":"Access USERS","type":{"value":"1000base-t","label":"1000BASE-T (1GE)"},"cable":{"id":3},"mark_connected":true,"untagged_vlan":{"id":20,"url":"/api/ipam/vlans/20/","display":"20 (USERS)","vid":20,"name":"USERS"},"count_ipaddresses":1},{"id":10,"url":"/api/dcim/interfaces/10/","display":"switch1 GigabitEthernet1/0/3","device"...(truncated)
+  ANSWER: VLAN 20 is named "USERS" and is active at site LAB-DC1.
+
+- VLAN: 20 (USERS), site: LAB-DC1, status: Active
+- Prefix assigned: 203.0.113.0/24 (USERS access subnet)
+- Interfaces with untagged VLAN 20:
+  - switch1 GigabitEthernet1/0/2
+  - switch1 GigabitEthernet1/0/3
+
+################ Q3: What are the IP addresses configured on router1's uplink interfaces? Uplinks are the interfaces whose description starts with 'UPLINK'.
+  >> tool call: netbox_search_objects({"query": "router1", "object_types": ["dcim.device"], "fields": ["id", "name"], "limit": 1})
+     << {"dcim.device":[{"id":1,"url":"/api/dcim/devices/1/","display":"router1","name":"router1","device_type":{"id":1,"display":"LabOS-1000","manufacturer":{"id":1,"name":"Lab Vendor","slug":"lab-vendor","display":"Lab Vendor"},"model":"LabOS-1000","slug":"labos-1000"},"role":{"id":1,"name":"Router","slug":"router","display":"Router"},"device_role":{"id":1,"name":"Router","slug":"router","display":"Router"},"site":{"id":1,"url":"/api/dcim/sites/1/","display":"LAB-DC1","name":"LAB-DC1","slug":"lab-dc1"},"status":{"value":"active","label":"Active"},"primary_ip4":null}]}
+  >> tool call: netbox_get_objects({"object_type": "dcim.interface", "filters": {"device_id": 1, "description__ic": "UPLINK"}, "fields": ["id", "name", "description"], "limit": 10})
+     << {"count":4,"next":null,"previous":null,"results":[{"id":1,"url":"/api/dcim/interfaces/1/","display":"router1 GigabitEthernet0/0","device":{"id":1,"url":"/api/dcim/devices/1/","display":"router1","name":"router1"},"name":"GigabitEthernet0/0","enabled":true,"description":"UPLINK to router2","type":{"value":"1000base-t","label":"1000BASE-T (1GE)"},"cable":{"id":1},"mark_connected":true,"untagged_vlan":null,"count_ipaddresses":1},{"id":2,"url":"/api/dcim/interfaces/2/","display":"router1 GigabitEthernet0/1","device":{"id":1,"url":"/api/dcim/devices/1/","display":"router1","name":"router1"},"name":...(truncated)
+  >> tool call: netbox_get_objects({"object_type": "ipam.ipaddress", "filters": {"interface_id": 1}, "fields": ["address", "status"], "limit": 5})
+     << {"count":1,"next":null,"previous":null,"results":[{"id":1,"url":"/api/ipam/ip-addresses/1/","display":"192.0.2.1/30","address":"192.0.2.1/30","family":{"value":4,"label":"IPv4"},"status":{"value":"active","label":"Active"},"assigned_object_type":"dcim.interface","assigned_object_id":1,"assigned_object":{"id":1,"url":"/api/dcim/interfaces/1/","display":"router1 GigabitEthernet0/0","name":"GigabitEthernet0/0","device":{"id":1,"url":"/api/dcim/devices/1/","display":"router1","name":"router1"}}}]}
+  >> tool call: netbox_get_objects({"object_type": "ipam.ipaddress", "filters": {"interface_id": 2}, "fields": ["address", "status"], "limit": 5})
+     << {"count":1,"next":null,"previous":null,"results":[{"id":2,"url":"/api/ipam/ip-addresses/2/","display":"192.0.2.5/30","address":"192.0.2.5/30","family":{"value":4,"label":"IPv4"},"status":{"value":"active","label":"Active"},"assigned_object_type":"dcim.interface","assigned_object_id":2,"assigned_object":{"id":2,"url":"/api/dcim/interfaces/2/","display":"router1 GigabitEthernet0/1","name":"GigabitEthernet0/1","device":{"id":1,"url":"/api/dcim/devices/1/","display":"router1","name":"router1"}}}]}
+  ANSWER: The IP addresses configured on router1's uplink interfaces are:
+- GigabitEthernet0/0: 192.0.2.1/30
+- GigabitEthernet0/1: 192.0.2.5/30
+
+################ Q4: Which prefixes in the lab have no VLAN assigned to them?
+  >> tool call: netbox_get_objects({"object_type": "ipam.prefix", "filters": {"vlan_id__empty": true}, "fields": ["id", "prefix"], "limit": 20})
+     << {"count":4,"next":null,"previous":null,"results":[{"id":1,"url":"/api/ipam/prefixes/1/","display":"192.0.2.0/30","prefix":"192.0.2.0/30","family":{"value":4,"label":"IPv4"},"site":{"id":1,"url":"/api/dcim/sites/1/","display":"LAB-DC1","name":"LAB-DC1","slug":"lab-dc1"},"vlan":null,"vrf":null,"status":{"value":"active","label":"Active"},"description":"P2P router1<->router2"},{"id":2,"url":"/api/ipam/prefixes/2/","display":"192.0.2.4/30","prefix":"192.0.2.4/30","family":{"value":4,"label":"IPv4"},"site":{"id":1,"url":"/api/dcim/sites/1/","display":"LAB-DC1","name":"LAB-DC1","slug":"lab-dc1"},"vl...(truncated)
+  ANSWER: The following prefixes in the lab have no VLAN assigned to them:
+- 192.0.2.0/30
+- 192.0.2.4/30
+- 198.51.100.0/24
+- 203.0.113.128/25

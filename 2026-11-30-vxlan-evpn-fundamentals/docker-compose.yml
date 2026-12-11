@@ -1,0 +1,38 @@
+name: vxlan-dissection-lab
+
+services:
+  vtep1:
+    build: .
+    container_name: vxlan-lab-vtep1
+    hostname: vtep1
+    stop_grace_period: 1s
+    cap_add:
+      - NET_ADMIN
+      - NET_RAW
+    volumes:
+      - ./scripts:/scripts:ro
+    networks:
+      vxlan_underlay:
+        ipv4_address: 172.30.10.11
+
+  vtep2:
+    build: .
+    container_name: vxlan-lab-vtep2
+    hostname: vtep2
+    stop_grace_period: 1s
+    cap_add:
+      - NET_ADMIN
+      - NET_RAW
+    volumes:
+      - ./scripts:/scripts:ro
+    networks:
+      vxlan_underlay:
+        ipv4_address: 172.30.10.12
+
+networks:
+  vxlan_underlay:
+    driver: bridge
+    ipam:
+      config:
+        - subnet: 172.30.10.0/24
+          gateway: 172.30.10.1

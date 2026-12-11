@@ -1,0 +1,76 @@
+# Live SSH Proof Transcripts against edge-rtr-01.lab.internal (10.200.49.20)
+# Credentials loaded from fixtures/lab-fixtures.env (throwaway RFC 1918 lab fixtures)
+
+================================================================================
+1. Admin (netadmin) — show version (PERMITTED)
+Command: docker exec -e SSHPASS="$ADMIN_PASS" device sshpass -e ssh -o StrictHostKeyChecking=no -o UserKnownHostsFile=/dev/null -o PubkeyAuthentication=no -o PreferredAuthentications=password,keyboard-interactive -o ConnectTimeout=10 netadmin@10.200.49.20 "show version"
+--------------------------------------------------------------------------------
+Warning: Permanently added '10.200.49.20' (ED25519) to the list of known hosts.
+Device Hostname : edge-rtr-01.lab.internal (system: edge-rtr-01.lab.internal)
+Operating System: Linux 7.0.0-44-generic (x86_64)
+TACACS+ Server  : 10.200.49.10
+Current User    : netadmin
+--------------------------------------------------------------------------------
+Exit code: 0
+
+================================================================================
+2. Admin (netadmin) — configure description Lab-Core-Uplink-Verified (PERMITTED)
+Command: docker exec -e SSHPASS="$ADMIN_PASS" device sshpass -e ssh -o StrictHostKeyChecking=no -o UserKnownHostsFile=/dev/null -o PubkeyAuthentication=no -o PreferredAuthentications=password,keyboard-interactive -o ConnectTimeout=10 netadmin@10.200.49.20 "configure description Lab-Core-Uplink-Verified"
+--------------------------------------------------------------------------------
+Warning: Permanently added '10.200.49.20' (ED25519) to the list of known hosts.
+Configuration updated: description Lab-Core-Uplink-Verified
+--------------------------------------------------------------------------------
+Exit code: 0
+
+================================================================================
+3. Admin (netadmin) — show running-config (PERMITTED)
+Command: docker exec -e SSHPASS="$ADMIN_PASS" device sshpass -e ssh -o StrictHostKeyChecking=no -o UserKnownHostsFile=/dev/null -o PubkeyAuthentication=no -o PreferredAuthentications=password,keyboard-interactive -o ConnectTimeout=10 netadmin@10.200.49.20 "show running-config"
+--------------------------------------------------------------------------------
+Warning: Permanently added '10.200.49.20' (ED25519) to the list of known hosts.
+# Simulated Network Device Running Configuration
+hostname edge-rtr-01.lab.internal
+description Lab-Core-Uplink-Verified
+banner Authorized TACACS+ Administrative Access Only
+--------------------------------------------------------------------------------
+Exit code: 0
+
+================================================================================
+4. Read-only (netro) — show version (PERMITTED)
+Command: docker exec -e SSHPASS="$RO_PASS" device sshpass -e ssh -o StrictHostKeyChecking=no -o UserKnownHostsFile=/dev/null -o PubkeyAuthentication=no -o PreferredAuthentications=password,keyboard-interactive -o ConnectTimeout=10 netro@10.200.49.20 "show version"
+--------------------------------------------------------------------------------
+Warning: Permanently added '10.200.49.20' (ED25519) to the list of known hosts.
+Device Hostname : edge-rtr-01.lab.internal (system: edge-rtr-01.lab.internal)
+Operating System: Linux 7.0.0-44-generic (x86_64)
+TACACS+ Server  : 10.200.49.10
+Current User    : netro
+--------------------------------------------------------------------------------
+Exit code: 0
+
+================================================================================
+5. Read-only (netro) — show interfaces (PERMITTED)
+Command: docker exec -e SSHPASS="$RO_PASS" device sshpass -e ssh -o StrictHostKeyChecking=no -o UserKnownHostsFile=/dev/null -o PubkeyAuthentication=no -o PreferredAuthentications=password,keyboard-interactive -o ConnectTimeout=10 netro@10.200.49.20 "show interfaces"
+--------------------------------------------------------------------------------
+Warning: Permanently added '10.200.49.20' (ED25519) to the list of known hosts.
+lo               UNKNOWN        127.0.0.1/8 ::1/128 
+eth0@if493       UP             10.200.49.20/24 
+--------------------------------------------------------------------------------
+Exit code: 0
+
+================================================================================
+6. Read-only (netro) — configure description Unauthorized-Change (DENIED by TACACS+)
+Command: docker exec -e SSHPASS="$RO_PASS" device sshpass -e ssh -o StrictHostKeyChecking=no -o UserKnownHostsFile=/dev/null -o PubkeyAuthentication=no -o PreferredAuthentications=password,keyboard-interactive -o ConnectTimeout=10 netro@10.200.49.20 "configure description Unauthorized-Change"
+--------------------------------------------------------------------------------
+Warning: Permanently added '10.200.49.20' (ED25519) to the list of known hosts.
+% Authorization failed: TACACS+ server denied command 'configure description Unauthorized-Change' for user 'netro'
+--------------------------------------------------------------------------------
+Exit code: 13
+
+================================================================================
+7. Admin (netadmin) with WRONG_PASS — show version (REJECTED at SSH authentication)
+Command: docker exec -e SSHPASS="$WRONG_PASS" device sshpass -e ssh -o StrictHostKeyChecking=no -o UserKnownHostsFile=/dev/null -o PubkeyAuthentication=no -o PreferredAuthentications=password,keyboard-interactive -o ConnectTimeout=10 netadmin@10.200.49.20 "show version"
+--------------------------------------------------------------------------------
+Warning: Permanently added '10.200.49.20' (ED25519) to the list of known hosts.
+Permission denied, please try again.
+--------------------------------------------------------------------------------
+Exit code: 5
+

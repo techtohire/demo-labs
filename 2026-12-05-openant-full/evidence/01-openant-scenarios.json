@@ -1,0 +1,111 @@
+{
+  "tool": "knostic/OpenAnt (openant-core 0.1.0)",
+  "upstream_url": "https://github.com/knostic/OpenAnt",
+  "upstream_commit": "22c2003a1cc181a4a564ce55aba575f1a77afb85",
+  "llm_provider": "ollama (http://127.0.0.1:11434/v1)",
+  "llm_model": "llama3.1:8b",
+  "cost_usd": 0.0,
+  "scenario_1_vulnerable_app": {
+    "units_parsed": 4,
+    "route_handlers": 3,
+    "module_units": 1,
+    "stage1_verdicts": {
+      "vulnerable": 3,
+      "safe": 1
+    },
+    "stage2_verdicts": {
+      "confirmed_vulnerabilities": 2,
+      "needs_review": 1,
+      "same_model_warning": true
+    },
+    "exit_code": 1,
+    "summary_report_chars": 3443,
+    "pipeline_output": {
+      "findings_count": 3,
+      "findings": [
+        {
+          "id": "VULN-55de48",
+          "cwe_id": 78,
+          "location": {
+            "file": "app.py",
+            "function": "ping_device"
+          },
+          "stage1_verdict": "VULNERABLE",
+          "stage2_verdict": "agreed",
+          "severity": "high",
+          "description": "This function runs a diagnostic ping against a target host and returns the output."
+        },
+        {
+          "id": "VULN-de96fb",
+          "cwe_id": 89,
+          "location": {
+            "file": "app.py",
+            "function": "lookup_device"
+          },
+          "stage1_verdict": "VULNERABLE",
+          "stage2_verdict": "agreed",
+          "severity": "high",
+          "description": "The code is vulnerable to SQL Injection."
+        },
+        {
+          "id": "VULN-88072f",
+          "cwe_id": 94,
+          "location": {
+            "file": "app.py",
+            "function": "read_backup"
+          },
+          "stage1_verdict": "VULNERABLE",
+          "stage2_verdict": "unverified",
+          "severity": "critical",
+          "description": "The code reads an external input (filename) without proper validation, allowing an attacker to manipulate the file path. A specific attack payload can be constructed to read arbitrary files on the system."
+        }
+      ],
+      "summary": {}
+    }
+  },
+  "scenario_2_fixed_app": {
+    "units_parsed": 4,
+    "stage1_verdicts": {
+      "vulnerable": 1,
+      "safe": 3
+    },
+    "stage2_verdicts": {
+      "confirmed_vulnerabilities": 1,
+      "needs_review": 0,
+      "same_model_warning": true
+    },
+    "exit_code": 1,
+    "cleared_endpoints": [
+      "ping_device (CWE-78)",
+      "lookup_device (CWE-89)"
+    ],
+    "remaining_false_positive": "read_backup (CWE-22) - 8B same-model FP despite SAFE_FILE_RE + Path.is_relative_to()",
+    "summary_report_chars": 2609,
+    "pipeline_output": {
+      "findings_count": 1,
+      "findings": [
+        {
+          "id": "VULN-249e07",
+          "cwe_id": 22,
+          "location": {
+            "file": "app.py",
+            "function": "read_backup"
+          },
+          "stage1_verdict": "VULNERABLE",
+          "stage2_verdict": "agreed",
+          "severity": "high",
+          "description": "The code does not perform any validation on the 'file' parameter, allowing an attacker to craft a malicious 'file' parameter to traverse the directory structure and access files outside the intended backup directory."
+        }
+      ],
+      "summary": {}
+    }
+  },
+  "scenario_3_runtime_proof": {
+    "sqli_probe_status": 400,
+    "benign_device_status": 200,
+    "benign_device_rows": 1,
+    "traversal_probe_status": 400,
+    "benign_backup_status": 200,
+    "cmdi_probe_status": 400
+  }
+}

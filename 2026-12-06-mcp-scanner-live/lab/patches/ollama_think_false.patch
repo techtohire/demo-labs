@@ -1,0 +1,19 @@
+--- a/mcpscanner/core/analyzers/llm_analyzer.py
++++ b/mcpscanner/core/analyzers/llm_analyzer.py
+@@ -22,6 +22,7 @@
+ 
+ import asyncio
+ import json
++import os
+ import secrets
+ from typing import Any, Dict, List, Optional
+ from litellm import acompletion
+@@ -645,6 +646,8 @@
+                 request_params["aws_session_token"] = self._aws_session_token
+             if self._aws_profile_name:
+                 request_params["aws_profile_name"] = self._aws_profile_name
++            if os.environ.get("MCP_SCANNER_LLM_THINK", "").strip().lower() in ("0", "false", "off", "no"):
++                request_params["think"] = False
+ 
+             return await acompletion(**request_params, drop_params=True)
+ 

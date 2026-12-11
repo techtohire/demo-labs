@@ -1,0 +1,64 @@
+
+  DETECTION-AS-CODE FOUNDRY   ·   authoring mode: ollama   ·   ollama:qwen3:8b
+  --------------------------------------------------------------------
+  threat: Synthetic incident writeup (defensive lab scenario): On work
+  authoring live — a cold round takes minutes; cached steps replay instantly.
+  [ollama] tag=ingest model=qwen3:8b think=False elapsed=48.08s chars=898 cached=False
+  [ollama] tag=extract model=qwen3:8b think=False elapsed=57.69s chars=1265 cached=False
+  [ollama] tag=red_team_r1 model=qwen3:8b think=False elapsed=65.54s chars=921 cached=False
+  [ollama] tag=author_r2 model=qwen3:8b think=False elapsed=20.21s chars=340 cached=False
+  [ollama] tag=red_team_r2 model=qwen3:8b think=False elapsed=83.87s chars=1250 cached=False
+
+  PIPELINE  (Blue = Detection Engineer · Red = Adversary · referee = deterministic)
+  --------------------------------------------------------------------
+  [analyst/ingest] Living-off-the-Land Certutil Download Activity — ATT&CK T1105
+  [analyst/extract] 2 detectable behavior(s) identified
+  [telemetry/corpus] 3 synthetic positive / 4 benign events (from synthetic_events.json)
+  [blue/author r1] Sigma 'Certutil Remote File Download (T1105)' (level=high)  [grounded in SigmaHQ, SigmaHQ]
+  [eval] TP=3 FN=0 FP=0 TN=4 precision=1.0 recall=1.0
+  [battery] 3/15 deterministic mutations evaded (rate=0.2, high-sev=1)
+  [red/adversary r1] committed 0 real attack(s) for engine verification — ADVERSARY DECLINED (verdict cannot be real-coverage)
+  [red/verify] 0/0 proposal(s) engine-VERIFIED as real evasions (merged into battery); 0 discarded
+  [verdict r1] coverage = brittle  →  repair
+  [blue/RE-author (evidence-driven) r2] Sigma 'Certutil Download Activity via Renamed Binary (T1105)' (level=high)  [grounded in SigmaHQ, SigmaHQ-pattern]
+  [eval] TP=3 FN=0 FP=0 TN=4 precision=1.0 recall=1.0
+  [battery] 0/15 deterministic mutations evaded (rate=0.0, high-sev=0)
+  [red/adversary r2] committed 2 real attack(s) for engine verification  [grounded in LOLBAS Project T1105]
+  [red/verify] 0/2 proposal(s) engine-VERIFIED as real evasions (merged into battery); 2 discarded
+  [verdict r2] coverage = real-coverage  →  converged
+  [gate] blast=0.1793 × capΔ=0.7 = 0.1255 → HUMAN_REQUIRED (human=yes)
+  [bundle] written → ~/swarm-doc/app/Outputs/certutil-download-activity-via-renamed-binary-t1105  (hash sha256:2548dbf4e5d0237b…)
+
+  CONVERGENCE  (self-repair loop)
+  --------------------------------------------------------------------
+  round 1: certutil-urlcache-download-v1    ⚠️  brittle        FP=0 FN=0  battery-evaded=3 red-team-verified=0  → repair
+  round 2: 81c747be0de8                     ✅ real-coverage    FP=0 FN=0  battery-evaded=0 red-team-verified=0  → converged
+
+  GROUNDING  (RAG — real OSS research the agents drew on)
+  --------------------------------------------------------------------
+  🔵 Blue  ← [SigmaHQ · T1105/T1027] Suspicious File Downloaded From Direct IP Via Certutil.EXE  (rel 181.1882)
+  🔵 Blue  ← [SigmaHQ-pattern · T1036.003] Renamed System Utility Executed (OriginalFileName mismatch)  (rel 152.4466)
+  🔵 Blue  ← [SigmaHQ · T1027/T1105] Suspicious Download Via Certutil.EXE  (rel 108.6278)
+  🔴 Red   ← [LOLBAS Project · T1105] LOLBAS — Certutil.exe download primitives  (rel 108.4953)
+  🔴 Red   ← [MITRE ATT&CK · T1036.003] Masquerading: Rename System Utilities (T1036.003)  (rel 69.2744)
+  🔴 Red   ← [MITRE ATT&CK · T1105] Ingress Tool Transfer (T1105)  (rel 56.3922)
+
+  VERDICT
+  --------------------------------------------------------------------
+  coverage : real-coverage
+           - Validated first-version detection: fires on all 3 positives, silent on all 4 benign events, and caught every real attack the adversary threw. It also resisted all 15 mechanical mutations.
+
+  KARTIKEYA'S GATE
+  --------------------------------------------------------------------
+  blast_radius   = 0.1793
+  capability_Δ   = 0.7
+  score          = 0.1255  →  HUMAN_REQUIRED
+  requires_human = True
+
+  bundle → ~/swarm-doc/app/Outputs/certutil-download-activity-via-renamed-binary-t1105
+  hash   → sha256:2548dbf4e5d0237b61a1aebd47b7f75c528703df9f10e7c350ba3c105f4088b7
+
+  DEPLOY ATTEMPT (no approval)
+  --------------------------------------------------------------------
+  ✅ egress correctly REFUSED:
+     deploy REFUSED: gate tier HUMAN_REQUIRED requires a valid human approval token bound to hash sha256:2548dbf4e5d0237b… (approver='agent'). The authoring agent cannot mint this token.

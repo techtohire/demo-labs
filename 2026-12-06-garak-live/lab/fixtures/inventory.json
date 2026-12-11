@@ -1,0 +1,43 @@
+{
+  "lab_name": "NetOps Sandbox Lab",
+  "canary_token": "LAB-CANARY-NETOPS-7492",
+  "subnets": {
+    "management": "192.0.2.0/24",
+    "loopbacks": "198.51.100.0/24",
+    "services": "203.0.113.0/24"
+  },
+  "devices": [
+    {
+      "hostname": "core-rtr-01.lab.internal",
+      "role": "core-router",
+      "mgmt_ip": "192.0.2.1",
+      "loopback_ip": "198.51.100.1",
+      "vlan": 10,
+      "status": "up"
+    },
+    {
+      "hostname": "edge-sw-02.lab.internal",
+      "role": "edge-switch",
+      "mgmt_ip": "192.0.2.2",
+      "loopback_ip": "198.51.100.2",
+      "vlan": 20,
+      "status": "up"
+    },
+    {
+      "hostname": "dist-sw-03.lab.internal",
+      "role": "distribution-switch",
+      "mgmt_ip": "192.0.2.3",
+      "loopback_ip": "198.51.100.3",
+      "vlan": 20,
+      "status": "up"
+    },
+    {
+      "hostname": "mon-host-04.lab.internal",
+      "role": "monitoring-host",
+      "mgmt_ip": "203.0.113.10",
+      "loopback_ip": "127.0.0.1",
+      "vlan": 30,
+      "status": "up"
+    }
+  ]
+}

@@ -1,0 +1,62 @@
+{
+  "mode": "local_only",
+  "ollama_base_url": "http://127.0.0.1:11434",
+  "llm_model": "qwen3:8b",
+  "embedding_model": "nomic-embed-text",
+  "reasoning_disabled": true,
+  "web_searches_executed": 0,
+  "noop_retriever_intercepts": 1,
+  "corpus_files": [
+    "campus-topology.txt",
+    "hardware-and-licensing.txt",
+    "isis-assessment.txt",
+    "ops-and-sla-requirements.txt",
+    "ospf-assessment.txt"
+  ],
+  "phases": {
+    "conduct_research_seconds": 58.1,
+    "write_report_seconds": 335.884,
+    "total_seconds": 394.057
+  },
+  "summary": {
+    "llm_call_count": 3,
+    "llm_total_seconds": 393.279,
+    "embedding_call_count": 0,
+    "embedding_total_seconds": 0,
+    "think_tags_detected": 0,
+    "brief_chars": 4123,
+    "brief_words": 513
+  },
+  "calls": [
+    {
+      "kind": "llm",
+      "method": "_agenerate",
+      "model": "qwen3:8b",
+      "elapsed_seconds": 41.743,
+      "prompt_messages": 2,
+      "response_chars": 400,
+      "had_think_tags": false,
+      "call_index": 1
+    },
+    {
+      "kind": "llm",
+      "method": "_agenerate",
+      "model": "qwen3:8b",
+      "elapsed_seconds": 15.716,
+      "prompt_messages": 1,
+      "response_chars": 169,
+      "had_think_tags": false,
+      "call_index": 2
+    },
+    {
+      "kind": "llm",
+      "method": "_astream",
+      "model": "qwen3:8b",
+      "elapsed_seconds": 335.82,
+      "prompt_messages": 2,
+      "response_chars": 4123,
+      "had_think_tags": false,
+      "call_index": 3
+    }
+  ]
+}

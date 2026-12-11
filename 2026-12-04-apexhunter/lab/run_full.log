@@ -1,0 +1,107 @@
+╭──────────────────────────────────────────────────────────────────────────────╮
+│                                                                              │
+│                                                                              │
+│      █████╗ ██████╗ ███████╗██╗  ██╗██╗  ██╗██╗   ██╗███╗                    │
+│ ██╗████████╗███████╗██████╗                                                  │
+│     ██╔══██╗██╔══██╗██╔════╝╚██╗██╔╝██║  ██║██║   ██║████╗                   │
+│ ██║╚══██╔══╝██╔════╝██╔══██╗                                                 │
+│     ███████║██████╔╝█████╗   ╚███╔╝ ███████║██║   ██║██╔██╗ ██║   ██║        │
+│ █████╗  ██████╔╝                                                             │
+│     ██╔══██║██╔═══╝ ██╔══╝   ██╔██╗ ██╔══██║██║   ██║██║╚██╗██║   ██║        │
+│ ██╔══╝  ██╔══██╗                                                             │
+│     ██║  ██║██║     ███████╗██╔╝ ██╗██║  ██║╚██████╔╝██║ ╚████║   ██║        │
+│ ███████╗██║  ██║                                                             │
+│     ╚═╝  ╚═╝╚═╝     ╚══════╝╚═╝  ╚═╝╚═╝  ╚═╝ ╚═════╝ ╚═╝  ╚═══╝   ╚═╝        │
+│ ╚══════╝╚═╝  ╚═╝                                                             │
+│                                                                              │
+│     >> Autonomous, Agentic Threat Hunting Playbook Executor                  │
+│     Offline-first | Ollama-powered | SOC Automation                          │
+│                                                                              │
+╰──────────────────────────────────────────────────────────────────────────────╯
+2026-12-04 16:00:35,260 | INFO | Loaded zeek_conn.csv into table zeek_conn
+2026-12-04 16:00:35,263 | INFO | Loaded dns_events.csv into table dns_events
+2026-12-04 16:00:35,266 | INFO | Loaded sysmon_logs.csv into table sysmon_logs
+2026-12-04 16:00:35,269 | INFO | Loaded security_logs.csv into table security_logs
+2026-12-04 16:00:35,275 | INFO | Loaded TI feed: c2_indicators.csv
+2026-12-04 16:00:35,275 | INFO | Executing step: step_1_beaconing
+2026-12-04 16:00:51,912 | INFO | HTTP Request: POST http://127.0.0.1:11434/api/chat "HTTP/1.1 200 OK"
+2026-12-04 16:00:51,913 | INFO | Executing step: step_2_c2_dns
+2026-12-04 16:01:04,854 | INFO | HTTP Request: POST http://127.0.0.1:11434/api/chat "HTTP/1.1 200 OK"
+2026-12-04 16:01:04,855 | INFO | Executing step: step_3_lateral
+2026-12-04 16:01:23,139 | INFO | HTTP Request: POST http://127.0.0.1:11434/api/chat "HTTP/1.1 200 OK"
+2026-12-04 16:01:23,140 | INFO | Executing step: step_4_credaccess
+2026-12-04 16:01:36,765 | INFO | HTTP Request: POST http://127.0.0.1:11434/api/chat "HTTP/1.1 200 OK"
+2026-12-04 16:01:36,766 | INFO | Executing step: step_5_agentic_initial_access
+2026-12-04 16:01:36,766 | INFO | Generating agentic query...
+2026-12-04 16:01:41,083 | INFO | HTTP Request: POST http://127.0.0.1:11434/api/chat "HTTP/1.1 200 OK"
+2026-12-04 16:01:41,086 | INFO | Generated Query: SELECT * FROM sysmon_logs WHERE process_name = 'powershell.exe' OR command_line LIKE '%powershell.exe%' OR command_line LIKE '%encoded%' OR command_line LIKE '%hidden%' OR target_object LIKE '%scheduled-task%'
+2026-12-04 16:01:54,099 | INFO | HTTP Request: POST http://127.0.0.1:11434/api/chat "HTTP/1.1 200 OK"
+
+ApexHunter Execution Report: Beaconing + Lateral Movement Hunt (Synthetic Lab)
+Author: SOC Hunt Team (lab)
+Hypothesis: A compromised internal host is beaconing to an external C2 on a 
+fixed interval and is being used to move laterally and dump credentials.
+MITRE Techniques: T1071.001, T1021.002, T1003.001, T1053.005, T1059.001
+
+                            Step Execution Timeline                             
+┏━━━━━━━━━━━━━━━━━━━━━━┳━━━━━━┳━━━━━━━━━━━━┳━━━━━━━━━━━━┳━━━━━━━━━━━━━━━━━━━━━━┓
+┃ Step ID              ┃ Hits ┃ Suspicious ┃ Confidence ┃ LLM Summary          ┃
+┡━━━━━━━━━━━━━━━━━━━━━━╇━━━━━━╇━━━━━━━━━━━━╇━━━━━━━━━━━━╇━━━━━━━━━━━━━━━━━━━━━━┩
+│ step_1_beaconing     │    1 │    YES     │ 95%        │ The connection to    │
+│                      │      │            │            │ the known malicious  │
+│                      │      │            │            │ IP address           │
+│                      │      │            │            │ (203.0.113.37) with  │
+│                      │      │            │            │ a consistent         │
+│                      │      │            │            │ interval and jitter  │
+│                      │      │            │            │ is suspicious and    │
+│                      │      │            │            │ indicative of        │
+│                      │      │            │            │ automated C2         │
+│                      │      │            │            │ traffic.             │
+│ step_2_c2_dns        │    3 │    YES     │ 95%        │ The domain           │
+│                      │      │            │            │ 'sync.cdn-update.te… │
+│                      │      │            │            │ is queried 18 times, │
+│                      │      │            │            │ indicating a high    │
+│                      │      │            │            │ volume of suspicious │
+│                      │      │            │            │ activity. The        │
+│                      │      │            │            │ enrichment confirms  │
+│                      │      │            │            │ it is a C2 callback  │
+│                      │      │            │            │ domain, making it    │
+│                      │      │            │            │ highly suspicious.   │
+│ step_3_lateral       │    7 │    YES     │ 85%        │ The dataset          │
+│                      │      │            │            │ indicates suspicious │
+│                      │      │            │            │ activity with        │
+│                      │      │            │            │ repeated access to   │
+│                      │      │            │            │ critical shares and  │
+│                      │      │            │            │ a beacon host        │
+│                      │      │            │            │ attempting to access │
+│                      │      │            │            │ the target host      │
+│                      │      │            │            │ directly. This       │
+│                      │      │            │            │ suggests potential   │
+│                      │      │            │            │ lateral movement and │
+│                      │      │            │            │ pass-the-hash        │
+│                      │      │            │            │ techniques.          │
+│ step_4_credaccess    │    1 │    YES     │ 70%        │ A non-system process │
+│                      │      │            │            │ ('rundll32.exe') is  │
+│                      │      │            │            │ attempting to access │
+│                      │      │            │            │ LSASS with full      │
+│                      │      │            │            │ control, which is    │
+│                      │      │            │            │ suspicious. However, │
+│                      │      │            │            │ the SYSTEM account   │
+│                      │      │            │            │ suggests this might  │
+│                      │      │            │            │ be a legitimate      │
+│                      │      │            │            │ system activity.     │
+│ step_5_agentic_init… │    1 │    YES     │ 30%        │ Initial PowerShell   │
+│                      │      │            │            │ command executed by  │
+│                      │      │            │            │ user 'alice' on host │
+│                      │      │            │            │ '192.0.2.15'. No     │
+│                      │      │            │            │ additional           │
+│                      │      │            │            │ indicators of a full │
+│                      │      │            │            │ intrusion such as    │
+│                      │      │            │            │ beaconing, lateral   │
+│                      │      │            │            │ movement, or         │
+│                      │      │            │            │ credential access    │
+│                      │      │            │            │ are present.         │
+└──────────────────────┴──────┴────────────┴────────────┴──────────────────────┘
+
+JSON Report exported to report.json
+Markdown Report exported to report.md

@@ -1,0 +1,61 @@
+$ docker exec nac-freeradius /opt/bin/radtest alice LabEmployeePass2026! 127.0.0.1 0 testing123
+Sent Access-Request Id 214 from 0.0.0.0:41278 to 127.0.0.1:1812 length 91
+	User-Name = "alice"
+	User-Password = "LabEmployeePass2026!"
+	NAS-IP-Address = 172.28.0.10
+	NAS-Port = 0
+	Message-Authenticator = 0x00
+	Cleartext-Password = "LabEmployeePass2026!"
+Received Access-Accept Id 214 from 127.0.0.1:1812 to 127.0.0.1:41278 length 87
+	Message-Authenticator = 0xe2b7fa875f9a5ff08fe9a40b1630627c
+	Tunnel-Type:0 = VLAN
+	Tunnel-Medium-Type:0 = IEEE-802
+	Tunnel-Private-Group-Id:0 = "10"
+	Reply-Message = "Employee 802.1X PEAP -> VLAN 10"
+exit_code=0
+
+$ docker exec nac-freeradius /opt/bin/radtest 022000000001 022000000001 127.0.0.1 0 testing123
+Sent Access-Request Id 185 from 0.0.0.0:55304 to 127.0.0.1:1812 length 82
+	User-Name = "022000000001"
+	User-Password = "022000000001"
+	NAS-IP-Address = 172.28.0.10
+	NAS-Port = 0
+	Message-Authenticator = 0x00
+	Cleartext-Password = "022000000001"
+Received Access-Accept Id 185 from 127.0.0.1:1812 to 127.0.0.1:55304 length 84
+	Message-Authenticator = 0x999ab98865d0138b5f7191e9d64fd9bb
+	Tunnel-Type:0 = VLAN
+	Tunnel-Medium-Type:0 = IEEE-802
+	Tunnel-Private-Group-Id:0 = "20"
+	Reply-Message = "Known Printer MAB -> VLAN 20"
+exit_code=0
+
+$ docker exec nac-freeradius /opt/bin/radtest 023000000001 023000000001 127.0.0.1 0 testing123
+Sent Access-Request Id 150 from 0.0.0.0:51973 to 127.0.0.1:1812 length 82
+	User-Name = "023000000001"
+	User-Password = "023000000001"
+	NAS-IP-Address = 172.28.0.10
+	NAS-Port = 0
+	Message-Authenticator = 0x00
+	Cleartext-Password = "023000000001"
+Received Access-Accept Id 150 from 127.0.0.1:1812 to 127.0.0.1:51973 length 96
+	Message-Authenticator = 0xa576a9de55affaace6315eb4631c2e98
+	Tunnel-Type:0 = VLAN
+	Tunnel-Medium-Type:0 = IEEE-802
+	Tunnel-Private-Group-Id:0 = "30"
+	Reply-Message = "Unknown Device MAB -> Restricted VLAN 30"
+exit_code=0
+
+$ docker exec nac-freeradius /opt/bin/radtest alice WrongLabPass999! 127.0.0.1 0 testing123
+Sent Access-Request Id 254 from 0.0.0.0:38493 to 127.0.0.1:1812 length 75
+(0) -: Expected Access-Accept got Access-Reject
+	User-Name = "alice"
+	User-Password = "WrongLabPass999!"
+	NAS-IP-Address = 172.28.0.10
+	NAS-Port = 0
+	Message-Authenticator = 0x00
+	Cleartext-Password = "WrongLabPass999!"
+Received Access-Reject Id 254 from 127.0.0.1:1812 to 127.0.0.1:38493 length 71
+	Message-Authenticator = 0xb697631c11fe63705fc34bbc8a7e0868
+	Reply-Message = "Employee 802.1X PEAP -> VLAN 10"
+exit_code=1

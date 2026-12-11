@@ -1,0 +1,100 @@
+$ docker compose --profile tools run --rm -T ansible ansible-playbook -i inventory.yml playbooks/configure_ospf.yml --syntax-check
+
+playbook: playbooks/configure_ospf.yml
+
+$ docker compose --profile tools run --rm -T ansible ansible-playbook -i inventory.yml playbooks/configure_ospf.yml
+
+PLAY [Configure FRRouting routers with lab addressing and OSPF Area 0] *********
+
+TASK [Verify FRR vtysh and zebra/ospfd daemons are reachable] ******************
+ok: [frr-r2]
+ok: [frr-r1]
+ok: [frr-r3]
+
+TASK [Configure router hostname on container and FRR daemons] ******************
+changed: [frr-r2]
+changed: [frr-r3]
+changed: [frr-r1]
+
+TASK [Resolve actual Linux interface names for transit links] ******************
+ok: [frr-r3] => (item=Transit to lab-r2 (10.23.0.2/30))
+ok: [frr-r1] => (item=Transit to lab-r2 (10.12.0.1/30))
+ok: [frr-r2] => (item=Transit to lab-r1 (10.12.0.2/30))
+ok: [frr-r2] => (item=Transit to lab-r3 (10.23.0.1/30))
+
+TASK [Build resolved transit interface list] ***********************************
+ok: [frr-r1] => (item=Transit to lab-r2 -> eth0)
+ok: [frr-r3] => (item=Transit to lab-r2 -> eth0)
+ok: [frr-r2] => (item=Transit to lab-r1 -> eth0)
+ok: [frr-r2] => (item=Transit to lab-r3 -> eth1)
+
+TASK [Remove Docker bootstrap IPv4 addresses from transit interfaces] **********
+changed: [frr-r2] => (item=eth0 (172.31.12.12/24))
+changed: [frr-r1] => (item=eth0 (172.31.12.11/24))
+changed: [frr-r3] => (item=eth0 (172.31.23.23/24))
+changed: [frr-r2] => (item=eth1 (172.31.23.22/24))
+
+TASK [Apply hostname, loopback, transit interfaces, and OSPF Area 0 config via vtysh] ***
+changed: [frr-r1]
+changed: [frr-r2]
+changed: [frr-r3]
+
+TASK [Verify OSPF interfaces are active in FRR] ********************************
+ok: [frr-r1]
+ok: [frr-r3]
+ok: [frr-r2]
+
+PLAY RECAP *********************************************************************
+frr-r1                     : ok=7    changed=3    unreachable=0    failed=0    skipped=0    rescued=0    ignored=0   
+frr-r2                     : ok=7    changed=3    unreachable=0    failed=0    skipped=0    rescued=0    ignored=0   
+frr-r3                     : ok=7    changed=3    unreachable=0    failed=0    skipped=0    rescued=0    ignored=0   
+
+
+=== Idempotency Re-run (Run 2) ===
+$ docker compose --profile tools run --rm -T ansible ansible-playbook -i inventory.yml playbooks/configure_ospf.yml
+
+PLAY [Configure FRRouting routers with lab addressing and OSPF Area 0] *********
+
+TASK [Verify FRR vtysh and zebra/ospfd daemons are reachable] ******************
+ok: [frr-r1]
+ok: [frr-r3]
+ok: [frr-r2]
+
+TASK [Configure router hostname on container and FRR daemons] ******************
+ok: [frr-r1]
+ok: [frr-r2]
+ok: [frr-r3]
+
+TASK [Resolve actual Linux interface names for transit links] ******************
+ok: [frr-r1] => (item=Transit to lab-r2 (10.12.0.1/30))
+ok: [frr-r2] => (item=Transit to lab-r1 (10.12.0.2/30))
+ok: [frr-r3] => (item=Transit to lab-r2 (10.23.0.2/30))
+ok: [frr-r2] => (item=Transit to lab-r3 (10.23.0.1/30))
+
+TASK [Build resolved transit interface list] ***********************************
+ok: [frr-r1] => (item=Transit to lab-r2 -> eth0)
+ok: [frr-r2] => (item=Transit to lab-r1 -> eth0)
+ok: [frr-r3] => (item=Transit to lab-r2 -> eth0)
+ok: [frr-r2] => (item=Transit to lab-r3 -> eth1)
+
+TASK [Remove Docker bootstrap IPv4 addresses from transit interfaces] **********
+ok: [frr-r1] => (item=eth0 (172.31.12.11/24))
+ok: [frr-r3] => (item=eth0 (172.31.23.23/24))
+ok: [frr-r2] => (item=eth0 (172.31.12.12/24))
+ok: [frr-r2] => (item=eth1 (172.31.23.22/24))
+
+TASK [Apply hostname, loopback, transit interfaces, and OSPF Area 0 config via vtysh] ***
+ok: [frr-r1]
+ok: [frr-r3]
+ok: [frr-r2]
+
+TASK [Verify OSPF interfaces are active in FRR] ********************************
+ok: [frr-r1]
+ok: [frr-r3]
+ok: [frr-r2]
+
+PLAY RECAP *********************************************************************
+frr-r1                     : ok=7    changed=0    unreachable=0    failed=0    skipped=0    rescued=0    ignored=0   
+frr-r2                     : ok=7    changed=0    unreachable=0    failed=0    skipped=0    rescued=0    ignored=0   
+frr-r3                     : ok=7    changed=0    unreachable=0    failed=0    skipped=0    rescued=0    ignored=0   
+

@@ -1,0 +1,44 @@
+OpenAnt Auto Patcher
+────────────────────────────────────────────────────────────
+Finding     VULN-cd458e
+Repository  ./lab/vulnflask
+Model       OpenAI · gpt-4.1
+
+[1/5] Analyze
+  ✓ Repository analyzed
+      Python · 1 files · 5 functions · 0 classes
+  ✓ Remediation plan generated
+  ✓ Plan verified
+  ✓ Final strategy generated
+
+[2/5] Prepare
+  ✓ Target context ready
+      app.py · lookup
+      Edits ready: 1/1
+
+[3/5] Generate
+  ✓ Patch generated
+  ✓ Target conformance passed
+      Files changed: app.py
+  ✓ Patch applicable
+  ✓ Post-patch analysis completed
+
+[4/5] Validate
+  ⚠ Adversarial review completed — concerns remain
+  ✓ Review completed
+
+[5/5] Decide
+  ✓ Trust signals evaluated
+────────────────────────────────────────────────────────────
+🟠 MANUAL REVIEW REQUIRED
+Reason    The fix could not be sufficiently verified from the available evidence.
+Concerns  0 blocking · 1 unresolved · 0 non-blocking Challenger concern(s)
+Next      A human reviewer must resolve the open questions in the Trust Report before any deployment.
+────────────────────────────────────────────────────────────
+[patch] Report: ./lab/patch-out-sqli/patch.report.json (14.79s, $0.0749)
+
+Patch Trust Report
+──────────────────
+  Finding: VULN-cd458e
+  Report: ./lab/patch-out-sqli/patch/VULN-cd458e-trust-report.md
+

@@ -1,0 +1,10 @@
+# Example variables if provisioning a local or cloud Linux host to run this Docker + containerlab stack.
+# Copy to terraform.tfvars and adjust for your environment. Never commit real credentials.
+
+lab_name           = "nautobot-golden-config-demo"
+mgmt_subnet_cidr   = "198.51.100.0/24"
+loopback_pool_cidr = "192.0.2.0/24"
+nautobot_port      = 8080
+nautobot_image     = "ghcr.io/nautobot/nautobot:3.2-py3.12"
+frr_image          = "quay.io/frrouting/frr:10.3.1"
+router_nodes       = ["rtr-edge-01", "rtr-edge-02"]

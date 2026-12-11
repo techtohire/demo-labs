@@ -1,0 +1,22 @@
+=== OpenAnt Live-Lab Verification Suite ===
+LAB_DIR=~/swarm-ant
+
+[PASS] LAB_DIR exists (~/swarm-ant)
+[PASS] Legacy ~/openant-lab does NOT exist
+[PASS] Venv python exists
+[PASS] out/versions.txt records pinned commit, Python 3.12, Flask, ollama, qwen3:8b
+[PASS] Installed openant package version in venv is 0.1.0
+[PASS] src/OpenAnt git HEAD matches 22c2003a1cc181a4a564ce55aba575f1a77afb85
+[PASS] All lab/ scripts and configs bind strictly to 127.0.0.1 (no 0.0.0.0 or public binds)
+[PASS] No non-loopback listeners on lab ports 5050/11435
+  verified 147 calls, all HTTP 200, model=qwen3:8b, total_elapsed=6768.0s
+[PASS] out/model_timings.jsonl has >0 valid JSON lines, all HTTP 200, elapsed_s > 0, model qwen3:8b
+[PASS] out/live_vuln_smoke.txt confirms SQLi (6 rows), CMDi (lab-marker-ok), and safe /api/status HTTP 400
+[PASS] out/live_fixed_smoke.txt confirms SQLi & CMDi blocked with HTTP 400 while benign lookups return HTTP 200
+[PASS] out/scan_vuln JSON/report outputs confirm api_ping (CWE-78), api_device (CWE-89) detected & verified, api_status safe
+[PASS] out/scan_fixed JSON/report outputs parse cleanly and confirm api_device is PROTECTED
+[PASS] Python syntax check passes for app_vuln, app_fixed, and ollama_proxy
+[PASS] Live Flask test_client re-check passes for both app_vuln and app_fixed
+[PASS] Hygiene check passes (valid testdata, no drive letters, host/LAN IPs, secrets, or vendored upstream)
+
+=== Summary: 16 passed, 0 failed ===

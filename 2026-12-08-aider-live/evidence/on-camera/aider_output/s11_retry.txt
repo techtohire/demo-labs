@@ -1,0 +1,148 @@
+=== RETRY START ===
+Warning: Input is not a terminal (fd=0).
+
+Aider v0.86.2
+Model: ollama_chat/qwen3:8b with whole edit format
+Git repo: .git with 7 files
+Repo-map: disabled
+Added fixtures/rtr-edge-01.running.cfg to the chat (read-only).
+Added fixtures/rtr-edge-01.intended.cfg to the chat (read-only).
+
+
+drift_checker.py
+drift_checker.py
+```
+import sys
+
+def parse_config(text):
+    config = {
+        'ntp_servers': set(),
+        'logging_hosts': set(),
+        'interfaces': {},
+        'static_routes': []
+    }
+    current_section = None
+    current_interface = None
+    in_route = False
+    route_destination = None
+    route_next_hop = None
+
+    for line in text.splitlines():
+        line = line.strip()
+        if not line:
+            continue
+        if line.startswith('!'):
+            continue
+        if line == 'end':
+            current_section = None
+            current_interface = None
+            in_route = False
+            continue
+        if line.startswith('router bgp'):
+            current_section = 'router_bgp'
+            continue
+        if line.startswith('ip route'):
+            in_route = True
+            parts = line.split()
+            route_destination = parts[2]
+            route_next_hop = parts[3]
+            config['static_routes'].append((route_destination, route_next_hop))
+            continue
+        if line.startswith('interface'):
+            current_interface = line.split()[-1]
+            current_section = 'interface'
+            config['interfaces'][current_interface] = {
+                'ip_address': None,
+                'shutdown': False
+            }
+            continue
+        if line.startswith('ntp server'):
+            config['ntp_servers'].add(line.split()[-1])
+            continue
+        if line.startswith('logging host'):
+            config['logging_hosts'].add(line.split()[-1])
+            continue
+        if in_route:
+            if line.startswith('ip route'):
+                parts = line.split()
+                route_destination = parts[2]
+                route_next_hop = parts[3]
+                config['static_routes'].append((route_destination, route_next_hop))
+            elif line.startswith('no shutdown'):
+                in_route = False
+            elif line.startswith('shutdown'):
+                in_route = False
+            else:
+                in_route = False
+
+    return config
+
+def compare_configs(intended_text, running_text):
+    intended = parse_config(intended_text)
+    running = parse_config(running_text)
+
+    drift = []
+
+    # Check NTP servers
+    intended_servers = set(intended['ntp_servers'])
+    running_servers = set(running['ntp_servers'])
+    drift.extend(f"Missing NTP server: {s}" for s in intended_servers - running_servers)
+    drift.extend(f"Extra NTP server: {s}" for s in running_servers - intended_servers)
+
+    # Check logging hosts
+    intended_hosts = set(intended['logging_hosts'])
+    running_hosts = set(running['logging_hosts'])
+    drift.extend(f"Missing logging host: {h}" for h in intended_hosts - running_hosts)
+    drift.extend(f"Extra logging host: {h}" for h in running_hosts - intended_hosts)
+
+    # Check interfaces
+    for interface in intended['interfaces']:
+        if interface not in running['interfaces']:
+            drift.append(f"Missing interface: {interface}")
+            continue
+        running_intf = running['interfaces'][interface]
+        intended_intf = intended['interfaces'][interface]
+        if intended_intf['ip_address'] != running_intf['ip_address']:
+            drift.append(f"Interface {interface} IP address mismatch: {intended_intf['ip_address']} vs {running_intf['ip_address']}")
+        if intended_intf['shutdown'] != running_intf['shutdown']:
+            drift.append(f"Interface {interface} shutdown state mismatch: {intended_intf['shutdown']} vs {running_intf['shutdown']}")
+    for interface in running['interfaces']:
+        if interface not in intended['interfaces']:
+            drift.append(f"Extra interface: {interface}")
+
+    # Check static routes
+    intended_routes = set((d, nh) for d, nh in intended['static_routes'])
+    running_routes = set((d, nh) for d, nh in running['static_routes'])
+    drift.extend(f"Missing static route: {d} via {nh}" for d, nh in intended_routes - running_routes)
+    drift.extend(f"Extra static route: {d} via {nh}" for d, nh in running_routes - intended_routes)
+
+    return sorted(drift)
+
+def main():
+    if len(sys.argv) != 3:
+        print("Usage: python3 drift_checker.py <intended.cfg> <running.cfg>")
+        return
+    intended_file = sys.argv[1]
+    running_file = sys.argv[2]
+    
+    with open(intended_file, 'r') as f:
+        intended_text = f.read()
+    with open(running_file, 'r') as f:
+        running_text = f.read()
+    
+    drift = compare_configs(intended_text, running_text)
+    
+    if not drift:
+        print("No drift detected.")
+    else:
+        for item in drift:
+            print(item)
+
+if __name__ == "__main__":
+    main()
+```
+Tokens: 1.8k sent, 1.0k received.
+Applied edit to drift_checker.py
+Commit a6936d6 feat: Add static route comparison and CLI interface for config drift detection
+[ai.sh] aider exit=0 after 471 s
+=== RETRY DONE ===

@@ -1,0 +1,36 @@
+=== ByteDance DeerFlow Live-Lab Verification Checks ===
+[PASS] clean-camera-dir: ~/deerflow-lab does not exist
+[PASS] deerflow-install: git repo present in work dir
+[PASS] versions-file: versions.env exists
+[PASS] config-file: config.yaml exists
+[PASS] version-deerflow-tag: v2.2.0
+[PASS] version-deerflow-commit: 58fc5bd5b8e6ea46538e9481ba06ca2a46e14e2a
+[PASS] version-python: 3.12.3
+[PASS] version-ollama-server: 0.40.21
+[PASS] version-uv: 0.13.13
+[PASS] version-backend-pkgs: all 8 pinned backend packages verified
+[PASS] ollama-local-model: qwen3:8b available at http://127.0.0.1:11434
+[PASS] listen-ollama-loopback: Ollama binds to 127.0.0.1:11434 only
+[PASS] listen-no-wildcard-demo-ports: no DeerFlow/Ollama port bound to 0.0.0.0 or ::
+[PASS] config-local-only: local Ollama qwen3:8b, thinking off, web search disabled, read-only mount, deermem enabled
+[PASS] fixture-present: INDEX.md
+[PASS] fixture-present: as65100-profile.md
+[PASS] fixture-present: rpki-rov.md
+[PASS] fixture-present: bgpsec.md
+[PASS] fixture-present: rfc9234-otc.md
+[PASS] output-bgp-brief: 01_bgp_security_brief.md exists
+[PASS] output-bgp-brief-content: all 7 content checks passed (1618 chars)
+[PASS] output-correction-reply: 02_correction_reply.txt exists
+[PASS] output-correction-content: acknowledges strict drop-Invalid and TCP port 8282
+[PASS] memory-store-json: memory.json exists
+[PASS] memory-snapshot: 03_memory_snapshot.json exists
+[PASS] output-memory-recall: 04_memory_recall.txt exists
+[PASS] memory-persistence: memory.json rev=1, 1 fact markdown file(s), fts5 index, and snapshot verified
+[PASS] memory-fresh-recall: fresh session accurately recalled strict drop-Invalid and TCP port 8282
+[PASS] gateway-checks-json: 05_gateway_checks.json exists
+[PASS] gateway-log: gateway.log exists
+[PASS] gateway-loopback-checks: health=200, docs=200, loopback 127.0.0.1:8001 confirmed
+[PASS] timings-file: timings.json exists
+[PASS] timings-recorded: step1=602.18s (4 read_file), step2=271.86s, step4=48.86s (0 tools, fresh thread)
+[PASS] hygiene-scan: scanned 16 files: no secrets, no public IPs, no drive letters, no wrapper leaks
+=== Summary: 34 passed, 0 failed ===

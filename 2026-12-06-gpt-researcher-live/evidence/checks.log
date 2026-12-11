@@ -1,0 +1,12 @@
+=== GPT Researcher Local-Only Lab Verification ===
+PASS [01]: outputs/versions.txt matches all pinned deps in requirements.txt (including gpt-researcher==0.17.0)
+PASS [02]: Virtualenv has gpt-researcher==0.17.0 and all pinned requirements installed
+PASS [03]: Ollama is listening on 127.0.0.1:11434 only (loopback-only) and responding to /api/tags
+PASS [04]: Ollama has both qwen3:8b and nomic-embed-text models present
+PASS [05]: ~/gptr-lab does not exist
+PASS [06]: outputs/timings.json confirms 0 web searches, 0 think tags, positive phase timings, and ollama:qwen3:8b + ollama:nomic-embed-text
+PASS [07]: outputs/brief.md is non-empty, discusses OSPF and IS-IS, has no <think> tags, and leaks no <HOME>/ paths
+PASS [08]: verify_citations.py positive test passed (exit 0, matched > 0, unmatched == 0)
+PASS [09]: verify_citations.py negative test exited non-zero (1) and flagged both bogus local filename and external URL
+PASS [10]: All corpus files use only RFC 5737/RFC 3849 documentation IPs (plus OSPF link-local multicast/area IDs) and contain no secrets
+=== ALL CHECKS PASSED (10/10) ===

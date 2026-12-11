@@ -1,0 +1,169 @@
+name: "Beacon to Breach - Autonomous SOC Threat Hunt"
+description: "Five-stage defensive threat hunt correlating periodic outbound HTTPS C2 beaconing, Office-to-PowerShell initial access, LSASS memory dumping, NTLM Pass-the-Hash lateral movement, and agentic discovery of post-compromise persistence and exfiltration."
+author: "Network Technician Demo Lab"
+severity: "Critical"
+hypothesis: "A finance workstation was compromised via an Excel-spawned PowerShell beacon to an external C2 host, followed by LSASS credential dumping, NTLM Pass-the-Hash lateral movement to internal servers, and post-compromise persistence and data exfiltration."
+mitre_techniques:
+  - "T1071.001"
+  - "T1566.001"
+  - "T1059.001"
+  - "T1003.001"
+  - "T1550.002"
+  - "T1053.005"
+  - "T1041"
+data_sources:
+  - "zeek_conn"
+  - "zeek_dns"
+  - "sysmon_logs"
+  - "security_logs"
+
+global:
+  ti_dir: "intel"
+
+steps:
+  - id: step1_c2_beaconing
+    description: "Detect periodic outbound HTTPS C2 beaconing in Zeek connection logs and enrich against threat intelligence"
+    query_type: sql
+    query: |
+      SELECT
+        src_ip,
+        src_host,
+        dst_ip,
+        dst_host,
+        dst_port,
+        COUNT(*) AS beacon_count,
+        ROUND(AVG(delta_sec), 2) AS avg_interval_sec,
+        ROUND(STDDEV_SAMP(delta_sec), 2) AS stddev_interval_sec,
+        ROUND(AVG(orig_bytes), 1) AS avg_orig_bytes,
+        ROUND(AVG(resp_bytes), 1) AS avg_resp_bytes
+      FROM (
+        SELECT
+          src_ip,
+          src_host,
+          dst_ip,
+          dst_host,
+          dst_port,
+          orig_bytes,
+          resp_bytes,
+          EPOCH(ts - LAG(ts) OVER (PARTITION BY src_ip, dst_ip, dst_port ORDER BY ts)) AS delta_sec
+        FROM zeek_conn
+        WHERE dst_port = 443
+          AND orig_bytes < 10000
+      ) sub
+      WHERE delta_sec IS NOT NULL
+      GROUP BY src_ip, src_host, dst_ip, dst_host, dst_port
+      HAVING COUNT(*) >= 15
+        AND AVG(delta_sec) BETWEEN 10 AND 300
+        AND STDDEV_SAMP(delta_sec) < 10
+      ORDER BY beacon_count DESC
+    enrich_keys:
+      - dst_ip
+      - dst_host
+    output_vars:
+      patient_zero_host: src_host
+      patient_zero_ip: src_ip
+      c2_ip: dst_ip
+    condition: "count > 0"
+    llm_instruction: "Review these periodic outbound HTTPS connection statistics and threat intelligence enrichment matches. Determine if this is confirmed C2 beaconing from an internal workstation and identify the compromised host and C2 indicator."
+    next_on_hit: step2_initial_access_office_ps
+    next_on_miss: null
+
+  - id: step2_initial_access_office_ps
+    description: "Pivot to Patient Zero in Sysmon logs to detect Office applications spawning PowerShell or scripting interpreters"
+    query_type: sql
+    query: |
+      SELECT
+        ts,
+        host,
+        host_ip,
+        user,
+        parent_process,
+        process_name,
+        command_line
+      FROM sysmon_logs
+      WHERE event_id = 1
+        AND host = '{{patient_zero_host}}'
+        AND LOWER(parent_process) IN ('excel.exe', 'winword.exe', 'powerpnt.exe')
+        AND LOWER(process_name) IN ('powershell.exe', 'pwsh.exe', 'cmd.exe', 'wscript.exe', 'cscript.exe')
+      ORDER BY ts ASC
+    output_vars:
+      compromised_user: user
+    condition: "count > 0"
+    next_on_hit: step3_credential_dump
+    next_on_miss: null
+
+  - id: step3_credential_dump
+    description: "Detect LSASS memory dumping tool invocations and suspicious LSASS process access on Patient Zero"
+    query_type: sql
+    query: |
+      SELECT
+        ts,
+        event_id,
+        host,
+        user,
+        parent_process,
+        process_name,
+        command_line,
+        target_image,
+        granted_access
+      FROM sysmon_logs
+      WHERE host = '{{patient_zero_host}}'
+        AND (
+          (
+            event_id = 1
+            AND (
+              LOWER(command_line) LIKE '%comsvcs.dll%'
+              OR LOWER(command_line) LIKE '%minidump%'
+              OR LOWER(command_line) LIKE '%procdump%'
+            )
+          )
+          OR (
+            event_id = 10
+            AND LOWER(target_image) LIKE '%lsass.exe'
+          )
+        )
+      ORDER BY ts ASC
+    condition: "count > 0"
+    next_on_hit: step4_lateral_movement_pth
+    next_on_miss: null
+
+  - id: step4_lateral_movement_pth
+    description: "Detect anomalous NTLM Type 3 network logons with KeyLength=0 (Pass-the-Hash) originating from Patient Zero"
+    query_type: sql
+    query: |
+      SELECT
+        ts,
+        event_id,
+        src_host,
+        src_ip,
+        host AS target_host,
+        host_ip AS target_ip,
+        target_domain,
+        target_user,
+        logon_type,
+        auth_package,
+        key_length,
+        logon_process,
+        details
+      FROM security_logs
+      WHERE event_id = 4624
+        AND logon_type = 3
+        AND UPPER(auth_package) = 'NTLM'
+        AND key_length = 0
+        AND src_ip = '{{patient_zero_ip}}'
+      ORDER BY ts ASC
+    output_vars:
+      pivoted_user: target_user
+      lateral_target_host: target_host
+    condition: "count > 0"
+    next_on_hit: step5_agentic_post_compromise
+    next_on_miss: null
+
+  - id: step5_agentic_post_compromise
+    description: "Agentic LLM hunt for post-compromise persistence, archive staging, and large outbound data exfiltration"
+    query_type: agentic
+    hypothesis: "Following lateral movement by svc_backup, hunt in sysmon_logs for post-compromise scheduled task persistence (process_name matching schtasks.exe) or staged archive file creation (target_filename ending with .zip). Write a single DuckDB SELECT query against sysmon_logs without using WITH CTEs."
+    condition: "count > 0"
+    llm_instruction: "Analyze these post-compromise Sysmon artifacts discovered by the agentic query. Summarize the persistence mechanism and staged archive activity and recommend immediate containment steps."
+    next_on_hit: null
+    next_on_miss: null

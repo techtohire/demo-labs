@@ -1,0 +1,102 @@
+services:
+  netbox: &netbox
+    image: docker.io/netboxcommunity/netbox:v4.4.10
+    depends_on:
+      postgres:
+        condition: service_healthy
+      redis:
+        condition: service_healthy
+      redis-cache:
+        condition: service_healthy
+    env_file: env/netbox.env
+    ports:
+      - "127.0.0.1:8085:8080"
+    healthcheck:
+      test: ["CMD-SHELL", "curl -sf http://localhost:8080/api/status/ > /dev/null || exit 1"]
+      start_period: 120s
+      timeout: 5s
+      interval: 15s
+      retries: 10
+    volumes:
+      - netbox-media-files:/opt/netbox/netbox/media:rw
+      - netbox-reports-files:/opt/netbox/netbox/reports:rw
+      - netbox-scripts-files:/opt/netbox/netbox/scripts:rw
+    restart: unless-stopped
+
+  netbox-worker:
+    <<: *netbox
+    ports: []
+    depends_on:
+      netbox:
+        condition: service_healthy
+    command:
+      - /opt/netbox/venv/bin/python
+      - /opt/netbox/netbox/manage.py
+      - rqworker
+    healthcheck:
+      test: ["CMD-SHELL", "ps -aux | grep -v grep | grep -q rqworker || exit 1"]
+      start_period: 20s
+      timeout: 3s
+      interval: 15s
+      retries: 5
+
+  postgres:
+    image: docker.io/postgres:16-alpine
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -q -t 2 -d $$POSTGRES_DB -U $$POSTGRES_USER"]
+      start_period: 20s
+      timeout: 5s
+      interval: 10s
+      retries: 5
+    env_file: env/postgres.env
+    volumes:
+      - netbox-postgres-data:/var/lib/postgresql/data
+    restart: unless-stopped
+
+  redis:
+    image: docker.io/valkey/valkey:8.1-alpine
+    command:
+      - sh
+      - -c
+      - valkey-server --appendonly yes --requirepass $$REDIS_PASSWORD
+    healthcheck:
+      test: ["CMD-SHELL", "valkey-cli --pass \"$$REDIS_PASSWORD\" ping 2>/dev/null | grep -q PONG"]
+      start_period: 5s
+      timeout: 3s
+      interval: 10s
+      retries: 5
+    env_file: env/redis.env
+    volumes:
+      - netbox-redis-data:/data
+    restart: unless-stopped
+
+  redis-cache:
+    image: docker.io/valkey/valkey:8.1-alpine
+    command:
+      - sh
+      - -c
+      - valkey-server --requirepass $$REDIS_PASSWORD
+    healthcheck:
+      test: ["CMD-SHELL", "valkey-cli --pass \"$$REDIS_PASSWORD\" ping 2>/dev/null | grep -q PONG"]
+      start_period: 5s
+      timeout: 3s
+      interval: 10s
+      retries: 5
+    env_file: env/redis-cache.env
+    volumes:
+      - netbox-redis-cache-data:/data
+    restart: unless-stopped
+
+volumes:
+  netbox-media-files:
+    driver: local
+  netbox-postgres-data:
+    driver: local
+  netbox-redis-cache-data:
+    driver: local
+  netbox-redis-data:
+    driver: local
+  netbox-reports-files:
+    driver: local
+  netbox-scripts-files:
+    driver: local

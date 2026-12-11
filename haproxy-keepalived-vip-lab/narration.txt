@@ -1,0 +1,23 @@
+In this walkthrough, we are going to verify an active and standby load balancer pair built with HAProxy and Keepalived, sharing a single floating VIP across private Docker networks with zero published host ports.
+
+Here is how our lab topology is laid out. On our front network, ten dot eighty-eight dot ten dot zero slash twenty-four, we run a client container at dot fifty alongside two load balancers: lb1 at dot eleven and lb2 at dot twelve. Both load balancers run unicast VRRP for virtual router fifty-one to manage a shared VIP at ten dot eighty-eight dot ten dot one hundred. Behind them, on an isolated internal backend network at ten dot eighty-eight dot twenty dot zero slash twenty-four, we run two nginx web servers, web1 and web2, each returning its own backend identity in the response body.
+
+Inside both lb1 and lb2, HAProxy binds directly to the VIP on port eighty at startup, even on the standby node that does not hold that address yet. That works because we enable the Linux eye pee nonlocal bind kernel setting on both load balancers, so HAProxy is already listening the instant Keepalived moves the address over. At the same time, Keepalived runs a local check script every second against the HAProxy process and its admin stats socket, so if HAProxy itself stops responding, Keepalived automatically steps down and hands the VIP to the healthy peer.
+
+Let us walk through what our automated test suite verifies and what to look for in the output.
+
+First, we check stack convergence. We query HAProxy's stats socket on both load balancers to confirm that HAProxy health checks mark web1 and web2 as up, which completes in about seven seconds, and we inspect every container to confirm zero published host ports anywhere in the stack.
+
+Second, we verify VIP ownership. By inspecting the eye pee v4 addresses on both lb1 and lb2, we confirm that strictly one node holds ten dot eighty-eight dot ten dot one hundred and the other does not, proving there is no split-brain. Because lb1 has VRRP priority one fifty against lb2's priority one hundred, lb1 starts as master and serves our client's initial HTTP two hundred response through the VIP.
+
+Third, we test load balancing. Our client sends ten sequential HTTP requests to the VIP. Every request comes back HTTP two hundred through lb1, and the responses split evenly — five from web1 and five from web2 — alternating cleanly via HAProxy round-robin.
+
+Fourth comes our failover proof. We start a millisecond timer and kill the active lb1 container outright. Once lb2 stops seeing VRRP advertisements from lb1, Keepalived on lb2 promotes itself to master, attaches the VIP to its front interface, and broadcasts gratuitous ARP so the bridge and client update their neighbor mapping to lb2. In our test run, the VIP moves onto lb2 at eight point five seconds from invoking the kill command, and our client gets its first post-failover HTTP two hundred response at eight point eight seconds — well inside our fifteen-second assertion window — with the X-LB-Node response header switching cleanly to lb2.
+
+Fifth, we confirm service continuity. With zero manual steps, our client sends ten more sequential requests straight to the same VIP. All ten return HTTP two hundred through lb2, again splitting evenly with five responses from web1 and five from web2.
+
+Sixth, we test failback. Because we kept default VRRP preemption enabled, restarting lb1 brings its higher priority of one fifty back onto the front network. In the output, look for lb1 reclaiming the VIP, lb2 releasing it so strictly one node holds the address with zero split-brain, and client traffic returning to lb1 with HTTP two hundred in about eight point three seconds from starting the container.
+
+Finally, we prove clean teardown and reproducibility. We tear down the entire stack, verify zero project containers remain, bring everything back up from scratch, and re-run our convergence, VIP ownership, and load balancing checks fresh — confirming all ten requests again return HTTP two hundred split five and five across web1 and web2.
+
+We should also keep the honest limits of a single-host container lab clear. Running VRRP and gratuitous ARP across one Linux Docker bridge is simpler and faster than across physical switches and routers. Killing a container is not the same as a host kernel panic, power loss, NIC failure, or asymmetric network partition. Our one-second HAProxy health checks and VRRP timers are lab values chosen for fast feedback rather than production tuning guidance, and we are not synchronizing active TCP connection state between the two load balancers. Even within those clear boundaries, our lab gives us a repeatable, end-to-end proof of VRRP VIP failover and HAProxy load balancing.

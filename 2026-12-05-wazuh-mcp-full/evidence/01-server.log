@@ -1,0 +1,18 @@
+TLS certificate verification for the Wazuh Manager is DISABLED (WAZUH_VERIFY_SSL=false or WAZUH_ALLOW_SELF_SIGNED=true). The API credentials travel over an unauthenticated channel. Reissue the Manager API certificate with a subjectAltName for WAZUH_HOST and set WAZUH_CA_BUNDLE (docs/configuration.md#manager-tls).
+INFO:     Started server process [47228]
+INFO:     Waiting for application startup.
+INFO:     Application startup complete.
+INFO:     Uvicorn running on http://127.0.0.1:18087 (Press CTRL+C to quit)
+INFO:     127.0.0.1:56148 - "GET /health HTTP/1.1" 200 OK
+INFO:     127.0.0.1:56151 - "GET /ready HTTP/1.1" 200 OK
+INFO:     127.0.0.1:56155 - "POST /mcp HTTP/1.1" 401 Unauthorized
+INFO:     127.0.0.1:56156 - "GET /sse HTTP/1.1" 410 Gone
+INFO:     127.0.0.1:56157 - "POST /auth/token HTTP/1.1" 200 OK
+INFO:     127.0.0.1:64548 - "POST /mcp HTTP/1.1" 200 OK
+INFO:     127.0.0.1:64549 - "POST /mcp HTTP/1.1" 200 OK
+INFO:     127.0.0.1:64551 - "POST /mcp HTTP/1.1" 200 OK
+INFO:     127.0.0.1:64552 - "POST /mcp HTTP/1.1" 200 OK
+INFO:     127.0.0.1:64554 - "POST /mcp HTTP/1.1" 200 OK
+INFO:     127.0.0.1:64555 - "POST /mcp HTTP/1.1" 200 OK
+INFO:     127.0.0.1:64558 - "POST /mcp HTTP/1.1" 200 OK
+INFO:     127.0.0.1:64584 - "POST /mcp HTTP/1.1" 200 OK

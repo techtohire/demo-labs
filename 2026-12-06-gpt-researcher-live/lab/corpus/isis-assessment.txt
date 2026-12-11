@@ -1,0 +1,27 @@
+# IS-IS Assessment for Northbridge Campus Network
+
+**Document ID:** NB-NET-003  
+**Protocol Scope:** Integrated IS-IS (RFC 1195), Multi-Topology IS-IS (RFC 5120), IPv6 Routing (RFC 5308)
+
+## Design Architecture
+
+An IS-IS deployment on the Northbridge Campus Network would use a flat **Level-2-only** backbone across all core and distribution routers. A single-level L2 domain eliminates the L1/L2 route-leaking complexity while scaling comfortably past 150 routers. All interfaces would be configured as `point-to-point` with wide metrics (`metric-style wide`) to support traffic engineering and future Segment Routing TLVs.
+
+## CLNS / NET Addressing Plan
+
+Because IS-IS runs directly over Layer-2 Ethernet frames rather than IP, each router requires an ISO Network Entity Title (NET). The proposed Northbridge convention derives the System ID from the router's RFC 5737 IPv4 loopback (`192.0.2.x`) under private Area ID `49.0001`:
+
+- `core-rtr01.campus.example` (`192.0.2.1/32`) -> `49.0001.1920.0002.0001.00`
+- `core-rtr02.campus.example` (`192.0.2.2/32`) -> `49.0001.1920.0002.0002.00`
+- `dist-b01a.campus.example` (`192.0.2.11/32`) -> `49.0001.1920.0002.0011.00`
+
+## Dual-Stack and Extensibility Advantages
+
+- **Single Protocol for Dual-Stack:** Multi-Topology IS-IS (MT-ISIS) advertises both IPv4 (`192.0.2.0/26`, `198.51.100.0/24`) and IPv6 (`2001:db8:10::/48`) prefixes inside a single adjacency and a single Link-State PDU (LSP) database.
+- **Security Isolation:** Because IS-IS is encapsulated directly in Layer-2 frames without an IP header, it cannot be targeted by remote IP-routed spoofing attacks from campus user subnets.
+- **TLV Extensibility:** Adding Segment Routing (SR-MPLS or SRv6) or EVPN-VXLAN underlay attributes requires only new Type-Length-Value (TLV) fields rather than new protocol versions.
+
+## Lab Convergence and Team Readiness
+
+- **Lab Failover:** On the same 20-router bench topology with BFD (50 ms x 3) and `lsp-gen-interval` tuned to 10 ms initial, worst-case convergence measured **245 ms** for both IPv4 and IPv6 simultaneously.
+- **Training Gap:** Only 2 of 8 Northbridge engineers have prior IS-IS operational experience. Transitioning to IS-IS requires an estimated 40 hours of team training, updated runbooks, and new gNMI/SNMP monitoring rules for ISO adjacencies.

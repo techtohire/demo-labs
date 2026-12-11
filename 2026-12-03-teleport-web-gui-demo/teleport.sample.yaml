@@ -1,0 +1,40 @@
+# Sample loopback-only Teleport Community Edition configuration (v3)
+# Reference: https://goteleport.com/docs/reference/config/
+# Copy to /etc/teleport.yaml and adjust nodename/labels as needed.
+# All listeners are intentionally bound to 127.0.0.1 for isolated lab access
+# over an SSH loopback tunnel (ssh -L 3080:127.0.0.1:3080).
+
+version: v3
+teleport:
+  nodename: teleport-lab
+  data_dir: /var/lib/teleport
+  log:
+    output: stderr
+    severity: INFO
+    format:
+      output: text
+
+auth_service:
+  enabled: true
+  listen_addr: 127.0.0.1:3025
+  cluster_name: teleport-lab.local
+  proxy_listener_mode: multiplex
+  authentication:
+    type: local
+    second_factor: otp
+
+ssh_service:
+  enabled: true
+  listen_addr: 127.0.0.1:3022
+  labels:
+    env: lab
+    role: network-node
+    os: ubuntu-24-04
+
+proxy_service:
+  enabled: true
+  web_listen_addr: 127.0.0.1:3080
+  public_addr: localhost:3080
+  https_keypairs:
+    - key_file: /var/lib/teleport/lab-tls.key
+      cert_file: /var/lib/teleport/lab-tls.crt

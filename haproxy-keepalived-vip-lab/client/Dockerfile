@@ -1,0 +1,7 @@
+FROM alpine:3.21
+
+RUN apk add --no-cache \
+    curl \
+    iproute2
+
+CMD ["sleep", "infinity"]

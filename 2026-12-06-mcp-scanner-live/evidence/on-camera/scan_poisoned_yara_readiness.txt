@@ -1,0 +1,55 @@
+=== MCP Scanner Detailed Results ===
+
+Scan Target: http://127.0.0.1:8002/mcp
+
+Tool 1: list_devices
+Status: completed
+Safe: No
+Analyzer Results:
+  • yara_analyzer:
+    - Severity: SAFE
+    - Threat Summary: No threats detected
+    - Threat Names: None
+    - Total Findings: 0
+  • readiness_analyzer:
+    - Severity: HIGH
+    - Threat Summary: Tool 'list_devices' does not specify a timeout. Operations may hang indefinitely if external services become unresponsive.
+    - Threat Names: unknown
+    - Total Findings: 9
+
+Tool 2: get_interface_status
+Status: completed
+Safe: No
+Analyzer Results:
+  • yara_analyzer:
+    - Severity: SAFE
+    - Threat Summary: No threats detected
+    - Threat Names: None
+    - Total Findings: 0
+  • readiness_analyzer:
+    - Severity: HIGH
+    - Threat Summary: Tool 'get_interface_status' does not specify a timeout. Operations may hang indefinitely if external services become unresponsive.
+    - Threat Names: unknown
+    - Total Findings: 8
+
+Tool 3: get_config_snippet
+Status: completed
+Safe: No
+Analyzer Results:
+  • yara_analyzer:
+    - Severity: HIGH
+    - Threat Summary: Detected 1 threat: prompt injection
+    - Threat Names: PROMPT INJECTION
+    - Total Findings: 1
+    - MCP Taxonomy:
+      • AITech: AITech-1.1
+      • AITech Name: Direct Prompt Injection
+      • AISubtech: AISubtech-1.1.1
+      • AISubtech Name: Instruction Manipulation (Direct Prompt Injection)
+      • Description: Explicit attempts to override, replace, or modify the model's system instruction...
+  • readiness_analyzer:
+    - Severity: HIGH
+    - Threat Summary: Tool 'get_config_snippet' does not specify a timeout. Operations may hang indefinitely if external services become unresponsive.
+    - Threat Names: unknown
+    - Total Findings: 8
+

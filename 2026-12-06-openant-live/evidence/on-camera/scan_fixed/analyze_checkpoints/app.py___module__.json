@@ -1,0 +1,37 @@
+{
+  "result": {
+    "function_analyzed": "The main function in app.py (the Flask app initialization and main entry point)",
+    "finding": "safe",
+    "reasoning": "The code does not contain any vulnerabilities in the analyzed function. The function initializes a Flask app, sets up the database, and runs the server. It does not process any user input or handle any HTTP requests directly. The database initialization and file I/O operations are internal and not reachable from untrusted input. The code follows secure practices such as using parameterized queries for SQLite and restricting the host to 127.0.0.1.",
+    "attack_vector": "null",
+    "confidence": 1.0,
+    "cwe_id": 0,
+    "cwe_name": "null",
+    "verdict": "SAFE",
+    "route_key": "app.py:__module__",
+    "elapsed_seconds": 128.306958,
+    "prompt_length": 9188,
+    "response_length": 721,
+    "code_length": 3745,
+    "files_included": [
+      "app.py"
+    ],
+    "has_deps_inlined": true,
+    "context_reviewed": false,
+    "security_classification": "vulnerable_internal",
+    "classification_reasoning": "The code contains file I/O operations (reading DEVICES_JSON) and SQLite database operations. However, these operations are not reachable from user input as they are part of the initialization process and do not handle user-controlled data. Therefore, the vulnerabilities are classified as VULNERABLE_INTERNAL.",
+    "unit_id": "app.py:__module__"
+  },
+  "route_key": "app.py:__module__",
+  "code_for_route": "#!/usr/bin/env python3\n\"\"\"Local NetOps inventory and diagnostics Flask service (127.0.0.1 only).\"\"\"\n\nfrom __future__ import annotations\n\nimport json\nimport os\nimport re\nimport sqlite3\nimport subprocess\nimport tempfile\n\nfrom flask import Flask, jsonify, request\n\napp = Flask(__name__)\n\nSAFE_HOSTNAME_RE = re.compile(r\"^[A-Za-z0-9][A-Za-z0-9.-]{0,63}$\")\nDB_PATH = os.environ.get(\n    \"NETOPS_DB_PATH\", os.path.join(tempfile.gettempdir(), \"netops_fixed.db\")\n)\nDEFAULT_SEED = os.path.abspath(\n    os.path.join(os.path.dirname(__file__), \"..\", \"..\", \"testdata\", \"devices.json\")\n)\nDEVICES_JSON = os.environ.get(\"DEVICES_JSON\", DEFAULT_SEED)\n\n\n\n\n\n\n\n\n\n\n\n\nif __name__ == \"__main__\":\n    init_db()\n    port = int(os.environ.get(\"PORT\", \"5050\"))\n    app.run(host=\"127.0.0.1\", port=port, debug=False)\n\n# ========== File Boundary ==========\n\ndef init_db() -> None:\n    with open(DEVICES_JSON, \"r\", encoding=\"utf-8\") as fh:\n        payload = json.load(fh)\n    devices = payload.get(\"devices\", [])\n\n    conn = sqlite3.connect(DB_PATH)\n    try:\n        cur = conn.cursor()\n        cur.execute(\"DROP TABLE IF EXISTS devices\")\n        cur.execute(\n            \"\"\"\n            CREATE TABLE devices (\n                id INTEGER PRIMARY KEY,\n                hostname TEXT NOT NULL,\n                mgmt_ip TEXT NOT NULL,\n                role TEXT NOT NULL,\n                site TEXT NOT NULL,\n                vlan INTEGER NOT NULL,\n                interface TEXT NOT NULL,\n                os_version TEXT NOT NULL,\n                status TEXT NOT NULL\n            )\n            \"\"\"\n        )\n        for dev in devices:\n            cur.execute(\n                \"\"\"\n                INSERT INTO devices\n                    (id, hostname, mgmt_ip, role, site, vlan, interface, os_version, status)\n                VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?)\n                \"\"\",\n                (\n                    dev[\"id\"],\n                    dev[\"hostname\"],\n                    dev[\"mgmt_ip\"],\n                    dev[\"role\"],\n                    dev[\"site\"],\n                    dev[\"vlan\"],\n                    dev[\"interface\"],\n                    dev[\"os_version\"],\n                    dev[\"status\"],\n                ),\n            )\n        conn.commit()\n    finally:\n        conn.close()\n\n// ========== File Boundary ==========\n\ndef init_db() -> None:\n    with open(DEVICES_JSON, \"r\", encoding=\"utf-8\") as fh:\n        payload = json.load(fh)\n    devices = payload.get(\"devices\", [])\n\n    conn = sqlite3.connect(DB_PATH)\n    try:\n        cur = conn.cursor()\n        cur.execute(\"DROP TABLE IF EXISTS devices\")\n        cur.execute(\n            \"\"\"\n            CREATE TABLE devices (\n                id INTEGER PRIMARY KEY,\n                hostname TEXT NOT NULL,\n                mgmt_ip TEXT NOT NULL,\n                role TEXT NOT NULL,\n                site TEXT NOT NULL,\n                vlan INTEGER NOT NULL,\n                interface TEXT NOT NULL,\n                os_version TEXT NOT NULL,\n                status TEXT NOT NULL\n            )\n            \"\"\"\n        )\n        for dev in devices:\n            cur.execute(\n                \"\"\"\n                INSERT INTO devices\n                    (id, hostname, mgmt_ip, role, site, vlan, interface, os_version, status)\n                VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?)\n                \"\"\",\n                (\n                    dev[\"id\"],\n                    dev[\"hostname\"],\n                    dev[\"mgmt_ip\"],\n                    dev[\"role\"],\n                    dev[\"site\"],\n                    dev[\"vlan\"],\n                    dev[\"interface\"],\n                    dev[\"os_version\"],\n                    dev[\"status\"],\n                ),\n            )\n        conn.commit()\n    finally:\n        conn.close()",
+  "usage": {
+    "input_tokens": 2158,
+    "output_tokens": 171,
+    "cost_usd": 0.0,
+    "cost_incomplete": true,
+    "unpriced_models": [
+      "qwen3:8b"
+    ]
+  },
+  "id": "app.py:__module__"
+}

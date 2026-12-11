@@ -1,0 +1,41 @@
+Welcome back to the channel. For more hands-on network automation labs and engineering resources, visit www.techtohire.com/about.
+
+Today we are putting Aider to the test as a terminal AI pair programmer for network operations, running completely locally with zero cloud API keys. Everything runs inside an Ubuntu 24.04 desktop vee em, talking only to a local Ollama instance on loopback 127.0.0.1 port 11434 with the qwen3 8B model on CPU.
+
+Here is our goal. Starting from an empty git repository with only synthetic Cisco IOS-style router configuration fixtures, we will ask Aider to build a Python configuration drift checker and a pytest test suite, inspect its automatic git commits, ask for a concrete feature change to add JSON output and CI-friendly exit codes, review the git diff, and re-run the tests. And we are going to be completely honest about what a small 8B model on CPU gets right and what it gets wrong.
+
+If you find this walkthrough useful, hit the thumbs up button and subscribe for more hands-on network automation labs.
+
+First, let us set up a clean Python 3.12 virtual environment and install Aider from PyPI. We install python3.12-venv, create the virtual environment, upgrade pip, and install our pinned requirements: aider-chat version 0.86.2 and pytest version 9.2.0. Creating the virtual environment took about 33 seconds, and pip install finished in 37.49 seconds. Let us check the exact versions: Python 3.12.3, git 2.43.0, Ollama 0.40.21, aider 0.86.2, and pytest 9.2.0.
+
+Before sending our first coding prompt, there is one critical configuration step for qwen3 8B on CPU. By default, qwen3 generates long internal thinking tokens, which is painfully slow at 3.7 to 3.8 tokens per second on CPU. So we create an Aider model settings YAML file that sets think to false, selects the whole edit format, sets context to 8192 tokens, and sets temperature to 0.2. We also export OLLAMA_API_BASE pointing to http://127.0.0.1:11434.
+
+Next, we initialize a clean git repository and commit our four synthetic router configuration fixtures. Every address in these fixtures is strictly from RFC 5737 documentation ranges, with RFC 6996 private AS numbers and no real credentials. We have two routers: rtr-edge-01, which has seven deliberate configuration drift items across NTP servers, logging hosts, interface eye pee addresses, interface shutdown state, and static eye pee routes; and rtr-core-02, which is clean with zero drift except for a bang comment header line that our parser must ignore.
+
+Let us run a quick smoke test in ask mode: "Reply with OK only." On a cold model load into RAM, it returns OK in 21.49 seconds with just 2 tokens received, proving that thinking mode is turned off. On a warm follow-up check, a short code reply took 8.13 seconds with 11 tokens received and zero thinking tokens.
+
+Now here is our first honest lesson with a local 8B model on CPU. When we tried asking Aider to create both drift_checker.py and test_drift_checker.py in one non-streaming call, LiteLLM hit its 600-second timeout. On CPU, keeping each Aider call focused on a single file with streaming enabled, whole edit format, and repo-map disabled using map-tokens zero is the way to go.
+
+So we ask Aider to create drift_checker.py first, giving it reed-only access to the rtr-edge-01 fixtures. This takes 209.85 seconds and produces our first Aider git commit, 679a882, with automatic Co-authored-by attribution. The script ignores bang comments right away and reports no drift on rtr-core-02. However, when we run it against rtr-edge-01, we spot a classic small-model shortcut: it used a flat set symmetric difference on lines. That loses interface block context, printing "unknown drift: shutdown" without telling us which interface changed, and it does not distinguish missing lines from extra lines.
+
+We send a targeted follow-up prompt telling Aider to drop the flat set difference and parse structured sections for NTP servers, logging hosts, interface blocks, and static eye pee routes. That takes 453.18 seconds and lands commit df7a493. When we run the script, Python immediately throws an UnboundLocalError because the model forgot to initialize interface_name to None before the loop, and it also dropped our compare_configs helper function.
+
+A third prompt fixes the UnboundLocalError, resets interface_name at section boundaries, and extracts compare_configs. We tested diff edit format here, which took 592.40 seconds because of the larger prompt, confirming that whole edit format is faster for this model. Commit c9cd124 lands, and now the CLI catches all seven exact drift items on rtr-edge-01 and reports "No drift detected." on rtr-core-02.
+
+Next, we ask Aider to write test_drift_checker.py with two pytest functions, giving it reed-only access to drift_checker.py. It finishes in 271.36 seconds and commits 10eef4f. Running pytest catches a mistake right away: the test passed file path strings directly to compare_configs instead of the file contents, so it returned zero drift items instead of seven.
+
+We tell Aider to use pathlib Path to reed each fixture file as text before calling compare_configs. That takes 155.26 seconds in commit 6b69ac3. Pytest runs again and catches a format mismatch: the test asserted exact strings that did not match the full formatted lines emitted by drift_checker.py.
+
+One more prompt switches the test to check substring membership across the joined drift lines for all seven expected tokens. That takes 147.61 seconds in commit df0d646, and pytest catches one tiny 8B quirk: a single-character typo where 192.0.2.20 was typed as 19.2.2.20. A quick 126.68-second follow-up fixes line 15 in commit 1ff47b1, and pytest now passes 2 out of 2 in 0.02 seconds.
+
+Now for our feature change. In real network automation pipelines, human-friendly text is great for operators, while CI jobs want structured JSON and non-zero exit codes when drift is detected. We ask Aider to update main in drift_checker.py to use argparse with an optional --json flag and to exit with code 1 when drift is found or code 0 when clean, leaving compare_configs and all parser functions untouched.
+
+This takes 487.99 seconds, creates commit c74b763, and works on the very first try. Looking at git diff HEAD~1, Aider added argparse and json imports, kept the parser logic intact, and wired up the JSON payload and exit codes cleanly. Running the CLI with --json against rtr-edge-01 returns exit code 1 with drifted set to true, count 7, and all seven items in the JSON array. Running it against rtr-core-02 returns exit code 0 with drifted set to false, count 0, and an empty items list.
+
+Finally, we ask Aider to add a third pytest test that runs the CLI with --json via subprocess and checks both JSON fields and exit codes. Watch what happens here: in pass one, commit 1693a1f adds the test, but the 8B model forgets to import json. Before we even have to intervene, Aider's built-in flake8 linter catches the F821 undefined name error on lines 44 and 60, feeds it straight back to qwen3 8B, and automatically commits a one-line fix in commit 427d2dd. Total time for both passes was 932.99 seconds.
+
+Running pytest -v gives us 3 passed in 0.14 seconds. Looking at git log --stat, we have 11 clean commits: our initial fixture commit plus 10 Aider-authored commits tracing every feature and fix. And our 20-check verification suite confirms every pinned version, every CLI output, RFC 5737 fixture hygiene, and loopback-only Ollama binding with 20 passed and 0 failed.
+
+So the honest takeaway: a local 8B model on CPU is slow and will make small mistakes like flat-diff shortcuts, missing initializers, and an occasional typo. Pairing it with Aider's automatic git commits, built-in linting, and a fast pytest feedback loop makes those mistakes easy to spot, easy to fix, and completely auditable without sending a single line of network config to the cloud.
+
+If you enjoyed this lab, hit the thumbs up button, subscribe, and head over to www.techtohire.com/about to explore more network engineering and automation projects. Thanks for watching.

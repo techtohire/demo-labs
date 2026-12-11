@@ -1,0 +1,74 @@
+PowerDNS Authoritative and PowerDNS Recursor Lab Walkthrough
+
+Section 1: What This Lab Does and the Isolated Container Topology
+
+This lab builds a complete, self-contained Domain Name System pipeline inside Docker so you can observe authoritative serving, zone replication, DNSSEC signing and validation, and RFC 2136 dynamic update behavior end to end without touching host networking or public infrastructure.
+
+Everything runs on one isolated Docker bridge network named lab-net using the private subnet 172.30.53.0 slash 24. Zero host ports are published, and none of the containers run in privileged mode. All queries and administrative checks run from inside the bridge network.
+
+Four containers sit on that subnet, each with a fixed eye pee address and a pinned container image version rather than a floating latest tag:
+- pdns-primary at eye pee address 172.30.53.10 runs PowerDNS Authoritative 4.9.20 with a SQLite3 backend and owns the signed lab.example zone.
+- pdns-secondary at eye pee address 172.30.53.11 also runs PowerDNS Authoritative 4.9.20 with a SQLite3 backend, acting purely as a secondary replica for lab.example.
+- pdns-recursor at eye pee address 172.30.53.12 runs PowerDNS Recursor 5.1.10 as a validating recursive resolver.
+- dns-toolbox at eye pee address 172.30.53.20 runs an Alpine 3.21 client container with dig, delv, nsupdate, and bash, along with read-only mounts for the generated trust anchor and dynamic update key fixture.
+
+Every address inside the lab.example zone uses documentation space so nothing collides with real networks: RFC 5737 eye pee version four documentation blocks such as 192.0.2.80 and 198.51.100.42, the RFC 3849 eye pee version six documentation prefix 2001:db8:53::80, and the RFC 2606 reserved domain lab.example.
+
+Section 2: Authoritative Versus Recursive Roles
+
+A core design principle in DNS architecture is separating authoritative servers from recursive resolvers.
+
+PowerDNS Authoritative does not chase referrals across the internet on behalf of clients. Its only job is to answer for the zones it hosts — here, lab.example — and mark those answers with the authoritative answer flag, aa. In this lab, both pdns-primary and pdns-secondary are authoritative servers.
+
+PowerDNS Recursor sits on the opposite side of that boundary. Clients in dns-toolbox talk only to pdns-recursor at eye pee address 172.30.53.12. PowerDNS Recursor accepts queries from the lab-net subnet, forwards lookups for lab.example to pdns-primary, caches the results, verifies DNSSEC signatures, and returns answers with recursion available, ra, set and the authoritative answer flag cleared. Keeping these two software stacks separate mirrors real-world DNS hygiene and keeps recursive caching and validation cleanly decoupled from zone hosting.
+
+Section 3: Zone Transfer with AXFR and NOTIFY
+
+Running a single authoritative server leaves no redundancy. To demonstrate primary-to-secondary replication, pdns-primary and pdns-secondary communicate using standard AXFR and NOTIFY.
+
+On pdns-primary, outbound AXFR is locked down strictly to pdns-secondary at eye pee address 172.30.53.11 slash 32, and pdns-primary is configured to send NOTIFY messages to 172.30.53.11 whenever the zone changes. On pdns-secondary, inbound NOTIFY is accepted strictly from 172.30.53.10 slash 32, outbound AXFR is disabled completely, and lab.example is registered as a secondary zone pointing at 172.30.53.10.
+
+When provisioning completes or the zone serial increments, pdns-primary sends a NOTIFY message. pdns-secondary checks the SOA serial, sees that the primary has a newer version of lab.example, and initiates a full AXFR zone transfer over TCP. Once the transfer finishes, pdns-secondary serves the exact same SOA serial and signed zone contents as pdns-primary.
+
+Section 4: What DNSSEC Signing Adds
+
+Without DNSSEC, a resolver has no cryptographic way to tell whether a DNS answer was tampered with in transit. During provisioning, pdnsutil secure-zone lab.example and pdnsutil rectify-zone lab.example turn lab.example into a signed zone on pdns-primary.
+
+Signing introduces three key record types into the zone:
+- DNSKEY publishes the public cryptographic keys for lab.example so validators have the key material needed to check signatures.
+- RRSIG attaches digital signatures to every resource record set in the zone, such as the A record for www.lab.example or the MX record for lab.example, proving the data came from the holder of the matching private key and was not altered.
+- NSEC links existing names in canonical order across the zone. When a client asks for a name that does not exist, such as doesnotexist.lab.example, the server returns the bounding NSEC records signed with RRSIG so a validator can cryptographically prove the name truly does not exist rather than trusting an unsigned NXDOMAIN.
+
+Running rectify-zone fills in the internal ordering metadata PowerDNS Authoritative needs to serve accurate NSEC chains, and check-zone confirms the signed zone has zero structural errors.
+
+Section 5: How DNSSEC Validation Works and the Local Trust Anchor
+
+Signing a zone is only half the story; validation happens on the recursive side in PowerDNS Recursor and in validating client tools like delv.
+
+On the public internet, a validating resolver starts from the root zone trust anchor and follows a chain of DS delegation signer records published in each parent zone through the domain registrar and top-level registry down to the child zone's DNSKEY.
+
+Because lab.example is an isolated lab zone with no real parent zone or registrar DS delegation, the provisioning script exports the active key material from pdns-primary and installs it as a local trust anchor for both PowerDNS Recursor and delv. That local trust anchor explicitly stands in for the parent registrar and registry DS chain.
+
+With DNSSEC validation enabled in PowerDNS Recursor, querying www.lab.example with DNSSEC requested returns the address 192.0.2.80 along with the AD, Authenticated Data, flag set. Querying through delv with that same trust anchor confirms a positive answer as fully validated. Asking for doesnotexist.lab.example returns NXDOMAIN with the AD flag plus signed NSEC records, and delv confirms it as a negative response, fully validated.
+
+Section 6: RFC 2136 Dynamic Update and Secondary Convergence
+
+Zones rarely stay static forever. To prove live changes work cleanly with both DNSSEC and secondary replication, the lab enables RFC 2136 dynamic update on pdns-primary.
+
+Access is restricted to the dns-toolbox eye pee address 172.30.53.20 slash 32 and authenticated with a throwaway generated HMAC-SHA256 TSIG key named lab-update-key. Using nsupdate from dns-toolbox, the test suite submits an RFC 2136 dynamic update that adds dyn.lab.example with a sixty-second time to live pointing to eye pee version four address 198.51.100.42.
+
+pdns-primary verifies the TSIG signature, writes the new A record into SQLite, automatically increments the zone SOA serial, rectifies and signs the updated zone so the NSEC chain and RRSIG records stay valid, and sends a NOTIFY to pdns-secondary. After clearing any stale cache entry on PowerDNS Recursor, delv validates dyn.lab.example as fully validated with 198.51.100.42, and pdns-secondary transfers the updated zone so both authoritative servers converge on the new SOA serial and serve the new record.
+
+Section 7: What Each of the Seven Automated Checks Proves
+
+The automated test suite runs seven strict assertion checks — never print-and-hope — and exits nonzero if anything fails:
+
+- Check 1 proves server health and isolation: all four containers are running, pdnsutil check-zone reports zero errors on lab.example, zero host ports are published anywhere, and no container runs privileged.
+- Check 2 proves primary authoritative behavior: pdns-primary returns exact documented A, AAAA, CNAME, MX, and TXT answers with the aa flag set, including the eye pee version four address 192.0.2.80, the eye pee version six address 2001:db8:53::80, and an authoritative NXDOMAIN for nonexistent.lab.example.
+- Check 3 proves secondary transfer: pdns-secondary matches pdns-primary's exact SOA serial and serves authoritative answers for www.lab.example.
+- Check 4 proves the recursive path: dns-toolbox queries only PowerDNS Recursor at eye pee address 172.30.53.12, receives exact A and MX answers from that server address, and confirms ra is set while aa is absent.
+- Check 5 proves DNSSEC end to end: pdns-primary serves DNSKEY and RRSIG, PowerDNS Recursor sets the AD flag for both positive answers and NSEC-backed NXDOMAIN responses, and delv reports both as fully validated.
+- Check 6 proves RFC 2136 dynamic update end to end: nsupdate adds dyn.lab.example at 198.51.100.42, the primary SOA serial increases, delv validates the new record through PowerDNS Recursor, and pdns-secondary converges to the matching serial and record.
+- Check 7 proves clean teardown and reproducibility: the test runs make clean followed by make up, destroying all databases, throwaway DNSSEC keys, trust anchors, and TSIG fixtures, rebuilding the stack from zero, and re-running the authoritative, secondary, and DNSSEC validation checks against the freshly provisioned environment.
+
+Finally, keeping honest limits in view: this container lab demonstrates real PowerDNS protocols cleanly and reproducibly, but it is not a production DNS deployment. It uses a local trust anchor instead of a real registrar DS chain, throwaway generated keys rather than hardware key management, and a single-host SQLite topology with no anycast or production load hardening.

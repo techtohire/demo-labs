@@ -1,0 +1,19 @@
+# Non-interactive equivalent of `goose configure` for local Ollama qwen3:8b
+# Place at ${XDG_CONFIG_HOME:-$HOME/.config}/goose/config.yaml
+GOOSE_TELEMETRY_ENABLED: false
+OLLAMA_HOST: http://127.0.0.1:11434
+active_provider: ollama
+providers:
+  ollama:
+    enabled: true
+    model: qwen3:8b
+    configured: true
+extensions:
+  developer:
+    enabled: true
+    type: builtin
+    name: developer
+    description: default
+    display_name: Developer
+    timeout: 300
+    bundled: true

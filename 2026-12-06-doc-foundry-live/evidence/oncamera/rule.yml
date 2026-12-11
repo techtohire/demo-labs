@@ -1,0 +1,15 @@
+logsource:
+  category: file
+
+title: Certutil Download Activity via Renamed Binary (T1105)
+level: high
+detection:
+  selection_a:
+    OriginalFileName|startswith: 'CertUtil.exe'
+  selection_b:
+    CommandLine|contains:
+      - '-urlcache'
+      - '-split'
+      - '-verifyctl'
+      - '-f'
+  condition: selection_a and selection_b

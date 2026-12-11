@@ -1,0 +1,15 @@
+# Direct pinned dependencies for Open Interpreter on Ubuntu 24.04 (Python 3.12.3)
+# Upstream: https://github.com/openinterpreter/openinterpreter
+#
+# Python 3.12 install fix:
+#   open-interpreter==0.4.3 imports `pkg_resources` in
+#   interpreter/core/utils/system_debug_info.py. setuptools>=82 removed
+#   pkg_resources, causing ModuleNotFoundError on import. Pinning
+#   setuptools==80.10.2 (<81) restores pkg_resources without modifying
+#   upstream source.
+#
+# For fast, deterministic installs without pip resolver backtracking on
+# google-api-core[grpc], install with: pip install -r lab/requirements.lock
+open-interpreter==0.4.3
+setuptools==80.10.2
+wheel==0.48.0

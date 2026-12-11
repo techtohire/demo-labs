@@ -1,0 +1,65 @@
+﻿=== 1. VM AND STACK ===
+npm-gui-demo-vm
+Ubuntu 24.04.5 LTS
+NAME                     IMAGE                             STATUS          PORTS
+npm-app                  jc21/nginx-proxy-manager:latest   Up 13 minutes   127.0.0.1:80-81->80-81/tcp, 127.0.0.1:443->443/tcp, 127.0.0.1:8088->8088/tcp
+npm-app1-web             nginx:alpine                      Up 13 minutes   127.0.0.1:9001->80/tcp
+npm-app2-api             nginx:alpine                      Up 13 minutes   127.0.0.1:9002->80/tcp
+npm-tcp-stream-backend   nginx:alpine                      Up 13 minutes   127.0.0.1:9003->80/tcp
+LISTEN 0      4096       127.0.0.1:9002       0.0.0.0:*          
+LISTEN 0      4096       127.0.0.1:9003       0.0.0.0:*          
+LISTEN 0      4096       127.0.0.1:9001       0.0.0.0:*          
+LISTEN 0      4096       127.0.0.1:80         0.0.0.0:*          
+LISTEN 0      4096       127.0.0.1:81         0.0.0.0:*          
+LISTEN 0      4096       127.0.0.1:443        0.0.0.0:*          
+LISTEN 0      4096       127.0.0.1:8088       0.0.0.0:*          
+{"status":"OK","setup":true,"version":{"major":2,"minor":17,"revision":1}}
+=== 2. PROXY HOST & HTTPS (app1.lab.internal) ===
+HTTP/1.1 301 Moved Permanently
+Server: openresty
+Date: Sun, 29 Nov 2026 23:10:25 GMT
+Content-Type: text/html
+Content-Length: 166
+Connection: keep-alive
+Location: https://app1.lab.internal/
+
+---
+HTTP/2 200 
+server: openresty
+date: Sun, 29 Nov 2026 23:10:25 GMT
+content-type: text/html
+content-length: 1029
+last-modified: Sun, 29 Nov 2026 22:56:07 GMT
+etag: "6b0cad87-405"
+accept-ranges: bytes
+---
+subject=CN = app1.lab.internal, O = TechToHire Lab, OU = Network Demo
+notBefore=Nov 29 22:57:18 2026 GMT
+notAfter=Nov 29 22:57:18 2027 GMT
+X509v3 Subject Alternative Name: 
+    DNS:app1.lab.internal, DNS:app2.lab.internal, DNS:*.lab.internal
+=== 3. ACCESS LIST (app2.lab.internal) ===
+HTTP/2 401 
+server: openresty
+date: Sun, 29 Nov 2026 23:10:25 GMT
+content-type: text/html
+content-length: 176
+---
+HTTP/2 200 
+  <title>App 2 - Protected Operations Console</title>
+    <h1>Protected Operations &amp; API Service</h1>
+=== 4. CUSTOM LOCATION (app1.lab.internal / vs /api/) ===
+<h1>Internal Network Portal</h1>
+{"service":"app2-api","status":"ok","route":"/api","backend":"npm-app2-api"}
+
+=== 5. TCP STREAM (127.0.0.1:8088) AND REDIRECTION (old.lab.internal) ===
+TCP-STREAM-BACKEND-OK: forwarded through Nginx Proxy Manager Stream on port 8088 -> tcp-stream-backend:80
+
+HTTP/1.1 301 Moved Permanently
+Server: openresty
+Date: Sun, 29 Nov 2026 23:10:25 GMT
+Content-Type: text/html
+Content-Length: 166
+Connection: keep-alive
+Location: https://app1.lab.internal/docs
+

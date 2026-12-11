@@ -1,0 +1,13 @@
+---
+# Lab router R1 fixture (RFC 5737 TEST-NET-2 loopback, RFC 1918 transit)
+router_hostname: lab-r1
+ospf_router_id: 198.51.100.1
+loopback:
+  interface: lo
+  cidr: 198.51.100.1/32
+  description: Loopback for lab-r1
+transit_interfaces:
+  - name: eth0
+    cidr: 10.12.0.1/30
+    description: Transit to lab-r2
+    bootstrap_ip: 172.31.12.11/24

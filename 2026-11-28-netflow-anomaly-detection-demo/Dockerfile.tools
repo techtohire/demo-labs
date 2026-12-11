@@ -1,0 +1,8 @@
+FROM ubuntu:24.04
+ENV DEBIAN_FRONTEND=noninteractive
+RUN apt-get update && apt-get install -y --no-install-recommends \
+    iproute2 iputils-ping curl nmap iperf3 python3 netcat-openbsd ca-certificates \
+    && rm -rf /var/lib/apt/lists/*
+COPY scripts/ /opt/lab/scripts/
+RUN chmod +x /opt/lab/scripts/*.sh
+CMD ["sleep", "infinity"]

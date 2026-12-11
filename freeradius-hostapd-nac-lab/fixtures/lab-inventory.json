@@ -1,0 +1,183 @@
+{
+  "lab_name": "freeradius-hostapd-nac-lab",
+  "lab_only": true,
+  "warning": "All IP addresses (RFC 1918), locally administered MAC addresses (02:xx:xx:xx:xx:xx), hostnames, and credentials in this file are throwaway synthetic lab fixtures only.",
+  "underlay": {
+    "network": "nac-underlay",
+    "subnet": "172.28.0.0/24",
+    "internal": true,
+    "services": {
+      "freeradius": {
+        "container_name": "nac-freeradius",
+        "ip": "172.28.0.10",
+        "ports": [1812, 1813],
+        "image": "freeradius/freeradius-server:3.2.11-alpine"
+      },
+      "authenticator": {
+        "container_name": "nac-authenticator",
+        "ip": "172.28.0.20",
+        "bridge": "br0",
+        "mab_grace_seconds": 4
+      }
+    }
+  },
+  "vlans": {
+    "10": {
+      "name": "Users / Employee",
+      "purpose": "Authenticated 802.1X PEAP-MSCHAPv2 employees",
+      "svi": "br0.10",
+      "subnet": "10.10.10.0/24",
+      "gateway": "10.10.10.1",
+      "dhcp_range": {
+        "start": "10.10.10.50",
+        "end": "10.10.10.100",
+        "netmask": "255.255.255.0",
+        "lease": "12h"
+      }
+    },
+    "20": {
+      "name": "Known Printers",
+      "purpose": "Recognized non-802.1X devices authenticated via MAB",
+      "svi": "br0.20",
+      "subnet": "10.10.20.0/24",
+      "gateway": "10.10.20.1",
+      "dhcp_range": {
+        "start": "10.10.20.50",
+        "end": "10.10.20.100",
+        "netmask": "255.255.255.0",
+        "lease": "12h"
+      }
+    },
+    "30": {
+      "name": "Restricted / Unknown MAB",
+      "purpose": "Unrecognized non-802.1X devices placed into isolated fallback VLAN via MAB",
+      "svi": "br0.30",
+      "subnet": "10.10.30.0/24",
+      "gateway": "10.10.30.1",
+      "dhcp_range": {
+        "start": "10.10.30.50",
+        "end": "10.10.30.100",
+        "netmask": "255.255.255.0",
+        "lease": "12h"
+      }
+    },
+    "999": {
+      "name": "Quarantine / Unauthenticated Locked",
+      "purpose": "Default locked bridge port VLAN prior to authentication or after 802.1X rejection",
+      "svi": null,
+      "subnet": null,
+      "gateway": null,
+      "dhcp_range": null
+    }
+  },
+  "endpoints": [
+    {
+      "name": "employee",
+      "container_name": "nac-employee",
+      "underlay_ip": "172.28.0.31",
+      "switch_port": "swp1",
+      "vxlan_vni": 101,
+      "mac": "02:10:00:00:00:01",
+      "normalized_mac": "021000000001",
+      "endpoint_mode": "dot1x",
+      "auth_method": "802.1X PEAP-MSCHAPv2",
+      "username": "alice",
+      "expected_result": "Access-Accept",
+      "expected_vlan": 10,
+      "expected_reply_message": "Employee 802.1X PEAP -> VLAN 10",
+      "supplicant_config": "config/supplicant/employee.conf"
+    },
+    {
+      "name": "unknown-device",
+      "container_name": "nac-unknown",
+      "underlay_ip": "172.28.0.32",
+      "switch_port": "swp2",
+      "vxlan_vni": 102,
+      "mac": "02:30:00:00:00:01",
+      "normalized_mac": "023000000001",
+      "endpoint_mode": "plain",
+      "auth_method": "MAB (unknown fallback)",
+      "username": "023000000001",
+      "expected_result": "Access-Accept",
+      "expected_vlan": 30,
+      "expected_reply_message": "Unknown Device MAB -> Restricted VLAN 30",
+      "supplicant_config": null
+    },
+    {
+      "name": "printer",
+      "container_name": "nac-printer",
+      "underlay_ip": "172.28.0.33",
+      "switch_port": "swp3",
+      "vxlan_vni": 103,
+      "mac": "02:20:00:00:00:01",
+      "normalized_mac": "022000000001",
+      "endpoint_mode": "plain",
+      "auth_method": "MAB (known printer)",
+      "username": "022000000001",
+      "expected_result": "Access-Accept",
+      "expected_vlan": 20,
+      "expected_reply_message": "Known Printer MAB -> VLAN 20",
+      "supplicant_config": null
+    },
+    {
+      "name": "bad-employee",
+      "container_name": "nac-bad-employee",
+      "underlay_ip": "172.28.0.34",
+      "switch_port": "swp4",
+      "vxlan_vni": 104,
+      "mac": "02:99:00:00:00:01",
+      "normalized_mac": "029900000001",
+      "endpoint_mode": "dot1x",
+      "auth_method": "802.1X PEAP-MSCHAPv2 (wrong password)",
+      "username": "alice",
+      "expected_result": "Access-Reject",
+      "expected_vlan": 999,
+      "expected_reply_message": null,
+      "supplicant_config": "config/supplicant/bad-employee.conf"
+    }
+  ],
+  "credentials": {
+    "lab_only": true,
+    "radius_clients": [
+      {
+        "name": "localhost",
+        "ipaddr": "127.0.0.1",
+        "secret": "testing123",
+        "lab_only": true
+      },
+      {
+        "name": "nac-authenticator",
+        "ipaddr": "172.28.0.0/24",
+        "secret": "LabRadiusSecret2026!",
+        "lab_only": true
+      }
+    ],
+    "users": [
+      {
+        "username": "alice",
+        "password": "LabEmployeePass2026!",
+        "role": "employee",
+        "vlan": 10,
+        "expected_result": "Access-Accept",
+        "lab_only": true
+      },
+      {
+        "username": "alice",
+        "password": "WrongLabPass999!",
+        "role": "bad-employee-test",
+        "vlan": 999,
+        "expected_result": "Access-Reject",
+        "lab_only": true
+      },
+      {
+        "username": "022000000001",
+        "password": "022000000001",
+        "mac": "02:20:00:00:00:01",
+        "role": "known-printer-mab",
+        "vlan": 20,
+        "expected_result": "Access-Accept",
+        "lab_only": true
+      }
+    ]
+  }
+}

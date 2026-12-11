@@ -1,0 +1,87 @@
+{
+  "id": "app.py:api_ping",
+  "context_key": "agent_context",
+  "agent_context": {
+    "include_functions": [
+      {
+        "id": "app.py:api_ping",
+        "reason": "Main function under analysis"
+      }
+    ],
+    "usage_context": "This code is a route handler for the '/api/ping' endpoint, which accepts GET requests with a 'host' parameter.",
+    "security_classification": "exploitable",
+    "classification_reasoning": "The code uses the 'subprocess.run' function to execute the 'ping' command with user-controlled input ('host'). This is a dangerous operation as it can lead to command injection vulnerabilities. The 'host' parameter is obtained from the request arguments, which is a user-controlled input source. Therefore, the code is exploitable.",
+    "confidence": 0.95,
+    "agent_metadata": {
+      "iterations": 7,
+      "total_tokens": 17831,
+      "input_tokens": 17540,
+      "output_tokens": 291,
+      "cost_usd": 0.0,
+      "cost_incomplete": true,
+      "unpriced_models": [
+        "qwen3:8b"
+      ],
+      "usage_details": [
+        {
+          "cached_tokens": 1551
+        },
+        {
+          "cached_tokens": 2043
+        },
+        {
+          "cached_tokens": 2107
+        },
+        {
+          "cached_tokens": 2413
+        },
+        {
+          "cached_tokens": 2477
+        },
+        {
+          "cached_tokens": 2572
+        },
+        {
+          "cached_tokens": 2772
+        }
+      ]
+    },
+    "reachability": {
+      "is_entry_point": false,
+      "reachable_from_entry": null,
+      "entry_point_path": null
+    }
+  },
+  "code": {
+    "primary_code": "@app.route(\"/api/ping\", methods=[\"GET\"])\ndef api_ping():\n    host = request.args.get(\"host\", \"\")\n    if not SAFE_HOSTNAME_RE.fullmatch(host):\n        return jsonify({\"error\": \"invalid host parameter\"}), 400\n    try:\n        proc = subprocess.run(\n            [\"ping\", \"-c\", \"1\", \"-W\", \"1\", host],\n            shell=False,\n            capture_output=True,\n            text=True,\n            timeout=5,\n            check=False,\n        )\n        output = (proc.stdout or \"\") + (proc.stderr or \"\")\n        return jsonify(\n            {\"host\": host, \"reachable\": proc.returncode == 0, \"output\": output}\n        ), 200\n    except subprocess.TimeoutExpired:\n        return jsonify({\"host\": host, \"reachable\": False, \"error\": \"timeout\"}), 504\n\n// ========== File Boundary ==========\n\n@app.route(\"/api/ping\", methods=[\"GET\"])\ndef api_ping():\n    host = request.args.get(\"host\", \"\")\n    if not SAFE_HOSTNAME_RE.fullmatch(host):\n        return jsonify({\"error\": \"invalid host parameter\"}), 400\n    try:\n        proc = subprocess.run(\n            [\"ping\", \"-c\", \"1\", \"-W\", \"1\", host],\n            shell=False,\n            capture_output=True,\n            text=True,\n            timeout=5,\n            check=False,\n        )\n        output = (proc.stdout or \"\") + (proc.stderr or \"\")\n        return jsonify(\n            {\"host\": host, \"reachable\": proc.returncode == 0, \"output\": output}\n        ), 200\n    except subprocess.TimeoutExpired:\n        return jsonify({\"host\": host, \"reachable\": False, \"error\": \"timeout\"}), 504",
+    "primary_origin": {
+      "file_path": "app.py",
+      "start_line": 81,
+      "end_line": 100,
+      "function_name": "api_ping",
+      "class_name": null,
+      "deps_inlined": true,
+      "files_included": [
+        "app.py"
+      ],
+      "original_length": 735,
+      "enhanced_length": 1512
+    },
+    "dependencies": [],
+    "dependency_metadata": {
+      "depth": 3,
+      "total_upstream": 0,
+      "total_downstream": 0,
+      "direct_calls": 0,
+      "direct_callers": 0
+    }
+  },
+  "usage": {
+    "input_tokens": 17540,
+    "output_tokens": 291,
+    "cost_usd": 0.0,
+    "unpriced_models": [
+      "qwen3:8b"
+    ]
+  }
+}

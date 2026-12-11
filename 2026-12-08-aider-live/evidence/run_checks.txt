@@ -1,0 +1,43 @@
+=== Aider Live-Lab Verification Checks ===
+Target dir: ~/swarm-aider
+
+[PASS] ~/aider-lab does not exist
+[PASS] Virtualenv exists with python, aider, and pytest
+[PASS] Git repository exists at ~/swarm-aider/repo
+[PASS] Python version is 3.12 (Python 3.12.3)
+[PASS] aider-chat==0.86.2 installed
+[PASS] pytest==9.2.0 installed
+[PASS] Ollama has qwen3:8b model (ollama version is 0.40.21)
+[PASS] Git repo has 11 commits (initial + Aider build + follow-up)
+[PASS] Found 10 Aider-authored commits in git log (Co-authored-by / aider)
+
+--- Running pytest -v ---
+============================= test session starts ==============================
+platform linux -- Python 3.12.3, pytest-9.2.0, pluggy-1.7.0 -- ~/swarm-aider/.venv/bin/python
+cachedir: .pytest_cache
+rootdir: ~/swarm-aider/repo
+plugins: anyio-4.12.1
+collecting ... collected 3 items
+
+test_drift_checker.py::test_edge01_drift PASSED                          [ 33%]
+test_drift_checker.py::test_core02_clean PASSED                          [ 66%]
+test_drift_checker.py::test_cli_json_and_exit_codes PASSED               [100%]
+
+============================== 3 passed in 0.10s ===============================
+[PASS] pytest -v passed 100%
+
+--- Running drift_checker.py CLI checks ---
+[PASS] drift_checker.py exists in ~/swarm-aider/repo
+[PASS] drift_checker.py returns non-zero (1) on drifted rtr-edge-01
+[PASS] rtr-edge-01 output detects all 7 expected drift items
+[PASS] drift_checker.py returns exit code 0 on clean rtr-core-02
+[PASS] --json output on rtr-edge-01 is valid JSON with drifted=true, count=7, all 7 items (exit 1)
+[PASS] --json output on rtr-core-02 is valid JSON with drifted=false, count=0, items=[] (exit 0)
+
+--- Running hygiene checks ---
+[PASS] Fixtures contain only RFC 5737 documentation IPs and subnet masks
+[PASS] No real secrets or credential lines found in repo
+[PASS] No Windows drive letters found in repo
+[PASS] Ollama binds only to loopback (LISTEN 0      4096       127.0.0.1:11434      0.0.0.0:*          )
+
+=== Summary: 20 passed, 0 failed ===

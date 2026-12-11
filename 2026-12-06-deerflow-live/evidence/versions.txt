@@ -1,0 +1,64 @@
+# Installed Versions & Local Model Info (Observed in Ubuntu 24.04 Lab Vee Em)
+
+## DeerFlow Upstream Repository
+Repo: https://github.com/bytedance/deer-flow.git
+Tag: v2.2.0
+Commit: 58fc5bd5b8e6ea46538e9481ba06ca2a46e14e2a
+
+## Pinned Versions (~/swarm-deer/versions.env)
+DEERFLOW_REPO=https://github.com/bytedance/deer-flow.git
+DEERFLOW_TAG=v2.2.0
+DEERFLOW_COMMIT=58fc5bd5b8e6ea46538e9481ba06ca2a46e14e2a
+DEERFLOW_HARNESS_VERSION=2.2.0
+DEERFLOW_EXTENSION_API_VERSION=0.2.9
+LANGCHAIN_OLLAMA_VERSION=1.1.0
+OLLAMA_PY_VERSION=0.6.1
+LANGGRAPH_VERSION=1.2.9
+LANGCHAIN_VERSION=1.3.14
+FASTAPI_VERSION=0.136.1
+TEXTUAL_VERSION=8.2.7
+UV_VERSION=0.13.13
+PYTHON_VERSION=3.12.3
+OLLAMA_SERVER_VERSION=0.40.21
+OLLAMA_MODEL=qwen3:8b
+
+## Runtime Tooling
+Python: Python 3.12.3
+Node: not installed (node: command not found)
+uv: uv 0.13.13 (x86_64-unknown-linux-gnu)
+Ollama: ollama version is 0.40.21
+
+## Ollama Model Inventory (ollama list)
+NAME        ID              SIZE      MODIFIED
+qwen3:8b    500a1f067a9f    5.2 GB    12 hours ago
+
+## Ollama Model Details (GET http://127.0.0.1:11434/api/tags)
+{
+    "models": [
+        {
+            "name": "qwen3:8b",
+            "model": "qwen3:8b",
+            "modified_at": "2026-12-06T14:21:36.933928427-08:00",
+            "size": 5225388164,
+            "digest": "500a1f067a9f782620b40bee6f7b0c89e17ae61f686b92c24933e4ca4b2b8b41",
+            "details": {
+                "parent_model": "",
+                "format": "gguf",
+                "family": "qwen3",
+                "families": [
+                    "qwen3"
+                ],
+                "parameter_size": "8.2B",
+                "quantization_level": "Q4_K_M",
+                "context_length": 40960,
+                "embedding_length": 4096,
+                "runner": "ggml"
+            },
+            "capabilities": [
+                "completion",
+                "tools",
+                "thinking"
+            ]
+        }
+    ]
+}

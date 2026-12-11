@@ -1,0 +1,88 @@
+{
+  "id": "app.py:api_status",
+  "context_key": "agent_context",
+  "agent_context": {
+    "include_functions": [
+      {
+        "id": "app.py:api_status",
+        "reason": "Main route handler for /api/status"
+      },
+      {
+        "id": "app.py:get_db",
+        "reason": "Database connection utility"
+      }
+    ],
+    "usage_context": "The /api/status endpoint handles GET requests to retrieve device status information. It accepts a 'name' parameter from the query string, validates it against a hostname regex, and queries a SQLite database.",
+    "security_classification": "vulnerable_internal",
+    "classification_reasoning": "The code contains a SQL query that uses user-controlled input ('name') in a database query. However, it uses parameterized queries (using ? placeholder) which prevents SQL injection. Additionally, the code validates the input against a regex pattern (SAFE_HOSTNAME_RE), which is not defined in the provided code. Since this code is a route handler and is reachable from user input, but the dangerous operations are mitigated by parameterized queries and input validation, the vulnerability is considered internal and not exploitable from external sources.",
+    "confidence": 0.95,
+    "agent_metadata": {
+      "iterations": 6,
+      "total_tokens": 14452,
+      "input_tokens": 13908,
+      "output_tokens": 544,
+      "cost_usd": 0.0,
+      "cost_incomplete": true,
+      "unpriced_models": [
+        "qwen3:8b"
+      ],
+      "usage_details": [
+        {
+          "cached_tokens": 1553
+        },
+        {
+          "cached_tokens": 2048
+        },
+        {
+          "cached_tokens": 2154
+        },
+        {
+          "cached_tokens": 2275
+        },
+        {
+          "cached_tokens": 2339
+        },
+        {
+          "cached_tokens": 2405
+        }
+      ]
+    },
+    "reachability": {
+      "is_entry_point": false,
+      "reachable_from_entry": null,
+      "entry_point_path": null
+    }
+  },
+  "code": {
+    "primary_code": "@app.route(\"/api/status\", methods=[\"GET\"])\ndef api_status():\n    name = request.args.get(\"name\", \"\")\n    if not SAFE_HOSTNAME_RE.fullmatch(name):\n        return jsonify({\"error\": \"invalid hostname\"}), 400\n    conn = get_db()\n    try:\n        cur = conn.cursor()\n        row = cur.execute(\n            \"SELECT hostname, mgmt_ip, role, site, status FROM devices WHERE hostname = ?\",\n            (name,),\n        ).fetchone()\n        if row is None:\n            return jsonify({\"error\": \"device not found\"}), 404\n        return jsonify({\"device\": dict(row)}), 200\n    finally:\n        conn.close()\n\n# ========== File Boundary ==========\n\ndef get_db() -> sqlite3.Connection:\n    conn = sqlite3.connect(DB_PATH)\n    conn.row_factory = sqlite3.Row\n    return conn\n\n// ========== File Boundary ==========\n\n@app.route(\"/api/status\", methods=[\"GET\"])\ndef api_status():\n    name = request.args.get(\"name\", \"\")\n    if not SAFE_HOSTNAME_RE.fullmatch(name):\n        return jsonify({\"error\": \"invalid hostname\"}), 400\n    conn = get_db()\n    try:\n        cur = conn.cursor()\n        row = cur.execute(\n            \"SELECT hostname, mgmt_ip, role, site, status FROM devices WHERE hostname = ?\",\n            (name,),\n        ).fetchone()\n        if row is None:\n            return jsonify({\"error\": \"device not found\"}), 404\n        return jsonify({\"device\": dict(row)}), 200\n    finally:\n        conn.close()\n\n// ========== File Boundary ==========\n\ndef get_db() -> sqlite3.Connection:\n    conn = sqlite3.connect(DB_PATH)\n    conn.row_factory = sqlite3.Row\n    return conn",
+    "primary_origin": {
+      "file_path": "app.py",
+      "start_line": 119,
+      "end_line": 135,
+      "function_name": "api_status",
+      "class_name": null,
+      "deps_inlined": true,
+      "files_included": [
+        "app.py"
+      ],
+      "original_length": 594,
+      "enhanced_length": 1557
+    },
+    "dependencies": [],
+    "dependency_metadata": {
+      "depth": 3,
+      "total_upstream": 1,
+      "total_downstream": 0,
+      "direct_calls": 1,
+      "direct_callers": 0
+    }
+  },
+  "usage": {
+    "input_tokens": 13908,
+    "output_tokens": 544,
+    "cost_usd": 0.0,
+    "unpriced_models": [
+      "qwen3:8b"
+    ]
+  }
+}

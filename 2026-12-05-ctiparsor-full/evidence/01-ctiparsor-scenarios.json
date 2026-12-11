@@ -1,0 +1,224 @@
+{
+  "tool": "Stixaly/CTIParsor",
+  "upstream_url": "https://github.com/Stixaly/CTIParsor",
+  "upstream_commit": "d225f28b67382e79b78c971b9bce1ff82a3f9bd6",
+  "llm_model": "llama3.1:8b (local Ollama http://127.0.0.1:11434)",
+  "scenario_1_deterministic_nollm": {
+    "returncode": 0,
+    "elapsed_seconds": 5.58,
+    "bundle": {
+      "exists": true,
+      "spec_version": "2.1",
+      "bundle_id": "bundle--8685c2a9-4895-44a8-8cbf-061a13b88796",
+      "total_objects": 31,
+      "object_type_counts": {
+        "artifact": 1,
+        "attack-pattern": 5,
+        "domain-name": 1,
+        "file": 5,
+        "identity": 1,
+        "indicator": 6,
+        "ipv4-addr": 2,
+        "marking-definition": 1,
+        "relationship": 6,
+        "report": 1,
+        "url": 1,
+        "vulnerability": 1
+      },
+      "attack_patterns": [
+        {
+          "name": "PowerShell",
+          "external_id": "T1059.001"
+        },
+        {
+          "name": "Spearphishing Attachment",
+          "external_id": "T1566.001"
+        },
+        {
+          "name": "Web Protocols",
+          "external_id": "T1071.001"
+        },
+        {
+          "name": "Domain Generation Algorithms",
+          "external_id": "T1568.002"
+        },
+        {
+          "name": "LSASS Memory",
+          "external_id": "T1003.001"
+        }
+      ],
+      "indicators_count": 6,
+      "indicators_sample": [
+        "[file:hashes.'SHA-256' = 'e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855']",
+        "[url:value = 'https://c2-sync.example/api/heartbeat']",
+        "[domain-name:value = 'beacon-fallback.example']",
+        "[file:name = 'C:\\\\Users\\\\Public\\\\syncpulse.exe']",
+        "[file:name = 'Q4_BGP_Cutover.docm']",
+        "[file:name = 'winword.exe']"
+      ],
+      "relationships_count": 6,
+      "relationships_sample": [
+        {
+          "relationship_type": "based-on",
+          "source_ref": "indicator",
+          "target_ref": "file",
+          "description": "**Indicator: e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855** `based-on` **e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934"
+        },
+        {
+          "relationship_type": "based-on",
+          "source_ref": "indicator",
+          "target_ref": "url",
+          "description": "**Indicator: hxxps://c2-sync.example/api/heartbeat** `based-on` **hxxps://c2-sync.example/api/heartbeat**\n\n**Why:** The indicator's pattern "
+        },
+        {
+          "relationship_type": "based-on",
+          "source_ref": "indicator",
+          "target_ref": "domain-name",
+          "description": "**Indicator: beacon-fallback.example** `based-on` **beacon-fallback.example**\n\n**Why:** The indicator's pattern is built from this observabl"
+        },
+        {
+          "relationship_type": "based-on",
+          "source_ref": "indicator",
+          "target_ref": "file",
+          "description": "**Indicator: C:\\\\Users\\\\Public\\\\syncpulse.exe** `based-on` **C:\\\\Users\\\\Public\\\\syncpulse.exe**\n\n**Why:** The indicator's pattern is built f"
+        },
+        {
+          "relationship_type": "based-on",
+          "source_ref": "indicator",
+          "target_ref": "file",
+          "description": "**Indicator: Q4\\_BGP\\_Cutover.docm** `based-on` **Q4\\_BGP\\_Cutover.docm**\n\n**Why:** The indicator's pattern is built from this observable, w"
+        },
+        {
+          "relationship_type": "based-on",
+          "source_ref": "indicator",
+          "target_ref": "file",
+          "description": "**Indicator: winword.exe** `based-on` **winword.exe**\n\n**Why:** The indicator's pattern is built from this observable, which the report list"
+        }
+      ]
+    },
+    "stdout_tail": "uild_indexes.py --only embeddings)\n    2d   CyNER                      skipped  disabled: CYNER_ENABLED is not true\n    2e   GLiNER                     skipped  model or index unavailable\n    2g   alias lists                ran      entities=0\n    3    LLM enrichment             skipped  disabled\n    3d   relationship verification  skipped  Stage 3 did not run\n    3f   TTP verification           skipped  Stage 3 did not run\n    3e   cross-model consensus      skipped  Stage 3 did not run\n    3doc document-level relations   skipped  Stage 3 did not run\n    3r   baseline reconciliation    skipped  no baseline\n    2f   CVE enrichment             failed   CVE cache unavailable: DATABASE_URL is not set. CTIParsor requires PostgreSQL \u2014 postgresql://user@host:5432/dbname \u2014 see ADR-0053; SQLite is no longer supported.\n    4    STIX mapping               ran      objects=31, iocs=9, with_indicator=6\n    4b   graph completion           ran      aliases_merged=0, reference_added=0, transitive_added=0\n    4c   long-distance inference    skipped  not enabled by the relationship policy\n    5    validation                 ran      valid=1, unverified=0, warnings=40\n  [OK] synthetic_cti_report.md\n",
+    "stderr_tail": "re2.cc:242] Error parsing '(?<=[.!?])\\s+|\\n{2,}': invalid perl operator: (?<=\nE0000 00:00:1796512986.851274 2108193 re2.cc:242] Error parsing '(?i)\\b(?:[a-zA-Z0-9](?:[a-zA-Z0-9\\-]{0,61}[a-zA-Z0-9])?\\.){1,30}(?=[a-zA-Z]{2})(?!(?:7z|apk|app|bash...': invalid repetition size: {1,30}\nE0000 00:00:1796512986.856103 2108193 re2.cc:242] Error parsing '(?i)(?<![\\w./\\\\-])([A-Za-z0-9_][\\w.-]*\\.(?:exe|dll|sys|drv|scr|cpl|ocx|bin|elf|so|ko|ps1|psm1|psd1|b...': invalid perl operator: (?<!\nE0000 00:00:1796512986.856990 2108193 re2.cc:242] Error parsing '(?<!\\w)/(?:bin|boot|dev|etc|home|lib(?:64)?|opt|proc|root|run|sbin|srv|sys|tmp|usr|var)(?:/[^\\s\\x00-...': invalid perl operator: (?<!\nE0000 00:00:1796512986.937827 2108193 re2.cc:242] Error parsing '(?<=[.!?])\\s+|\\n{1,}|;\\s+': invalid perl operator: (?<=\n"
+  },
+  "scenario_2_hybrid_ollama": {
+    "returncode": 0,
+    "elapsed_seconds": 33.42,
+    "bundle": {
+      "exists": true,
+      "spec_version": "2.1",
+      "bundle_id": "bundle--767eaec5-ae1f-45eb-92e9-0e459da9dde5",
+      "total_objects": 41,
+      "object_type_counts": {
+        "artifact": 1,
+        "attack-pattern": 5,
+        "campaign": 1,
+        "course-of-action": 2,
+        "domain-name": 1,
+        "file": 5,
+        "identity": 2,
+        "indicator": 6,
+        "ipv4-addr": 2,
+        "malware": 1,
+        "marking-definition": 1,
+        "relationship": 8,
+        "report": 1,
+        "threat-actor": 1,
+        "tool": 2,
+        "url": 1,
+        "vulnerability": 1
+      },
+      "attack_patterns": [
+        {
+          "name": "PowerShell",
+          "external_id": "T1059.001"
+        },
+        {
+          "name": "Domain Generation Algorithms",
+          "external_id": "T1568.002"
+        },
+        {
+          "name": "Spearphishing Attachment",
+          "external_id": "T1566.001"
+        },
+        {
+          "name": "Web Protocols",
+          "external_id": "T1071.001"
+        },
+        {
+          "name": "LSASS Memory",
+          "external_id": "T1003.001"
+        }
+      ],
+      "indicators_count": 6,
+      "indicators_sample": [
+        "[domain-name:value = 'beacon-fallback.example']",
+        "[file:hashes.'SHA-256' = 'e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855']",
+        "[url:value = 'https://c2-sync.example/api/heartbeat']",
+        "[file:name = 'C:\\\\Users\\\\Public\\\\syncpulse.exe']",
+        "[file:name = 'Q4_BGP_Cutover.docm']",
+        "[file:name = 'winword.exe']"
+      ],
+      "relationships_count": 8,
+      "relationships_sample": [
+        {
+          "relationship_type": "indicates",
+          "source_ref": "indicator",
+          "target_ref": "malware",
+          "description": "**Malicious IoC: beacon-fallback.example** `indicates` **SyncPulse**\n\n**Why:** The report associates the indicator value beacon-fallback.exa"
+        },
+        {
+          "relationship_type": "based-on",
+          "source_ref": "indicator",
+          "target_ref": "domain-name",
+          "description": "**Malicious IoC: beacon-fallback.example** `based-on` **beacon-fallback.example**\n\n**Why:** The indicator's pattern is built from this obser"
+        },
+        {
+          "relationship_type": "based-on",
+          "source_ref": "indicator",
+          "target_ref": "file",
+          "description": "**Indicator: e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855** `based-on` **e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934"
+        },
+        {
+          "relationship_type": "based-on",
+          "source_ref": "indicator",
+          "target_ref": "url",
+          "description": "**Indicator: hxxps://c2-sync.example/api/heartbeat** `based-on` **hxxps://c2-sync.example/api/heartbeat**\n\n**Why:** The indicator's pattern "
+        },
+        {
+          "relationship_type": "based-on",
+          "source_ref": "indicator",
+          "target_ref": "file",
+          "description": "**Indicator: C:\\\\Users\\\\Public\\\\syncpulse.exe** `based-on` **C:\\\\Users\\\\Public\\\\syncpulse.exe**\n\n**Why:** The indicator's pattern is built f"
+        },
+        {
+          "relationship_type": "based-on",
+          "source_ref": "indicator",
+          "target_ref": "file",
+          "description": "**Indicator: Q4\\_BGP\\_Cutover.docm** `based-on` **Q4\\_BGP\\_Cutover.docm**\n\n**Why:** The indicator's pattern is built from this observable, w"
+        },
+        {
+          "relationship_type": "based-on",
+          "source_ref": "indicator",
+          "target_ref": "file",
+          "description": "**Indicator: winword.exe** `based-on` **winword.exe**\n\n**Why:** The indicator's pattern is built from this observable, which the report list"
+        },
+        {
+          "relationship_type": "targets",
+          "source_ref": "threat-actor",
+          "target_ref": "identity",
+          "description": "**CopperBeacon** `targets` **edge network operations**\n\n**Why:** The report names **CopperBeacon** as a threat actor and **edge network oper"
+        }
+      ]
+    },
+    "stdout_tail": "raction_ok=1, extraction_empty=0, extraction_invalid=0, extraction_provider_failed=0, skipped_chunks=0, from_checkpoint=0, failed_chunks=0, retried_chunks=0, recovered_chunks=0, provider_retries=0, ioc_omitted=0, malware=1, actors=1, tools=2, relationships=1\n    3d   relationship verification  ran      ok=1, unparsed=0, failed=0, held=0\n    3f   TTP verification           ran      ok=1, unparsed=0, failed=0, rejected=3, truncated=0, at_ceiling=0\n    3e   cross-model consensus      skipped  disabled\n    3doc document-level relations   skipped  disabled\n    3r   baseline reconciliation    skipped  no baseline\n    2f   CVE enrichment             failed   CVE cache unavailable: DATABASE_URL is not set. CTIParsor requires PostgreSQL \u2014 postgresql://user@host:5432/dbname \u2014 see ADR-0053; SQLite is no longer supported.\n    4    STIX mapping               ran      objects=41, iocs=9, with_indicator=6\n    4b   graph completion           ran      aliases_merged=0, reference_added=0, transitive_added=0\n    4c   long-distance inference    skipped  not enabled by the relationship policy\n    5    validation                 ran      valid=1, unverified=0, warnings=50\n  [OK] synthetic_cti_report.md\n",
+    "stderr_tail": "re2.cc:242] Error parsing '(?<=[.!?])\\s+|\\n{2,}': invalid perl operator: (?<=\nE0000 00:00:1796512991.451568 2108563 re2.cc:242] Error parsing '(?i)\\b(?:[a-zA-Z0-9](?:[a-zA-Z0-9\\-]{0,61}[a-zA-Z0-9])?\\.){1,30}(?=[a-zA-Z]{2})(?!(?:7z|apk|app|bash...': invalid repetition size: {1,30}\nE0000 00:00:1796512991.455443 2108563 re2.cc:242] Error parsing '(?i)(?<![\\w./\\\\-])([A-Za-z0-9_][\\w.-]*\\.(?:exe|dll|sys|drv|scr|cpl|ocx|bin|elf|so|ko|ps1|psm1|psd1|b...': invalid perl operator: (?<!\nE0000 00:00:1796512991.456341 2108563 re2.cc:242] Error parsing '(?<!\\w)/(?:bin|boot|dev|etc|home|lib(?:64)?|opt|proc|root|run|sbin|srv|sys|tmp|usr|var)(?:/[^\\s\\x00-...': invalid perl operator: (?<!\nE0000 00:00:1796512991.524206 2108563 re2.cc:242] Error parsing '(?<=[.!?])\\s+|\\n{1,}|;\\s+': invalid perl operator: (?<=\n"
+  },
+  "scenario_3_require_stage_guardrail": {
+    "returncode": 1,
+    "elapsed_seconds": 4.03,
+    "bundle": {
+      "exists": false
+    },
+    "stdout_tail": "ator: [Stage 1f] skipped: no PDF\n[2026-12-05 15:23:44,977] [INFO    ] [none] pipeline.orchestrator: [Stage 1] 1,869 chars \u2014 1 chunks (max_chars=3000)\n[1/5] Ingestion : 1869 caract\u00e8res \u2192 1 chunks\n[2026-12-05 15:23:44,996] [WARNING ] [none] pipeline.orchestrator: [Stage 2] degraded: precision filters on (ADR-0088); spaCy model not installed: named-entity recognition is off\n[2026-12-05 15:23:45,013] [INFO    ] [none] pipeline.orchestrator: [Stage 2c] skipped: model or index unavailable (python scripts/build_indexes.py --only embeddings)\n[2026-12-05 15:23:45,015] [INFO    ] [none] pipeline.orchestrator: [Stage 2d] skipped: disabled: CYNER_ENABLED is not true\n[2026-12-05 15:23:45,017] [INFO    ] [none] pipeline.orchestrator: [Stage 2e] skipped: model or index unavailable\n[2026-12-05 15:23:45,024] [INFO    ] [none] pipeline.orchestrator: [Stage 2] Extracted 15 entities (gazetteer=0, semantic_ttp=0, cyner=0, gliner=0, alias_list=0)\n[2/5] Extraction : 15 entit\u00e9s (gazetteer 0, TTP s\u00e9mantiques 0, CyNER 0, GLiNER 0, alias 0)\n[2026-12-05 15:23:45,024] [INFO    ] [none] pipeline.orchestrator: [Stage 3] skipped: disabled\n      [ERREUR] stage 3 (LLM enrichment) was required but skipped: disabled\n",
+    "stderr_tail": "re2.cc:242] Error parsing '(?<=[.!?])\\s+|\\n{2,}': invalid perl operator: (?<=\nE0000 00:00:1796513024.955811 2113055 re2.cc:242] Error parsing '(?i)\\b(?:[a-zA-Z0-9](?:[a-zA-Z0-9\\-]{0,61}[a-zA-Z0-9])?\\.){1,30}(?=[a-zA-Z]{2})(?!(?:7z|apk|app|bash...': invalid repetition size: {1,30}\nE0000 00:00:1796513024.960776 2113055 re2.cc:242] Error parsing '(?i)(?<![\\w./\\\\-])([A-Za-z0-9_][\\w.-]*\\.(?:exe|dll|sys|drv|scr|cpl|ocx|bin|elf|so|ko|ps1|psm1|psd1|b...': invalid perl operator: (?<!\nE0000 00:00:1796513024.961605 2113055 re2.cc:242] Error parsing '(?<!\\w)/(?:bin|boot|dev|etc|home|lib(?:64)?|opt|proc|root|run|sbin|srv|sys|tmp|usr|var)(?:/[^\\s\\x00-...': invalid perl operator: (?<!\nE0000 00:00:1796513025.011954 2113055 re2.cc:242] Error parsing '(?<=[.!?])\\s+|\\n{1,}|;\\s+': invalid perl operator: (?<=\n"
+  }
+}

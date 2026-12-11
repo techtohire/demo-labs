@@ -1,0 +1,35 @@
+---
+- name: Safe Loopback Connectivity and Environment Check
+  hosts: localhost
+  connection: local
+  gather_facts: true
+
+  tasks:
+    - name: Verify Ansible ping on loopback target
+      ansible.builtin.ping:
+      register: ping_result
+
+    - name: Confirm ping status
+      ansible.builtin.debug:
+        msg: "Loopback ping succeeded: {{ ping_result.ping }}"
+
+    - name: Display safe local lab runtime facts
+      ansible.builtin.debug:
+        msg:
+          - "Hostname: {{ ansible_hostname }}"
+          - "OS: {{ ansible_distribution }} {{ ansible_distribution_version }}"
+          - "Ansible Version: {{ ansible_version.full }}"
+          - "Target Scope: localhost (127.0.0.1) only - isolated lab"
+
+    - name: Dry-run render of sample RFC 5737 loopback interface snippet
+      ansible.builtin.copy:
+        dest: /tmp/semaphore-loopback-sample.cfg
+        mode: "0644"
+        content: |
+          ! Sample RFC 5737 lab configuration snippet (isolated dry-run)
+          interface Loopback0
+           description Semaphore UI Safe Lab Demo
+           ip address 192.0.2.1 255.255.255.255
+          !
+      check_mode: true
+      diff: true

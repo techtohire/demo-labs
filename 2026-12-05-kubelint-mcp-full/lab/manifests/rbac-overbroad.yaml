@@ -1,0 +1,22 @@
+# Synthetic over-privileged RBAC manifest for kubelint-mcp rbac_review
+apiVersion: rbac.authorization.k8s.io/v1
+kind: ClusterRole
+metadata:
+  name: netops-wildcard-admin
+rules:
+  - apiGroups: ["*"]
+    resources: ["secrets", "pods", "pods/exec"]
+    verbs: ["*"]
+---
+apiVersion: rbac.authorization.k8s.io/v1
+kind: ClusterRoleBinding
+metadata:
+  name: bind-default-sa-admin
+subjects:
+  - kind: ServiceAccount
+    name: default
+    namespace: prod-netops
+roleRef:
+  kind: ClusterRole
+  name: netops-wildcard-admin
+  apiGroup: rbac.authorization.k8s.io

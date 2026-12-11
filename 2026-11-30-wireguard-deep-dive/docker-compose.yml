@@ -1,0 +1,79 @@
+# WireGuard Site-to-Site Deep-Dive Lab
+# Safe by default: zero published host ports, internal-only private RFC 1918 networks.
+
+services:
+  site-a:
+    build: .
+    image: wg-deep-dive-lab:local
+    container_name: wg-lab-site-a
+    hostname: site-a
+    cap_add:
+      - NET_ADMIN
+    sysctls:
+      - net.ipv4.ip_forward=1
+      - net.ipv4.conf.all.src_valid_mark=1
+    volumes:
+      - ./generated/site-a/wg0.conf:/etc/wireguard/wg0.conf:ro
+    networks:
+      lan_a:
+        ipv4_address: 10.10.1.2
+      wan_underlay:
+        ipv4_address: 172.24.0.10
+    command: ["sleep", "infinity"]
+
+  site-b:
+    build: .
+    image: wg-deep-dive-lab:local
+    container_name: wg-lab-site-b
+    hostname: site-b
+    cap_add:
+      - NET_ADMIN
+    sysctls:
+      - net.ipv4.ip_forward=1
+      - net.ipv4.conf.all.src_valid_mark=1
+    volumes:
+      - ./generated/site-b/wg0.conf:/etc/wireguard/wg0.conf:ro
+    networks:
+      wan_underlay:
+        ipv4_address: 172.24.0.20
+      lan_b:
+        ipv4_address: 10.10.2.20
+    command: >
+      sh -c 'exec nc -lk -s 10.10.2.20 -p 8080 -e sh -c "head -n 1 >/dev/null; printf \"HTTP/1.1 200 OK\r\nContent-Type: text/plain\r\nContent-Length: 38\r\nConnection: close\r\n\r\nsite-b-service-ok via WireGuard tunnel\n\""'
+
+  client:
+    build: .
+    image: wg-deep-dive-lab:local
+    container_name: wg-lab-client
+    hostname: client
+    cap_add:
+      - NET_ADMIN
+    networks:
+      lan_a:
+        ipv4_address: 10.10.1.10
+    depends_on:
+      - site-a
+    command: ["sleep", "infinity"]
+
+networks:
+  lan_a:
+    driver: bridge
+    internal: true
+    ipam:
+      config:
+        - subnet: 10.10.1.0/24
+          gateway: 10.10.1.1
+  wan_underlay:
+    driver: bridge
+    internal: true
+    ipam:
+      config:
+        - subnet: 172.24.0.0/24
+          gateway: 172.24.0.1
+  lan_b:
+    driver: bridge
+    internal: true
+    ipam:
+      config:
+        - subnet: 10.10.2.0/24
+          gateway: 10.10.2.1

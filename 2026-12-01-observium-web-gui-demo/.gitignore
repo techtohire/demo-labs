@@ -1,0 +1,22 @@
+# Lab secrets and local state
+.env
+*.env
+!sample.env
+*.key
+*.pem
+id_ed25519
+id_ed25519.pub
+*token*
+*secret*
+
+# VM artifacts (VMs must live on E:, never in this repo)
+vm/
+*.vhdx
+*.vmdk
+*.iso
+*.img
+vm_ip.txt
+
+# Local logs and temporary artifacts
+*.log
+_work/

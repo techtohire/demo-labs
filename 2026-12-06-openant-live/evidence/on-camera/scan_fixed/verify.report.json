@@ -1,0 +1,52 @@
+{
+  "step": "verify",
+  "status": "success",
+  "timestamp": "2026-12-08T07:48:37.690656Z",
+  "duration_seconds": 1011.46,
+  "cost_usd": 0.0,
+  "token_usage": {
+    "input_tokens": 55650,
+    "output_tokens": 2016,
+    "total_tokens": 57666,
+    "cache_read": 45904,
+    "cost_incomplete": true,
+    "unpriced_models": [
+      "qwen3:8b"
+    ]
+  },
+  "summary": {
+    "findings_input": 5,
+    "findings_verified": 5,
+    "agreed": 4,
+    "disagreed": 0,
+    "disagreed_inconclusive": 0,
+    "disagreed_protected": 0,
+    "consistency_protected": 0,
+    "consistency_safe": 0,
+    "consistency_inconclusive": 0,
+    "confirmed_vulnerabilities": 2,
+    "needs_review": 1,
+    "error_count": 0,
+    "units_analyzed_total": 6,
+    "downgraded": 0,
+    "upgraded": 0,
+    "attacker_model": {
+      "kind": "browser_only",
+      "attacker": "Remote attacker with browser access, no server-side access, no admin credentials."
+    },
+    "same_model_verification": true
+  },
+  "inputs": {
+    "results_path": "/home/demo/openant-lab/out/scan_fixed/results.json",
+    "analyzer_output_path": "/home/demo/openant-lab/out/scan_fixed/analyzer_output.json",
+    "llm": {
+      "provider": "ollama",
+      "model": "qwen3:8b",
+      "thinking": null
+    }
+  },
+  "outputs": {
+    "verified_results_path": "/home/demo/openant-lab/out/scan_fixed/results_verified.json"
+  },
+  "errors": []
+}

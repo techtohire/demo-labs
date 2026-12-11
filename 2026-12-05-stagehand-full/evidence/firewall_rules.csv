@@ -1,0 +1,6 @@
+id,zone,action,proto,dst_port,src_cidr,dst_cidr,log
+"FW-201","WAN-to-DMZ","ALLOW","TCP","443","0.0.0.0/0","192.0.2.10/32","yes"
+"FW-202","OOB-MGMT","ALLOW","TCP","179","198.51.100.2/32","198.51.100.1/32","yes"
+"FW-203","OOB-MGMT","ALLOW","TCP","23","198.51.100.0/24","192.0.2.0/24","no"
+"FW-204","LAN-to-WAN","DENY","ANY","ANY","192.0.2.0/24","203.0.113.77/32","yes"
+"FW-205","DEFAULT","DENY","ANY","ANY","0.0.0.0/0","0.0.0.0/0","yes"

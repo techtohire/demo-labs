@@ -1,0 +1,151 @@
+==============================================================================
+SOC ANALYST AGENT  |  model=gpt-4o  |  SIEM: Splunk MCP (splunk-mcp-server2)
+DISCLOSED LAB: synthetic logs in a mock Splunk REST backend on 127.0.0.1:8089
+Authorized engagement on data we own. No real systems or data involved.
+MCP tools exposed: validate_spl, search_oneshot, search_export, get_indexes, get_saved_searches, run_saved_search, get_config
+==============================================================================
+
+  ▶ splunk.run_saved_search({"search_name": "Brute Force - Successful Logon After Repeated Failures"})
+    {
+      "search_name": "Brute Force - Successful Logon After Repeated Failures",
+      "job_id": "scheduler__lab__RMD_49609538435",
+      "event_count": 1,
+      "events": [
+        {
+          "account": "svc_backup",
+          "src_ip": "198.51.100.74",
+          "count": "18"
+        }
+      ]
+    }
+
+┌─ ANALYST ───────────────────────────────────────────────────────────────
+│ The alert indicates that there was a successful logon after repeated failed attempts on host `FIN-WS-07`. The account involved is `svc_backup`, and the source IP is `198.51.100.74`, with a total of 18 failed attempts before the successful logon. 
+│ 
+│ Next, I will investigate the Windows Security logs and Sysmon logs to gather more context around this activity. I will look for failed and successful logon attempts, as well as any related suspicious activities.
+└───────────────────────────────────────────────────────────────────────────
+  ▶ splunk.search_oneshot({"query": "index=wineventlog EventCode=4625 OR EventCode=4624 host=FIN-WS-07 AccountName=svc_backup", "earliest_time": "-24h", "latest_time": "now", "output_format": "json"})
+    {
+      "query": "index=wineventlog EventCode=4625 OR EventCode=4624 host=FIN-WS-07 AccountName=svc_backup",
+      "event_count": 19,
+      "events": [
+        {
+          "index": "wineventlog",
+          "sourcetype": "WinEventLog:Security",
+          "host": "FIN-WS-07",
+          "_time": "2026-12-04T13:14:10-08:00",
+          "EventCode": "4625",
+          "account": "svc_backup",
+          "src_ip": "198.51.100.74",
+          "Logon_Type": "3",
+          "signature": "An account failed to log on",
+          "_raw": "12/04/2026 01:14:10 PM LogName=Security EventCode=4625 Message=An account failed to log on. Account Name: svc_backup Source Network Address: 198.51.100.74 Logon Type: 3 Status: 0xC000006A"
+        },
+        {
+          "index": "wineventlog",
+          "sourcetype": "WinEventLog:Security",
+          "host": "FIN-WS-07",
+          "_time": "2026-12-04T13:14:11-08:00",
+          "EventCode": "4625",
+          "account": "svc_backup",
+          "src_ip": "198.51.100.74",
+          "Logon_Type": "3",
+          "signature": "An account failed to log on",
+          "_raw": "12/04/2026 01:14:11 PM LogName=Security EventCode=4625 Message=An account failed to log on. Account Name: svc_backup Source Network Address: 198.51.100.74 Logon Type: 3 Status: 0xC000006A"
+        },
+        {
+          "index": "wineventlog",
+
+  ▶ splunk.search_oneshot({"query": "index=sysmon host=FIN-WS-07", "earliest_time": "-24h", "latest_time": "now", "output_format": "json"})
+    {
+      "query": "index=sysmon host=FIN-WS-07",
+      "event_count": 5,
+      "events": [
+        {
+          "index": "sysmon",
+          "sourcetype": "XmlWinEventLog:Microsoft-Windows-Sysmon/Operational",
+          "host": "FIN-WS-07",
+          "_time": "2026-12-04T13:15:05-08:00",
+          "EventCode": "1",
+          "User": "svc_backup",
+          "Image": "powershell.exe",
+          "CommandLine": "./lab -NoP -W Hidden -Enc SQBFAFgAIAAoAE4AZQB3AC0ATwBiAGoAZQBjAHQA",
+          "ParentImage": "services.exe",
+          "_raw": "EventCode=1 ProcessCreate Image=powershell.exe CommandLine=./lab -NoP -W Hidden -Enc SQBFAFgAIAAoAE4AZQB3AC0ATwBiAGoAZQBjAHQA ParentImage=services.exe User=FIN-WS-07\\svc_backup"
+        },
+        {
+          "index": "sysmon",
+          "sourcetype": "XmlWinEventLog:Microsoft-Windows-Sysmon/Operational",
+          "host": "FIN-WS-07",
+          "_time": "2026-12-04T13:15:22-08:00",
+          "EventCode": "1",
+          "User": "svc_backup",
+          "Image": "rundll32.exe",
+          "CommandLine": "./lab ./lab",
+          "ParentImage": "powershell.exe",
+          "_raw": "EventCode=1 ProcessCreate Image=rundll32.exe CommandLine=./lab ./lab ParentImage=powershell.exe User=FIN-WS-07\\svc_backup"
+        },
+        {
+          "index": "sysmon",
+
+┌─ ANALYST ───────────────────────────────────────────────────────────────
+│ ### Investigation Summary
+│ 
+│ The investigation into the alert "Brute Force - Successful Logon After Repeated Failures" on host `FIN-WS-07` revealed the following:
+│ 
+│ 1. **Failed Logon Attempts**: There were multiple failed logon attempts (EventCode 4625) from the source IP `198.51.100.74` using the account `svc_backup`. These attempts occurred in rapid succession, indicating a potential brute force attack.
+│ 
+│ 2. **Successful Logon**: Eventually, a successful logon (EventCode 4624) was achieved using the same account and source IP.
+│ 
+│ 3. **Suspicious Activities Post-Logon**:
+│    - **Process Creation**: Shortly after the successful logon, a PowerShell process was executed with encoded commands, indicating potential obfuscation or malicious intent.
+│    - **DLL Execution**: A `rundll32.exe` process was created to execute a DLL from a temporary directory, which is suspicious.
+│    - **Network Connection**: The PowerShell process initiated a network connection to an external IP `203.0.113.55` over port 443, which could indicate data exfiltration or command-and-control communication.
+│    - **Scheduled Task Creation**: A scheduled task named "OneDriveSync" was created to execute the DLL on logon, suggesting persistence mechanisms were established.
+│ 
+│ ### MITRE ATT&CK Mapping
+│ 
+│ - **T1110.001**: Brute Force - Password Guessing
+│ - **T1059.001**: Command and Scripting Interpreter - PowerShell
+│ - **T1071.001**: Application Layer Protocol - Web Protocols
+│ - **T1055.001**: Process Injection - DLL Injection
+│ - **T1053.005**: Scheduled Task/Job - Scheduled Task
+│ 
+│ ### Containment and Remediation Recommendations
+│ 
+│ 1. **Immediate Containment**:
+│    - Disable the `svc_backup` account to prevent further unauthorized access.
+│    - Block the source IP `198.51.100.74` at the network perimeter.
+│    - Isolate `FIN-WS-07` from the network to prevent further malicious activities.
+│ 
+│ 2. **Remediation**:
+│    - Conduct a full malware scan on `FIN-WS-07`.
+│    - Review and reset passwords for all service accounts.
+│    - Remove the malicious scheduled task and any unauthorized DLLs.
+│    - Monitor network traffic for connections to the IP `203.0.113.55`.
+│ 
+│ 3. **Long-term Actions**:
+│    - Implement account lockout policies to mitigate brute force attacks.
+│    - Enhance monitoring for suspicious PowerShell activities.
+│    - Conduct a thorough review of firewall and IDS/IPS rules.
+│ 
+│ ### Incident Report
+│ 
+│ **Summary**: A brute force attack led to a successful logon on `FIN-WS-07` using the `svc_backup` account. Post-logon activities included suspicious PowerShell execution, network connections, and persistence mechanisms.
+│ 
+│ **Timeline**:
+│ - **13:14 PST**: Multiple failed logon attempts detected.
+│ - **13:14 PST**: Successful logon achieved.
+│ - **13:15 PST**: Suspicious PowerShell and DLL activities initiated.
+│ - **13:16 PST**: Scheduled task created for persistence.
+│ 
+│ **Affected Assets**: Host `FIN-WS-07`, Account `svc_backup`.
+│ 
+│ **Severity**: High
+│ 
+│ **Recommendations**: Immediate containment actions, malware scanning, password resets, and enhanced monitoring.
+│ 
+│ INVESTIGATION COMPLETE.
+└───────────────────────────────────────────────────────────────────────────
+
+[done] SOC investigation transcript complete.

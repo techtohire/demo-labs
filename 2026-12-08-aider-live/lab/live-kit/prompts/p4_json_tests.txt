@@ -1,0 +1,1 @@
+Import json, subprocess, and sys in test_drift_checker.py and add test_cli_json_and_exit_codes using subprocess.run([sys.executable, 'drift_checker.py', '--json', ...], capture_output=True, text=True). Assert fixtures/rtr-edge-01 returns exit code 1 with JSON drifted == True and count == 7, and fixtures/rtr-core-02 returns exit code 0 with JSON drifted == False and count == 0.

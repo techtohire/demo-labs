@@ -1,0 +1,122 @@
+╭─ Hookline verdict ───────────────────────────────────────────────────────────╮
+│  MALICIOUS   score 98/100                                                    │
+│ Score 98.4/100 from 3 scoring indicators and 38.4 AI point(s). Suspicious    │
+│ from 35, malicious from 70.                                                  │
+╰──────────────────────────────────────────────────────────────────────────────╯
+Message                                                                         
+┌─────────────┬────────────────────────────────────────────────────────────────┐
+│ File        │ 03-bec-wire-fraud.eml                                          │
+│ Subject     │ Confidential - urgent wire needed before 2pm                   │
+│ From        │ "Jane Whitfield, CEO (j.whitfield@northwind-traders.example)"  │
+│             │ <office.exec1842@consultant-mail.test>                         │
+│ Reply-To    │ jane.whitfield.private@secure-reply-desk.test                  │
+│ Return-Path │ office.exec1842@consultant-mail.test                           │
+│ To          │ ap-team@northwind-traders.example                              │
+│ Date        │ 2026-12-03T07:05:00-08:00                                      │
+│ Message-ID  │ ceo-urgent-7731@consultant-mail.test                           │
+│ SHA-256     │ 295f82e927d1d8e3a8e103af1fcc4c85bacf9a07efed1401f6d141647507d9 │
+│             │ d0                                                             │
+└─────────────┴────────────────────────────────────────────────────────────────┘
+Indicators (4)                                                                  
+┏━━━━━━━━━━┳━━━━━━━━━━━━━━━━━━━━━━━┳━━━━━━━━━━━━━━━━━━━━━┳━━━━━━━━━━━━━━━━━━━━━┓
+┃ Severity ┃ Type                  ┃ Value               ┃ Evidence            ┃
+┡━━━━━━━━━━╇━━━━━━━━━━━━━━━━━━━━━━━╇━━━━━━━━━━━━━━━━━━━━━╇━━━━━━━━━━━━━━━━━━━━━┩
+│ high     │ display_name_spoofing │ "Jane Whitfield,    │ The display name    │
+│          │                       │ CEO                 │ shows the address   │
+│          │                       │ (j.whitfield@northw │ j.whitfield@northwi │
+│          │                       │ ind-traders.example │ nd-traders.example, │
+│          │                       │ )"                  │  but the message    │
+│          │                       │ <office.exec1842@co │ was sent from       │
+│          │                       │ nsultant-mail.test> │ consultant-mail.tes │
+│          │                       │                     │ t.                  │
+│ medium   │ reply_to_mismatch     │ jane.whitfield.priv │ Replies go to       │
+│          │                       │ ate@secure-reply-de │ jane.whitfield.priv │
+│          │                       │ sk.test             │ ate@secure-reply-de │
+│          │                       │                     │ sk.test, at         │
+│          │                       │                     │ secure-reply-desk.t │
+│          │                       │                     │ est, not to the     │
+│          │                       │                     │ sender's domain     │
+│          │                       │                     │ consultant-mail.tes │
+│          │                       │                     │ t                   │
+│          │                       │                     │ (office.exec1842@co │
+│          │                       │                     │ nsultant-mail.test) │
+│          │                       │                     │ .                   │
+│ medium   │ urgency_language      │ urgent;             │ Found 4 pressure or │
+│          │                       │ immediately; time   │ secrecy phrase(s):  │
+│          │                       │ sensitive; are you  │ 'urgent',           │
+│          │                       │ at your desk        │ 'immediately',      │
+│          │                       │                     │ 'time sensitive',   │
+│          │                       │                     │ 'are you at your    │
+│          │                       │                     │ desk'.              │
+│ info     │ sending_ip            │ 198.51.100.77       │ Received header 1   │
+│          │                       │                     │ of 1:               │
+│          │                       │                     │ mail.consultant-mai │
+│          │                       │                     │ l.test              │
+│          │                       │                     │ [198.51.100.77]     │
+│          │                       │                     │ handed the message  │
+│          │                       │                     │ to                  │
+│          │                       │                     │ mail.northwind-trad │
+│          │                       │                     │ ers.example. This   │
+│          │                       │                     │ is the only         │
+│          │                       │                     │ external address in │
+│          │                       │                     │ the chain.          │
+└──────────┴───────────────────────┴─────────────────────┴─────────────────────┘
+╭─ Threat intelligence ────────────────────────────────────────────────────────╮
+│ Not used. Threat intelligence is turned off.                                 │
+╰──────────────────────────────────────────────────────────────────────────────╯
+╭─ AI assessment ──────────────────────────────────────────────────────────────╮
+│ Likelihood 98/100   Attack type bec                                          │
+│ This email uses display name spoofing, impersonating the CEO to request an   │
+│ urgent wire transfer, but is actually sent from consultant-mail.test, not    │
+│ the legitimate northwind-traders.example domain. There is a reply-to         │
+│ mismatch, redirecting responses to another suspicious domain                 │
+│ (secure-reply-desk.test) for further control. The language strongly          │
+│ pressures the recipient for secrecy and immediate action, a hallmark of      │
+│ Business Email Compromise (BEC) attacks. The request for a confidential,     │
+│ unannounced vendor payment and insistence on not using usual communication   │
+│ channels further indicate high fraud risk.                                   │
+│ Tactics display name spoofing, reply-to spoofing, urgency, secrecy,          │
+│ impersonation of executive, payment fraud, pretexting, request to bypass     │
+│ normal process                                                               │
+│ - Quarantine the email and remove from all mailboxes                         │
+│ - Notify the intended recipient and escalate to management                   │
+│ - Block both consultant-mail.test and secure-reply-desk.test domains         │
+│ - Check for any replies or wire transfers in progress                        │
+│ - Educate staff on BEC and executive impersonation threats                   │
+│ 11 item(s) of personal data were redacted before sending.                    │
+│ The model can add to the score but never lower it.                           │
+╰────────────────────────── anthropic / claude-proxy ──────────────────────────╯
+Score breakdown                                                                 
+┏━━━━━━━━┳━━━━━━━━━━━━━━━━━━━━━━━┳━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━┓
+┃ Points ┃ Factor                ┃ Note                                        ┃
+┡━━━━━━━━╇━━━━━━━━━━━━━━━━━━━━━━━╇━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━┩
+│  +38.4 │ ai_assessment         │ phishing likelihood 98/100; adds up to 40   │
+│        │                       │ points above 50 and can never subtract      │
+│    +30 │ display_name_spoofing │ high severity                               │
+│    +15 │ reply_to_mismatch     │ medium severity                             │
+│    +15 │ urgency_language      │ medium severity                             │
+└────────┴───────────────────────┴─────────────────────────────────────────────┘
+╭─ Recommended actions ────────────────────────────────────────────────────────╮
+│ - Quarantine the message and remove other copies from all mailboxes (search  │
+│ by sender, subject and Message-ID).                                          │
+│ - Block the sender and link domains: consultant-mail[.]test,                 │
+│ secure-reply-desk[.]test.                                                    │
+│ - Block the URLs and IP addresses listed as IOCs at the proxy and firewall.  │
+╰──────────────────────────────────────────────────────────────────────────────╯
+MITRE ATT&CK                                                    
+┏━━━━━━━━━━━┳━━━━━━━━━━━━━━━┳━━━━━━━━━━━━━━━━━┳━━━━━━━━━━━━━━━━┓
+┃ Technique ┃ Name          ┃ Tactic          ┃       Evidence ┃
+┡━━━━━━━━━━━╇━━━━━━━━━━━━━━━╇━━━━━━━━━━━━━━━━━╇━━━━━━━━━━━━━━━━┩
+│ T1566     │ Phishing      │ Initial Access  │ 3 indicator(s) │
+│ T1656     │ Impersonation │ Defense Evasion │ 1 indicator(s) │
+└───────────┴───────────────┴─────────────────┴────────────────┘
+IOCs (5, defanged)                                            
+┏━━━━━━━━┳━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━┓
+┃ Type   ┃ Value                                             ┃
+┡━━━━━━━━╇━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━┩
+│ Domain │ consultant-mail[.]test                            │
+│ Domain │ secure-reply-desk[.]test                          │
+│ IP     │ 198.51.100[.]77                                   │
+│ Email  │ office.exec1842[@]consultant-mail[.]test          │
+│ Email  │ jane.whitfield.private[@]secure-reply-desk[.]test │
+└────────┴───────────────────────────────────────────────────┘

@@ -1,0 +1,15 @@
+mock netbox on 127.0.0.1:8080
+MOCK "GET /api/ipam/prefixes/?vlan_id__empty=true HTTP/1.1" 200 -
+MOCK "GET /api/dcim/devices/?site=LAB-DC1&limit=50&offset=0&fields=id%2Cname HTTP/1.1" 200 -
+MOCK "GET /api/dcim/interfaces/?device_id=1&limit=100&offset=0&fields=id%2Cname%2Cenabled%2Ccable%2Cdevice%2Ccount_ipaddresses HTTP/1.1" 200 -
+MOCK "GET /api/dcim/interfaces/?device_id=2&limit=100&offset=0&fields=id%2Cname%2Cenabled%2Ccable%2Cdevice%2Ccount_ipaddresses HTTP/1.1" 200 -
+MOCK "GET /api/dcim/interfaces/?device_id=3&limit=100&offset=0&fields=id%2Cname%2Cenabled%2Ccable%2Cdevice%2Ccount_ipaddresses HTTP/1.1" 200 -
+MOCK "GET /api/dcim/interfaces/?device_id=4&limit=100&offset=0&fields=id%2Cname%2Cenabled%2Ccable%2Cdevice%2Ccount_ipaddresses HTTP/1.1" 200 -
+MOCK "GET /api/ipam/vlans/?vid=20&limit=5&offset=0&fields=id%2Cname%2Cvid%2Csite%2Cstatus HTTP/1.1" 200 -
+MOCK "GET /api/ipam/prefixes/?vlan_id=20&limit=5&offset=0&fields=id%2Cprefix%2Cvlan HTTP/1.1" 200 -
+MOCK "GET /api/dcim/interfaces/?untagged_vlan_id=20&limit=5&offset=0&fields=id%2Cname%2Cdevice%2Cuntagged_vlan HTTP/1.1" 200 -
+MOCK "GET /api/dcim/devices/?q=router1&limit=1&fields=id%2Cname HTTP/1.1" 200 -
+MOCK "GET /api/dcim/interfaces/?device_id=1&description__ic=UPLINK&limit=10&offset=0&fields=id%2Cname%2Cdescription HTTP/1.1" 200 -
+MOCK "GET /api/ipam/ip-addresses/?interface_id=1&limit=5&offset=0&fields=address%2Cstatus HTTP/1.1" 200 -
+MOCK "GET /api/ipam/ip-addresses/?interface_id=2&limit=5&offset=0&fields=address%2Cstatus HTTP/1.1" 200 -
+MOCK "GET /api/ipam/prefixes/?vlan_id__empty=true&limit=20&offset=0&fields=id%2Cprefix HTTP/1.1" 200 -

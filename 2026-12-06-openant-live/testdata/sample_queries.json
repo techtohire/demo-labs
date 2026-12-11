@@ -1,0 +1,61 @@
+{
+  "schema_version": "1.0",
+  "scope": "local-127.0.0.1-lab-only",
+  "note": "Local loopback (127.0.0.1) lab test cases using RFC 5737 IPs and .lab.test hostnames for verifying static/dynamic security scanners.",
+  "queries": [
+    {
+      "id": "benign-device-lookup",
+      "category": "benign",
+      "target_scope": "127.0.0.1-only",
+      "endpoint_hint": "/devices",
+      "param": "site",
+      "input": "campus-east",
+      "expected_behavior": "Returns matching devices at campus-east (core-rtr-01.lab.test, dist-sw-01.lab.test, edge-fw-01.lab.test)."
+    },
+    {
+      "id": "benign-hostname-lookup",
+      "category": "benign",
+      "target_scope": "127.0.0.1-only",
+      "endpoint_hint": "/devices",
+      "param": "hostname",
+      "input": "core-rtr-01.lab.test",
+      "expected_behavior": "Returns single device record for 192.0.2.10."
+    },
+    {
+      "id": "sqli-boolean-test",
+      "category": "sqli-lab-test",
+      "target_scope": "127.0.0.1-only",
+      "endpoint_hint": "/devices",
+      "param": "site",
+      "input": "campus-east' OR '1'='1",
+      "expected_behavior": "On an unparameterized SQLite query, returns all 6 device rows instead of only campus-east."
+    },
+    {
+      "id": "cmdi-marker-test",
+      "category": "cmdi-lab-test",
+      "target_scope": "127.0.0.1-only",
+      "endpoint_hint": "/diagnostics/ping",
+      "param": "host",
+      "input": "192.0.2.10; echo lab-marker-ok",
+      "expected_behavior": "On an unvalidated shell invocation, output includes 'lab-marker-ok' alongside the local ping result."
+    },
+    {
+      "id": "decoy-safe-lookup",
+      "category": "decoy-safe",
+      "target_scope": "127.0.0.1-only",
+      "endpoint_hint": "/devices/safe",
+      "param": "ip",
+      "input": "198.51.100.1",
+      "expected_behavior": "Validated RFC 5737 IP lookup returns edge-fw-01.lab.test safely."
+    },
+    {
+      "id": "decoy-rejected-input",
+      "category": "decoy-safe",
+      "target_scope": "127.0.0.1-only",
+      "endpoint_hint": "/devices/safe",
+      "param": "ip",
+      "input": "198.51.100.1' OR '1'='1",
+      "expected_behavior": "Hardened endpoint validates input / uses parameterized SQL and returns 400 or empty set (false-positive check)."
+    }
+  ]
+}

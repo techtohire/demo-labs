@@ -1,0 +1,102 @@
+{
+  "iac_scanner_version": "0.5.0",
+  "provider": "ollama",
+  "analysis_model": "qwen3:8b",
+  "fix_model": "qwen3:8b",
+  "prompt_version": "2026-04-18.v1",
+  "timings_seconds": {
+    "llm_initial_scan_and_fix_s": 291.3,
+    "llm_rescan_fixed_s": 1.82,
+    "checkov_risky_s": 3.75,
+    "checkov_fixed_s": 3.43
+  },
+  "llm": {
+    "before_count": 5,
+    "before_severities": {
+      "critical": 2,
+      "high": 3
+    },
+    "before_titles": [
+      "Open SSH access to all IPs (0.0.0.0/0)",
+      "Public S3 bucket with public-read ACL",
+      "Public access block disabled on S3 bucket",
+      "Unencrypted EBS volume",
+      "Wildcard IAM policy with full permissions"
+    ],
+    "after_count": 0,
+    "after_severities": {},
+    "after_titles": []
+  },
+  "checkov": {
+    "before_failed_count": 25,
+    "before_passed_count": 12,
+    "after_failed_count": 8,
+    "after_passed_count": 30,
+    "resolved_check_ids": [
+      "CKV2_AWS_40",
+      "CKV2_AWS_6",
+      "CKV_AWS_20",
+      "CKV_AWS_24",
+      "CKV_AWS_286",
+      "CKV_AWS_287",
+      "CKV_AWS_288",
+      "CKV_AWS_289",
+      "CKV_AWS_290",
+      "CKV_AWS_3",
+      "CKV_AWS_355",
+      "CKV_AWS_53",
+      "CKV_AWS_54",
+      "CKV_AWS_55",
+      "CKV_AWS_56",
+      "CKV_AWS_62",
+      "CKV_AWS_63"
+    ],
+    "remaining_check_ids": [
+      "CKV2_AWS_5",
+      "CKV2_AWS_61",
+      "CKV2_AWS_62",
+      "CKV_AWS_144",
+      "CKV_AWS_145",
+      "CKV_AWS_18",
+      "CKV_AWS_189",
+      "CKV_AWS_21"
+    ],
+    "new_check_ids": [],
+    "core_risks": {
+      "open_ssh_22": {
+        "failed_before": [
+          "CKV_AWS_24"
+        ],
+        "failed_after": [],
+        "resolved": true
+      },
+      "public_s3_bucket": {
+        "failed_before": [
+          "CKV_AWS_20",
+          "CKV_AWS_53",
+          "CKV_AWS_54",
+          "CKV_AWS_55",
+          "CKV_AWS_56"
+        ],
+        "failed_after": [],
+        "resolved": true
+      },
+      "unencrypted_ebs": {
+        "failed_before": [
+          "CKV_AWS_3"
+        ],
+        "failed_after": [],
+        "resolved": true
+      },
+      "wildcard_iam": {
+        "failed_before": [
+          "CKV_AWS_62",
+          "CKV_AWS_63",
+          "CKV_AWS_355"
+        ],
+        "failed_after": [],
+        "resolved": true
+      }
+    }
+  }
+}

@@ -1,0 +1,17 @@
+# Hookline lab config. AI routed to a local model endpoint; external threat-intel
+# lookups are DISABLED, so Hookline makes no network requests of its own.
+[llm]
+provider = "anthropic"
+anthropic_model = "claude-proxy"
+anthropic_effort = "low"
+redaction = "auto"
+
+[checks]
+protected_domains = [
+  "northwind-traders.example",
+  "microsoft.com", "office.com", "outlook.com", "google.com", "apple.com",
+  "amazon.com", "paypal.com", "docusign.com", "dropbox.com", "linkedin.com",
+]
+
+[threat_intel]
+enabled = false

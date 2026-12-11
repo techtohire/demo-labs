@@ -1,0 +1,56 @@
+x-bird-common: &bird-common
+  image: bird-bgp-rr-lab:ubuntu-24.04
+  build: .
+  cap_drop:
+    - ALL
+  cap_add:
+    - NET_BIND_SERVICE
+  command: ["bird", "-f", "-c", "/etc/bird/bird.conf", "-s", "/run/bird/bird.ctl"]
+
+services:
+  rr1:
+    <<: *bird-common
+    container_name: bird-rr1
+    hostname: rr1
+    volumes:
+      - ./configs/rr1/bird.conf:/etc/bird/bird.conf:ro
+    networks:
+      bgp_transit:
+        ipv4_address: 192.0.2.10
+
+  c1:
+    <<: *bird-common
+    container_name: bird-c1
+    hostname: c1
+    volumes:
+      - ./configs/c1/bird.conf:/etc/bird/bird.conf:ro
+    networks:
+      bgp_transit:
+        ipv4_address: 192.0.2.11
+
+  c2:
+    <<: *bird-common
+    container_name: bird-c2
+    hostname: c2
+    volumes:
+      - ./configs/c2/bird.conf:/etc/bird/bird.conf:ro
+    networks:
+      bgp_transit:
+        ipv4_address: 192.0.2.12
+
+  c3:
+    <<: *bird-common
+    container_name: bird-c3
+    hostname: c3
+    volumes:
+      - ./configs/c3/bird.conf:/etc/bird/bird.conf:ro
+    networks:
+      bgp_transit:
+        ipv4_address: 192.0.2.13
+
+networks:
+  bgp_transit:
+    driver: bridge
+    ipam:
+      config:
+        - subnet: 192.0.2.0/24

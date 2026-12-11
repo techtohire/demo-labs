@@ -1,0 +1,26 @@
+name: gc-lab-routers
+
+mgmt:
+  network: gc-lab-net
+  ipv4-subnet: 198.51.100.0/24
+
+topology:
+  nodes:
+    rtr-edge-01:
+      kind: linux
+      image: gc-lab-frr-ssh:10.3.1
+      mgmt-ipv4: 198.51.100.11
+      binds:
+        - daemons:/etc/frr/daemons
+        - rtr-edge-01.conf:/etc/frr/frr.conf
+
+    rtr-edge-02:
+      kind: linux
+      image: gc-lab-frr-ssh:10.3.1
+      mgmt-ipv4: 198.51.100.12
+      binds:
+        - daemons:/etc/frr/daemons
+        - rtr-edge-02.conf:/etc/frr/frr.conf
+
+  links:
+    - endpoints: ["rtr-edge-01:eth1", "rtr-edge-02:eth1"]

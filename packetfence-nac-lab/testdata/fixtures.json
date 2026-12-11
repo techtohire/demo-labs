@@ -1,0 +1,185 @@
+{
+  "meta": {
+    "schema_version": "1.0.0",
+    "lab_name": "packetfence-nac-lab",
+    "packetfence_target_version": "v15.2.0",
+    "data_classification": "synthetic-lab-only",
+    "rfc5737_documentation_ranges": [
+      "192.0.2.0/24",
+      "198.51.100.0/24",
+      "203.0.113.0/24"
+    ],
+    "mac_prefix": "02:00:00",
+    "domain": "lab.example",
+    "notes": "Strictly synthetic NetOps NAC lab fixtures. RFC 5737 documentation IPs, locally-administered 02:00:00:* MACs, .lab.example hostnames, and lab-only placeholder credentials. Zero real secrets or production data."
+  },
+  "endpoints": {
+    "admin_ui": "https://127.0.0.1:1443",
+    "admin_api": "https://127.0.0.1:1443/api/v1",
+    "portal_http": "http://127.0.0.1:8080",
+    "portal_https": "https://127.0.0.1:8443",
+    "radius_auth_port": 1812,
+    "radius_acct_port": 1813,
+    "allowed_host_bind_address": "127.0.0.1",
+    "forbidden_host_ports": [
+      3000,
+      3001,
+      5514,
+      5678,
+      8085,
+      8088,
+      8090,
+      8099,
+      9095
+    ]
+  },
+  "admin": {
+    "username": "admin",
+    "password": "LabAdminPass2026!",
+    "email": "admin@lab.example"
+  },
+  "role_vlan_map": {
+    "default": 10,
+    "registration": 20,
+    "isolation": 30,
+    "corp-staff": 100,
+    "guest": 200
+  },
+  "roles": [
+    {
+      "name": "default",
+      "vlan": 10,
+      "max_nodes_per_pid": 0,
+      "documentation_subnet": "192.0.2.0/24",
+      "description": "Default fallback VLAN role"
+    },
+    {
+      "name": "registration",
+      "vlan": 20,
+      "max_nodes_per_pid": 0,
+      "documentation_subnet": "198.51.100.0/24",
+      "description": "Unregistered device VLAN routed to captive portal"
+    },
+    {
+      "name": "isolation",
+      "vlan": 30,
+      "max_nodes_per_pid": 0,
+      "documentation_subnet": "203.0.113.0/24",
+      "description": "Quarantine/remediation VLAN for security events"
+    },
+    {
+      "name": "corp-staff",
+      "vlan": 100,
+      "max_nodes_per_pid": 0,
+      "documentation_subnet": "192.0.2.0/24",
+      "description": "Authenticated corporate staff role"
+    },
+    {
+      "name": "guest",
+      "vlan": 200,
+      "max_nodes_per_pid": 0,
+      "documentation_subnet": "203.0.113.0/24",
+      "description": "Restricted guest network access role"
+    }
+  ],
+  "switch": {
+    "hostname": "sw-access-01.lab.example",
+    "ip": "192.0.2.10",
+    "nas_identifier": "sw-access-01.lab.example",
+    "radius_secret": "LabRadiusSecret2026",
+    "type": "PacketFence::Standard",
+    "mode": "production",
+    "enforcement": "vlan",
+    "role_map": true,
+    "vlan_map": true,
+    "description": "Synthetic NetOps access switch authenticator (RFC 5737 TEST-NET-1)"
+  },
+  "users": [
+    {
+      "username": "labuser1",
+      "pid": "labuser1",
+      "password": "LabUserPass2026!",
+      "wrong_password": "WrongLabPass2026!",
+      "email": "labuser1@lab.example",
+      "firstname": "Lab",
+      "lastname": "UserOne",
+      "role": "corp-staff",
+      "expected_vlan": 100,
+      "department": "NetOps-Lab",
+      "access_level": "NONE",
+      "access_duration": "1D",
+      "unregdate": "2030-01-01 00:00:00",
+      "notes": "Synthetic corporate staff test user for RADIUS and portal tests"
+    }
+  ],
+  "nodes": [
+    {
+      "id": "registered_corp",
+      "mac": "02:00:00:10:00:01",
+      "hostname": "ws-corp-01.lab.example",
+      "ip": "192.0.2.101",
+      "owner": "labuser1",
+      "pid": "labuser1",
+      "status": "reg",
+      "role": "corp-staff",
+      "expected_role": "corp-staff",
+      "expected_vlan": 100,
+      "notes": "Registered corporate workstation fixture mapped to corp-staff VLAN 100"
+    },
+    {
+      "id": "unregistered_guest",
+      "mac": "02:00:00:10:00:02",
+      "hostname": "guest-laptop-01.lab.example",
+      "ip": "192.0.2.102",
+      "owner": null,
+      "pid": "default",
+      "status": "unreg",
+      "role": null,
+      "expected_role": "registration",
+      "expected_vlan": 20,
+      "notes": "Unregistered endpoint fixture routed to registration VLAN 20"
+    }
+  ],
+  "radius_test_cases": [
+    {
+      "id": "user_valid_auth",
+      "description": "Valid labuser1 credentials authenticate via RADIUS",
+      "username": "labuser1",
+      "password": "LabUserPass2026!",
+      "calling_station_id": "02:00:00:10:00:01",
+      "nas_ip_address": "192.0.2.10",
+      "expected_response": "Access-Accept",
+      "expected_vlan": 100
+    },
+    {
+      "id": "user_invalid_password",
+      "description": "Invalid password for labuser1 is rejected by RADIUS",
+      "username": "labuser1",
+      "password": "WrongLabPass2026!",
+      "calling_station_id": "02:00:00:10:00:01",
+      "nas_ip_address": "192.0.2.10",
+      "expected_response": "Access-Reject",
+      "expected_vlan": null
+    },
+    {
+      "id": "mab_registered_node",
+      "description": "MAB auth for registered node 02:00:00:10:00:01 assigns corp-staff VLAN 100",
+      "username": "020000100001",
+      "password": "020000100001",
+      "calling_station_id": "02:00:00:10:00:01",
+      "nas_ip_address": "192.0.2.10",
+      "expected_response": "Access-Accept",
+      "expected_vlan": 100
+    },
+    {
+      "id": "mab_unregistered_node",
+      "description": "MAB auth for unregistered node 02:00:00:10:00:02 assigns registration VLAN 20",
+      "username": "020000100002",
+      "password": "020000100002",
+      "calling_station_id": "02:00:00:10:00:02",
+      "nas_ip_address": "192.0.2.10",
+      "expected_response": "Access-Accept",
+      "expected_vlan": 20
+    }
+  ]
+}

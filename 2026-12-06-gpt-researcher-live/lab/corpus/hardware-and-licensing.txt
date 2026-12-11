@@ -1,0 +1,26 @@
+# Northbridge Hardware Platform and Licensing Matrix
+
+**Document ID:** NB-NET-005  
+**Scope:** Deployed and Planned Campus Routing Hardware (Fictional Models)
+
+## Installed Hardware Inventory
+
+The Northbridge Campus Network standardizes on three fictional hardware families across core, distribution, and access tiers:
+
+| Tier | Fictional Model | Qty | FIB Scale (IPv4 / IPv6) | Base License IGP | Advanced License IGP |
+| :--- | :--- | :---: | :--- | :--- | :--- |
+| Core | `NetCore X4800` | 4 | 512K / 256K | OSPFv2, OSPFv3, IS-IS (MT) | Segment Routing, EVPN |
+| Border | `NetCore X2400` | 2 | 1M / 512K | OSPFv2, OSPFv3, IS-IS (MT), BGP | Segment Routing, MPLS |
+| Distribution (Gen 2) | `DistroStack D3600` | 24 | 128K / 64K | OSPFv2, OSPFv3 | IS-IS (requires Adv. Tier) |
+| Distribution (Gen 1) | `DistroStack D2400` | 12 | 64K / 32K | OSPFv2, OSPFv3 (no RFC 5838) | IS-IS NOT supported |
+| Access | `EdgeLeaf S2400` | 142 | 16K / 8K | Static / Stub OSPFv2 | No IS-IS |
+
+## Licensing and Refresh Cost Impact
+
+- **IS-IS Licensing Cost:** Enabling IS-IS on the 24 `DistroStack D3600` units requires upgrading from the Base Routing license to the Advanced Routing Tier at **$1,800 per switch** ($43,200 total).
+- **Gen-1 Hardware Replacement:** The 12 legacy `DistroStack D2400` routers (serving Buildings 13–18) do not support IS-IS in firmware at all, and they lack RFC 5838 OSPFv3 Address Families. Replacing all 12 `DistroStack D2400` units early with `DistroStack D3600` units costs **$9,500 per unit** ($114,000 hardware + $21,600 in Advanced Routing licenses if IS-IS is selected). Note that `DistroStack D2400` reaches end-of-support in **Year 3** regardless of IGP choice.
+- **OSPF Cost Impact:** OSPFv2 and standard OSPFv3 are included in the Base License across all 42 core, border, and distribution routers (**$0 incremental licensing cost** today). However, running dual-stack OSPF on the 12 `DistroStack D2400` units requires two separate processes (OSPFv2 + OSPFv3) until their Year-3 refresh.
+
+## BFD and Telemetry Support
+
+All `NetCore` and `DistroStack` platforms support hardware-offloaded BFD down to 50 ms intervals and gNMI streaming telemetry for both OSPF and IS-IS (where licensed).

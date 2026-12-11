@@ -1,0 +1,93 @@
+{
+  "id": "app.py:api_ping",
+  "context_key": "agent_context",
+  "agent_context": {
+    "include_functions": [
+      {
+        "id": "app.py:api_ping",
+        "reason": "Main function under analysis"
+      }
+    ],
+    "usage_context": "This is a route handler for the '/api/ping' endpoint that accepts a 'host' parameter from HTTP GET requests and executes a ping command.",
+    "security_classification": "exploitable",
+    "classification_reasoning": "The code uses the 'subprocess.check_output' function with a shell=True argument, which is a dangerous operation that can lead to command injection vulnerabilities. The 'host' parameter is obtained from user input (HTTP request arguments), making it reachable from user input. This combination of dangerous operations and user input reachability classifies the code as EXPLOITABLE.",
+    "confidence": 1,
+    "agent_metadata": {
+      "iterations": 9,
+      "total_tokens": 23176,
+      "input_tokens": 22696,
+      "output_tokens": 480,
+      "cost_usd": 0.0,
+      "cost_incomplete": true,
+      "unpriced_models": [
+        "qwen3:8b"
+      ],
+      "usage_details": [
+        {
+          "cached_tokens": 1551
+        },
+        {
+          "cached_tokens": 2044
+        },
+        {
+          "cached_tokens": 2108
+        },
+        {
+          "cached_tokens": 2407
+        },
+        {
+          "cached_tokens": 2501
+        },
+        {
+          "cached_tokens": 2563
+        },
+        {
+          "cached_tokens": 2627
+        },
+        {
+          "cached_tokens": 2695
+        },
+        {
+          "cached_tokens": 2759
+        }
+      ]
+    },
+    "reachability": {
+      "is_entry_point": false,
+      "reachable_from_entry": null,
+      "entry_point_path": null
+    }
+  },
+  "code": {
+    "primary_code": "@app.route(\"/api/ping\", methods=[\"GET\"])\ndef api_ping():\n    host = request.args.get(\"host\", \"\")\n    if not host:\n        return jsonify({\"error\": \"missing host parameter\"}), 400\n    try:\n        output = subprocess.check_output(\n            f\"ping -c 1 -W 1 {host}\",\n            shell=True,\n            stderr=subprocess.STDOUT,\n            text=True,\n            timeout=5,\n        )\n        return jsonify({\"host\": host, \"reachable\": True, \"output\": output}), 200\n    except subprocess.CalledProcessError as exc:\n        return jsonify({\"host\": host, \"reachable\": False, \"output\": exc.output}), 200\n    except subprocess.TimeoutExpired:\n        return jsonify({\"host\": host, \"reachable\": False, \"error\": \"timeout\"}), 504\n\n// ========== File Boundary ==========\n\n@app.route(\"/api/ping\", methods=[\"GET\"])\ndef api_ping():\n    host = request.args.get(\"host\", \"\")\n    if not host:\n        return jsonify({\"error\": \"missing host parameter\"}), 400\n    try:\n        output = subprocess.check_output(\n            f\"ping -c 1 -W 1 {host}\",\n            shell=True,\n            stderr=subprocess.STDOUT,\n            text=True,\n            timeout=5,\n        )\n        return jsonify({\"host\": host, \"reachable\": True, \"output\": output}), 200\n    except subprocess.CalledProcessError as exc:\n        return jsonify({\"host\": host, \"reachable\": False, \"output\": exc.output}), 200\n    except subprocess.TimeoutExpired:\n        return jsonify({\"host\": host, \"reachable\": False, \"error\": \"timeout\"}), 504",
+    "primary_origin": {
+      "file_path": "app.py",
+      "start_line": 81,
+      "end_line": 98,
+      "function_name": "api_ping",
+      "class_name": null,
+      "deps_inlined": true,
+      "files_included": [
+        "app.py"
+      ],
+      "original_length": 723,
+      "enhanced_length": 1488
+    },
+    "dependencies": [],
+    "dependency_metadata": {
+      "depth": 3,
+      "total_upstream": 0,
+      "total_downstream": 0,
+      "direct_calls": 0,
+      "direct_callers": 0
+    }
+  },
+  "usage": {
+    "input_tokens": 22696,
+    "output_tokens": 480,
+    "cost_usd": 0.0,
+    "unpriced_models": [
+      "qwen3:8b"
+    ]
+  }
+}

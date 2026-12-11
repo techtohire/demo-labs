@@ -1,0 +1,31 @@
+---
+# Netmiko Tools inventory for isolated 127.0.0.1 simulated Cisco IOS routers
+dc-core-01:
+  device_type: cisco_ios
+  host: 127.0.0.1
+  port: 22101
+  username: netops
+  password: lab-ro-pass
+
+branch1-rtr:
+  device_type: cisco_ios
+  host: 127.0.0.1
+  port: 22102
+  username: netops
+  password: lab-ro-pass
+
+branch2-rtr:
+  device_type: cisco_ios
+  host: 127.0.0.1
+  port: 22103
+  username: netops
+  password: lab-ro-pass
+
+branches:
+  - branch1-rtr
+  - branch2-rtr
+
+all:
+  - dc-core-01
+  - branch1-rtr
+  - branch2-rtr

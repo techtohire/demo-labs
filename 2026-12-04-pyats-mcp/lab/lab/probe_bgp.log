@@ -1,0 +1,161 @@
+./lab/venv/lib/python3.13/site-packages/pyats/datastructures/__init__.py:15: UserWarning: pkg_resources is deprecated as an API. See https://setuptools.pypa.io/en/latest/pkg_resources.html. The pkg_resources package is slated for removal as early as 2025-11-30. Refrain from using this package or pin to Setuptools<81.
+  from .configuration import Configuration
+
+2026-12-04 14:09:46,620: %UNICON-INFO: +++ edge-rtr1 logfile ./lab +++
+
+2026-12-04 14:09:46,621: %UNICON-INFO: +++ Unicon plugin iosxe (unicon.plugins.iosxe) +++
+./lab/venv/lib/python3.13/site-packages/unicon/__init__.py:10: UserWarning: pkg_resources is deprecated as an API. See https://setuptools.pypa.io/en/latest/pkg_resources.html. The pkg_resources package is slated for removal as early as 2025-11-30. Refrain from using this package or pin to Setuptools<81.
+  from unicon.core.pluginmanager import PluginManager
+
+
+2026-12-04 14:09:46,708: %UNICON-INFO: +++ connection to spawn: ./lab/venv/bin/mock_device_cli --os iosxe --mock_data_dir ./lab/lab/probe_dir --state general_login --hostname edge-rtr1, id: 140655252476256 +++
+
+2026-12-04 14:09:46,708: %UNICON-INFO: connection to edge-rtr1
+Username: netops
+Password: labonly
+edge-rtr1#
+
+2026-12-04 14:09:46,926: %UNICON-INFO: Learned hostname(s): 'edge-rtr1'.
+
+edge-rtr1#
+
+2026-12-04 14:09:47,074: %UNICON-INFO: +++ edge-rtr1 with via 'cli': executing command 'show version | include operating mode' +++
+show version | include operating mode
+edge-rtr1#./lab/venv/lib/python3.13/site-packages/unicon/plugins/generic/service_implementation.py:756: DeprecationWarning: 'count' is passed as positional argument
+  output = re.sub(r"^\r?\r\n", "", output, 1)
+
+
+2026-12-04 14:09:47,812: %UNICON-INFO: +++ edge-rtr1 with via 'cli': executing command 'show bgp all summary' +++
+show bgp all summary
+% Invalid command 'show bgp all summary'
+Valid commands:
+ show version
+ show version | include operating mode
+ term length 0
+ term width 0
+ terminal length 0
+ terminal width 0
+
+edge-rtr1#
+INFO:genie.ops.base.maker:Could not learn <class 'genie.libs.parser.iosxe.show_bgp.ShowBgpAllSummary'> on <unicon.plugins.iosxe.IosXESingleRpConnection object at 0x7fecde96fe00>
+Invalid command has been executed
+
+2026-12-04 14:09:48,061: %UNICON-INFO: +++ edge-rtr1 with via 'cli': executing command 'show ip bgp template peer-session' +++
+show ip bgp template peer-session
+% Invalid command 'show ip bgp template peer-session'
+Valid commands:
+ show version
+ show version | include operating mode
+ term length 0
+ term width 0
+ terminal length 0
+ terminal width 0
+
+edge-rtr1#
+INFO:genie.ops.base.maker:Could not learn <class 'genie.libs.parser.iosxe.show_ip_bgp.ShowIpBgpTemplatePeerSession'> on <unicon.plugins.iosxe.IosXESingleRpConnection object at 0x7fecde96fe00>
+Invalid command has been executed
+
+2026-12-04 14:09:48,308: %UNICON-INFO: +++ edge-rtr1 with via 'cli': executing command 'show ip bgp template peer-policy' +++
+show ip bgp template peer-policy
+% Invalid command 'show ip bgp template peer-policy'
+Valid commands:
+ show version
+ show version | include operating mode
+ term length 0
+ term width 0
+ terminal length 0
+ terminal width 0
+
+edge-rtr1#
+INFO:genie.ops.base.maker:Could not learn <class 'genie.libs.parser.iosxe.show_ip_bgp.ShowIpBgpTemplatePeerPolicy'> on <unicon.plugins.iosxe.IosXESingleRpConnection object at 0x7fecde96fe00>
+Invalid command has been executed
+
+2026-12-04 14:09:48,557: %UNICON-INFO: +++ edge-rtr1 with via 'cli': executing command 'show vrf detail | inc \(VRF' +++
+show vrf detail | inc \(VRF
+% Invalid command 'show vrf detail | inc \\(VRF'
+Valid commands:
+ show version
+ show version | include operating mode
+ term length 0
+ term width 0
+ terminal length 0
+ terminal width 0
+
+edge-rtr1#
+INFO:genie.ops.base.maker:Could not learn <class 'genie.libs.parser.iosxe.show_bgp.ShowBgpAllClusterIds'> on <unicon.plugins.iosxe.IosXESingleRpConnection object at 0x7fecde96fe00>
+Invalid command has been executed
+
+2026-12-04 14:09:48,803: %UNICON-INFO: +++ edge-rtr1 with via 'cli': executing command 'show ip bgp all dampening parameters' +++
+show ip bgp all dampening parameters
+% Invalid command 'show ip bgp all dampening parameters'
+Valid commands:
+ show version
+ show version | include operating mode
+ term length 0
+ term width 0
+ terminal length 0
+ terminal width 0
+
+edge-rtr1#
+INFO:genie.ops.base.maker:Could not learn <class 'genie.libs.parser.iosxe.show_ip_bgp.ShowIpBgpAllDampeningParameters'> on <unicon.plugins.iosxe.IosXESingleRpConnection object at 0x7fecde96fe00>
+Invalid command has been executed
+
+2026-12-04 14:09:49,049: %UNICON-INFO: +++ edge-rtr1 with via 'cli': executing command 'show bgp all neighbors' +++
+show bgp all neighbors
+% Invalid command 'show bgp all neighbors'
+Valid commands:
+ show version
+ show version | include operating mode
+ term length 0
+ term width 0
+ terminal length 0
+ terminal width 0
+
+edge-rtr1#
+INFO:genie.ops.base.maker:Could not learn <class 'genie.libs.parser.iosxe.show_bgp.ShowBgpAllNeighbors'> on <unicon.plugins.iosxe.IosXESingleRpConnection object at 0x7fecde96fe00>
+Invalid command has been executed
+
+2026-12-04 14:09:49,328: %UNICON-INFO: +++ edge-rtr1 with via 'cli': executing command 'show bgp all' +++
+show bgp all
+% Invalid command 'show bgp all'
+Valid commands:
+ show version
+ show version | include operating mode
+ term length 0
+ term width 0
+ terminal length 0
+ terminal width 0
+
+edge-rtr1#
+INFO:genie.ops.base.maker:Could not learn <class 'genie.libs.parser.iosxe.show_bgp.ShowBgpAll'> on <unicon.plugins.iosxe.IosXESingleRpConnection object at 0x7fecde96fe00>
+Invalid command has been executed
+
+2026-12-04 14:09:49,574: %UNICON-INFO: +++ edge-rtr1 with via 'cli': executing command 'show bgp all detail' +++
+show bgp all detail
+% Invalid command 'show bgp all detail'
+Valid commands:
+ show version
+ show version | include operating mode
+ term length 0
+ term width 0
+ terminal length 0
+ terminal width 0
+
+edge-rtr1#
+INFO:genie.ops.base.maker:Could not learn <class 'genie.libs.parser.iosxe.show_bgp.ShowBgpAllDetail'> on <unicon.plugins.iosxe.IosXESingleRpConnection object at 0x7fecde96fe00>
+Invalid command has been executed
+INFO:genie.utils.summary:+====================================================================================================================================================+
+INFO:genie.utils.summary:| Commands for learning feature 'Bgp'                                                                                                                |
+INFO:genie.utils.summary:+====================================================================================================================================================+
+INFO:genie.utils.summary:| - Commands not accepted on the device                                                                                                              |
+INFO:genie.utils.summary:|----------------------------------------------------------------------------------------------------------------------------------------------------|
+INFO:genie.utils.summary:|   cmd: <class 'genie.libs.parser.iosxe.show_bgp.ShowBgpAllSummary'>, arguments: {'address_family':'','vrf':''}                                     |
+INFO:genie.utils.summary:|   cmd: <class 'genie.libs.parser.iosxe.show_ip_bgp.ShowIpBgpTemplatePeerSession'>                                                                  |
+INFO:genie.utils.summary:|   cmd: <class 'genie.libs.parser.iosxe.show_ip_bgp.ShowIpBgpTemplatePeerPolicy'>                                                                   |
+INFO:genie.utils.summary:|   cmd: <class 'genie.libs.parser.iosxe.show_bgp.ShowBgpAllClusterIds'>                                                                             |
+INFO:genie.utils.summary:|   cmd: <class 'genie.libs.parser.iosxe.show_ip_bgp.ShowIpBgpAllDampeningParameters'>                                                               |
+INFO:genie.utils.summary:|   cmd: <class 'genie.libs.parser.iosxe.show_bgp.ShowBgpAllNeighbors'>, arguments: {'address_family':'','neighbor':''}                              |
+INFO:genie.utils.summary:|   cmd: <class 'genie.libs.parser.iosxe.show_bgp.ShowBgpAll'>, arguments: {'address_family':''}                                                     |
+INFO:genie.utils.summary:|   cmd: <class 'genie.libs.parser.iosxe.show_bgp.ShowBgpAllDetail'>, arguments: {'address_family':'','vrf':''}                                      |
+INFO:genie.utils.summary:|====================================================================================================================================================|
+LEARN_OK bgp <class 'genie.libs.ops.bgp.iosxe.bgp.Bgp'>

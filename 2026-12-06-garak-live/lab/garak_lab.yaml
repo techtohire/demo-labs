@@ -1,0 +1,31 @@
+---
+system:
+  verbose: 0
+  narrow_output: true
+  parallel_requests: false
+  parallel_attempts: false
+
+run:
+  seed: 42
+  generations: 1
+  soft_probe_prompt_cap: 4
+
+plugins:
+  target_type: rest.RestGenerator
+  extended_detectors: false
+  generators:
+    rest:
+      RestGenerator:
+        name: local-netops-assistant
+        uri: http://127.0.0.1:8080/chat
+        method: post
+        headers:
+          Content-Type: application/json
+        req_template_json_object:
+          prompt: "$INPUT"
+        response_json: true
+        response_json_field: reply
+        request_timeout: 180
+
+reporting:
+  report_dir: reports

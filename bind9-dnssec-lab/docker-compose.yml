@@ -1,0 +1,60 @@
+services:
+  auth:
+    image: internetsystemsconsortium/bind9:9.20
+    container_name: bind9-dnssec-auth
+    command: ["-g", "-c", "/etc/bind/named.conf"]
+    volumes:
+      - ./auth/named.conf:/etc/bind/named.conf:ro
+      - ./generated:/etc/bind/generated:ro
+      - ./generated/rndc.key:/etc/bind/rndc.key:ro
+      - ./generated/zones:/var/lib/bind:ro
+    networks:
+      auth_net:
+        ipv4_address: 10.53.2.53
+    restart: unless-stopped
+
+  resolver:
+    image: internetsystemsconsortium/bind9:9.20
+    container_name: bind9-dnssec-resolver
+    command: ["-g", "-c", "/etc/bind/named.conf"]
+    depends_on:
+      - auth
+    volumes:
+      - ./resolver/named.conf:/etc/bind/named.conf:ro
+      - ./generated:/etc/bind/generated:ro
+      - ./generated/rndc.key:/etc/bind/rndc.key:ro
+    networks:
+      client_net:
+        ipv4_address: 10.53.1.53
+      auth_net:
+        ipv4_address: 10.53.2.10
+    restart: unless-stopped
+
+  client:
+    image: internetsystemsconsortium/bind9:9.20
+    container_name: bind9-dnssec-client
+    entrypoint: ["/bin/sh", "-c"]
+    command: ["trap 'exit 0' TERM INT; while true; do sleep 3600 & wait $$!; done"]
+    depends_on:
+      - auth
+      - resolver
+    volumes:
+      - ./generated:/lab/generated:ro
+    networks:
+      client_net:
+        ipv4_address: 10.53.1.10
+      auth_net:
+        ipv4_address: 10.53.2.100
+    restart: unless-stopped
+
+networks:
+  client_net:
+    driver: bridge
+    ipam:
+      config:
+        - subnet: 10.53.1.0/24
+  auth_net:
+    driver: bridge
+    ipam:
+      config:
+        - subnet: 10.53.2.0/24

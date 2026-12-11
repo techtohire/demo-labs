@@ -1,0 +1,30 @@
+Create two files in this repo: driftcheck.py and test_driftcheck.py.
+
+driftcheck.py is a network configuration DRIFT CHECKER. It compares an INTENDED router
+config against a RUNNING router config (Cisco IOS style) and reports drift.
+
+Requirements for driftcheck.py:
+- Function compare_configs(intended_text: str, running_text: str) -> dict returning keys:
+  'missing' (global lines present in intended but not in running),
+  'extra'   (global lines present in running but not in intended),
+  'changed' (interface attribute changes).
+- Normalize before comparing: ignore blank lines and comment lines starting with '!',
+  and strip leading/trailing whitespace. Comparison of GLOBAL lines is ORDER-INSENSITIVE.
+- Parse interface blocks: a block starts at a line beginning with 'interface ' and runs
+  until the next 'interface ' line or a line that is exactly '!'. Within an interface,
+  detect changed attributes where the same attribute key differs between intended and
+  running, and report each in 'changed' as a dict {interface, attribute, intended, running}.
+  Attribute keys include 'ip address', 'description', and the admin state.
+- IMPORTANT: an interface admin-state flip between 'no shutdown' and 'shutdown' must be
+  reported in 'changed' (attribute 'admin_state'), NOT as a missing/extra line.
+- CLI: `python driftcheck.py <intended_file> <running_file>` prints a readable drift report
+  and exits 1 if any drift is found, 0 if clean.
+
+Requirements for test_driftcheck.py (pytest), cover at least:
+- identical configs -> no drift (all three lists empty),
+- a missing global line, an extra global line,
+- an interface 'ip address' change reported in 'changed',
+- an interface admin-state flip (no shutdown -> shutdown) reported in 'changed'
+  and NOT in missing/extra.
+
+Run the tests and make all of them pass.

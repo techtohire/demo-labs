@@ -1,0 +1,288 @@
+{
+  "$schema": "https://raw.githubusercontent.com/oasis-tcs/sarif-spec/master/Schemata/sarif-schema-2.1.0.json",
+  "version": "2.1.0",
+  "runs": [
+    {
+      "tool": {
+        "driver": {
+          "name": "iac-scanner",
+          "version": "0.5.0",
+          "informationUri": "https://github.com/bishwasjha/iac-scanner",
+          "rules": [
+            {
+              "id": "iac-001",
+              "name": "Open SSH access to all IPs (0.0.0.0/0)",
+              "shortDescription": {
+                "text": "Open SSH access to all IPs (0.0.0.0/0)"
+              },
+              "fullDescription": {
+                "text": "The security group allows SSH access from any IP address, which is a significant security risk."
+              },
+              "defaultConfiguration": {
+                "level": "error"
+              },
+              "properties": {
+                "tags": [
+                  "security",
+                  "iac",
+                  "source:llm",
+                  "framework:CIS AWS 1.20"
+                ],
+                "security-severity": "9.5",
+                "source": "llm",
+                "cwe": "CWE-732",
+                "framework": "CIS AWS 1.20"
+              },
+              "help": {
+                "text": "Restrict SSH access to specific IP ranges or use a bastion host."
+              }
+            },
+            {
+              "id": "iac-002",
+              "name": "Public S3 bucket with public-read ACL",
+              "shortDescription": {
+                "text": "Public S3 bucket with public-read ACL"
+              },
+              "fullDescription": {
+                "text": "The S3 bucket has a public-read ACL, which allows anyone to read the contents of the bucket."
+              },
+              "defaultConfiguration": {
+                "level": "error"
+              },
+              "properties": {
+                "tags": [
+                  "security",
+                  "iac",
+                  "source:llm",
+                  "framework:CIS AWS 1.20"
+                ],
+                "security-severity": "8.0",
+                "source": "llm",
+                "cwe": "CWE-732",
+                "framework": "CIS AWS 1.20"
+              },
+              "help": {
+                "text": "Use a more restrictive ACL, such as private or bucket-owner-read."
+              }
+            },
+            {
+              "id": "iac-003",
+              "name": "Public access block disabled on S3 bucket",
+              "shortDescription": {
+                "text": "Public access block disabled on S3 bucket"
+              },
+              "fullDescription": {
+                "text": "The public access block is disabled, which allows public access to the bucket and its contents."
+              },
+              "defaultConfiguration": {
+                "level": "error"
+              },
+              "properties": {
+                "tags": [
+                  "security",
+                  "iac",
+                  "source:llm",
+                  "framework:CIS AWS 1.20"
+                ],
+                "security-severity": "8.0",
+                "source": "llm",
+                "cwe": "CWE-732",
+                "framework": "CIS AWS 1.20"
+              },
+              "help": {
+                "text": "Enable public access block to prevent unintended public access."
+              }
+            },
+            {
+              "id": "iac-004",
+              "name": "Unencrypted EBS volume",
+              "shortDescription": {
+                "text": "Unencrypted EBS volume"
+              },
+              "fullDescription": {
+                "text": "The EBS volume is not encrypted, which poses a risk of data exposure if the volume is accessed by unauthorized parties."
+              },
+              "defaultConfiguration": {
+                "level": "error"
+              },
+              "properties": {
+                "tags": [
+                  "security",
+                  "iac",
+                  "source:llm",
+                  "framework:CIS AWS 1.20"
+                ],
+                "security-severity": "8.0",
+                "source": "llm",
+                "cwe": "CWE-732",
+                "framework": "CIS AWS 1.20"
+              },
+              "help": {
+                "text": "Encrypt the EBS volume to protect data at rest."
+              }
+            },
+            {
+              "id": "iac-005",
+              "name": "Wildcard IAM policy with full permissions",
+              "shortDescription": {
+                "text": "Wildcard IAM policy with full permissions"
+              },
+              "fullDescription": {
+                "text": "The IAM policy allows all actions on all resources, which is a severe security risk and can lead to privilege escalation."
+              },
+              "defaultConfiguration": {
+                "level": "error"
+              },
+              "properties": {
+                "tags": [
+                  "security",
+                  "iac",
+                  "source:llm",
+                  "framework:CIS AWS 1.20"
+                ],
+                "security-severity": "9.5",
+                "source": "llm",
+                "cwe": "CWE-732",
+                "framework": "CIS AWS 1.20"
+              },
+              "help": {
+                "text": "Define specific permissions and restrict the actions and resources the policy applies to."
+              }
+            }
+          ]
+        }
+      },
+      "invocations": [
+        {
+          "executionSuccessful": true
+        }
+      ],
+      "properties": {
+        "iac_type": "terraform",
+        "entry_path": "~/swarm-iac/testdata/main.tf"
+      },
+      "results": [
+        {
+          "ruleId": "iac-001",
+          "ruleIndex": 0,
+          "level": "error",
+          "message": {
+            "text": "The security group allows SSH access from any IP address, which is a significant security risk."
+          },
+          "locations": [
+            {
+              "physicalLocation": {
+                "artifactLocation": {
+                  "uri": "main.tf"
+                },
+                "region": {
+                  "startLine": 12
+                }
+              }
+            }
+          ],
+          "properties": {
+            "source": "llm",
+            "raw_location": "main.tf:12"
+          }
+        },
+        {
+          "ruleId": "iac-002",
+          "ruleIndex": 1,
+          "level": "error",
+          "message": {
+            "text": "The S3 bucket has a public-read ACL, which allows anyone to read the contents of the bucket."
+          },
+          "locations": [
+            {
+              "physicalLocation": {
+                "artifactLocation": {
+                  "uri": "main.tf"
+                },
+                "region": {
+                  "startLine": 24
+                }
+              }
+            }
+          ],
+          "properties": {
+            "source": "llm",
+            "raw_location": "main.tf:24"
+          }
+        },
+        {
+          "ruleId": "iac-003",
+          "ruleIndex": 2,
+          "level": "error",
+          "message": {
+            "text": "The public access block is disabled, which allows public access to the bucket and its contents."
+          },
+          "locations": [
+            {
+              "physicalLocation": {
+                "artifactLocation": {
+                  "uri": "main.tf"
+                },
+                "region": {
+                  "startLine": 28
+                }
+              }
+            }
+          ],
+          "properties": {
+            "source": "llm",
+            "raw_location": "main.tf:28"
+          }
+        },
+        {
+          "ruleId": "iac-004",
+          "ruleIndex": 3,
+          "level": "error",
+          "message": {
+            "text": "The EBS volume is not encrypted, which poses a risk of data exposure if the volume is accessed by unauthorized parties."
+          },
+          "locations": [
+            {
+              "physicalLocation": {
+                "artifactLocation": {
+                  "uri": "main.tf"
+                },
+                "region": {
+                  "startLine": 44
+                }
+              }
+            }
+          ],
+          "properties": {
+            "source": "llm",
+            "raw_location": "main.tf:44"
+          }
+        },
+        {
+          "ruleId": "iac-005",
+          "ruleIndex": 4,
+          "level": "error",
+          "message": {
+            "text": "The IAM policy allows all actions on all resources, which is a severe security risk and can lead to privilege escalation."
+          },
+          "locations": [
+            {
+              "physicalLocation": {
+                "artifactLocation": {
+                  "uri": "main.tf"
+                },
+                "region": {
+                  "startLine": 56
+                }
+              }
+            }
+          ],
+          "properties": {
+            "source": "llm",
+            "raw_location": "main.tf:56"
+          }
+        }
+      ]
+    }
+  ]
+}

@@ -1,0 +1,546 @@
+[Scan] LLM config: local
+============================================================
+OPENANT SCAN
+============================================================
+  Repository:    ~/swarm-ant/lab/app_fixed
+  Output:        ~/swarm-ant/out/scan_fixed
+  Language:      python
+  Level:         reachable
+  Enhance:       True (agentic)
+  Verify (S2):   True
+  App context:   True
+  Report:        True
+  Dynamic test:  False
+  Workers:       1 (sequential)
+  Rate backoff:  30s
+============================================================
+
+[1/7] Parsing repository...
+[Parser] Running Python parser...
+============================================================
+PYTHON REPOSITORY PARSER
+Repository: ~/swarm-ant/lab/app_fixed
+============================================================
+
+[Phase 1] Scanning repository for Python files...
+  Found 1 Python files
+  Total size: 4,334 bytes
+  Saved: ~/swarm-ant/out/scan_fixed/scan_result.json
+
+[Phase 2] Extracting functions and classes...
+  Total functions: 6
+    Standalone: 5
+    Methods: 0
+    Module-level: 1
+  Total classes: 0
+  Saved: ~/swarm-ant/out/scan_fixed/functions.json
+
+[Phase 3] Building call graph...
+  Total edges: 3
+  Avg out-degree: 0.5
+  Max out-degree: 1
+  Isolated functions: 1
+  Saved: ~/swarm-ant/out/scan_fixed/call_graph.json
+
+[Phase 4] Generating analysis units...
+  Total units: 6
+  Enhanced units: 5
+  With upstream deps: 3
+  With downstream callers: 2
+
+  By type:
+    function: 2
+    module_level: 1
+    route_handler: 3
+
+[Stage 2 Support] Generated analyzer output: 6 functions
+  Saved: ~/swarm-ant/out/scan_fixed/analyzer_output.json
+
+============================================================
+PARSING COMPLETE
+============================================================
+
+[Reachability Filter] Filtering to reachable units...
+  Entry points detected: 5
+  Units: 6 -> 6 (0.0% reduction)
+  Python parser complete: 6 units
+[parse] Report: ~/swarm-ant/out/scan_fixed/parse.report.json (0.07s, $0.0000)
+  Parsed: 6 units (python)
+
+[2/7] Generating application context...
+Gathering context sources from ~/swarm-ant/lab/app_fixed...
+Generating context with ollama/qwen3:8b...
+warning: no pricing for model 'qwen3:8b'; cost will be reported as $0. Add it to config/models.json (the shared model registry) for accurate totals.
+Context saved to ~/swarm-ant/out/scan_fixed/application_context.json
+  App type: web_app
+[app-context] Report: ~/swarm-ant/out/scan_fixed/app-context.report.json (53.94s, $0.0000)
+
+
+[3/7] Enhancing dataset...
+[Enhance] Mode: agentic
+[Enhance] Provider: ollama, Model: qwen3:8b
+[Enhance] Loading dataset: ~/swarm-ant/out/scan_fixed/dataset.json
+[Enhance] Units to enhance: 6
+Enhancing 6 units with agentic analysis (0 already done) units=6
+Mode: Iterative tool use (traces call paths)
+Provider: ollama, Model: qwen3:8b
+Workers: sequential
+Checkpoint dir: ~/swarm-ant/out/scan_fixed/enhance_checkpoints
+Loading repository index from ~/swarm-ant/out/scan_fixed/analyzer_output.json
+Indexed 6 functions from 1 files
+[Enhance]  1/6  app.py:init_db  neutral  159.0s  (elapsed 2m39s, ETA ~13m15s, $0.0000 (run cost incomplete: 1 unpriced model(s) — this unit's figure may exclude their spend))
+[Enhance] --- 1/6 (16.7%) | avg 159.0s/unit | elapsed 2m39s | ETA ~13m15s | cost $0.0000 (incomplete: 1 unpriced model(s) — an under-count) ---
+[Enhance]  2/6  app.py:get_db  vulnerable_internal  157.8s  (elapsed 5m16s, ETA ~10m33s, $0.0000 (run cost incomplete: 1 unpriced model(s) — this unit's figure may exclude their spend))
+[Enhance] --- 2/6 (33.3%) | avg 158.4s/unit | elapsed 5m16s | ETA ~10m33s | cost $0.0000 (incomplete: 1 unpriced model(s) — an under-count) ---
+[Enhance]  3/6  app.py:api_ping  exploitable  172.4s  (elapsed 8m09s, ETA ~8m09s, $0.0000 (run cost incomplete: 1 unpriced model(s) — this unit's figure may exclude their spend))
+[Enhance] --- 3/6 (50.0%) | avg 163.1s/unit | elapsed 8m09s | ETA ~8m09s | cost $0.0000 (incomplete: 1 unpriced model(s) — an under-count) ---
+[Enhance]  4/6  app.py:api_device  vulnerable_internal  194.6s  (elapsed 11m23s, ETA ~5m41s, $0.0000 (run cost incomplete: 1 unpriced model(s) — this unit's figure may exclude their spend))
+[Enhance] --- 4/6 (66.7%) | avg 171.0s/unit | elapsed 11m23s | ETA ~5m41s | cost $0.0000 (incomplete: 1 unpriced model(s) — an under-count) ---
+[Enhance]  5/6  app.py:api_status  vulnerable_internal  269.2s  (elapsed 15m53s, ETA ~3m10s, $0.0000 (run cost incomplete: 1 unpriced model(s) — this unit's figure may exclude their spend))
+[Enhance] --- 5/6 (83.3%) | avg 190.6s/unit | elapsed 15m53s | ETA ~3m10s | cost $0.0000 (incomplete: 1 unpriced model(s) — an under-count) ---
+[Enhance]  6/6  app.py:__module__  vulnerable_internal  141.9s  (elapsed 18m15s, ETA ~0s, $0.0000 (run cost incomplete: 1 unpriced model(s) — this unit's figure may exclude their spend))
+Agentic enhancement complete units=6 functions_added=10 iterations=38 details={'units_with_context': 6, 'avg_iterations_per_unit': 6.3, 'security_controls': 0, 'exploitable': 1, 'vulnerable_internal': 4, 'neutral': 1, 'incomplete': 0, 'errors': 0}
+Token usage input_tokens=99443 output_tokens=2639 total_tokens=102082 cost=$0.0000 (incomplete: 1 unpriced model(s) — an under-count)
+[Enhance] Done: 6/6 units in 18m15s | avg 182.5s/unit | cost $0.0000 (incomplete: 1 unpriced model(s) — an under-count)
+[Enhance] Enhanced dataset: ~/swarm-ant/out/scan_fixed/dataset_enhanced.json
+[Enhance] Classifications: {'neutral': 1, 'vulnerable_internal': 4, 'exploitable': 1}
+  Enhance: 38 completions (6 records), 100,840 tokens, $0.0000 (run cost incomplete: 1 unpriced model(s) — this phase's figure may exclude their spend)
+  Enhanced: 6 units
+  Classifications: {'neutral': 1, 'vulnerable_internal': 4, 'exploitable': 1}
+[enhance] Report: ~/swarm-ant/out/scan_fixed/enhance.report.json (1095.1s, $0.0000)
+
+[4/7] Running vulnerability detection (Stage 1)...
+[Analyze] Provider: ollama, Model: qwen3:8b
+[Analyze] App context: web_app
+[Analyze] Loading dataset: ~/swarm-ant/out/scan_fixed/dataset_enhanced.json
+[Analyze] Analyzing 6 units...
+[Detect] Mode: sequential, 6 units to process (0 already done)
+[Detect]  1/6  app.py:init_db  safe  139.2s  (elapsed 2m19s, ETA ~11m36s, $0.0000 (run cost incomplete: 1 unpriced model(s) — this unit's figure may exclude their spend))
+[Detect] --- 1/6 (16.7%) | avg 139.2s/unit | elapsed 2m19s | ETA ~11m36s | cost $0.0000 (incomplete: 1 unpriced model(s) — an under-count) ---
+[Detect]  2/6  app.py:get_db  safe  118.5s  (elapsed 4m17s, ETA ~8m35s, $0.0000 (run cost incomplete: 1 unpriced model(s) — this unit's figure may exclude their spend))
+[Detect] --- 2/6 (33.3%) | avg 128.9s/unit | elapsed 4m17s | ETA ~8m35s | cost $0.0000 (incomplete: 1 unpriced model(s) — an under-count) ---
+[Detect]  3/6  app.py:api_ping  vulnerable  117.1s  (elapsed 6m14s, ETA ~6m14s, $0.0000 (run cost incomplete: 1 unpriced model(s) — this unit's figure may exclude their spend))
+[Detect] --- 3/6 (50.0%) | avg 125.0s/unit | elapsed 6m14s | ETA ~6m14s | cost $0.0000 (incomplete: 1 unpriced model(s) — an under-count) ---
+[Detect]  4/6  app.py:api_device  protected  108.6s  (elapsed 8m03s, ETA ~4m01s, $0.0000 (run cost incomplete: 1 unpriced model(s) — this unit's figure may exclude their spend))
+[Detect] --- 4/6 (66.7%) | avg 120.9s/unit | elapsed 8m03s | ETA ~4m01s | cost $0.0000 (incomplete: 1 unpriced model(s) — an under-count) ---
+[Detect]  5/6  app.py:api_status  vulnerable  118.1s  (elapsed 10m01s, ETA ~2m00s, $0.0000 (run cost incomplete: 1 unpriced model(s) — this unit's figure may exclude their spend))
+[Detect] --- 5/6 (83.3%) | avg 120.3s/unit | elapsed 10m01s | ETA ~2m00s | cost $0.0000 (incomplete: 1 unpriced model(s) — an under-count) ---
+[Detect]  6/6  app.py:__module__  safe  126.4s  (elapsed 12m08s, ETA ~0s, $0.0000 (run cost incomplete: 1 unpriced model(s) — this unit's figure may exclude their spend))
+[Detect] Done: 6/6 units in 12m08s | avg 121.4s/unit | cost $0.0000 (incomplete: 1 unpriced model(s) — an under-count)
+  Stage 1: 6 completions (6 records), 13,209 tokens, $0.0000 (run cost incomplete: 1 unpriced model(s) — this phase's figure may exclude their spend)
+
+[Analyze] Running consistency check...
+
+[Analyze] Results written to ~/swarm-ant/out/scan_fixed/results.json
+[analyze] Report: ~/swarm-ant/out/scan_fixed/analyze.report.json (728.24s, $0.0000)
+
+[5/7] Running verification (Stage 2)...
+[Verify] Loading results: ~/swarm-ant/out/scan_fixed/results.json
+[Verify] 4 Stage-2 candidate findings to verify (out of 6 total)
+[Verify] Loading repository index...
+  Index loaded: 6 functions
+[Verify] App context: web_app
+[Verify] Provider: ollama, Model: qwen3:8b
+[Verify] Running Stage 2 attacker simulation on 4 findings...
+[Verify] Mode: sequential, 4 findings to verify (0 already done)
+[Verify]  1/4  app.py:get_db  agreed:safe  181.2s  (elapsed 3m01s, ETA ~9m03s, $0.0000 (run cost incomplete: 1 unpriced model(s) — this unit's figure may exclude their spend))
+[Verify] --- 1/4 (25.0%) | avg 181.2s/unit | elapsed 3m01s | ETA ~9m03s | cost $0.0000 (incomplete: 1 unpriced model(s) — an under-count) ---
+      Attempting JSON correction with LLM...
+      JSON correction successful! keys=['agree', 'correct_finding', 'exploit_path', 'explanation', 'security_weakness', 'json_corrected']
+[Verify]  2/4  app.py:api_ping  agreed:vulnerable  194.9s  (elapsed 6m16s, ETA ~6m16s, $0.0000 (run cost incomplete: 1 unpriced model(s) — this unit's figure may exclude their spend))
+[Verify] --- 2/4 (50.0%) | avg 188.0s/unit | elapsed 6m16s | ETA ~6m16s | cost $0.0000 (incomplete: 1 unpriced model(s) — an under-count) ---
+[Verify]  3/4  app.py:api_status  agreed:vulnerable  84.7s  (elapsed 7m40s, ETA ~2m33s, $0.0000 (run cost incomplete: 1 unpriced model(s) — this unit's figure may exclude their spend))
+[Verify] --- 3/4 (75.0%) | avg 153.6s/unit | elapsed 7m40s | ETA ~2m33s | cost $0.0000 (incomplete: 1 unpriced model(s) — an under-count) ---
+[Verify]  4/4  app.py:__module__  agreed:safe  260.7s  (elapsed 12m01s, ETA ~0s, $0.0000 (run cost incomplete: 1 unpriced model(s) — this unit's figure may exclude their spend))
+[Verify] Done: 4/4 units in 12m01s | avg 180.4s/unit | cost $0.0000 (incomplete: 1 unpriced model(s) — an under-count)
+
+[Verify] Results: 4 agreed, 0 disagreed to safe (0 to inconclusive, 0 to protected), 0 need manual review, 2 confirmed vulnerabilities
+[Verify] Coverage: Adjudicated 4/4 (100%): agreed 4, disagreed 0, confirmed-still-vulnerable 0, reclassified-inconclusive 0, reclassified-protected 0, errored 0 (incl. refused 0), needs_review 0
+  Stage 2: 21 completions (5 records), 51,366 tokens, $0.0000 (run cost incomplete: 1 unpriced model(s) — this phase's figure may exclude their spend)
+[Verify] Verified results written to ~/swarm-ant/out/scan_fixed/results_verified.json
+  [Note] analyze and verify use the same model (ollama/qwen3:8b); Stage 2 is not an independent instrument — adjudication shares the model's blind spots, so the disagreement rate does not establish independence
+  Confirmed: 2 vulnerabilities
+[verify] Report: ~/swarm-ant/out/scan_fixed/verify.report.json (721.52s, $0.0000)
+
+[6/7] Building pipeline_output.json...
+[Report] Building pipeline_output.json...
+  pipeline_output.json: 2 findings
+  Written to ~/swarm-ant/out/scan_fixed/pipeline_output.json
+[build-output] Report: ~/swarm-ant/out/scan_fixed/build-output.report.json (0.01s, $0.0000)
+
+  - Skipping dynamic test (not enabled).
+
+[7/7] Generating reports...
+[Report] Generating summary report (LLM)...
+  Summary report: ~/swarm-ant/out/scan_fixed/report/SUMMARY_REPORT.md
+  Cost: $0.0000 (2,719 tokens) (incomplete: 1 unpriced model(s) — an under-count)
+  Summary: ~/swarm-ant/out/scan_fixed/report/SUMMARY_REPORT.md
+[Report] Generating disclosure documents (LLM)...
+  Generating 2 disclosures in parallel (8 workers)...
+  [1/2] VULNERABLE -> ~/swarm-ant/out/scan_fixed/report/disclosures/DISCLOSURE_01_VULNERABLE.md
+  [2/2] VULNERABLE -> ~/swarm-ant/out/scan_fixed/report/disclosures/DISCLOSURE_02_VULNERABLE.md
+  Disclosures: 2 files in ~/swarm-ant/out/scan_fixed/report/disclosures
+  Cost: $0.0000 (3,225 tokens) (incomplete: 1 unpriced model(s) — an under-count)
+  Disclosures: ~/swarm-ant/out/scan_fixed/report/disclosures
+[report] Report: ~/swarm-ant/out/scan_fixed/report.report.json (360.85s, $0.0000)
+
+[Scan] Aggregate report: ~/swarm-ant/out/scan_fixed/scan.report.json
+============================================================
+SCAN COMPLETE
+============================================================
+  Units analyzed: 6
+  Vulnerable:     2
+  Bypassable:     0
+  Protected:      1
+  Safe:           3
+  Inconclusive:   0
+  Errors:         0
+  Verified:       4 (4 agreed, 0 disagreed to safe)
+  Cost:           $0.0000 (incomplete: 1 unpriced model(s) — an under-count)
+  Output:         ~/swarm-ant/out/scan_fixed
+  Skipped:        llm-reachability, dynamic-test
+============================================================
+{
+  "status": "success",
+  "data": {
+    "output_dir": "~/swarm-ant/out/scan_fixed",
+    "scan_status": "success",
+    "scan_errors": [],
+    "dataset_path": "~/swarm-ant/out/scan_fixed/dataset.json",
+    "enhanced_dataset_path": "~/swarm-ant/out/scan_fixed/dataset_enhanced.json",
+    "analyzer_output_path": "~/swarm-ant/out/scan_fixed/analyzer_output.json",
+    "app_context_path": "~/swarm-ant/out/scan_fixed/application_context.json",
+    "results_path": "~/swarm-ant/out/scan_fixed/results.json",
+    "verified_results_path": "~/swarm-ant/out/scan_fixed/results_verified.json",
+    "pipeline_output_path": "~/swarm-ant/out/scan_fixed/pipeline_output.json",
+    "report_path": null,
+    "summary_path": "~/swarm-ant/out/scan_fixed/report/SUMMARY_REPORT.md",
+    "dynamic_test_path": null,
+    "units_count": 6,
+    "language": "python",
+    "metrics": {
+      "total": 6,
+      "vulnerable": 2,
+      "bypassable": 0,
+      "inconclusive": 0,
+      "protected": 1,
+      "safe": 3,
+      "errors": 0,
+      "verified": 4,
+      "stage2_agreed": 4,
+      "stage2_disagreed": 0,
+      "stage2_disagreed_protected": 0,
+      "needs_review": 0
+    },
+    "usage": {
+      "total_calls": 20,
+      "total_turns": 69,
+      "total_input_tokens": 166639,
+      "total_output_tokens": 5962,
+      "total_tokens": 172601,
+      "total_cost_usd": 0.0,
+      "cost_incomplete": true,
+      "unpriced_models": [
+        "qwen3:8b"
+      ],
+      "total_cache_read_tokens": 135025
+    },
+    "step_reports": [
+      {
+        "step": "parse",
+        "status": "success",
+        "timestamp": "2026-12-08T04:42:38.352032Z",
+        "duration_seconds": 0.07,
+        "cost_usd": 0.0,
+        "token_usage": {
+          "input_tokens": 0,
+          "output_tokens": 0,
+          "total_tokens": 0
+        },
+        "summary": {
+          "total_units": 6,
+          "language": "python",
+          "processing_level": "reachable",
+          "discovery": {
+            "per_language": {
+              "python": {
+                "directories_excluded": 0,
+                "excluded_dir_names": {},
+                "excluded_dir_examples": {},
+                "excluded_dir_names_overflow": 0
+              }
+            }
+          }
+        },
+        "inputs": {
+          "repo_path": "~/swarm-ant/lab/app_fixed",
+          "language": "python",
+          "processing_level": "reachable",
+          "skip_tests": true
+        },
+        "outputs": {
+          "dataset_path": "~/swarm-ant/out/scan_fixed/dataset.json",
+          "analyzer_output_path": "~/swarm-ant/out/scan_fixed/analyzer_output.json"
+        },
+        "errors": []
+      },
+      {
+        "step": "app-context",
+        "status": "success",
+        "timestamp": "2026-12-08T04:42:38.425410Z",
+        "duration_seconds": 53.94,
+        "cost_usd": 0.0,
+        "token_usage": {
+          "input_tokens": 989,
+          "output_tokens": 253,
+          "total_tokens": 1242,
+          "cache_read": 988,
+          "cost_incomplete": true,
+          "unpriced_models": [
+            "qwen3:8b"
+          ]
+        },
+        "summary": {
+          "application_type": "web_app",
+          "context_source": "generated"
+        },
+        "inputs": {
+          "repo_path": "~/swarm-ant/lab/app_fixed",
+          "llm": {
+            "provider": "ollama",
+            "model": "qwen3:8b",
+            "thinking": null
+          }
+        },
+        "outputs": {
+          "app_context_path": "~/swarm-ant/out/scan_fixed/application_context.json"
+        },
+        "errors": []
+      },
+      {
+        "step": "enhance",
+        "status": "success",
+        "timestamp": "2026-12-08T04:43:32.377310Z",
+        "duration_seconds": 1095.1,
+        "cost_usd": 0.0,
+        "token_usage": {
+          "input_tokens": 98454,
+          "output_tokens": 2386,
+          "total_tokens": 100840,
+          "cache_read": 89687,
+          "cost_incomplete": true,
+          "unpriced_models": [
+            "qwen3:8b"
+          ]
+        },
+        "summary": {
+          "units_enhanced": 6,
+          "error_count": 0,
+          "classifications": {
+            "neutral": 1,
+            "vulnerable_internal": 4,
+            "exploitable": 1
+          },
+          "mode": "agentic",
+          "incomplete_count": 0,
+          "total_units": 6
+        },
+        "inputs": {
+          "dataset_path": "~/swarm-ant/out/scan_fixed/dataset.json",
+          "analyzer_output_path": "~/swarm-ant/out/scan_fixed/analyzer_output.json",
+          "repo_path": "~/swarm-ant/lab/app_fixed",
+          "mode": "agentic",
+          "llm": {
+            "provider": "ollama",
+            "model": "qwen3:8b",
+            "thinking": null
+          }
+        },
+        "outputs": {
+          "enhanced_dataset_path": "~/swarm-ant/out/scan_fixed/dataset_enhanced.json"
+        },
+        "errors": []
+      },
+      {
+        "step": "analyze",
+        "status": "success",
+        "timestamp": "2026-12-08T05:01:47.481563Z",
+        "duration_seconds": 728.24,
+        "cost_usd": 0.0,
+        "token_usage": {
+          "input_tokens": 12091,
+          "output_tokens": 1118,
+          "total_tokens": 13209,
+          "cache_read": 1412,
+          "cost_incomplete": true,
+          "unpriced_models": [
+            "qwen3:8b"
+          ]
+        },
+        "summary": {
+          "total_units": 6,
+          "analyzed": 6,
+          "error_count": 0,
+          "verdicts": {
+            "vulnerable": 2,
+            "bypassable": 0,
+            "inconclusive": 0,
+            "protected": 1,
+            "safe": 3,
+            "errors": 0
+          }
+        },
+        "inputs": {
+          "dataset_path": "~/swarm-ant/out/scan_fixed/dataset_enhanced.json",
+          "model": "qwen3:8b",
+          "provider": "ollama",
+          "llm": {
+            "provider": "ollama",
+            "model": "qwen3:8b",
+            "thinking": null
+          },
+          "limit": null
+        },
+        "outputs": {
+          "results_path": "~/swarm-ant/out/scan_fixed/results.json"
+        },
+        "errors": []
+      },
+      {
+        "step": "verify",
+        "status": "success",
+        "timestamp": "2026-12-08T05:13:55.735831Z",
+        "duration_seconds": 721.52,
+        "cost_usd": 0.0,
+        "token_usage": {
+          "input_tokens": 49846,
+          "output_tokens": 1520,
+          "total_tokens": 51366,
+          "cache_read": 42420,
+          "cost_incomplete": true,
+          "unpriced_models": [
+            "qwen3:8b"
+          ]
+        },
+        "summary": {
+          "findings_input": 4,
+          "findings_verified": 4,
+          "agreed": 4,
+          "disagreed": 0,
+          "disagreed_inconclusive": 0,
+          "disagreed_protected": 0,
+          "consistency_protected": 0,
+          "consistency_safe": 0,
+          "consistency_inconclusive": 0,
+          "confirmed_vulnerabilities": 2,
+          "needs_review": 0,
+          "error_count": 0,
+          "units_analyzed_total": 6,
+          "downgraded": 0,
+          "upgraded": 0,
+          "attacker_model": {
+            "kind": "browser_only",
+            "attacker": "Remote attacker with browser access, no server-side access, no admin credentials."
+          },
+          "same_model_verification": true
+        },
+        "inputs": {
+          "results_path": "~/swarm-ant/out/scan_fixed/results.json",
+          "analyzer_output_path": "~/swarm-ant/out/scan_fixed/analyzer_output.json",
+          "llm": {
+            "provider": "ollama",
+            "model": "qwen3:8b",
+            "thinking": null
+          }
+        },
+        "outputs": {
+          "verified_results_path": "~/swarm-ant/out/scan_fixed/results_verified.json"
+        },
+        "errors": []
+      },
+      {
+        "step": "build-output",
+        "status": "success",
+        "timestamp": "2026-12-08T05:25:57.266613Z",
+        "duration_seconds": 0.01,
+        "cost_usd": 0.0,
+        "token_usage": {
+          "input_tokens": 0,
+          "output_tokens": 0,
+          "total_tokens": 0,
+          "cost_incomplete": true,
+          "unpriced_models": [
+            "qwen3:8b"
+          ]
+        },
+        "summary": {},
+        "inputs": {
+          "results_path": "~/swarm-ant/out/scan_fixed/results_verified.json"
+        },
+        "outputs": {
+          "pipeline_output_path": "~/swarm-ant/out/scan_fixed/pipeline_output.json"
+        },
+        "errors": []
+      },
+      {
+        "step": "report",
+        "status": "success",
+        "timestamp": "2026-12-08T05:25:57.282867Z",
+        "duration_seconds": 360.85,
+        "cost_usd": 0.0,
+        "token_usage": {
+          "input_tokens": 5259,
+          "output_tokens": 685,
+          "total_tokens": 5944,
+          "cache_read": 518,
+          "cost_incomplete": true,
+          "unpriced_models": [
+            "qwen3:8b"
+          ]
+        },
+        "summary": {
+          "formats_generated": [
+            "summary_path",
+            "disclosures_dir"
+          ]
+        },
+        "inputs": {
+          "pipeline_output_path": "~/swarm-ant/out/scan_fixed/pipeline_output.json",
+          "llm": {
+            "provider": "ollama",
+            "model": "qwen3:8b",
+            "thinking": null
+          }
+        },
+        "outputs": {
+          "summary_path": "~/swarm-ant/out/scan_fixed/report/SUMMARY_REPORT.md",
+          "disclosures_dir": "~/swarm-ant/out/scan_fixed/report/disclosures"
+        },
+        "errors": []
+      }
+    ],
+    "skipped_steps": [
+      "llm-reachability",
+      "dynamic-test"
+    ],
+    "skipped_step_reasons": {
+      "llm-reachability": "not_requested",
+      "dynamic-test": "not_requested"
+    },
+    "languages": [],
+    "language_stats": {},
+    "per_language": {},
+    "parse_errors": [],
+    "excluded_languages": {},
+    "context_source": "generated",
+    "threat_model_sha256": null,
+    "threat_model_warnings": [],
+    "degraded": false,
+    "reachability": {
+      "reachable_units": 6,
+      "original_units": 6,
+      "reachability_reduction_percentage": 0.0
+    }
+  },
+  "errors": []
+}

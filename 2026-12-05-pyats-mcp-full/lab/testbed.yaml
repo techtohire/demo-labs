@@ -1,0 +1,44 @@
+devices:
+  edge-bgp-01:
+    alias: "DC Edge BGP Router 1"
+    type: "router"
+    os: "iosxe"
+    platform: "cat8k"
+    credentials:
+      default:
+        username: "%ENV{LAB_USER}"
+        password: "%ENV{LAB_PASS}"
+      enable:
+        password: "%ENV{LAB_PASS}"
+    connections:
+      cli:
+        protocol: ssh
+        ip: "127.0.0.1"
+        port: 22111
+        ssh_options: "-o StrictHostKeyChecking=no -o UserKnownHostsFile=/dev/null"
+        arguments:
+          init_exec_commands: []
+          init_config_commands: []
+          connection_timeout: 30
+
+  edge-bgp-02:
+    alias: "DC Edge BGP Router 2"
+    type: "router"
+    os: "iosxe"
+    platform: "cat8k"
+    credentials:
+      default:
+        username: "%ENV{LAB_USER}"
+        password: "%ENV{LAB_PASS}"
+      enable:
+        password: "%ENV{LAB_PASS}"
+    connections:
+      cli:
+        protocol: ssh
+        ip: "127.0.0.1"
+        port: 22112
+        ssh_options: "-o StrictHostKeyChecking=no -o UserKnownHostsFile=/dev/null"
+        arguments:
+          init_exec_commands: []
+          init_config_commands: []
+          connection_timeout: 30

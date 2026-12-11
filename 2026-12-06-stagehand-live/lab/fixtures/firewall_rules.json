@@ -1,0 +1,68 @@
+[
+  {
+    "id": "FW-201",
+    "zone_src": "wan",
+    "zone_dst": "dmz",
+    "src_cidr": "0.0.0.0/0",
+    "dst_cidr": "10.20.0.10/32",
+    "protocol": "tcp",
+    "port": "443",
+    "action": "allow",
+    "description": "Allow inbound HTTPS to DMZ web proxy"
+  },
+  {
+    "id": "FW-202",
+    "zone_src": "wan",
+    "zone_dst": "dmz",
+    "src_cidr": "192.0.2.0/24",
+    "dst_cidr": "10.20.0.20/32",
+    "protocol": "tcp",
+    "port": "8443",
+    "action": "allow",
+    "description": "Allow partner subnet to DMZ API node"
+  },
+  {
+    "id": "FW-203",
+    "zone_src": "lan",
+    "zone_dst": "dmz",
+    "src_cidr": "10.10.0.0/24",
+    "dst_cidr": "10.20.0.0/24",
+    "protocol": "tcp",
+    "port": "443",
+    "action": "allow",
+    "description": "Allow corp LAN HTTPS to DMZ services"
+  },
+  {
+    "id": "FW-204",
+    "zone_src": "mgmt",
+    "zone_dst": "dmz",
+    "src_cidr": "10.30.0.0/24",
+    "dst_cidr": "10.20.0.0/24",
+    "protocol": "tcp",
+    "port": "22",
+    "action": "allow",
+    "description": "Allow NetOps SSH administration to DMZ"
+  },
+  {
+    "id": "FW-205",
+    "zone_src": "lan",
+    "zone_dst": "wan",
+    "src_cidr": "10.10.0.0/24",
+    "dst_cidr": "0.0.0.0/0",
+    "protocol": "tcp",
+    "port": "443",
+    "action": "allow",
+    "description": "Allow outbound HTTPS from corp LAN"
+  },
+  {
+    "id": "FW-206",
+    "zone_src": "wan",
+    "zone_dst": "lan",
+    "src_cidr": "0.0.0.0/0",
+    "dst_cidr": "10.10.0.0/24",
+    "protocol": "any",
+    "port": "any",
+    "action": "deny",
+    "description": "Block unsolicited WAN traffic to corp LAN"
+  }
+]

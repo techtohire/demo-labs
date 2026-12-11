@@ -1,0 +1,18 @@
+# Minimal least-privilege HolmesGPT config: disable built-in bash/k8s/internet so ONLY wan_sre_readonly is active
+toolsets:
+  bash:
+    enabled: false
+  internet:
+    enabled: false
+  skills:
+    enabled: false
+  connectivity_check:
+    enabled: false
+  core_investigation:
+    enabled: false
+  kubernetes/core:
+    enabled: false
+  kubernetes/logs:
+    enabled: false
+  kubernetes/kube-prometheus-stack:
+    enabled: false

@@ -1,0 +1,60 @@
+{
+  "tool": "ApexHunter (bogdanticu88/ApexHunter)",
+  "upstream_url": "https://github.com/bogdanticu88/ApexHunter",
+  "upstream_commit": "340325973895c3ce04c3f9ffda29c48fc5021693",
+  "llm_model": "llama3.1:8b (local Ollama http://127.0.0.1:11434)",
+  "scenario_0_upstream_bug": {
+    "returncode": 0,
+    "stderr_error": "2026-12-05 15:05:19,695 - ERROR - Step step_1_dns_beacon query failed: 'NoneType' object has no attribute 'execute'",
+    "root_cause": "apexhunter/loader.py:38 DataLoader.load_all() omits `return self.conn` when data_dir exists"
+  },
+  "scenario_1_incident": {
+    "label": "incident_beacon_to_breach",
+    "elapsed_seconds": 6.18,
+    "steps_executed": 3,
+    "steps_summary": [
+      {
+        "step_id": "step_1_dns_beacon",
+        "hits_count": 1,
+        "llm_analysis": null
+      },
+      {
+        "step_id": "step_2_process_pivot",
+        "hits_count": 2,
+        "llm_analysis": null
+      },
+      {
+        "step_id": "step_3_llm_triage",
+        "hits_count": 14,
+        "llm_analysis": {
+          "reasoning": "The target host {{suspect_host_name}} ({{target_host}}) is exhibiting suspicious DNS beaconing activity, which is likely a tactic to evade detection. The initial vector is a Microsoft Office document (winword.exe) containing a malicious macro that executes PowerShell (powershell.exe). The C2 (Command and Control) destination IP and port are 203.0.113.77 and 8443, respectively. The MITRE ATT&CK techniques involved are T1071.001 (Remote Services), T1568.002 (Dynamic Resolution), and T1059.001 (Sched Task/SRV).",
+          "is_suspicious": true,
+          "confidence": 95,
+          "summary": "Malicious DNS beaconing from {{suspect_host_name}}.",
+          "recommended_next": "Investigate the initial vector (winword.exe) and the C2 communication (203.0.113.77:8443). Isolate {{suspect_host_name}} and perform a thorough scan for additional malware. Consider implementing a firewall rule to block communication with 203.0.113.77:8443."
+        }
+      }
+    ],
+    "context_vars": {
+      "target_host": "198.51.100.42",
+      "suspect_host_name": "wkstn-fin-42"
+    },
+    "md_report_chars": 2197,
+    "md_excerpt": "# ApexHunter Report: Beacon-to-Breach SOC Threat Hunt\n**Author:** Network Technician Lab\n**Hypothesis:** A compromised workstation exhibits repetitive high-entropy DNS queries followed by anomalous PowerShell/binary execution.\n**Severity:** high\n\n## MITRE ATT&CK Mapping\n```json\n{\n  \"name\": \"Beacon-to-Breach SOC Threat Hunt\",\n  \"versions\": {\n    \"layer\": \"4.4\",\n    \"navigator\": \"4.4\",\n    \"platform\": \"2.0\"\n  },\n  \"techniques\": [\n    {\n      \"techniqueID\": \"T1071.001\",\n      \"color\": \"#ff6666\",\n      \"comment\": \"Detected via ApexHunter\"\n    },\n    {\n      \"techniqueID\": \"T1568.002\",\n      \"color\": \"#ff6666\",\n      \"comment\": \"Detected via ApexHunter\"\n    },\n    {\n      \"techniqueID\": \"T1059.001\",\n      \"color\": \"#ff6666\",\n      \"comment\": \"Detected via ApexHunter\"\n    }\n  ]\n}\n```\n\n## Execution Flow (Mermaid)\n```mermaid\ngraph TD\n    step_1_dns_beacon(\"step_1_dns_beacon[1 hits]\")\n    step_1_dns_beacon --> step_2_process_pivot\n    step_2_process_pivot(\"step_2_process_pivot[2 hits]\")\n    step_2_process_pivot --> step_3_llm_triage\n    step_3_llm_triage(\"step_3_llm_triage{14 hits - SUSPICIOUS}\")\n```\n\n## Detailed Results\n### Step: step_1_dns_beacon - Identify internal hosts exceeding 5 DNS queries to distinct suspicious domains\n- **Hits Count:** 1\n\n### Step: step_2_process_pivot - Pivot on {{target_host}} in sysmon_logs for suspicious parent-child process chains\n- **Hits Count:** 2\n\n### Step: step_3_llm_triage - Synthesize beacon-to-breach timeline and containment plan for {{target_host}} ({{suspect_host_name}})\n- **Hits Count:** 14\n- **LLM Reasoning:** The target host {{suspect_host_name}} ({{target_host}}) is exhibiting suspicious DNS beaconing activity, which is likely a tactic to evade detection. The initial vector is a Microsoft Office document (winword.exe) containing a ma"
+  },
+  "scenario_2_clean_baseline": {
+    "label": "clean_baseline_zero_hits",
+    "elapsed_seconds": 0.17,
+    "steps_executed": 1,
+    "steps_summary": [
+      {
+        "step_id": "step_1_dns_beacon",
+        "hits_count": 0,
+        "llm_analysis": null
+      }
+    ],
+    "context_vars": {},
+    "md_report_chars": 1043,
+    "md_excerpt": "# ApexHunter Report: Beacon-to-Breach SOC Threat Hunt\n**Author:** Network Technician Lab\n**Hypothesis:** A compromised workstation exhibits repetitive high-entropy DNS queries followed by anomalous PowerShell/binary execution.\n**Severity:** high\n\n## MITRE ATT&CK Mapping\n```json\n{\n  \"name\": \"Beacon-to-Breach SOC Threat Hunt\",\n  \"versions\": {\n    \"layer\": \"4.4\",\n    \"navigator\": \"4.4\",\n    \"platform\": \"2.0\"\n  },\n  \"techniques\": [\n    {\n      \"techniqueID\": \"T1071.001\",\n      \"color\": \"#ff6666\",\n      \"comment\": \"Detected via ApexHunter\"\n    },\n    {\n      \"techniqueID\": \"T1568.002\",\n      \"color\": \"#ff6666\",\n      \"comment\": \"Detected via ApexHunter\"\n    },\n    {\n      \"techniqueID\": \"T1059.001\",\n      \"color\": \"#ff6666\",\n      \"comment\": \"Detected via ApexHunter\"\n    }\n  ]\n}\n```\n\n## Execution Flow (Mermaid)\n```mermaid\ngraph TD\n    step_1_dns_beacon(\"step_1_dns_beacon[0 hits]\")\n```\n\n## Detailed Results\n### Step: step_1_dns_beacon - Identify internal hosts exceeding 5 DNS queries to distinct suspicious domains\n- **Hits Count:** 0\n"
+  }
+}

@@ -1,0 +1,144 @@
+services:
+  gw-a:
+    image: strongswan-ipsec-frr-lab-gateway:local
+    build:
+      context: ./gateway
+      dockerfile: Dockerfile
+    container_name: gw-a
+    hostname: gw-a
+    stop_grace_period: 3s
+    cap_add:
+      - NET_ADMIN
+      - NET_RAW
+      - SYS_ADMIN
+    sysctls:
+      - net.ipv4.ip_forward=1
+      - net.ipv4.conf.all.rp_filter=0
+      - net.ipv4.conf.default.rp_filter=0
+      - net.ipv4.conf.all.disable_policy=0
+      - net.ipv4.conf.default.disable_policy=0
+    environment:
+      GATEWAY_NAME: gw-a
+      XFRM1_IP: 10.255.1.1
+      XFRM2_IP: 10.255.2.1
+      INITIATE_DELAY: "2"
+    volumes:
+      - ./configs/strongswan.conf:/etc/strongswan.conf:ro
+      - ./configs/gw-a/swanctl.conf:/etc/swanctl/swanctl.conf:ro
+      - ./configs/frr/daemons:/etc/frr/daemons:ro
+      - ./configs/gw-a/frr.conf:/etc/frr/frr.conf:ro
+    networks:
+      site_a_lan:
+        ipv4_address: 10.10.1.1
+      transit_1:
+        ipv4_address: 172.16.1.1
+      transit_2:
+        ipv4_address: 172.16.2.1
+    depends_on:
+      - gw-b
+
+  gw-b:
+    image: strongswan-ipsec-frr-lab-gateway:local
+    build:
+      context: ./gateway
+      dockerfile: Dockerfile
+    container_name: gw-b
+    hostname: gw-b
+    stop_grace_period: 3s
+    cap_add:
+      - NET_ADMIN
+      - NET_RAW
+      - SYS_ADMIN
+    sysctls:
+      - net.ipv4.ip_forward=1
+      - net.ipv4.conf.all.rp_filter=0
+      - net.ipv4.conf.default.rp_filter=0
+      - net.ipv4.conf.all.disable_policy=0
+      - net.ipv4.conf.default.disable_policy=0
+    environment:
+      GATEWAY_NAME: gw-b
+      XFRM1_IP: 10.255.1.2
+      XFRM2_IP: 10.255.2.2
+      INITIATE_DELAY: "0"
+    volumes:
+      - ./configs/strongswan.conf:/etc/strongswan.conf:ro
+      - ./configs/gw-b/swanctl.conf:/etc/swanctl/swanctl.conf:ro
+      - ./configs/frr/daemons:/etc/frr/daemons:ro
+      - ./configs/gw-b/frr.conf:/etc/frr/frr.conf:ro
+    networks:
+      site_b_lan:
+        ipv4_address: 10.20.1.1
+      transit_1:
+        ipv4_address: 172.16.1.2
+      transit_2:
+        ipv4_address: 172.16.2.2
+
+  site-a-host:
+    image: strongswan-ipsec-frr-lab-host:local
+    build:
+      context: ./host
+      dockerfile: Dockerfile
+    container_name: site-a-host
+    hostname: site-a-host
+    stop_grace_period: 3s
+    cap_add:
+      - NET_ADMIN
+    environment:
+      HOST_NAME: site-a-host
+      GATEWAY_IP: 10.10.1.1
+      HTTP_SERVER: "0"
+    networks:
+      site_a_lan:
+        ipv4_address: 10.10.1.10
+    depends_on:
+      - gw-a
+
+  site-b-host:
+    image: strongswan-ipsec-frr-lab-host:local
+    build:
+      context: ./host
+      dockerfile: Dockerfile
+    container_name: site-b-host
+    hostname: site-b-host
+    stop_grace_period: 3s
+    cap_add:
+      - NET_ADMIN
+    environment:
+      HOST_NAME: site-b-host
+      GATEWAY_IP: 10.20.1.1
+      HTTP_SERVER: "1"
+    networks:
+      site_b_lan:
+        ipv4_address: 10.20.1.10
+    depends_on:
+      - gw-b
+
+networks:
+  site_a_lan:
+    driver: bridge
+    internal: true
+    ipam:
+      config:
+        - subnet: 10.10.1.0/24
+          gateway: 10.10.1.254
+  site_b_lan:
+    driver: bridge
+    internal: true
+    ipam:
+      config:
+        - subnet: 10.20.1.0/24
+          gateway: 10.20.1.254
+  transit_1:
+    driver: bridge
+    internal: true
+    ipam:
+      config:
+        - subnet: 172.16.1.0/24
+          gateway: 172.16.1.254
+  transit_2:
+    driver: bridge
+    internal: true
+    ipam:
+      config:
+        - subnet: 172.16.2.0/24
+          gateway: 172.16.2.254

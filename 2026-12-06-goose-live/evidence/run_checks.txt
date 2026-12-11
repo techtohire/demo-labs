@@ -1,0 +1,15 @@
+=== Goose NetOps Lab Verification Checks ===
+[PASS] Workspace isolation: ~/goose-lab does not exist
+[PASS] Goose binary exists and is executable
+[PASS] Goose CLI version matches pinned version (1.61.1)
+[PASS] Ollama API reachable at http://127.0.0.1:11434
+[PASS] Ollama model qwen3:8b present with pinned digest
+[PASS] Goose config uses local Ollama (qwen3:8b at http://127.0.0.1:11434), developer enabled, no cloud keys
+[PASS] Goose-built subnet_auditor.py exists and compiles cleanly
+[PASS] Auditor exited 0 on inventory_clean.json
+[PASS] Auditor reported 0 invalid, 0 host-bits, 0 duplicates, 0 overlaps on inventory_clean.json
+[PASS] Auditor exited non-zero (1) without crashing on inventory_risky.json
+[PASS] Auditor detected invalid CIDR (rsk-007), host-bits CIDR (rsk-005), duplicate VLAN (branch-north/210), and all 4 overlap pairs without flagging rsk-010
+[PASS] All 3 Goose wall-clock timing logs exist and are non-empty
+[PASS] All 16 required raw evidence logs exist and are non-empty
+=== Summary: 13/13 checks passed, 0 failed ===

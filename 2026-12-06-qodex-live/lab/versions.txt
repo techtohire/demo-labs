@@ -1,0 +1,24 @@
+# Pinned Versions & Patch Disclosure — QodeX NetOps Live Lab
+
+- **QodeX CLI (`@qodex/cli`)**: `2.40.0`
+- **QodeX Upstream Repo**: `https://github.com/QodeXcli/QodeX`
+- **QodeX Commit SHA**: `498d4cd444449594c3fc80a6cd9d3b1c1e66094f`
+- **Node.js**: `v22.23.5`
+- **Python**: `3.12.3` (pure stdlib only; no third-party pip packages)
+- **Git**: `2.43.0`
+- **Ollama**: `0.40.21` (bound to `http://127.0.0.1:11434`, CPU-only)
+- **Local Model**: `qwen3:8b` (`Q4_K_M`, 8.2B, digest `500a1f067a9f`, 5.2 GB)
+
+## Patch / Configuration Disclosure
+- **Minimal Local Patch**: `lab/patches/ollama-think-config.patch` (4-line diff across `src/llm/providers/ollama.ts` and `src/llm/router.ts`).
+  - **Why**: QodeX's built-in Adaptive Thinking forces `think: true` on iteration 1 of non-trivial tasks. On a CPU-only VM (`qwen3:8b` at ~5 tok/s decode), iteration 1's hidden reasoning monologue stalls for 6+ minutes before emitting the first tool call.
+  - **What it does**: Honors an optional `providers.ollama.think: false` boolean in `~/.qodex/config.yaml` (no behavior change when unset), forwarding `think: false` to Ollama's native `/api/chat` endpoint.
+- **CPU-Only Prefill Mitigation**: Configured via built-in `~/.qodex/config.yaml` settings (`lab/qodex-config.yaml`):
+  - `providers.ollama.baseUrl: http://127.0.0.1:11434`
+  - `providers.ollama.keepAlive: "30m"`
+  - `providers.ollama.think: false`
+  - `providers.ollama.options.num_ctx: 8192`
+  - `providers.custom[name=ollama].systemPromptOverride` (concise NetOps operating brief)
+  - `tools.disabled: ["a*".."z*"]` (built-in `NEVER_BLOCK` preserves the 9 core filesystem/shell tools)
+  - `memory.mode: lightweight`, `subagents.mode: off`, `discipline.preflightGate: false`, `ui.theme: light`
+  - Reduces per-turn input prompt from `10,055` tokens (5m0s timeout on CPU) to `~1,936` input (`1,962` total) tokens.

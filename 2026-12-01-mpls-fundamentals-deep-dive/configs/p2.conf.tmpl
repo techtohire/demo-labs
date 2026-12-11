@@ -1,0 +1,23 @@
+frr defaults traditional
+hostname p2
+log syslog informational
+!
+__OSPF_INTERFACES__router ospf
+ ospf router-id 10.255.0.3
+ network 10.255.0.3/32 area 0
+ network 10.0.23.0/24 area 0
+ network 10.0.34.0/24 area 0
+exit
+!
+mpls ldp
+ router-id 10.255.0.3
+ !
+ address-family ipv4
+  discovery transport-address 10.255.0.3
+  !
+__LDP_INTERFACES__ exit-address-family
+ !
+exit
+!
+line vty
+!

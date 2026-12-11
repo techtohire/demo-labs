@@ -1,0 +1,17 @@
+=== DOC-foundry Live-Lab Verification Checks ===
+WORK_DIR=~/swarm-doc
+[PASS] Guardrail: ~/doc-lab does not exist
+[PASS] All 13 expected artifacts exist and are non-empty in out/
+Verified commit=35c793400054, Python 3.12.3, ollama version is 0.40.21, 5 pinned Python packages
+[PASS] Recorded upstream commit, Python, Ollama, and pinned package versions match installed environment
+Verified 5 uncached live qwen3:8b calls (llm_total_s=275.393s, wall=278s)
+[PASS] Local Ollama 127.0.0.1:11434 qwen3:8b verified with uncached timings and zero cloud API keys
+Brittle: pos=3/3 fp=0/4 renamed=0/2 | Hardened: pos=3/3 fp=0/4 renamed=2/2 | Convergence rounds=2 (brittle -> real-coverage)
+[PASS] Brittle rule misses renamed binaries; hardened rule catches original + renamed with 0 FP and converged proof
+Gate verified live & in artifacts for sha256:2548dbf4e5d0237b... (tier=HUMAN_REQUIRED)
+[PASS] Deployment approval gate refuses unapproved & wrong-hash tokens and accepts hash-bound approval
+[PASS] Deterministic evals passed live (Ran 40 tests in 0.609s)
+[PASS] Ollama (127.0.0.1:11434) and lab services bound to loopback only
+Scanned 4 fixture files: RFC 5737 IPs=['192.0.2.15', '192.0.2.40', '198.51.100.25', '203.0.113.10'], hostnames=['srv-files-02.lab.internal', 'ws-01.lab.internal', 'ws-02.lab.internal']
+[PASS] Fixtures contain only RFC 5737 IPs, fake *.lab.internal hostnames, zero drive letters, zero secrets
+=== ALL 9 CHECKS PASSED ===

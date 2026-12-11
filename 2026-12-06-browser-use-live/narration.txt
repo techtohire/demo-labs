@@ -1,0 +1,33 @@
+Welcome back to the channel! For more about our network engineering work and hands-on training, visit www.techtohire.com/about.
+
+Today we are putting Browser Use to work on a real NetOps task, running completely locally inside an Ubuntu 24.04 lab vee em. Browser Use is an open-source AI browser agent that drives a real Chromium browser from a plain-English goal. Instead of calling a cloud model, we are pairing Browser Use version 1.0.9 with local Ollama running qwen3:8b on CPU, and local Chromium, with zero cloud API keys.
+
+Before we touch a single command, an important boundary: everything in this lab runs strictly on 127.0.0.1 inside our local vee em against a synthetic router and firewall admin console that we start ourselves. All addresses in our fixtures are RFC 5737 documentation eye pees and RFC 1918 lab eye pees. Never point browser automation at third-party or public systems.
+
+If you find this walkthrough helpful, please hit that thumbs-up button and subscribe for more hands-on network engineering labs.
+
+Let's look at the stack we installed in our Python 3.12.3 virtual environment. We pinned browser-use 1.0.9, playwright 1.65.3, and httpx 0.29.0, which pulls in browser-harness 0.1.13 and pydantic-ai-slim 2.66.0. Because browser-use 1.0.9 rejects Ubuntu's Snap Chromium, we installed Playwright's Chromium binary, Google Chrome for Testing 159.0.8154.6, and wrapped it with no-sandbox for Ubuntu 24.04 AppArmor user namespaces. On the model side, Ollama 0.40.21 serves qwen3:8b locally at 127.0.0.1 port 11434.
+
+Here is the NetOps scenario. Our synthetic edge firewall, edge-fw-01.lab.local, serves a clean light-theme admin console on 127.0.0.1 port 8088. We generate a fresh random admin password in the shell so nothing is hardcoded. When we query the rules API before running the agent, we see six inbound NAT rules: four enabled and two disabled. One of those enabled rules, nat-rdp-3389, is labeled Legacy RDP Jump Host and forwards TCP port 3389 from WAN eye pee 192.0.2.10 straight to internal jump host 10.20.30.15. We also open the status page in Mozilla Firefox 155.0.1 so we can see all six rules and confirm nat-rdp-3389 is currently enabled.
+
+Our goal is to have Browser Use log into the console, reed the inbound NAT table, identify the rule exposing RDP on TCP port 3389, and disable only that rule — all without ever giving the language model the admin password.
+
+How do we keep the password away from the model? Browser Use supports a sensitive_data map scoped to http://127.0.0.1:8088. The model never sees the password string; it only sees the placeholder key name admin_password and calls type_secret('admin_password') in its Python tool. Browser Use types the real password directly into Chromium over Chrome DevTools Protocol and redacts it from tool output. On top of that, our runner inspects every HTTP request sent to Ollama to verify the password never leaks onto the wire.
+
+Because browser-use 1.0.9 replaced LangChain with Pydantic AI, we connect to Ollama's OpenAI-compatible endpoint with temperature set to 0.0, reasoning_effort set to none so qwen3 skips thinking tokens, use_vision set to false because qwen3:8b is text-only, and judge set to false.
+
+Now let's watch what happened during the live run. The entire run completed in 3 model calls, taking 136.427 seconds of total wall time and 134.268 seconds of CPU-only Ollama inference time.
+
+On call 1, which took 61.345 seconds with 2374 prompt tokens and 79 completion tokens, the model opened 127.0.0.1 port 8088 slash login, called type_secret('admin_password'), pressed Enter, waited for the dashboard to load, and printed the inbound NAT table. Reasoning was false, and secret_leaked was false.
+
+On call 2, which took 52.883 seconds with 3039 prompt tokens and 67 completion tokens, the model read the printed table, identified nat-rdp-3389 as the TCP 3389 RDP rule, clicked its Disable button once, waited for the page to reload, and printed the updated row showing DISABLED. Again, reasoning was false and secret_leaked was false.
+
+On call 3, which took 20.040 seconds with 3206 prompt tokens and 35 completion tokens, the model called finish with the summary: The rule ID 'nat-rdp-3389' has been disabled.
+
+Now let's verify the result outside the agent. First, our runner confirmed password_leaked_to_llm is false and password_leaked_in_final_result is false. Second, querying the rules API after the run shows that only nat-rdp-3389 changed from enabled to disabled, leaving 3 of 6 rules enabled. All five other rules — HTTPS 443, WireGuard 51820, Partner SFTP 2222, NTP 123, and Syslog 514 — were untouched. Third, the audit log API shows three clean events: state_reset on startup, session_created through the login form, and rule_disabled on nat-rdp-3389 via web_ui.
+
+Refreshing the status dashboard in Firefox 155.0.1 confirms nat-rdp-3389 is now marked DISABLED in the browser UI, and running our verification suite passes all 8 checks with 0 failures.
+
+The main takeaway for NetOps teams is both the potential and the practical limits. Even on a CPU-only vee em with an 8-billion-parameter local model, Browser Use reliably drove a real Chromium session, authenticated without exposing credentials to the LLM, and remediated a specific firewall rule in just over two minutes. Turning off thinking tokens and keeping prompts tightly scoped made the difference on CPU.
+
+Thanks for watching! If you enjoyed this lab, don't forget to hit that thumbs-up button, and visit www.techtohire.com/about to learn more about our work. See you in the next lab!

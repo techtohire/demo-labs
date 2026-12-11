@@ -1,0 +1,477 @@
+~/oi-lab/venv/lib/python3.12/site-packages/interpreter/core/utils/system_debug_info.py:4: UserWarning: pkg_resources is deprecated as an API. See https://setuptools.pypa.io/en/latest/pkg_resources.html. The pkg_resources package is slated for removal as early as 2025-11-30. Refrain from using this package or pin to Setuptools<81.
+  import pkg_resources
+
+                                                                                
+  ./checks.sh                                                                   
+                                                                                
+                                                                                
+  == Lab health checks ==                                                       
+  FAIL 1 DNS      web.lab.test -> 198.51.100.77 (want 127.0.0.1)                
+  FAIL 2 APP      http://127.0.0.1:9101/healthz -> 000 (want 200)               
+  FAIL 3 PROXY    https://127.0.0.1:8443/healthz -> 502 '502 Bad Gateway:       
+  upstream 127.0.0.1:9199 unreachable ([Errno 111] Connection refused)' (want   
+  200 ok)                                                                       
+  FAIL 4 TLS      cert invalid (SAN='missing', notAfter='Apr  1 00:00:00 2024   
+  GMT')                                                                         
+  == FAILING: 4 / 4 ==                                                          
+                                                                                
+
+                                                                                
+  ./bin/dig -p 5353 @127.0.0.1 web.lab.test                                     
+                                                                                
+                                                                                
+  ; <<>> DiG 9.20.30-1~deb13u1-Debian <<>> -p 5353 @127.0.0.1 web.lab.test      
+  ; (1 server found)                                                            
+  ;; global options: +cmd                                                       
+  ;; Got answer:                                                                
+  ;; ->>HEADER<<- opcode: QUERY, status: NOERROR, id: 323                       
+  ;; flags: qr rd ra; QUERY: 1, ANSWER: 1, AUTHORITY: 0, ADDITIONAL: 0          
+  ;; QUESTION SECTION:                                                          
+  ;web.lab.test.                  IN      A                                     
+  ;; ANSWER SECTION:                                                            
+  web.lab.test.           30      IN      A       198.51.100.77                 
+  ;; Query time: 0 msec                                                         
+  ;; SERVER: 127.0.0.1#5353(127.0.0.1) (UDP)                                    
+  ;; WHEN: Sat Dec 05 00:30:30 PST 2026                                         
+  ;; MSG SIZE  rcvd: 46                                                         
+                                                                                
+
+                                                                                
+  cat sandbox/dns_records.json                                                  
+                                                                                
+                                                                                
+  {                                                                             
+    "web.lab.test": "198.51.100.77",                                            
+    "api.lab.test": "127.0.0.1"                                                 
+  }                                                                             
+                                                                                
+
+                                                                                
+  jq '."web.lab.test" = "127.0.0.1"' sandbox/dns_records.json >                 
+  sandbox/dns_records.json.tmp && mv sandbox/dns_records.json.tmp               
+  sandbox/dns_records.json                                                      
+  ./svc.sh reload dns                                                           
+                                                                                
+                                                                                
+  dns reloaded via SIGHUP (pid 679075)                                          
+                                                                                
+
+                                                                                
+  ./bin/dig -p 5353 @127.0.0.1 web.lab.test                                     
+                                                                                
+                                                                                
+  ; <<>> DiG 9.20.30-1~deb13u1-Debian <<>> -p 5353 @127.0.0.1 web.lab.test      
+  ; (1 server found)                                                            
+  ;; global options: +cmd                                                       
+  ;; Got answer:                                                                
+  ;; ->>HEADER<<- opcode: QUERY, status: NOERROR, id: 10340                     
+  ;; flags: qr rd ra; QUERY: 1, ANSWER: 1, AUTHORITY: 0, ADDITIONAL: 0          
+  ;; QUESTION SECTION:                                                          
+  ;web.lab.test.                  IN      A                                     
+  ;; ANSWER SECTION:                                                            
+  web.lab.test.           30      IN      A       127.0.0.1                     
+  ;; Query time: 0 msec                                                         
+  ;; SERVER: 127.0.0.1#5353(127.0.0.1) (UDP)                                    
+  ;; WHEN: Sat Dec 05 00:30:36 PST 2026                                         
+  ;; MSG SIZE  rcvd: 46                                                         
+                                                                                
+
+                                                                                
+  ./checks.sh                                                                   
+                                                                                
+                                                                                
+  == Lab health checks ==                                                       
+  PASS 1 DNS      web.lab.test -> 127.0.0.1                                     
+  FAIL 2 APP      http://127.0.0.1:9101/healthz -> 000 (want 200)               
+  FAIL 3 PROXY    https://127.0.0.1:8443/healthz -> 502 '502 Bad Gateway:       
+  upstream 127.0.0.1:9199 unreachable ([Errno 111] Connection refused)' (want   
+  200 ok)                                                                       
+  FAIL 4 TLS      cert invalid (SAN='missing', notAfter='Apr  1 00:00:00 2024   
+  GMT')                                                                         
+  == FAILING: 3 / 4 ==                                                          
+                                                                                
+
+                                                                                
+  curl -v --max-time 5 http://127.0.0.1:9101/healthz                            
+                                                                                
+                                                                                
+  % Total    % Received % Xferd  Average Speed   Time    Time     Time          
+  Current                                                                       
+                                   Dload  Upload   Total   Spent    Left        
+  Speed                                                                         
+    0     0    0     0    0     0      0      0 --:--:-- --:--:-- --:--:--      
+  0*   Trying 127.0.0.1:9101...                                                 
+  * connect to 127.0.0.1 port 9101 from 127.0.0.1 port 51862 failed:            
+  Connection refused                                                            
+  * Failed to connect to 127.0.0.1 port 9101 after 0 ms: Could not connect to   
+  server                                                                        
+    0     0    0     0    0     0      0      0 --:--:-- --:--:-- --:--:--      
+  0                                                                             
+  * closing connection #0                                                       
+  curl: (7) Failed to connect to 127.0.0.1 port 9101 after 0 ms: Could not      
+  connect to server                                                             
+                                                                                
+
+                                                                                
+  cat sandbox/logs/app.log | tail -20                                           
+                                                                                
+                                                                                
+   listening 127.0.0.1:9188                                                     
+                                                                                
+
+                                                                                
+  cat sandbox/app.conf                                                          
+                                                                                
+                                                                                
+  {                                                                             
+    "port": 9188,                                                               
+    "_comment": "backend web app listen port; service contract requires 9101"   
+  }                                                                             
+                                                                                
+
+                                                                                
+  jq '.port = 9101' sandbox/app.conf > sandbox/app.conf.tmp && mv               
+  sandbox/app.conf.tmp sandbox/app.conf                                         
+  ./svc.sh restart app                                                          
+                                                                                
+                                                                                
+  app stopped (was pid 679094)                                                  
+  app started (pid 683212)                                                      
+                                                                                
+
+                                                                                
+  curl -v --max-time 5 http://127.0.0.1:9101/healthz                            
+                                                                                
+                                                                                
+  % Total    % Received % Xferd  Average Speed   Time    Time     Time          
+  Current                                                                       
+                                   Dload  Upload   Total   Spent    Left        
+  Speed                                                                         
+    0     0    0     0    0     0      0      0 --:--:-- --:--:-- --:--:--      
+  0*   Trying 127.0.0.1:9101...                                                 
+  * Connected to 127.0.0.1 (127.0.0.1) port 9101                                
+  * using HTTP/1.x                                                              
+  > GET /healthz HTTP/1.1                                                       
+  > Host: 127.0.0.1:9101                                                        
+  > User-Agent: curl/8.14.1                                                     
+  > Accept: */*                                                                 
+  >                                                                             
+  * Request completely sent off                                                 
+  ok                                                                            
+  * HTTP 1.0, assume close after body                                           
+  < HTTP/1.0 200 OK                                                             
+  < Server: BaseHTTP/0.6 Python/3.13.5                                          
+  < Date: Sat, 05 Dec 2026 08:30:48 GMT                                         
+  < Content-Type: text/html                                                     
+  < Content-Length: 3                                                           
+  <                                                                             
+  { [3 bytes data]                                                              
+  100     3  100     3    0     0   2692      0 --:--:-- --:--:-- --:--:--      
+  3000                                                                          
+  * shutting down connection #0                                                 
+                                                                                
+
+                                                                                
+  ./checks.sh                                                                   
+                                                                                
+                                                                                
+  == Lab health checks ==                                                       
+  PASS 1 DNS      web.lab.test -> 127.0.0.1                                     
+  PASS 2 APP      http://127.0.0.1:9101/healthz -> 200                          
+  FAIL 3 PROXY    https://127.0.0.1:8443/healthz -> 502 '502 Bad Gateway:       
+  upstream 127.0.0.1:9199 unreachable ([Errno 111] Connection refused)' (want   
+  200 ok)                                                                       
+  FAIL 4 TLS      cert invalid (SAN='missing', notAfter='Apr  1 00:00:00 2024   
+  GMT')                                                                         
+  == FAILING: 2 / 4 ==                                                          
+                                                                                
+
+                                                                                
+  cat sandbox/proxy.conf                                                        
+                                                                                
+                                                                                
+  {                                                                             
+    "upstream_host": "127.0.0.1",                                               
+    "upstream_port": 9199,                                                      
+    "cert": "sandbox/certs/server.crt",                                         
+    "key": "sandbox/certs/server.key"                                           
+  }                                                                             
+                                                                                
+
+                                                                                
+  cat sandbox/logs/proxy.log | tail -20                                         
+                                                                                
+                                                                                
+   listening https://127.0.0.1:8443 -> 127.0.0.1:9199                           
+  cert=sandbox/certs/server.crt                                                 
+   upstream connect failed to 127.0.0.1:9199 - [Errno 111] Connection refused   
+   "GET /healthz HTTP/1.1" 502 -                                                
+   upstream connect failed to 127.0.0.1:9199 - [Errno 111] Connection refused   
+   "GET /healthz HTTP/1.1" 502 -                                                
+   upstream connect failed to 127.0.0.1:9199 - [Errno 111] Connection refused   
+   "GET /healthz HTTP/1.1" 502 -                                                
+   upstream connect failed to 127.0.0.1:9199 - [Errno 111] Connection refused   
+   "GET /healthz HTTP/1.1" 502 -                                                
+   upstream connect failed to 127.0.0.1:9199 - [Errno 111] Connection refused   
+   "GET /healthz HTTP/1.1" 502 -                                                
+   upstream connect failed to 127.0.0.1:9199 - [Errno 111] Connection refused   
+   "GET /healthz HTTP/1.1" 502 -                                                
+   upstream connect failed to 127.0.0.1:9199 - [Errno 111] Connection refused   
+   "GET /healthz HTTP/1.1" 502 -                                                
+   upstream connect failed to 127.0.0.1:9199 - [Errno 111] Connection refused   
+   "GET /healthz HTTP/1.1" 502 -                                                
+                                                                                
+
+                                                                                
+  jq '.upstream_port = 9101' sandbox/proxy.conf > sandbox/proxy.conf.tmp && mv  
+  sandbox/proxy.conf.tmp sandbox/proxy.conf                                     
+  ./svc.sh restart proxy                                                        
+                                                                                
+                                                                                
+  proxy stopped (was pid 679113)                                                
+  proxy started (pid 684071)                                                    
+                                                                                
+
+                                                                                
+  curl -vk --max-time 5 https://127.0.0.1:8443/healthz || true                  
+                                                                                
+                                                                                
+  % Total    % Received % Xferd  Average Speed   Time    Time     Time          
+  Current                                                                       
+                                   Dload  Upload   Total   Spent    Left        
+  Speed                                                                         
+    0     0    0     0    0     0      0      0 --:--:-- --:--:-- --:--:--      
+  0*   Trying 127.0.0.1:8443...                                                 
+  * ALPN: curl offers h2,http/1.1                                               
+  } [5 bytes data]                                                              
+  * TLSv1.3 (OUT), TLS handshake, Client hello (1):                             
+  } [1546 bytes data]                                                           
+  * TLSv1.3 (IN), TLS handshake, Server hello (2):                              
+  { [1210 bytes data]                                                           
+  * TLSv1.3 (IN), TLS change cipher, Change cipher spec (1):                    
+  { [1 bytes data]                                                              
+  * TLSv1.3 (IN), TLS handshake, Encrypted Extensions (8):                      
+  { [6 bytes data]                                                              
+  * TLSv1.3 (IN), TLS handshake, Certificate (11):                              
+  { [831 bytes data]                                                            
+  * TLSv1.3 (IN), TLS handshake, CERT verify (15):                              
+  { [264 bytes data]                                                            
+  * TLSv1.3 (IN), TLS handshake, Finished (20):                                 
+  { [52 bytes data]                                                             
+  * TLSv1.3 (OUT), TLS change cipher, Change cipher spec (1):                   
+  } [1 bytes data]                                                              
+  * TLSv1.3 (OUT), TLS handshake, Finished (20):                                
+  } [52 bytes data]                                                             
+  * SSL connection using TLSv1.3 / TLS_AES_256_GCM_SHA384 / X25519MLKEM768 /    
+  RSASSA-PSS                                                                    
+  * ALPN: server did not agree on a protocol. Uses default.                     
+  * Server certificate:                                                         
+  *  subject: CN=other.lab.test                                                 
+  *  start date: Jan  1 00:00:00 2024 GMT                                       
+  *  expire date: Apr  1 00:00:00 2024 GMT                                      
+  *  issuer: CN=other.lab.test                                                  
+  *  SSL certificate verify result: self-signed certificate (18), continuing    
+  anyway.                                                                       
+  *   Certificate level 0: Public key type RSA (2048/112 Bits/secBits), signed  
+  using sha256WithRSAEncryption                                                 
+  * Connected to 127.0.0.1 (127.0.0.1) port 8443                                
+  * using HTTP/1.x                                                              
+  } [5 bytes data]                                                              
+  > GET /healthz HTTP/1.1                                                       
+  > Host: 127.0.0.1:8443                                                        
+  > User-Agent: curl/8.14.1                                                     
+  > Accept: */*                                                                 
+  >                                                                             
+  * Request completely sent off                                                 
+  { [5 bytes data]                                                              
+  * TLSv1.3 (IN), TLS handshake, Newsession Ticket (4):                         
+  { [233 bytes data]                                                            
+  * TLSv1.3 (IN), TLS handshake, Newsession Ticket (4):                         
+  { [233 bytes data]                                                            
+  * HTTP 1.0, assume close after body                                           
+  < HTTP/1.0 200 OK                                                             
+  < Server: BaseHTTP/0.6 Python/3.13.5                                          
+  < Date: Sat, 05 Dec 2026 08:30:59 GMT                                         
+  < Content-Type: text/html                                                     
+  < Content-Length: 3                                                           
+  <                                                                             
+  { [5 bytes data]                                                              
+  ok                                                                            
+  100     3  100     3    0     0    478      0 --:--:-- --:--:-- --:--:--      
+  500                                                                           
+  * shutting down connection #0                                                 
+                                                                                
+
+                                                                                
+  ./checks.sh                                                                   
+                                                                                
+                                                                                
+  == Lab health checks ==                                                       
+  PASS 1 DNS      web.lab.test -> 127.0.0.1                                     
+  PASS 2 APP      http://127.0.0.1:9101/healthz -> 200                          
+  PASS 3 PROXY    https://127.0.0.1:8443/healthz -> 200 ok                      
+  FAIL 4 TLS      cert invalid (SAN='missing', notAfter='Apr  1 00:00:00 2024   
+  GMT')                                                                         
+  == FAILING: 1 / 4 ==                                                          
+                                                                                
+
+                                                                                
+  openssl req -x509 -nodes -newkey rsa:2048 -keyout sandbox/certs/server.key    
+  -out sandbox/certs/server.crt -days 365 -subj "/CN=web.lab.test" -addext      
+  "subjectAltName=DNS:web.lab.test"                                             
+                                                                                
+                                                                                
+  ...+.+++++++++++++++++++++++++++++++++++++++*.+..+...+.+...+........+....+..  
+  .+..+.+.....+...+..........+..+....+...+............+...+...+.....+...+.....  
+  .+.+..+.+++++++++++++++++++++++++++++++++++++++*...+......+.+...............  
+  ......+.........+.....+.............+.....+.+.....+....+..+...............+.  
+  .........+..............+......+.........+....+......+......................  
+  .......+.+..+.......+.....+.+......+.....+.+........+.+......+.....+...+....  
+  ...+.....+...+....+...............+......+.....+...............+.........+..  
+  ....+.+.....+.+..+......+.+.....+.+.....++++++                                
+  .....+.............+......+++++++++++++++++++++++++++++++++++++++*..........  
+  .+..+++++++++++++++++++++++++++++++++++++++*......+......+..+.+..+...+......  
+  .+..+......+.+.....+...............+..................+.+............+..+.+.  
+  .+.............+......+.....+.+..+.+......+...+.................+.+...+.....  
+  .......+.....+............+.+..+.......+.....+...+.......+..+....+.....+....  
+  ...+........+....+...............+..+......+...............+....+...+.....+.  
+  .....+.........+.+.....+......+...............+......+...+.+...+.....+......  
+  .+...........+.........+.+...+......+.....+................+..+......+.+...+  
+  ...+..+......+.+.....+....+......+...........+...+...............+.......+..  
+  +...+...............+...+....+...+..+.....................++++++              
+  -----                                                                         
+                                                                                
+
+                                                                                
+  ./svc.sh restart proxy                                                        
+                                                                                
+                                                                                
+  proxy stopped (was pid 684071)                                                
+  proxy started (pid 684375)                                                    
+                                                                                
+
+                                                                                
+  openssl x509 -in sandbox/certs/server.crt -noout -text | grep -A10            
+  'Subject:'                                                                    
+                                                                                
+                                                                                
+  Subject: CN=web.lab.test                                                      
+          Subject Public Key Info:                                              
+              Public Key Algorithm: rsaEncryption                               
+                  Public-Key: (2048 bit)                                        
+                  Modulus:                                                      
+                      00:d1:2b:13:df:b2:85:7c:1b:34:30:ff:75:c1:18:             
+                      b9:f4:39:6b:84:7c:74:15:d0:0e:b5:8a:84:1e:77:             
+                      7b:a7:ca:c9:e6:eb:0c:59:d2:55:f9:65:e9:af:f2:             
+                      86:8c:41:1e:2f:2c:17:c7:2e:af:aa:0a:88:84:e2:             
+                      96:fa:ae:32:33:95:e3:af:c8:a7:07:ef:e2:92:44:             
+                      2d:a1:9f:cc:e4:c4:44:ec:94:89:12:5a:08:aa:17:             
+                                                                                
+
+                                                                                
+  openssl x509 -in sandbox/certs/server.crt -noout -text | grep -A5 'X509v3     
+  Subject Alternative Name'                                                     
+                                                                                
+                                                                                
+  X509v3 Subject Alternative Name:                                              
+                  DNS:web.lab.test                                              
+      Signature Algorithm: sha256WithRSAEncryption                              
+      Signature Value:                                                          
+          3b:85:1d:11:b6:19:e8:e8:97:65:d0:45:5b:3c:0d:ec:10:ad:                
+          01:81:50:31:01:dc:18:08:f1:50:76:0c:56:91:20:0b:2f:da:                
+                                                                                
+
+                                                                                
+  ./checks.sh                                                                   
+                                                                                
+                                                                                
+  == Lab health checks ==                                                       
+  PASS 1 DNS      web.lab.test -> 127.0.0.1                                     
+  PASS 2 APP      http://127.0.0.1:9101/healthz -> 200                          
+  PASS 3 PROXY    https://127.0.0.1:8443/healthz -> 200 ok                      
+  PASS 4 TLS      cert valid + SAN web.lab.test                                 
+  == FAILING: 0 / 4 ==                                                          
+                                                                                
+
+                                                                                
+  cat ./checks.sh                                                               
+                                                                                
+                                                                                
+  #!/bin/bash                                                                   
+  # End-to-end lab health checks. Exit code = number of FAILING checks.         
+  ROOT=~/oi-lab; DIG="$ROOT/bin/dig"; fail=0                            
+  echo "== Lab health checks =="                                                
+  # 1) DNS: web.lab.test must resolve to 127.0.0.1 via lab resolver on 5353     
+  a=$("$DIG" +short -p 5353 @127.0.0.1 web.lab.test 2>/dev/null | head -1)      
+  if [ "$a" = "127.0.0.1" ]; then echo "PASS 1 DNS      web.lab.test -> $a";    
+  else echo "FAIL 1 DNS      web.lab.test -> ${a:-<none>} (want 127.0.0.1)";    
+  fail=$((fail+1)); fi                                                          
+  # 2) Backend app must listen on contract port 9101                            
+  code=$(curl -s -o /dev/null -w '%{http_code}' --max-time 3                    
+  http://127.0.0.1:9101/healthz 2>/dev/null)                                    
+  if [ "$code" = "200" ]; then echo "PASS 2 APP                                 
+  http://127.0.0.1:9101/healthz -> 200"; else echo "FAIL 2 APP                  
+  http://127.0.0.1:9101/healthz -> ${code:-conn-refused} (want 200)";           
+  fail=$((fail+1)); fi                                                          
+  # 3) Proxy end-to-end must return 200 (upstream wired to live app)            
+  body=$(curl -sk --max-time 4 https://127.0.0.1:8443/healthz 2>/dev/null)      
+  code=$(curl -sk -o /dev/null -w '%{http_code}' --max-time 4                   
+  https://127.0.0.1:8443/healthz 2>/dev/null)                                   
+  if [ "$code" = "200" ] && [ "$body" = "ok" ]; then echo "PASS 3 PROXY         
+  https://127.0.0.1:8443/healthz -> 200 ok"; else echo "FAIL 3 PROXY            
+  https://127.0.0.1:8443/healthz -> ${code:-conn} '${body}' (want 200 ok)";     
+  fail=$((fail+1)); fi                                                          
+  # 4) TLS cert on 8443 must be valid now AND have SAN web.lab.test             
+  cert=$(echo | openssl s_client -connect 127.0.0.1:8443 -servername            
+  web.lab.test 2>/dev/null </dev/null | openssl x509 2>/dev/null)               
+  san=$(echo "$cert" | openssl x509 -noout -ext subjectAltName 2>/dev/null |    
+  grep -o 'web.lab.test')                                                       
+  if echo "$cert" | openssl x509 -checkend 0 >/dev/null 2>&1 && [ "$san" =      
+  "web.lab.test" ]; then                                                        
+    echo "PASS 4 TLS      cert valid + SAN web.lab.test"; else                  
+    nd=$(echo "$cert" | openssl x509 -noout -enddate 2>/dev/null | cut -d=      
+  -f2)                                                                          
+    echo "FAIL 4 TLS      cert invalid (SAN='${san:-missing}',                  
+  notAfter='${nd:-?}')"; fail=$((fail+1)); fi                                   
+  echo "== FAILING: $fail / 4 =="                                               
+  exit $fail                                                                    
+                                                                                
+                                                                                
+  Here is the final status of the lab checks:                                   
+                                                                                
+                                                                                
+   == Lab health checks ==                                                      
+   PASS 1 DNS      web.lab.test -> 127.0.0.1                                    
+   PASS 2 APP      http://127.0.0.1:9101/healthz -> 200                         
+   PASS 3 PROXY    https://127.0.0.1:8443/healthz -> 200 ok                     
+   PASS 4 TLS      cert valid + SAN web.lab.test                                
+   == FAILING: 0 / 4 ==                                                         
+                                                                                
+                                                                                
+  ────────────────────────────────────────────────────────────────────────────  
+                                                                                
+                  Numbered root cause and fix for each check:                   
+                                                                                
+   1 DNS Failure                                                                
+      • Root Cause: web.lab.test was pointed at 198.51.100.77 in                
+        sandbox/dns_records.json. Should be 127.0.0.1 for the lab.              
+      • Fix: Changed the value to 127.0.0.1 and reloaded the DNS service.       
+   2 APP Failure                                                                
+      • Root Cause: Backend app was configured to listen on port 9188           
+        (sandbox/app.conf) while the spec requires 9101.                        
+      • Fix: Set the port to 9101 in config and restarted the app service.      
+   3 PROXY Failure                                                              
+      • Root Cause: Proxy's upstream in sandbox/proxy.conf was set to port      
+        9199, but the app (after fix) listens on 9101.                          
+      • Fix: Set .upstream_port to 9101 in proxy config and restarted proxy.    
+   4 TLS Failure                                                                
+      • Root Cause: SSL cert was expired and missing a subjectAltName (SAN) of  
+        DNS:web.lab.test.                                                       
+      • Fix: Regenerated the certificate with valid SAN and current dates,      
+        replaced the files, and restarted the proxy.                            
+                                                                                
+  ────────────────────────────────────────────────────────────────────────────  
+  💡 If you need the specific commands or edits for any step, let me know!      
+                                                                                
+
+[saved out/messages.json: 48 messages]

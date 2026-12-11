@@ -1,0 +1,133 @@
+apiVersion: 1
+
+groups:
+  - orgId: 1
+    name: NetFlow-Anomaly-Rules
+    folder: NetFlow Alerts
+    interval: 10s
+    rules:
+      - uid: nf-port-scan-alert
+        title: Port Scan Detected (Unique Destination Ports)
+        condition: C
+        data:
+          - refId: A
+            relativeTimeRange:
+              from: 60
+              to: 0
+            datasourceUid: loki-flows
+            model:
+              expr: 'count by (src_addr) (sum by (src_addr, dst_port) (count_over_time({job="goflow2"} | json | src_addr =~ "192\\.0\\.2\\..*" | dst_addr =~ "10\\.198\\.51\\..*" [1m])))'
+              queryType: instant
+              refId: A
+          - refId: C
+            datasourceUid: __expr__
+            model:
+              conditions:
+                - evaluator:
+                    params:
+                      - 25
+                    type: gt
+                  operator:
+                    type: and
+                  query:
+                    params:
+                      - A
+                  reducer:
+                    params: []
+                    type: last
+                  type: query
+              expression: A
+              refId: C
+              type: threshold
+        noDataState: OK
+        execErrState: OK
+        for: 0s
+        annotations:
+          summary: "Possible port scan from {{ $labels.src_addr }} (> 25 unique destination ports in 1 minute)"
+        labels:
+          severity: high
+          pattern: port_scan
+
+      - uid: nf-traffic-spike-alert
+        title: Traffic Spike Detected (High Byte Rate)
+        condition: C
+        data:
+          - refId: A
+            relativeTimeRange:
+              from: 60
+              to: 0
+            datasourceUid: loki-flows
+            model:
+              expr: 'sum by (src_addr) (sum_over_time({job="goflow2"} | json | src_addr =~ "192\\.0\\.2\\..*" | dst_addr = "10.198.51.10" | unwrap bytes [1m])) / 60'
+              queryType: instant
+              refId: A
+          - refId: C
+            datasourceUid: __expr__
+            model:
+              conditions:
+                - evaluator:
+                    params:
+                      - 1000000
+                    type: gt
+                  operator:
+                    type: and
+                  query:
+                    params:
+                      - A
+                  reducer:
+                    params: []
+                    type: last
+                  type: query
+              expression: A
+              refId: C
+              type: threshold
+        noDataState: OK
+        execErrState: OK
+        for: 0s
+        annotations:
+          summary: "Traffic spike from {{ $labels.src_addr }} (> 1 MB/s sustained over 1 minute)"
+        labels:
+          severity: medium
+          pattern: traffic_spike
+
+      - uid: nf-large-transfer-alert
+        title: Unusual Large Outbound Transfer Detected
+        condition: C
+        data:
+          - refId: A
+            relativeTimeRange:
+              from: 60
+              to: 0
+            datasourceUid: loki-flows
+            model:
+              expr: 'sum by (src_addr, dst_addr) (sum_over_time({job="goflow2"} | json | src_addr =~ "192\\.0\\.2\\..*" | dst_addr = "10.198.51.20" | unwrap bytes [1m]))'
+              queryType: instant
+              refId: A
+          - refId: C
+            datasourceUid: __expr__
+            model:
+              conditions:
+                - evaluator:
+                    params:
+                      - 20000000
+                    type: gt
+                  operator:
+                    type: and
+                  query:
+                    params:
+                      - A
+                  reducer:
+                    params: []
+                    type: last
+                  type: query
+              expression: A
+              refId: C
+              type: threshold
+        noDataState: OK
+        execErrState: OK
+        for: 0s
+        annotations:
+          summary: "Unusual large outbound transfer from {{ $labels.src_addr }} to {{ $labels.dst_addr }} (> 20 MB in 1 minute)"
+        labels:
+          severity: critical
+          pattern: large_transfer

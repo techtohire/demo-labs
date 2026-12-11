@@ -1,0 +1,44 @@
+services:
+  tls-server:
+    build: .
+    image: tls13-lab-openssl:local
+    container_name: tls13-lab-server
+    hostname: server.tls.lab
+    volumes:
+      - ./certs:/certs
+      - ./scripts:/scripts:ro
+    entrypoint: ["/bin/bash", "/scripts/start-server.sh"]
+    stop_grace_period: 1s
+    networks:
+      tls_lab_net:
+        ipv4_address: 198.51.100.10
+        aliases:
+          - server.tls.lab
+
+  tls-client:
+    build: .
+    image: tls13-lab-openssl:local
+    container_name: tls13-lab-client
+    hostname: client.tls.lab
+    depends_on:
+      - tls-server
+    volumes:
+      - ./certs:/certs
+      - ./scripts:/scripts:ro
+      - ./captures:/captures
+    entrypoint: ["/bin/bash", "-c", "sleep infinity"]
+    stop_grace_period: 1s
+    networks:
+      tls_lab_net:
+        ipv4_address: 198.51.100.20
+        aliases:
+          - client.tls.lab
+
+networks:
+  tls_lab_net:
+    driver: bridge
+    internal: true
+    ipam:
+      config:
+        - subnet: 198.51.100.0/24
+          gateway: 198.51.100.1

@@ -1,0 +1,23 @@
+log_level = "WARNING"
+ai_enabled = true
+
+[llm]
+provider = "ollama"
+ollama_url = "http://localhost:11434"
+ollama_model = "llama3.1:8b"
+timeout_seconds = 60
+max_retries = 1
+max_email_chars = 8000
+max_output_tokens = 2048
+ollama_num_ctx = 8192
+redaction = "always"
+
+[checks]
+protected_domains = ["netops-corp.example", "billing-partner.example"]
+suspicious_tlds = ["zip", "mov", "top", "xyz", "click", "link", "gq", "tk"]
+url_shorteners = ["bit.ly", "tinyurl.com", "t.co", "is.gd"]
+freemail_domains = ["gmail.com", "outlook.com", "hotmail.com", "yahoo.com", "proton.me"]
+trusted_authserv_ids = ["mx1.netops-corp.example"]
+
+[threat_intel]
+enabled = false

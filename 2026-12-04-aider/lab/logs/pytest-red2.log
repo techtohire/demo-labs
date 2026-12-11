@@ -1,0 +1,20 @@
+         no shutdown
+        !
+        logging host 203.0.113.50
+        ntp server 203.0.113.123
+        """
+        running = """
+        interface GigabitEthernet0/0
+         ip address 192.0.2.1 255.255.255.0
+         no shutdown
+        !
+        ntp server 203.0.113.123
+        """
+        drift = compare_configs(intended, running)
+>       assert 'logging host 203.0.113.50' in drift['missing']
+E       AssertionError: assert 'logging host 203.0.113.50' in []
+
+test_driftcheck.py:112: AssertionError
+=========================== short test summary info ============================
+FAILED test_driftcheck.py::test_global_line_after_interface_block - Assertion...
+1 failed, 5 passed in 0.02s

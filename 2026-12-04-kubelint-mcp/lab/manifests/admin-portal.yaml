@@ -1,0 +1,76 @@
+apiVersion: v1
+kind: Namespace
+metadata:
+  name: edge
+  labels:
+    pod-security.kubernetes.io/enforce: restricted
+---
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: admin-portal
+  namespace: edge
+  labels:
+    app: admin-portal
+spec:
+  replicas: 2
+  selector:
+    matchLabels:
+      app: admin-portal
+  template:
+    metadata:
+      labels:
+        app: admin-portal
+    spec:
+      serviceAccountName: admin-portal
+      automountServiceAccountToken: false
+      hostNetwork: true            # RISK: shares the node's network namespace
+      securityContext:
+        seccompProfile:
+          type: RuntimeDefault
+      containers:
+        - name: portal
+          image: nginx:1.27.3
+          ports:
+            - containerPort: 8443
+          resources:
+            requests:
+              cpu: "100m"
+              memory: "128Mi"
+            limits:
+              memory: "256Mi"
+          livenessProbe:
+            httpGet:
+              path: /healthz
+              port: 8443
+          readinessProbe:
+            httpGet:
+              path: /ready
+              port: 8443
+          securityContext:
+            privileged: true          # RISK: full access to the node
+            runAsNonRoot: true
+            allowPrivilegeEscalation: false
+            readOnlyRootFilesystem: true
+            capabilities:
+              drop: ["ALL"]
+---
+apiVersion: v1
+kind: ServiceAccount
+metadata:
+  name: admin-portal
+  namespace: edge
+---
+apiVersion: v1
+kind: Service
+metadata:
+  name: admin-portal
+  namespace: edge
+spec:
+  type: LoadBalancer          # RISK: exposes the admin port (8443) to the internet, no source ranges
+  selector:
+    app: admin-portal
+  ports:
+    - name: https
+      port: 8443
+      targetPort: 8443

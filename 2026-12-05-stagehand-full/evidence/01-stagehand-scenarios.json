@@ -1,0 +1,121 @@
+{
+  "tool": "Stagehand 4.5.0 (@browserbasehq/stagehand)",
+  "upstream_url": "https://github.com/browserbase/stagehand",
+  "upstream_commit": "e9c01b35120b944ed9fd92c5b86d1797ec577c87",
+  "llm_model": "llama3.1:8b (local Ollama http://127.0.0.1:11434/api/chat via Stagehand v4 ClientLLM)",
+  "target_url": "http://127.0.0.1:18560/login",
+  "login_redirect_url": {},
+  "observed_selectors": {
+    "username": "xpath=/html[1]/body[1]/div[1]/form[1]/input[1]",
+    "password": "xpath=/html[1]/body[1]/div[1]/form[1]/input[2]"
+  },
+  "credential_leaked_to_llm": false,
+  "total_llm_calls": 7,
+  "login_elapsed_seconds": 5.07,
+  "extract_elapsed_seconds": 18.41,
+  "total_elapsed_seconds": 25.11,
+  "nat_rule_count": 4,
+  "fw_rule_count": 5,
+  "nat_rules": [
+    {
+      "id": "NAT-101",
+      "interface": "wan0",
+      "proto": "TCP",
+      "ext_port": "443",
+      "int_dest": "192.0.2.10:443",
+      "source": "0.0.0.0/0",
+      "status": "enabled",
+      "comment": "Public HTTPS ingress"
+    },
+    {
+      "id": "NAT-102",
+      "interface": "wan0",
+      "proto": "TCP",
+      "ext_port": "22",
+      "int_dest": "192.0.2.20:22",
+      "source": "0.0.0.0/0",
+      "status": "enabled",
+      "comment": "AUDIT RISK: World-open WAN SSH"
+    },
+    {
+      "id": "NAT-103",
+      "interface": "wan0",
+      "proto": "UDP",
+      "ext_port": "51820",
+      "int_dest": "192.0.2.30:51820",
+      "source": "198.51.100.0/24",
+      "status": "enabled",
+      "comment": "Site-to-site WireGuard"
+    },
+    {
+      "id": "NAT-104",
+      "interface": "wan0",
+      "proto": "TCP",
+      "ext_port": "8443",
+      "int_dest": "192.0.2.40:8443",
+      "source": "203.0.113.0/24",
+      "status": "disabled",
+      "comment": "Staging admin portal"
+    }
+  ],
+  "fw_rules": [
+    {
+      "id": "FW-201",
+      "zone": "WAN-to-DMZ",
+      "action": "ALLOW",
+      "proto": "TCP",
+      "dst_port": "443",
+      "src_cidr": "0.0.0.0/0",
+      "dst_cidr": "192.0.2.10/32",
+      "log": "yes"
+    },
+    {
+      "id": "FW-202",
+      "zone": "OOB-MGMT",
+      "action": "ALLOW",
+      "proto": "TCP",
+      "dst_port": "179",
+      "src_cidr": "198.51.100.2/32",
+      "dst_cidr": "198.51.100.1/32",
+      "log": "yes"
+    },
+    {
+      "id": "FW-203",
+      "zone": "OOB-MGMT",
+      "action": "ALLOW",
+      "proto": "TCP",
+      "dst_port": "23",
+      "src_cidr": "198.51.100.0/24",
+      "dst_cidr": "192.0.2.0/24",
+      "log": "no"
+    },
+    {
+      "id": "FW-204",
+      "zone": "LAN-to-WAN",
+      "action": "DENY",
+      "proto": "ANY",
+      "dst_port": "ANY",
+      "src_cidr": "192.0.2.0/24",
+      "dst_cidr": "203.0.113.77/32",
+      "log": "yes"
+    },
+    {
+      "id": "FW-205",
+      "zone": "DEFAULT",
+      "action": "DENY",
+      "proto": "ANY",
+      "dst_port": "ANY",
+      "src_cidr": "0.0.0.0/0",
+      "dst_cidr": "0.0.0.0/0",
+      "log": "yes"
+    }
+  ],
+  "risky_rules_flagged": {
+    "wan_ssh_nat_102_present": true,
+    "telnet_fw_203_present": true
+  },
+  "csv_exports": {
+    "nat_rules_csv": "C:\\Users\\superuser\\ag-lab\\remakes\\stagehand\\evidence\\nat_rules.csv",
+    "firewall_rules_csv": "C:\\Users\\superuser\\ag-lab\\remakes\\stagehand\\evidence\\firewall_rules.csv"
+  }
+}

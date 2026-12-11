@@ -1,0 +1,17 @@
+=== Command: ./tests/run_tests.sh ===
+======================================================================
+Running TACACS+ Device Administration Lab Verification Suite
+TACACS+ Server: 10.200.49.10:49 (tacacs-aaa-01.lab.internal)
+Network Device: 10.200.49.20 (edge-rtr-01.lab.internal)
+======================================================================
+[PASS] Test 1: Stack health & TACACS+ authentication probe -- containers healthy; valid_auth=True invalid_auth=False
+[PASS] Test 2: Admin SSH login + privileged configuration command -- SSH configure succeeded; running-config updated (root:644) with 'Lab-Core-Uplink-Verified'
+[PASS] Test 3: Read-only SSH login + harmless show commands permitted -- 'show version' and 'show running-config' succeeded for 'netro'
+[PASS] Test 4: Read-only SSH login + privileged command DENIED by TACACS+ -- rc=13, config unchanged, server authorization.log recorded deny for 'netro'/'configure'
+[PASS] Test 5: TACACS+ accounting log records commands from BOTH users -- accounting.log recorded 'netadmin' (configure) and 'netro' (show)
+[PASS] Test 6: Wrong password rejected at SSH login -- SSH rejected wrong passwords (rc=5/5) and server authentication.log recorded failures
+======================================================================
+Summary: 6/6 passed, 0 failed
+======================================================================
+
+=== Exit code: 0 ===

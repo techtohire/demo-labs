@@ -1,0 +1,137 @@
+{
+  "log_level": "WARNING",
+  "log_format": "text",
+  "max_email_bytes": 26214400,
+  "ai_enabled": true,
+  "llm": {
+    "provider": "ollama",
+    "ollama_url": "http://127.0.0.1:11434",
+    "ollama_model": "qwen3:8b",
+    "anthropic_model": "claude-opus-5-5",
+    "anthropic_effort": "medium",
+    "timeout_seconds": 240.0,
+    "max_retries": 1,
+    "max_email_chars": 12000,
+    "max_output_tokens": 1024,
+    "ollama_num_ctx": 4096,
+    "redaction": "always"
+  },
+  "checks": {
+    "protected_domains": [
+      "example.com",
+      "example.net"
+    ],
+    "suspicious_tlds": [
+      "zip",
+      "mov",
+      "top",
+      "xyz",
+      "click",
+      "link",
+      "country",
+      "gq",
+      "tk",
+      "ml",
+      "cf",
+      "ga",
+      "work",
+      "rest",
+      "cam",
+      "icu",
+      "sbs",
+      "cfd",
+      "quest"
+    ],
+    "url_shorteners": [
+      "bit.ly",
+      "tinyurl.com",
+      "t.co",
+      "goo.gl",
+      "ow.ly",
+      "is.gd",
+      "buff.ly",
+      "rebrand.ly",
+      "cutt.ly",
+      "shorturl.at",
+      "rb.gy",
+      "tiny.cc",
+      "t.ly",
+      "s.id"
+    ],
+    "freemail_domains": [
+      "gmail.com",
+      "googlemail.com",
+      "outlook.com",
+      "hotmail.com",
+      "live.com",
+      "msn.com",
+      "yahoo.com",
+      "aol.com",
+      "icloud.com",
+      "me.com",
+      "proton.me",
+      "protonmail.com",
+      "gmx.com",
+      "gmx.net",
+      "mail.com",
+      "yandex.com",
+      "zoho.com"
+    ],
+    "trusted_authserv_ids": []
+  },
+  "scoring": {
+    "severity_points": {
+      "info": 0.0,
+      "low": 5.0,
+      "medium": 15.0,
+      "high": 30.0,
+      "critical": 50.0
+    },
+    "type_points": {},
+    "suspicious_threshold": 35.0,
+    "malicious_threshold": 70.0,
+    "ai_max_points": 40.0
+  },
+  "threat_intel": {
+    "enabled": true,
+    "timeout_seconds": 10.0,
+    "cache_dir": ".hookline-cache",
+    "cache_ttl_hours": 24.0,
+    "max_lookups_per_provider": 10,
+    "max_wait_seconds": 15.0,
+    "lookup_urls": true,
+    "lookup_domains": true,
+    "lookup_ips": true,
+    "lookup_hashes": true,
+    "urlhaus": {
+      "requests_per_minute": 60,
+      "requests_per_day": null
+    },
+    "abuseipdb": {
+      "requests_per_minute": 60,
+      "requests_per_day": 1000
+    },
+    "virustotal": {
+      "requests_per_minute": 4,
+      "requests_per_day": 500
+    }
+  },
+  "watchpost": {
+    "url": null,
+    "verify_tls": true,
+    "ca_bundle": null,
+    "timeout_seconds": 30.0,
+    "max_retries": 2,
+    "min_verdict": "suspicious",
+    "host_name": "hookline"
+  },
+  "anthropic_api_key": null,
+  "virustotal_api_key": null,
+  "abuseipdb_api_key": null,
+  "urlhaus_auth_key": null,
+  "web_token": null,
+  "watchpost_url": null,
+  "watchpost_token": null,
+  "watchpost_username": null,
+  "watchpost_password": null
+}

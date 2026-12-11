@@ -1,0 +1,28 @@
+# Northbridge Campus Operations, Growth, and SLA Requirements
+
+**Document ID:** NB-NET-004  
+**Owner:** Campus Network Operations & Architecture Board
+
+## Availability and Convergence SLAs
+
+The Northbridge Campus Network supports research labs, VoIP telephony, lecture streaming, and building safety systems. The Architecture Board has mandated the following availability targets:
+
+- **Core/Distribution Availability:** 99.99% annual uptime (maximum 52.6 minutes of unplanned downtime per year).
+- **Sub-Second Failover:** Single-link or single-router failure in the core or distribution layer must reconverge in **under 500 ms** for both IPv4 and IPv6 traffic. Bidirectional Forwarding Detection (BFD) with 50 ms transmit/receive intervals and multiplier 3 (150 ms detection) is mandatory on all point-to-point routed links.
+- **Hitless Maintenance:** Planned software upgrades on `core-rtr01.campus.example` through `core-rtr04.campus.example` must support graceful traffic drain (OSPF Max-Metric Router-LSA or IS-IS Overload Bit) with zero packet loss during Sunday 02:00–05:00 maintenance windows.
+
+## Five-Year Growth Forecast
+
+Campus facilities planning projects significant physical and logical expansion over the next five years:
+
+- **Buildings:** Growth from **18 buildings to 40 buildings** (increasing distribution routers from 36 to 80 and inter-building routed links from 78 to 166).
+- **IPv6 Adoption:** Mandatory full dual-stack parity (`2001:db8:10::/48`) across all new buildings starting Year 1, with IPv6-only research VLANs planned for Year 3.
+- **Overlay Readiness:** Potential adoption of an EVPN-VXLAN campus fabric or Segment Routing (SR-MPLS) in Year 4 to isolate multi-tenant research networks without manual VLAN trunking.
+
+## Automation and Telemetry Constraints
+
+All routing configurations are generated from a Git-backed YAML source of truth via Ansible and validated using streaming telemetry (gNMI) and SNMP. Any chosen IGP must:
+
+1. Support automated configuration templating with minimal per-device boilerplate.
+2. Provide deterministic, uniform neighbor-state telemetry for both IPv4 and IPv6.
+3. Minimize mean time to repair (MTTR) for on-call engineers rotating across an 8-person operations team.

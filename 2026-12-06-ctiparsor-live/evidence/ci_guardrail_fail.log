@@ -1,0 +1,32 @@
+WARNING: All log messages before absl::InitializeLog() is called are written to STDERR
+E0000 00:00:1796632063.474862       7 re2.cc:242] Error parsing '(?<=[.!?])\s+|\n+|;\s+': invalid perl operator: (?<=
+[2026-12-07 08:27:45,332] [WARNING ] [none] pipeline.stage3_llm: LLM_PROVIDER=anthropic but ANTHROPIC_API_KEY not set — stage 3 will be skipped.
+E0000 00:00:1796632065.347016       7 re2.cc:242] Error parsing '(?<=[.!?])\s+|\n{2,}': invalid perl operator: (?<=
+Base : aucune (DATABASE_URL non défini) — ni politique de relations, ni listes d'analyste, ni cache CVE
+
+==================================================
+  Rapport : fictional_advisory.md
+  Sortie  : /out/ci_fail_bundle.json
+==================================================
+
+[0;93m2026-12-07 08:27:46.008382365 [W:onnxruntime:Default, device_discovery.cc:146 GetPciBusId] Skipping pci_bus_id for PCI path at "/sys/devices/LNXSYSTM:00/LNXSYBUS:00/ACPI0004:00/MSFT1000:00/5620e0c7-8062-4dce-aeb7-520c7ef76171" because filename "5620e0c7-8062-4dce-aeb7-520c7ef76171" did not match expected pattern of [0-9a-f]+:[0-9a-f]+:[0-9a-f]+[.][0-9a-f]+[m
+E0000 00:00:1796632068.934089       7 re2.cc:242] Error parsing '(?i)\b(?:[a-zA-Z0-9](?:[a-zA-Z0-9\-]{0,61}[a-zA-Z0-9])?\.){1,30}(?=[a-zA-Z]{2})(?!(?:apk|app|bash|ba...': invalid repetition size: {1,30}
+E0000 00:00:1796632068.936360       7 re2.cc:242] Error parsing '(?i)(?<![\w./\\-])([A-Za-z0-9_][\w.-]*\.(?:exe|dll|sys|drv|scr|cpl|ocx|bin|elf|so|ko|ps1|psm1|psd1|b...': invalid perl operator: (?<!
+E0000 00:00:1796632068.937012       7 re2.cc:242] Error parsing '(?<!\w)/(?:bin|boot|dev|etc|home|lib(?:64)?|opt|proc|root|run|sbin|srv|sys|tmp|usr|var)(?:/[^\s\x00-...': invalid perl operator: (?<!
+[2026-12-07 08:27:48,939] [INFO    ] [none] pipeline.orchestrator: [Stage 1f] skipped: no PDF
+[2026-12-07 08:27:48,942] [INFO    ] [none] pipeline.orchestrator: [Stage 1] 2,833 chars — 1 chunks (max_chars=3000)
+[1/5] Ingestion : 2833 caractères → 1 chunks
+E0000 00:00:1796632068.964415       7 re2.cc:242] Error parsing '(?<=[.!?])\s+|\n{1,}|;\s+': invalid perl operator: (?<=
+[2026-12-07 08:27:55,141] [WARNING ] [none] pipeline.orchestrator: [Stage 2c] offline fallback (select mode without an LLM): unvalidated semantic matches, less reliable
+Loading weights:   0%|          | 0/103 [00:00<?, ?it/s]Loading weights: 100%|██████████| 103/103 [00:00<00:00, 1181.35it/s]
+[2026-12-07 08:27:55,491] [INFO    ] [none] pipeline.stage2c_ttp_semantic: Loaded embedding model: all-MiniLM-L6-v2
+[2026-12-07 08:27:55,516] [INFO    ] [none] pipeline.stage2c_ttp_semantic: [Stage 2c] semantic corpus restricted to enterprise-attack,ics-attack,mobile-attack (918 of 1533 entries)
+[2026-12-07 08:27:55,654] [INFO    ] [none] pipeline.orchestrator: [Stage 2d] skipped: disabled: CYNER_ENABLED is not true
+/opt/venv/lib/python3.14/site-packages/torch/jit/_script.py:1485: FutureWarning: `torch.jit.script` is not supported in Python 3.14+ and may break. Please switch to `torch.compile` or `torch.export`.
+  warnings.warn(
+[2026-12-07 08:27:55,778] [INFO    ] [none] gliner.model: Loading the following GLiNER type: <class 'gliner.model.UniEncoderSpanGLiNER'>...
+[2026-12-07 08:28:04,948] [INFO    ] [none] pipeline.stage2e_gliner: GLiNER model loaded: urchade/gliner_large-v2.1
+[2026-12-07 08:28:08,093] [INFO    ] [none] pipeline.orchestrator: [Stage 2] Extracted 19 entities (gazetteer=0, semantic_ttp=3, cyner=0, gliner=2, alias_list=0)
+[2/5] Extraction : 19 entités (gazetteer 0, TTP sémantiques 3, CyNER 0, GLiNER 2, alias 0)
+[2026-12-07 08:28:08,094] [INFO    ] [none] pipeline.orchestrator: [Stage 3] skipped: disabled
+      [ERREUR] stage 3 (LLM enrichment) was required but skipped: disabled

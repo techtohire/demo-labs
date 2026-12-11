@@ -1,0 +1,44 @@
+╭──────────────────────────────────────────────────────────────────────────────╮
+│                                                                              │
+│                                                                              │
+│      █████╗ ██████╗ ███████╗██╗  ██╗██╗  ██╗██╗   ██╗███╗                    │
+│ ██╗████████╗███████╗██████╗                                                  │
+│     ██╔══██╗██╔══██╗██╔════╝╚██╗██╔╝██║  ██║██║   ██║████╗                   │
+│ ██║╚══██╔══╝██╔════╝██╔══██╗                                                 │
+│     ███████║██████╔╝█████╗   ╚███╔╝ ███████║██║   ██║██╔██╗ ██║   ██║        │
+│ █████╗  ██████╔╝                                                             │
+│     ██╔══██║██╔═══╝ ██╔══╝   ██╔██╗ ██╔══██║██║   ██║██║╚██╗██║   ██║        │
+│ ██╔══╝  ██╔══██╗                                                             │
+│     ██║  ██║██║     ███████╗██╔╝ ██╗██║  ██║╚██████╔╝██║ ╚████║   ██║        │
+│ ███████╗██║  ██║                                                             │
+│     ╚═╝  ╚═╝╚═╝     ╚══════╝╚═╝  ╚═╝╚═╝  ╚═╝ ╚═════╝ ╚═╝  ╚═══╝   ╚═╝        │
+│ ╚══════╝╚═╝  ╚═╝                                                             │
+│                                                                              │
+│     >> Autonomous, Agentic Threat Hunting Playbook Executor                  │
+│     Offline-first | Ollama-powered | SOC Automation                          │
+│                                                                              │
+╰──────────────────────────────────────────────────────────────────────────────╯
+
+ApexHunter Execution Report: Clean Baseline - False-Positive Validation Hunt
+Author: Network Technician Demo Lab
+Hypothesis: A clean corporate telemetry baseline with normal workstation 
+browsing, internal SMB/Kerberos traffic, and legitimate backup server operations
+should produce zero hits across all four Beacon-to-Breach deterministic 
+detection rules.
+MITRE Techniques: T1071.001, T1566.001, T1059.001, T1003.001, T1550.002
+
+                            Step Execution Timeline                             
+┏━━━━━━━━━━━━━━━━━━━━━━━━━━━┳━━━━━━┳━━━━━━━━━━━━┳━━━━━━━━━━━━┳━━━━━━━━━━━━━━━━━┓
+┃ Step ID                   ┃ Hits ┃ Suspicious ┃ Confidence ┃ LLM Summary     ┃
+┡━━━━━━━━━━━━━━━━━━━━━━━━━━━╇━━━━━━╇━━━━━━━━━━━━╇━━━━━━━━━━━━╇━━━━━━━━━━━━━━━━━┩
+│ step1_c2_beaconing        │    0 │    N/A     │ N/A        │ No LLM analysis │
+│ step2_initial_access_off… │    0 │    N/A     │ N/A        │ No LLM analysis │
+│ step3_credential_dump     │    0 │    N/A     │ N/A        │ No LLM analysis │
+│ step4_lateral_movement_p… │    0 │    N/A     │ N/A        │ No LLM analysis │
+└───────────────────────────┴──────┴────────────┴────────────┴─────────────────┘
+
+JSON Report exported to ~/swarm-apexhunter/evidence/clean_baseline.json
+Markdown Report exported to 
+~/swarm-apexhunter/evidence/clean_baseline.md
+
+(gnome-text-editor:9742): Gtk-WARNING **: 16:54:11.074: Failed to open display

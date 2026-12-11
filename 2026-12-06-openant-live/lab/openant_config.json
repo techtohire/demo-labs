@@ -1,0 +1,42 @@
+{
+  "$schema_version": 2,
+  "default_llm": "local",
+  "llm_providers": {
+    "ollama": {
+      "type": "ollama",
+      "base_url": "http://127.0.0.1:11435/v1"
+    }
+  },
+  "llm_configs": {
+    "local": {
+      "analyze": {
+        "provider": "ollama",
+        "model": "qwen3:8b"
+      },
+      "enhance": {
+        "provider": "ollama",
+        "model": "qwen3:8b"
+      },
+      "verify": {
+        "provider": "ollama",
+        "model": "qwen3:8b"
+      },
+      "report": {
+        "provider": "ollama",
+        "model": "qwen3:8b"
+      },
+      "dynamic_test": {
+        "provider": "ollama",
+        "model": "qwen3:8b"
+      },
+      "llm_reach": {
+        "provider": "ollama",
+        "model": "qwen3:8b"
+      },
+      "app_context": {
+        "provider": "ollama",
+        "model": "qwen3:8b"
+      }
+    }
+  }
+}

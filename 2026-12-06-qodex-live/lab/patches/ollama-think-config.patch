@@ -1,0 +1,34 @@
+diff --git a/src/llm/providers/ollama.ts b/src/llm/providers/ollama.ts
+index e32e646..fd07383 100644
+--- a/src/llm/providers/ollama.ts
++++ b/src/llm/providers/ollama.ts
+@@ -20,6 +20,8 @@ export interface OllamaOptions {
+    * the DEFAULT to something the box can hold; an explicit `options.num_ctx` still wins.
+    */
+   numCtxCeiling?: number;
++  /** Optional explicit override for Ollama native think switch (e.g. false on CPU-only hosts). */
++  think?: boolean;
+ }
+ 
+ interface OllamaModel {
+@@ -190,7 +192,7 @@ export class OllamaProvider extends Provider {
+       ...(this.opts.draftModel ? { draft_model: this.opts.draftModel } : {}),
+       // Native thinking switch. `/no_think` in the prompt is a soft hint; this is
+       // what actually turns Qwen3/DeepSeek-R1 thinking off on Ollama 0.9+.
+-      ...(req.think !== undefined ? { think: req.think } : {}),
++      ...(this.opts.think !== undefined ? { think: this.opts.think } : (req.think !== undefined ? { think: req.think } : {})),
+     };
+ 
+     if (req.tools && req.tools.length > 0) {
+diff --git a/src/llm/router.ts b/src/llm/router.ts
+index 4f0ef83..3233020 100644
+--- a/src/llm/router.ts
++++ b/src/llm/router.ts
+@@ -75,6 +75,7 @@ export class ModelRouter {
+       options: ollamaCfg.options,
+       draftModel: ollamaCfg.draftModel,
+       numCtxCeiling: ollamaNumCtxCeiling(this.config.hardware),
++      think: (ollamaCfg as any).think,
+     }));
+     // Anthropic prompt caching is ON by default — strictly cheaper for multi-iteration agent
+     // loops (the shared tools+system+history prefix is served at 0.1× instead of full price

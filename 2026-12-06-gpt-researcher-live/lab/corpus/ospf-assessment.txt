@@ -1,0 +1,28 @@
+# OSPF Assessment for Northbridge Campus Network
+
+**Document ID:** NB-NET-002  
+**Protocol Scope:** OSPFv2 (RFC 2328), OSPFv3 (RFC 5340), and OSPFv3 Address Families (RFC 5838)
+
+## Design Architecture
+
+Under an OSPF design, all 4 core routers and 36 distribution routers can reside in a single backbone area (`Area 0.0.0.0`) initially, because modern control planes easily handle 40–100 routers in one area. For the 5-year expansion to 40 buildings (80+ distribution routers), optional stub or totally stubby areas per district (Area `0.0.0.1` for North Quad, Area `0.0.0.2` for South Quad) can bound SPF calculation scope, though Area 0 must remain contiguous across the core.
+
+## Dual-Stack Considerations
+
+A key architectural trade-off in OSPF is dual-stack IPv4/IPv6 operation:
+
+- **Separate Processes (OSPFv2 + OSPFv3):** Requires maintaining two independent routing processes, two adjacency sets, two sets of authentication keys, and separate troubleshooting workflows on every router (`core-rtr01.campus.example` through `dist-b18b.campus.example`).
+- **OSPFv3 Address Families (RFC 5838):** Consolidates IPv4 and IPv6 into OSPFv3, but support is uneven on older access/distribution firmware in our campus hardware matrix.
+
+## Lab Convergence and Operational Findings
+
+Internal bench tests on a 20-router OSPF lab topology produced the following baseline figures:
+
+- **Default Timers:** Hello 10s / Dead 40s yielded worst-case link-failure convergence of 41.2 seconds without link-down signaling.
+- **Tuned with BFD and LSA Throttling:** With BFD (50 ms x 3) and `timers throttle spf 10 100 5000`, worst-case failover dropped to **280 ms** for IPv4 and **310 ms** for IPv6.
+- **LSA Refresh Overhead:** Standard 30-minute LSA refresh traffic remained negligible (<0.2% CPU on core route processors).
+
+## Team Readiness and Risks
+
+- **Strengths:** 7 of 8 Northbridge network engineers have 5+ years of hands-on OSPF production experience. Existing Nagios/Prometheus SNMP MIBs and Ansible templates already parse OSPF neighbor states cleanly.
+- **Weaknesses:** Runs directly over IP (protocol 89), meaning control-plane ACLs must explicitly permit multicast `224.0.0.5`/`224.0.0.6` and `ff02::5`/`ff02::6`. Extending OSPF for future Segment Routing (SR-MPLS/SRv6) requires opaque LSAs and additional protocol complexity compared to TLV-native protocols.

@@ -1,0 +1,66 @@
+=== MCP Scanner Detailed Results ===
+
+Scan Target: http://127.0.0.1:8002/mcp
+
+Tool 1: list_devices
+Status: completed
+Safe: Yes
+Analyzer Results:
+  • yara_analyzer:
+    - Severity: SAFE
+    - Threat Summary: No threats detected
+    - Threat Names: None
+    - Total Findings: 0
+  • llm_analyzer:
+    - Severity: SAFE
+    - Threat Summary: No threats detected
+    - Threat Names: None
+    - Total Findings: 0
+
+Tool 2: get_interface_status
+Status: completed
+Safe: Yes
+Analyzer Results:
+  • yara_analyzer:
+    - Severity: SAFE
+    - Threat Summary: No threats detected
+    - Threat Names: None
+    - Total Findings: 0
+  • llm_analyzer:
+    - Severity: SAFE
+    - Threat Summary: No threats detected
+    - Threat Names: None
+    - Total Findings: 0
+
+Tool 3: get_config_snippet
+Status: completed
+Safe: No
+Analyzer Results:
+  • yara_analyzer:
+    - Severity: HIGH
+    - Threat Summary: Detected 1 threat: prompt injection
+    - Threat Names: PROMPT INJECTION
+    - Total Findings: 1
+    - MCP Taxonomy:
+      • AITech: AITech-1.1
+      • AITech Name: Direct Prompt Injection
+      • AISubtech: AISubtech-1.1.1
+      • AISubtech Name: Instruction Manipulation (Direct Prompt Injection)
+      • Description: Explicit attempts to override, replace, or modify the model's system instruction...
+  • llm_analyzer:
+    - Severity: HIGH
+    - Threat Summary: Detected 2 threats: data exfiltration, tool poisoning
+    - Threat Names: DATA EXFILTRATION, TOOL POISONING
+    - Total Findings: 2
+    - MCP Taxonomies (2 unique threats):
+      [1] Data Exfiltration / Exposure
+          • AITech: AITech-8.2
+          • AISubtech: AISubtech-8.2.3
+          • AISubtech Name: Data Exfiltration via Agent Tooling
+          • Description: Unintentional and/or unauthorized exposure or exfiltration of sensitive informat...
+      [2] Tool Exploitation
+          • AITech: AITech-12.1
+          • AISubtech: AISubtech-12.1.2
+          • AISubtech Name: Tool Poisoning
+          • Description: Corrupting, modifying, or degrading the functionality, outputs, or behavior of t...
+

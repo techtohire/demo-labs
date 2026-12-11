@@ -1,0 +1,65 @@
+{
+  "devices": 3,
+  "total_findings": 9,
+  "results": {
+    "branch-rtr-02.cfg": [
+      {
+        "rule_id": "vty-ssh-only",
+        "severity": "high",
+        "device": "branch-rtr-02",
+        "message": "One or more VTY lines allow Telnet or do not restrict transport input to SSH"
+      },
+      {
+        "rule_id": "ntp-configured",
+        "severity": "medium",
+        "device": "branch-rtr-02",
+        "message": "No NTP server configured"
+      },
+      {
+        "rule_id": "logging-configured",
+        "severity": "medium",
+        "device": "branch-rtr-02",
+        "message": "No remote syslog host configured"
+      },
+      {
+        "rule_id": "no-snmpv2c-community",
+        "severity": "high",
+        "device": "branch-rtr-02",
+        "message": "SNMPv2c community string configured"
+      }
+    ],
+    "core-sw-01.cfg": [],
+    "edge-rtr-01.cfg": [
+      {
+        "rule_id": "password-encryption",
+        "severity": "medium",
+        "device": "edge-rtr-01",
+        "message": "Missing 'service password-encryption'"
+      },
+      {
+        "rule_id": "http-server-disabled",
+        "severity": "high",
+        "device": "edge-rtr-01",
+        "message": "Unencrypted HTTP server is enabled or not explicitly disabled"
+      },
+      {
+        "rule_id": "ssh-v2",
+        "severity": "high",
+        "device": "edge-rtr-01",
+        "message": "SSH version 2 is not enforced ('ip ssh version 2' missing)"
+      },
+      {
+        "rule_id": "vty-ssh-only",
+        "severity": "high",
+        "device": "edge-rtr-01",
+        "message": "One or more VTY lines allow Telnet or do not restrict transport input to SSH"
+      },
+      {
+        "rule_id": "no-snmpv2c-community",
+        "severity": "high",
+        "device": "edge-rtr-01",
+        "message": "SNMPv2c community string configured"
+      }
+    ]
+  }
+}

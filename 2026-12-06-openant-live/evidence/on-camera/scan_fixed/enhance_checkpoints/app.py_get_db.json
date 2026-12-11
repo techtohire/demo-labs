@@ -1,0 +1,89 @@
+{
+  "id": "app.py:get_db",
+  "context_key": "agent_context",
+  "agent_context": {
+    "include_functions": [
+      {
+        "id": "app.py:get_db",
+        "reason": "Function is called by route handlers and is central to database operations"
+      },
+      {
+        "id": "app.py:api_device",
+        "reason": "Route handler that accepts user input and uses database"
+      },
+      {
+        "id": "app.py:api_status",
+        "reason": "Route handler that accepts user input and uses database"
+      }
+    ],
+    "usage_context": "The `get_db` function is used by route handlers `api_device` and `api_status` to interact with the database. These route handlers accept user input via query parameters and perform database queries.",
+    "security_classification": "vulnerable_internal",
+    "classification_reasoning": "The `get_db` function is used by route handlers `api_device` and `api_status`, which accept user input via query parameters. However, the code includes validation using `SAFE_HOSTNAME_RE.fullmatch(name)` to sanitize the input before using it in SQL queries. This validation prevents user-controlled input from reaching the SQL queries, making the code vulnerable but not exploitable from user input. The dangerous operations (SQL queries) are guarded by input validation, which reduces the severity to VULNERABLE_INTERNAL.",
+    "confidence": 0.95,
+    "agent_metadata": {
+      "iterations": 5,
+      "total_tokens": 13838,
+      "input_tokens": 13261,
+      "output_tokens": 577,
+      "cost_usd": 0.0,
+      "cost_incomplete": true,
+      "unpriced_models": [
+        "qwen3:8b"
+      ],
+      "usage_details": [
+        {
+          "cached_tokens": 1551
+        },
+        {
+          "cached_tokens": 2211
+        },
+        {
+          "cached_tokens": 2351
+        },
+        {
+          "cached_tokens": 2622
+        },
+        {
+          "cached_tokens": 2884
+        }
+      ]
+    },
+    "reachability": {
+      "is_entry_point": false,
+      "reachable_from_entry": null,
+      "entry_point_path": null
+    }
+  },
+  "code": {
+    "primary_code": "def get_db() -> sqlite3.Connection:\n    conn = sqlite3.connect(DB_PATH)\n    conn.row_factory = sqlite3.Row\n    return conn\n\n# ========== File Boundary ==========\n\n@app.route(\"/api/device\", methods=[\"GET\"])\ndef api_device():\n    name = request.args.get(\"name\", \"\")\n    if not SAFE_HOSTNAME_RE.fullmatch(name):\n        return jsonify({\"error\": \"invalid name parameter\"}), 400\n    conn = get_db()\n    try:\n        cur = conn.cursor()\n        rows = [\n            dict(row)\n            for row in cur.execute(\n                \"SELECT id, hostname, mgmt_ip, role, site, vlan, interface, \"\n                \"os_version, status FROM devices WHERE hostname = ?\",\n                (name,),\n            ).fetchall()\n        ]\n        return jsonify({\"count\": len(rows), \"devices\": rows}), 200\n    finally:\n        conn.close()\n\n# ========== File Boundary ==========\n\n@app.route(\"/api/status\", methods=[\"GET\"])\ndef api_status():\n    name = request.args.get(\"name\", \"\")\n    if not SAFE_HOSTNAME_RE.fullmatch(name):\n        return jsonify({\"error\": \"invalid hostname\"}), 400\n    conn = get_db()\n    try:\n        cur = conn.cursor()\n        row = cur.execute(\n            \"SELECT hostname, mgmt_ip, role, site, status FROM devices WHERE hostname = ?\",\n            (name,),\n        ).fetchone()\n        if row is None:\n            return jsonify({\"error\": \"device not found\"}), 404\n        return jsonify({\"device\": dict(row)}), 200\n    finally:\n        conn.close()\n\n// ========== File Boundary ==========\n\ndef get_db() -> sqlite3.Connection:\n    conn = sqlite3.connect(DB_PATH)\n    conn.row_factory = sqlite3.Row\n    return conn\n\n// ========== File Boundary ==========\n\n@app.route(\"/api/device\", methods=[\"GET\"])\ndef api_device():\n    name = request.args.get(\"name\", \"\")\n    if not SAFE_HOSTNAME_RE.fullmatch(name):\n        return jsonify({\"error\": \"invalid name parameter\"}), 400\n    conn = get_db()\n    try:\n        cur = conn.cursor()\n        rows = [\n            dict(row)\n            for row in cur.execute(\n                \"SELECT id, hostname, mgmt_ip, role, site, vlan, interface, \"\n                \"os_version, status FROM devices WHERE hostname = ?\",\n                (name,),\n            ).fetchall()\n        ]\n        return jsonify({\"count\": len(rows), \"devices\": rows}), 200\n    finally:\n        conn.close()\n\n// ========== File Boundary ==========\n\n@app.route(\"/api/status\", methods=[\"GET\"])\ndef api_status():\n    name = request.args.get(\"name\", \"\")\n    if not SAFE_HOSTNAME_RE.fullmatch(name):\n        return jsonify({\"error\": \"invalid hostname\"}), 400\n    conn = get_db()\n    try:\n        cur = conn.cursor()\n        row = cur.execute(\n            \"SELECT hostname, mgmt_ip, role, site, status FROM devices WHERE hostname = ?\",\n            (name,),\n        ).fetchone()\n        if row is None:\n            return jsonify({\"error\": \"device not found\"}), 404\n        return jsonify({\"device\": dict(row)}), 200\n    finally:\n        conn.close()",
+    "primary_origin": {
+      "file_path": "app.py",
+      "start_line": 75,
+      "end_line": 78,
+      "function_name": "get_db",
+      "class_name": null,
+      "deps_inlined": true,
+      "files_included": [
+        "app.py"
+      ],
+      "original_length": 122,
+      "enhanced_length": 2942
+    },
+    "dependencies": [],
+    "dependency_metadata": {
+      "depth": 3,
+      "total_upstream": 0,
+      "total_downstream": 2,
+      "direct_calls": 0,
+      "direct_callers": 2
+    }
+  },
+  "usage": {
+    "input_tokens": 13261,
+    "output_tokens": 577,
+    "cost_usd": 0.0,
+    "unpriced_models": [
+      "qwen3:8b"
+    ]
+  }
+}

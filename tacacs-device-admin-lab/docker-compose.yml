@@ -1,0 +1,47 @@
+services:
+  tacacs-server:
+    build:
+      context: ./tacacs-server
+    container_name: tacacs-server
+    hostname: tacacs-aaa-01.lab.internal
+    volumes:
+      - ./fixtures/tac_plus-ng.cfg:/etc/tac_plus-ng/tac_plus-ng.cfg:ro
+    networks:
+      tacacs_lab_net:
+        ipv4_address: 10.200.49.10
+    healthcheck:
+      test: ["CMD-SHELL", "ss -tlnH 'sport = :49' | grep -q ':49'"]
+      interval: 5s
+      timeout: 3s
+      retries: 10
+      start_period: 3s
+    restart: unless-stopped
+
+  device:
+    build:
+      context: ./device
+    container_name: device
+    hostname: edge-rtr-01.lab.internal
+    volumes:
+      - ./fixtures/lab-fixtures.env:/etc/tacacs-lab/lab-fixtures.env:ro
+    depends_on:
+      tacacs-server:
+        condition: service_healthy
+    networks:
+      tacacs_lab_net:
+        ipv4_address: 10.200.49.20
+    healthcheck:
+      test: ["CMD-SHELL", "ss -tlnH 'sport = :22' | grep -q ':22'"]
+      interval: 5s
+      timeout: 3s
+      retries: 10
+      start_period: 3s
+    restart: unless-stopped
+
+networks:
+  tacacs_lab_net:
+    driver: bridge
+    ipam:
+      config:
+        - subnet: 10.200.49.0/24
+          gateway: 10.200.49.1

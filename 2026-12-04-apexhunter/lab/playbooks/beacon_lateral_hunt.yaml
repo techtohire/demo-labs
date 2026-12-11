@@ -1,0 +1,104 @@
+name: Beaconing + Lateral Movement Hunt (Synthetic Lab)
+description: Find a regularly beaconing internal host, confirm its C2 against a local
+  mock threat-intel feed, then pivot on that host to uncover lateral movement and
+  credential access. Synthetic lab data only.
+author: SOC Hunt Team (lab)
+hypothesis: A compromised internal host is beaconing to an external C2 on a fixed
+  interval and is being used to move laterally and dump credentials.
+severity: high
+mitre_techniques:
+  - T1071.001
+  - T1021.002
+  - T1003.001
+  - T1053.005
+  - T1059.001
+global:
+  llm_model: qwen2.5:3b-instruct
+  ti_dir: intel
+
+steps:
+  - id: step_1_beaconing
+    description: "Network: find internal hosts with regular, low-jitter, fixed-size connections to an EXTERNAL host (classic C2 beacon)"
+    query_type: sql
+    query: >
+      WITH ordered AS (
+        SELECT src_ip, dst_ip, dst_port, resp_bytes,
+               epoch(CAST(timestamp AS TIMESTAMP)) AS t
+        FROM zeek_conn
+        WHERE dst_ip NOT LIKE '192.0.2.%'
+      ),
+      deltas AS (
+        SELECT src_ip, dst_ip, dst_port, resp_bytes,
+               t - LAG(t) OVER (PARTITION BY src_ip, dst_ip, dst_port ORDER BY t) AS gap
+        FROM ordered
+      )
+      SELECT src_ip, dst_ip, dst_port,
+             COUNT(*) AS connections,
+             ROUND(AVG(gap),1) AS avg_interval_s,
+             ROUND(COALESCE(STDDEV_SAMP(gap),0),2) AS jitter_s,
+             COUNT(DISTINCT resp_bytes) AS distinct_resp_sizes
+      FROM deltas
+      GROUP BY src_ip, dst_ip, dst_port
+      HAVING COUNT(*) >= 8 AND AVG(gap) BETWEEN 30 AND 120 AND COALESCE(STDDEV_SAMP(gap),0) < 10
+      ORDER BY connections DESC
+    condition: count > 0
+    enrich_keys: ["dst_ip"]
+    output_vars:
+      beacon_host: "src_ip"
+      c2_ip: "dst_ip"
+    next_on_hit: step_2_c2_dns
+    next_on_miss: null
+    llm_instruction: "These are connection groups with their count, average interval, jitter (interval stddev) and number of distinct response sizes. Decide whether the pattern is consistent with automated C2 beaconing rather than human/background traffic, and note the beaconing host and destination. Use the enrichment tags if present."
+
+  - id: step_2_c2_dns
+    description: "Confirm the callback: DNS queries from the beacon host {{beacon_host}}, cross-referenced with the local threat-intel feed"
+    query_type: sql
+    query: >
+      SELECT src_ip, query, COUNT(*) AS lookups
+      FROM dns_events
+      WHERE src_ip = '{{beacon_host}}'
+      GROUP BY src_ip, query
+      ORDER BY lookups DESC
+    condition: count > 0
+    enrich_keys: ["query"]
+    next_on_hit: step_3_lateral
+    next_on_miss: null
+    llm_instruction: "One domain is queried far more than the rest. Decide whether it is a C2 callback domain and whether the threat-intel enrichment confirms it. Ignore ordinary update/telemetry domains."
+
+  - id: step_3_lateral
+    description: "Pivot: did the beacon host {{beacon_host}} authenticate to other servers (Type 3 logons, key length 0) and touch admin shares?"
+    query_type: sql
+    query: >
+      SELECT timestamp, event_id, src_ip, user, logon_type, key_length, share_name, target_host
+      FROM security_logs
+      WHERE src_ip = '{{beacon_host}}' AND logon_type = 3
+      ORDER BY timestamp
+    condition: count > 0
+    enrich_keys: ["src_ip"]
+    output_vars:
+      lm_user: "user"
+    next_on_hit: step_4_credaccess
+    next_on_miss: null
+    llm_instruction: "These are network (Type 3) logons and share accesses originating from the beacon host. Decide whether the account and the ADMIN$/C$ share access to the file server and domain controller indicate lateral movement, and whether key_length 0 is consistent with pass-the-hash."
+
+  - id: step_4_credaccess
+    description: "On the targeted servers, look for credential-access behavior (process access to LSASS)"
+    query_type: sql
+    query: >
+      SELECT timestamp, host, event_id, process_name, command_line, user, parent_process, target_object
+      FROM sysmon_logs
+      WHERE event_id = 10 AND lower(target_object) LIKE '%lsass%'
+      ORDER BY timestamp
+    condition: count > 0
+    next_on_hit: step_5_agentic_initial_access
+    next_on_miss: step_5_agentic_initial_access
+    llm_instruction: "Event ID 10 is Sysmon ProcessAccess. Decide whether a non-system tool opening LSASS with this access mask indicates credential dumping, and name the process and host."
+
+  - id: step_5_agentic_initial_access
+    description: "Autonomous step: let the LLM write a DuckDB query to reconstruct how the beacon host was first compromised"
+    query_type: agentic
+    hypothesis: "On the beacon host, reconstruct the initial access and execution chain: an Office application spawning a scripting engine (for example powershell.exe) with an encoded or hidden command line, and any scheduled-task persistence created shortly after. Query the sysmon_logs table."
+    condition: count > 0
+    next_on_hit: null
+    next_on_miss: null
+    llm_instruction: "Summarize the full intrusion as a timeline: initial access and execution on the beacon host, the C2 beacon, lateral movement to the servers, and credential access. State the confidence that this is a genuine intrusion."

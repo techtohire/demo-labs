@@ -1,0 +1,24 @@
+# Redacted sample Ansible playbook for official OpenWISP on Ubuntu 24.04 LTS
+# Copy to playbook.yml and run with: ansible-playbook -i hosts playbook.yml
+- hosts: openwisp2
+  become: true
+  roles:
+    - openwisp.openwisp2
+  vars:
+    openwisp2_default_from_email: "openwisp@lab.internal"
+    openwisp2_monitoring: true
+    openwisp2_network_topology: true
+    openwisp2_postfix_install: false
+    # Ubuntu 24.04 LTS uses systemd-timesyncd which conflicts with ntpsec
+    openwisp2_install_ntp: false
+    openwisp2_nginx_ipv6: false
+    openwisp2_allowed_hosts:
+      - "127.0.0.1"
+      - "localhost"
+      - "openwisp-lab.local"
+    openwisp2_extra_django_settings:
+      CSRF_TRUSTED_ORIGINS:
+        - "https://127.0.0.1:18443"
+        - "https://localhost:18443"
+        - "https://127.0.0.1"
+        - "https://localhost"

@@ -1,0 +1,54 @@
+services:
+  npm:
+    image: jc21/nginx-proxy-manager:latest
+    container_name: npm-app
+    restart: unless-stopped
+    ports:
+      - "127.0.0.1:80:80"
+      - "127.0.0.1:443:443"
+      - "127.0.0.1:81:81"
+      - "127.0.0.1:8088:8088"
+    environment:
+      TZ: "America/Los_Angeles"
+    volumes:
+      - ./data:/data
+      - ./letsencrypt:/etc/letsencrypt
+    networks:
+      - npm-lab-net
+
+  app1-web:
+    image: nginx:alpine
+    container_name: npm-app1-web
+    restart: unless-stopped
+    ports:
+      - "127.0.0.1:9001:80"
+    volumes:
+      - ./backends/app1:/usr/share/nginx/html:ro
+    networks:
+      - npm-lab-net
+
+  app2-api:
+    image: nginx:alpine
+    container_name: npm-app2-api
+    restart: unless-stopped
+    ports:
+      - "127.0.0.1:9002:80"
+    volumes:
+      - ./backends/app2:/usr/share/nginx/html:ro
+    networks:
+      - npm-lab-net
+
+  tcp-stream-backend:
+    image: nginx:alpine
+    container_name: npm-tcp-stream-backend
+    restart: unless-stopped
+    ports:
+      - "127.0.0.1:9003:80"
+    volumes:
+      - ./backends/stream:/usr/share/nginx/html:ro
+    networks:
+      - npm-lab-net
+
+networks:
+  npm-lab-net:
+    driver: bridge

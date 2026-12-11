@@ -1,0 +1,707 @@
+{
+    "type": "bundle",
+    "id": "bundle--39abdd4f-675b-46a9-8055-ba7ab84ee8c1",
+    "objects": [
+        {
+            "type": "identity",
+            "spec_version": "2.1",
+            "id": "identity--df314057-d669-5e4d-aa9c-5257582a7ecd",
+            "created": "2026-12-07T08:57:51.080746Z",
+            "modified": "2026-12-07T08:57:51.080746Z",
+            "name": "CTIParsor",
+            "description": "Automated CTI extraction pipeline. Authored the objects in this bundle. created_by_ref refers to this pipeline as the intelligence author, not to the threat actor.",
+            "identity_class": "system"
+        },
+        {
+            "type": "marking-definition",
+            "spec_version": "2.1",
+            "id": "marking-definition--f88d31f6-486f-44da-b317-01333bde0b82",
+            "created": "2017-01-20T00:00:00.000Z",
+            "definition_type": "tlp",
+            "name": "TLP:AMBER",
+            "definition": {
+                "tlp": "amber"
+            }
+        },
+        {
+            "type": "file",
+            "spec_version": "2.1",
+            "id": "file--70469adf-6357-5a1b-b5c7-d6a5dc6892a1",
+            "hashes": {
+                "SHA-256": "a76655681e2aa75e340f58c326dcf733b6bc6390a1f58a6c61bc863e192d5c36"
+            },
+            "object_marking_refs": [
+                "marking-definition--f88d31f6-486f-44da-b317-01333bde0b82"
+            ]
+        },
+        {
+            "type": "file",
+            "spec_version": "2.1",
+            "id": "file--d5429552-0e74-55f3-96b4-dfce6a0cddf4",
+            "hashes": {
+                "SHA-256": "6df15fc85128b45b49f95bd1640850f84a319ab11275f80292d273978b98caaf"
+            },
+            "object_marking_refs": [
+                "marking-definition--f88d31f6-486f-44da-b317-01333bde0b82"
+            ]
+        },
+        {
+            "type": "file",
+            "spec_version": "2.1",
+            "id": "file--43abc085-0ef1-549a-9921-177fd54df6b9",
+            "hashes": {
+                "MD5": "e849b682c87efc470b9aaa123e5c52d1"
+            },
+            "object_marking_refs": [
+                "marking-definition--f88d31f6-486f-44da-b317-01333bde0b82"
+            ]
+        },
+        {
+            "type": "ipv4-addr",
+            "spec_version": "2.1",
+            "id": "ipv4-addr--efb3cb24-5b02-57b0-adb6-64563650dafa",
+            "value": "198.51.100.77",
+            "object_marking_refs": [
+                "marking-definition--f88d31f6-486f-44da-b317-01333bde0b82"
+            ]
+        },
+        {
+            "type": "ipv4-addr",
+            "spec_version": "2.1",
+            "id": "ipv4-addr--eb780e48-1e2d-5f9b-bc12-aeb03136d2d9",
+            "value": "203.0.113.19",
+            "object_marking_refs": [
+                "marking-definition--f88d31f6-486f-44da-b317-01333bde0b82"
+            ]
+        },
+        {
+            "type": "ipv4-addr",
+            "spec_version": "2.1",
+            "id": "ipv4-addr--59bca7b5-de05-591d-9d1c-266072549107",
+            "value": "192.0.2.44",
+            "object_marking_refs": [
+                "marking-definition--f88d31f6-486f-44da-b317-01333bde0b82"
+            ]
+        },
+        {
+            "type": "url",
+            "spec_version": "2.1",
+            "id": "url--044f56a7-fb8b-5d84-a373-4664e70b9bde",
+            "value": "https://updates.example.org/api/v1/stage2.bin",
+            "object_marking_refs": [
+                "marking-definition--f88d31f6-486f-44da-b317-01333bde0b82"
+            ]
+        },
+        {
+            "type": "email-addr",
+            "spec_version": "2.1",
+            "id": "email-addr--f5303296-9ce4-5723-8f1e-e7137254c49c",
+            "value": "billing-alert@updates.example.org",
+            "object_marking_refs": [
+                "marking-definition--f88d31f6-486f-44da-b317-01333bde0b82"
+            ]
+        },
+        {
+            "type": "domain-name",
+            "spec_version": "2.1",
+            "id": "domain-name--5e525b76-acd9-5c9b-ac79-afa42fa54ca7",
+            "value": "c2.example.net",
+            "object_marking_refs": [
+                "marking-definition--f88d31f6-486f-44da-b317-01333bde0b82"
+            ]
+        },
+        {
+            "type": "domain-name",
+            "spec_version": "2.1",
+            "id": "domain-name--cf990411-036f-55c5-bef6-5d2e42c19b40",
+            "value": "telemetry.example.com",
+            "object_marking_refs": [
+                "marking-definition--f88d31f6-486f-44da-b317-01333bde0b82"
+            ]
+        },
+        {
+            "type": "file",
+            "spec_version": "2.1",
+            "id": "file--57b4d70f-8307-5f52-8085-b3d9b5b3c643",
+            "name": "/opt/frostbeacon/updater",
+            "object_marking_refs": [
+                "marking-definition--f88d31f6-486f-44da-b317-01333bde0b82"
+            ]
+        },
+        {
+            "type": "file",
+            "spec_version": "2.1",
+            "id": "file--fcc7cae4-7a8e-5e04-b795-eedd4ecd573b",
+            "name": "/etc/cron.d/frostbeacon-sync",
+            "object_marking_refs": [
+                "marking-definition--f88d31f6-486f-44da-b317-01333bde0b82"
+            ]
+        },
+        {
+            "type": "file",
+            "spec_version": "2.1",
+            "id": "file--fa82029e-f8c3-5513-8328-c328ccfbfde2",
+            "name": "/etc/cron.d/",
+            "object_marking_refs": [
+                "marking-definition--f88d31f6-486f-44da-b317-01333bde0b82"
+            ]
+        },
+        {
+            "type": "identity",
+            "spec_version": "2.1",
+            "id": "identity--0cece86e-d701-54ce-bc2e-b98a02160ecd",
+            "created_by_ref": "identity--df314057-d669-5e4d-aa9c-5257582a7ecd",
+            "created": "2026-12-07T08:57:51.034272Z",
+            "object_marking_refs": [
+                "marking-definition--f88d31f6-486f-44da-b317-01333bde0b82"
+            ],
+            "modified": "2026-12-07T08:57:51.034272Z",
+            "name": "energy and manufacturing sectors",
+            "identity_class": "class"
+        },
+        {
+            "type": "attack-pattern",
+            "spec_version": "2.1",
+            "id": "attack-pattern--9c791f68-2f7c-5afc-ad8e-f67307edefd6",
+            "created_by_ref": "identity--df314057-d669-5e4d-aa9c-5257582a7ecd",
+            "created": "2026-12-07T08:57:51.034565Z",
+            "object_marking_refs": [
+                "marking-definition--f88d31f6-486f-44da-b317-01333bde0b82"
+            ],
+            "modified": "2026-12-07T08:57:51.034565Z",
+            "name": "Exploit Public-Facing Application",
+            "description": "## Vulnerabilities Analysts observed attempts to exploit **CVE-2099-0001** (fictional remote parsing flaw) on an internet-facing edge gateway during reconnaissance, though initial access succeeded via",
+            "external_references": [
+                {
+                    "source_name": "mitre-attack",
+                    "url": "https://attack.mitre.org/techniques/T1190/",
+                    "external_id": "T1190"
+                }
+            ]
+        },
+        {
+            "type": "attack-pattern",
+            "spec_version": "2.1",
+            "id": "attack-pattern--f2f375d0-bafd-545b-9b58-74bd33e97939",
+            "created_by_ref": "identity--df314057-d669-5e4d-aa9c-5257582a7ecd",
+            "created": "2026-12-07T08:57:51.035076Z",
+            "object_marking_refs": [
+                "marking-definition--f88d31f6-486f-44da-b317-01333bde0b82"
+            ],
+            "modified": "2026-12-07T08:57:51.035076Z",
+            "name": "Name Resolution Poisoning and SMB Relay",
+            "description": "The actor delivered the **FrostBeacon** loader via spearphishing emails containing a malicious link and established persistent command-and-control (C2) channels over HTTPS and DNS.",
+            "external_references": [
+                {
+                    "source_name": "mitre-attack",
+                    "url": "https://attack.mitre.org/techniques/T1557/001/",
+                    "external_id": "T1557.001"
+                }
+            ]
+        },
+        {
+            "type": "attack-pattern",
+            "spec_version": "2.1",
+            "id": "attack-pattern--9ed9bc66-89cb-5136-9adf-c2c4f3663fb0",
+            "created_by_ref": "identity--df314057-d669-5e4d-aa9c-5257582a7ecd",
+            "created": "2026-12-07T08:57:51.035333Z",
+            "object_marking_refs": [
+                "marking-definition--f88d31f6-486f-44da-b317-01333bde0b82"
+            ],
+            "modified": "2026-12-07T08:57:51.035333Z",
+            "name": "Domains",
+            "description": "- **Domains (RFC 2606):** `c2.example.net`, `updates.example.org`, `telemetry.example.com`",
+            "external_references": [
+                {
+                    "source_name": "mitre-attack",
+                    "url": "https://attack.mitre.org/techniques/T1583/001/",
+                    "external_id": "T1583.001"
+                }
+            ]
+        },
+        {
+            "type": "vulnerability",
+            "spec_version": "2.1",
+            "id": "vulnerability--6594b9cf-1258-5277-a9f5-751055b7b470",
+            "created_by_ref": "identity--df314057-d669-5e4d-aa9c-5257582a7ecd",
+            "created": "2026-12-07T08:57:51.035759Z",
+            "object_marking_refs": [
+                "marking-definition--f88d31f6-486f-44da-b317-01333bde0b82"
+            ],
+            "modified": "2026-12-07T08:57:51.035759Z",
+            "name": "CVE-2099-0001",
+            "external_references": [
+                {
+                    "source_name": "cve",
+                    "url": "https://nvd.nist.gov/vuln/detail/CVE-2099-0001",
+                    "external_id": "CVE-2099-0001"
+                }
+            ]
+        },
+        {
+            "type": "indicator",
+            "spec_version": "2.1",
+            "id": "indicator--547f7869-345e-5f1c-bb5b-f4d2862b92c1",
+            "created_by_ref": "identity--df314057-d669-5e4d-aa9c-5257582a7ecd",
+            "created": "2026-12-07T08:57:51.035965Z",
+            "object_marking_refs": [
+                "marking-definition--f88d31f6-486f-44da-b317-01333bde0b82"
+            ],
+            "modified": "2026-12-07T08:57:51.035965Z",
+            "name": "Indicator: a76655681e2aa75e340f58c326dcf733b6bc6390a1f58a6c61bc863e192d5c36",
+            "indicator_types": [
+                "malicious-activity"
+            ],
+            "pattern": "[file:hashes.'SHA-256' = 'a76655681e2aa75e340f58c326dcf733b6bc6390a1f58a6c61bc863e192d5c36']",
+            "pattern_type": "stix",
+            "pattern_version": "2.1",
+            "valid_from": "2026-12-07T08:57:51.035898Z"
+        },
+        {
+            "type": "relationship",
+            "spec_version": "2.1",
+            "id": "relationship--e7e65af1-6b6d-4a39-8eaf-d685edc1ad49",
+            "created_by_ref": "identity--df314057-d669-5e4d-aa9c-5257582a7ecd",
+            "created": "2026-12-07T08:57:51.042944Z",
+            "object_marking_refs": [
+                "marking-definition--f88d31f6-486f-44da-b317-01333bde0b82"
+            ],
+            "modified": "2026-12-07T08:57:51.042944Z",
+            "relationship_type": "based-on",
+            "description": "**Indicator: a76655681e2aa75e340f58c326dcf733b6bc6390a1f58a6c61bc863e192d5c36** `based-on` **a76655681e2aa75e340f58c326dcf733b6bc6390a1f58a6c61bc863e192d5c36**\n\n**Why:** The indicator's pattern is built from this observable, which the report lists.\n\n**Evidence:** observed \u00b7 **Confidence:** 90/100",
+            "source_ref": "indicator--547f7869-345e-5f1c-bb5b-f4d2862b92c1",
+            "target_ref": "file--70469adf-6357-5a1b-b5c7-d6a5dc6892a1",
+            "confidence": 90,
+            "x_evidence_label": "observed"
+        },
+        {
+            "type": "indicator",
+            "spec_version": "2.1",
+            "id": "indicator--9f3a50a0-7008-5622-a8bb-d8954e80952a",
+            "created_by_ref": "identity--df314057-d669-5e4d-aa9c-5257582a7ecd",
+            "created": "2026-12-07T08:57:51.043373Z",
+            "object_marking_refs": [
+                "marking-definition--f88d31f6-486f-44da-b317-01333bde0b82"
+            ],
+            "modified": "2026-12-07T08:57:51.043373Z",
+            "name": "Indicator: 6df15fc85128b45b49f95bd1640850f84a319ab11275f80292d273978b98caaf",
+            "indicator_types": [
+                "malicious-activity"
+            ],
+            "pattern": "[file:hashes.'SHA-256' = '6df15fc85128b45b49f95bd1640850f84a319ab11275f80292d273978b98caaf']",
+            "pattern_type": "stix",
+            "pattern_version": "2.1",
+            "valid_from": "2026-12-07T08:57:51.035898Z"
+        },
+        {
+            "type": "relationship",
+            "spec_version": "2.1",
+            "id": "relationship--b04e8ae8-5eef-4b73-9596-6d419231ece7",
+            "created_by_ref": "identity--df314057-d669-5e4d-aa9c-5257582a7ecd",
+            "created": "2026-12-07T08:57:51.044278Z",
+            "object_marking_refs": [
+                "marking-definition--f88d31f6-486f-44da-b317-01333bde0b82"
+            ],
+            "modified": "2026-12-07T08:57:51.044278Z",
+            "relationship_type": "based-on",
+            "description": "**Indicator: 6df15fc85128b45b49f95bd1640850f84a319ab11275f80292d273978b98caaf** `based-on` **6df15fc85128b45b49f95bd1640850f84a319ab11275f80292d273978b98caaf**\n\n**Why:** The indicator's pattern is built from this observable, which the report lists.\n\n**Evidence:** observed \u00b7 **Confidence:** 90/100",
+            "source_ref": "indicator--9f3a50a0-7008-5622-a8bb-d8954e80952a",
+            "target_ref": "file--d5429552-0e74-55f3-96b4-dfce6a0cddf4",
+            "confidence": 90,
+            "x_evidence_label": "observed"
+        },
+        {
+            "type": "indicator",
+            "spec_version": "2.1",
+            "id": "indicator--d145b12f-97c3-5cef-9821-e7fcb65490d2",
+            "created_by_ref": "identity--df314057-d669-5e4d-aa9c-5257582a7ecd",
+            "created": "2026-12-07T08:57:51.044538Z",
+            "object_marking_refs": [
+                "marking-definition--f88d31f6-486f-44da-b317-01333bde0b82"
+            ],
+            "modified": "2026-12-07T08:57:51.044538Z",
+            "name": "Indicator: e849b682c87efc470b9aaa123e5c52d1",
+            "indicator_types": [
+                "malicious-activity"
+            ],
+            "pattern": "[file:hashes.MD5 = 'e849b682c87efc470b9aaa123e5c52d1']",
+            "pattern_type": "stix",
+            "pattern_version": "2.1",
+            "valid_from": "2026-12-07T08:57:51.035898Z"
+        },
+        {
+            "type": "relationship",
+            "spec_version": "2.1",
+            "id": "relationship--c9aedbd3-3774-4191-9a47-3c7a82d76fea",
+            "created_by_ref": "identity--df314057-d669-5e4d-aa9c-5257582a7ecd",
+            "created": "2026-12-07T08:57:51.0459Z",
+            "object_marking_refs": [
+                "marking-definition--f88d31f6-486f-44da-b317-01333bde0b82"
+            ],
+            "modified": "2026-12-07T08:57:51.0459Z",
+            "relationship_type": "based-on",
+            "description": "**Indicator: e849b682c87efc470b9aaa123e5c52d1** `based-on` **e849b682c87efc470b9aaa123e5c52d1**\n\n**Why:** The indicator's pattern is built from this observable, which the report lists.\n\n**Evidence:** observed \u00b7 **Confidence:** 90/100",
+            "source_ref": "indicator--d145b12f-97c3-5cef-9821-e7fcb65490d2",
+            "target_ref": "file--43abc085-0ef1-549a-9921-177fd54df6b9",
+            "confidence": 90,
+            "x_evidence_label": "observed"
+        },
+        {
+            "type": "indicator",
+            "spec_version": "2.1",
+            "id": "indicator--73c62aa3-4467-58d1-bf00-3edd19090ae7",
+            "created_by_ref": "identity--df314057-d669-5e4d-aa9c-5257582a7ecd",
+            "created": "2026-12-07T08:57:51.049815Z",
+            "object_marking_refs": [
+                "marking-definition--f88d31f6-486f-44da-b317-01333bde0b82"
+            ],
+            "modified": "2026-12-07T08:57:51.049815Z",
+            "name": "Indicator: https://updates.example.org/api/v1/stage2.bin",
+            "indicator_types": [
+                "malicious-activity"
+            ],
+            "pattern": "[url:value = 'https://updates.example.org/api/v1/stage2.bin']",
+            "pattern_type": "stix",
+            "pattern_version": "2.1",
+            "valid_from": "2026-12-07T08:57:51.035898Z"
+        },
+        {
+            "type": "relationship",
+            "spec_version": "2.1",
+            "id": "relationship--e8a4f3fb-10ec-4af4-8a46-f3660e76e599",
+            "created_by_ref": "identity--df314057-d669-5e4d-aa9c-5257582a7ecd",
+            "created": "2026-12-07T08:57:51.05147Z",
+            "object_marking_refs": [
+                "marking-definition--f88d31f6-486f-44da-b317-01333bde0b82"
+            ],
+            "modified": "2026-12-07T08:57:51.05147Z",
+            "relationship_type": "based-on",
+            "description": "**Indicator: hxxps://updates.example.org/api/v1/stage2.bin** `based-on` **hxxps://updates.example.org/api/v1/stage2.bin**\n\n**Why:** The indicator's pattern is built from this observable, which the report lists.\n\n**Evidence:** observed \u00b7 **Confidence:** 90/100",
+            "source_ref": "indicator--73c62aa3-4467-58d1-bf00-3edd19090ae7",
+            "target_ref": "url--044f56a7-fb8b-5d84-a373-4664e70b9bde",
+            "confidence": 90,
+            "x_evidence_label": "observed"
+        },
+        {
+            "type": "indicator",
+            "spec_version": "2.1",
+            "id": "indicator--b9d86ae1-b638-50ec-96c6-58a21913bb28",
+            "created_by_ref": "identity--df314057-d669-5e4d-aa9c-5257582a7ecd",
+            "created": "2026-12-07T08:57:51.05173Z",
+            "object_marking_refs": [
+                "marking-definition--f88d31f6-486f-44da-b317-01333bde0b82"
+            ],
+            "modified": "2026-12-07T08:57:51.05173Z",
+            "name": "Indicator: billing-alert@updates.example.org",
+            "indicator_types": [
+                "malicious-activity"
+            ],
+            "pattern": "[email-addr:value = 'billing-alert@updates.example.org']",
+            "pattern_type": "stix",
+            "pattern_version": "2.1",
+            "valid_from": "2026-12-07T08:57:51.035898Z"
+        },
+        {
+            "type": "relationship",
+            "spec_version": "2.1",
+            "id": "relationship--fce50638-ac62-4318-8439-7071a32d2292",
+            "created_by_ref": "identity--df314057-d669-5e4d-aa9c-5257582a7ecd",
+            "created": "2026-12-07T08:57:51.052782Z",
+            "object_marking_refs": [
+                "marking-definition--f88d31f6-486f-44da-b317-01333bde0b82"
+            ],
+            "modified": "2026-12-07T08:57:51.052782Z",
+            "relationship_type": "based-on",
+            "description": "**Indicator: billing-alert\\[@\\]updates.example.org** `based-on` **billing-alert\\[@\\]updates.example.org**\n\n**Why:** The indicator's pattern is built from this observable, which the report lists.\n\n**Evidence:** observed \u00b7 **Confidence:** 90/100",
+            "source_ref": "indicator--b9d86ae1-b638-50ec-96c6-58a21913bb28",
+            "target_ref": "email-addr--f5303296-9ce4-5723-8f1e-e7137254c49c",
+            "confidence": 90,
+            "x_evidence_label": "observed"
+        },
+        {
+            "type": "indicator",
+            "spec_version": "2.1",
+            "id": "indicator--d7936e75-b5ce-55da-a5b7-4832613c8ef5",
+            "created_by_ref": "identity--df314057-d669-5e4d-aa9c-5257582a7ecd",
+            "created": "2026-12-07T08:57:51.053035Z",
+            "object_marking_refs": [
+                "marking-definition--f88d31f6-486f-44da-b317-01333bde0b82"
+            ],
+            "modified": "2026-12-07T08:57:51.053035Z",
+            "name": "Indicator: c2.example.net",
+            "indicator_types": [
+                "malicious-activity"
+            ],
+            "pattern": "[domain-name:value = 'c2.example.net']",
+            "pattern_type": "stix",
+            "pattern_version": "2.1",
+            "valid_from": "2026-12-07T08:57:51.035898Z"
+        },
+        {
+            "type": "relationship",
+            "spec_version": "2.1",
+            "id": "relationship--8b5ec466-b9a8-4976-8fda-f7ae043189b2",
+            "created_by_ref": "identity--df314057-d669-5e4d-aa9c-5257582a7ecd",
+            "created": "2026-12-07T08:57:51.053926Z",
+            "object_marking_refs": [
+                "marking-definition--f88d31f6-486f-44da-b317-01333bde0b82"
+            ],
+            "modified": "2026-12-07T08:57:51.053926Z",
+            "relationship_type": "based-on",
+            "description": "**Indicator: c2.example.net** `based-on` **c2.example.net**\n\n**Why:** The indicator's pattern is built from this observable, which the report lists.\n\n**Evidence:** observed \u00b7 **Confidence:** 90/100",
+            "source_ref": "indicator--d7936e75-b5ce-55da-a5b7-4832613c8ef5",
+            "target_ref": "domain-name--5e525b76-acd9-5c9b-ac79-afa42fa54ca7",
+            "confidence": 90,
+            "x_evidence_label": "observed"
+        },
+        {
+            "type": "indicator",
+            "spec_version": "2.1",
+            "id": "indicator--d0c03ec5-a49b-51d7-bfba-ad2323a8c7ef",
+            "created_by_ref": "identity--df314057-d669-5e4d-aa9c-5257582a7ecd",
+            "created": "2026-12-07T08:57:51.05417Z",
+            "object_marking_refs": [
+                "marking-definition--f88d31f6-486f-44da-b317-01333bde0b82"
+            ],
+            "modified": "2026-12-07T08:57:51.05417Z",
+            "name": "Indicator: telemetry.example.com",
+            "indicator_types": [
+                "malicious-activity"
+            ],
+            "pattern": "[domain-name:value = 'telemetry.example.com']",
+            "pattern_type": "stix",
+            "pattern_version": "2.1",
+            "valid_from": "2026-12-07T08:57:51.035898Z"
+        },
+        {
+            "type": "relationship",
+            "spec_version": "2.1",
+            "id": "relationship--a33efda8-b576-4020-85c4-b8a3eb68a541",
+            "created_by_ref": "identity--df314057-d669-5e4d-aa9c-5257582a7ecd",
+            "created": "2026-12-07T08:57:51.054817Z",
+            "object_marking_refs": [
+                "marking-definition--f88d31f6-486f-44da-b317-01333bde0b82"
+            ],
+            "modified": "2026-12-07T08:57:51.054817Z",
+            "relationship_type": "based-on",
+            "description": "**Indicator: telemetry.example.com** `based-on` **telemetry.example.com**\n\n**Why:** The indicator's pattern is built from this observable, which the report lists.\n\n**Evidence:** observed \u00b7 **Confidence:** 90/100",
+            "source_ref": "indicator--d0c03ec5-a49b-51d7-bfba-ad2323a8c7ef",
+            "target_ref": "domain-name--cf990411-036f-55c5-bef6-5d2e42c19b40",
+            "confidence": 90,
+            "x_evidence_label": "observed"
+        },
+        {
+            "type": "indicator",
+            "spec_version": "2.1",
+            "id": "indicator--5a4570b9-1e4e-5820-9e1e-4d1eab60c9d0",
+            "created_by_ref": "identity--df314057-d669-5e4d-aa9c-5257582a7ecd",
+            "created": "2026-12-07T08:57:51.058749Z",
+            "object_marking_refs": [
+                "marking-definition--f88d31f6-486f-44da-b317-01333bde0b82"
+            ],
+            "modified": "2026-12-07T08:57:51.058749Z",
+            "name": "Indicator: /opt/frostbeacon/updater",
+            "indicator_types": [
+                "malicious-activity"
+            ],
+            "pattern": "[file:name = '/opt/frostbeacon/updater']",
+            "pattern_type": "stix",
+            "pattern_version": "2.1",
+            "valid_from": "2026-12-07T08:57:51.035898Z"
+        },
+        {
+            "type": "relationship",
+            "spec_version": "2.1",
+            "id": "relationship--037c2d7a-c312-446e-bc4c-a35f12e4be9b",
+            "created_by_ref": "identity--df314057-d669-5e4d-aa9c-5257582a7ecd",
+            "created": "2026-12-07T08:57:51.059451Z",
+            "object_marking_refs": [
+                "marking-definition--f88d31f6-486f-44da-b317-01333bde0b82"
+            ],
+            "modified": "2026-12-07T08:57:51.059451Z",
+            "relationship_type": "based-on",
+            "description": "**Indicator: /opt/frostbeacon/updater** `based-on` **/opt/frostbeacon/updater**\n\n**Why:** The indicator's pattern is built from this observable, which the report lists.\n\n**Evidence:** observed \u00b7 **Confidence:** 90/100",
+            "source_ref": "indicator--5a4570b9-1e4e-5820-9e1e-4d1eab60c9d0",
+            "target_ref": "file--57b4d70f-8307-5f52-8085-b3d9b5b3c643",
+            "confidence": 90,
+            "x_evidence_label": "observed"
+        },
+        {
+            "type": "indicator",
+            "spec_version": "2.1",
+            "id": "indicator--ddbc66e2-3bf1-5461-ad9a-1cd63351f4e4",
+            "created_by_ref": "identity--df314057-d669-5e4d-aa9c-5257582a7ecd",
+            "created": "2026-12-07T08:57:51.05973Z",
+            "object_marking_refs": [
+                "marking-definition--f88d31f6-486f-44da-b317-01333bde0b82"
+            ],
+            "modified": "2026-12-07T08:57:51.05973Z",
+            "name": "Indicator: /etc/cron.d/frostbeacon-sync",
+            "indicator_types": [
+                "malicious-activity"
+            ],
+            "pattern": "[file:name = '/etc/cron.d/frostbeacon-sync']",
+            "pattern_type": "stix",
+            "pattern_version": "2.1",
+            "valid_from": "2026-12-07T08:57:51.035898Z"
+        },
+        {
+            "type": "relationship",
+            "spec_version": "2.1",
+            "id": "relationship--763d0184-1ad6-4d58-ac56-c6ed3463d195",
+            "created_by_ref": "identity--df314057-d669-5e4d-aa9c-5257582a7ecd",
+            "created": "2026-12-07T08:57:51.060263Z",
+            "object_marking_refs": [
+                "marking-definition--f88d31f6-486f-44da-b317-01333bde0b82"
+            ],
+            "modified": "2026-12-07T08:57:51.060263Z",
+            "relationship_type": "based-on",
+            "description": "**Indicator: /etc/cron.d/frostbeacon-sync** `based-on` **/etc/cron.d/frostbeacon-sync**\n\n**Why:** The indicator's pattern is built from this observable, which the report lists.\n\n**Evidence:** observed \u00b7 **Confidence:** 90/100",
+            "source_ref": "indicator--ddbc66e2-3bf1-5461-ad9a-1cd63351f4e4",
+            "target_ref": "file--fcc7cae4-7a8e-5e04-b795-eedd4ecd573b",
+            "confidence": 90,
+            "x_evidence_label": "observed"
+        },
+        {
+            "type": "indicator",
+            "spec_version": "2.1",
+            "id": "indicator--c251525e-a425-5ecf-988b-d7402b2b3d73",
+            "created_by_ref": "identity--df314057-d669-5e4d-aa9c-5257582a7ecd",
+            "created": "2026-12-07T08:57:51.060492Z",
+            "object_marking_refs": [
+                "marking-definition--f88d31f6-486f-44da-b317-01333bde0b82"
+            ],
+            "modified": "2026-12-07T08:57:51.060492Z",
+            "name": "Indicator: /etc/cron.d/",
+            "indicator_types": [
+                "malicious-activity"
+            ],
+            "pattern": "[file:name = '/etc/cron.d/']",
+            "pattern_type": "stix",
+            "pattern_version": "2.1",
+            "valid_from": "2026-12-07T08:57:51.035898Z"
+        },
+        {
+            "type": "relationship",
+            "spec_version": "2.1",
+            "id": "relationship--eaa774e9-c3b9-4218-b6bf-0b25d4e55151",
+            "created_by_ref": "identity--df314057-d669-5e4d-aa9c-5257582a7ecd",
+            "created": "2026-12-07T08:57:51.061006Z",
+            "object_marking_refs": [
+                "marking-definition--f88d31f6-486f-44da-b317-01333bde0b82"
+            ],
+            "modified": "2026-12-07T08:57:51.061006Z",
+            "relationship_type": "based-on",
+            "description": "**Indicator: /etc/cron.d/** `based-on` **/etc/cron.d/**\n\n**Why:** The indicator's pattern is built from this observable, which the report lists.\n\n**Evidence:** observed \u00b7 **Confidence:** 90/100",
+            "source_ref": "indicator--c251525e-a425-5ecf-988b-d7402b2b3d73",
+            "target_ref": "file--fa82029e-f8c3-5513-8328-c328ccfbfde2",
+            "confidence": 90,
+            "x_evidence_label": "observed"
+        },
+        {
+            "type": "artifact",
+            "spec_version": "2.1",
+            "id": "artifact--effe6514-6ede-5a33-8094-ebe1ee4e9117",
+            "mime_type": "text/markdown",
+            "payload_bin": "IyBGaWN0aW9uYWwgU09DIFRocmVhdCBBZHZpc29yeTogVU5DLTk5MDEgKENvcHBlckxvb20pIEZyb3N0QmVhY29uIENhbXBhaWduCgoqKk5vdGljZToqKiBUaGlzIGlzIGEgY29tcGxldGVseSBmaWN0aW9uYWwsIGRlZmVuc2l2ZS1vbmx5IHRocmVhdCBhZHZpc29yeSBjcmVhdGVkIGZvciBvZmZsaW5lIFNPQyB0cmFpbmluZyB1c2luZyBSRkMgNTczNyBkb2N1bWVudGF0aW9uIGFkZHJlc3NlcyBhbmQgUkZDIDI2MDYgZXhhbXBsZSBkb21haW5zLgoKIyMgU3VtbWFyeQpJbiBOb3ZlbWJlciAyMDI2LCBTT0MgYW5hbHlzdHMgaW52ZXN0aWdhdGVkIGEgZmljdGlvbmFsIGludHJ1c2lvbiBhdHRyaWJ1dGVkIHRvICoqVU5DLTk5MDEqKiAoYWxzbyB0cmFja2VkIGFzICoqQ29wcGVyTG9vbSoqKSB0YXJnZXRpbmcgdGhlIGVuZXJneSBhbmQgbWFudWZhY3R1cmluZyBzZWN0b3JzIGluIE5vcnRoIEFtZXJpY2EuIFRoZSBhY3RvciBkZWxpdmVyZWQgdGhlICoqRnJvc3RCZWFjb24qKiBsb2FkZXIgdmlhIHNwZWFycGhpc2hpbmcgZW1haWxzIGNvbnRhaW5pbmcgYSBtYWxpY2lvdXMgbGluayBhbmQgZXN0YWJsaXNoZWQgcGVyc2lzdGVudCBjb21tYW5kLWFuZC1jb250cm9sIChDMikgY2hhbm5lbHMgb3ZlciBIVFRQUyBhbmQgRE5TLgoKIyMgTWFsd2FyZSBBbmFseXNpcyAmIE9ic2VydmVkIEJlaGF2aW9ycwoxLiAqKkluaXRpYWwgRGVsaXZlcnk6KiogVGFyZ2V0ZWQgZW1wbG95ZWVzIHJlY2VpdmVkIHBoaXNoaW5nIGVtYWlscyBmcm9tIGBiaWxsaW5nLWFsZXJ0W2F0XXVwZGF0ZXMuZXhhbXBsZS5vcmdgIGRpcmVjdGluZyB0aGVtIHRvIGBoeHhwczovL3VwZGF0ZXNbLl1leGFtcGxlWy5db3JnL2FwaS92MS9zdGFnZTIuYmluYC4KMi4gKipFeGVjdXRpb246KiogVXBvbiByZXRyaWV2YWwsIGEgbGF1bmNoZXIgc2NyaXB0IGV4ZWN1dGVkIGFuIGVuY29kZWQgUG93ZXJTaGVsbCBjb21tYW5kIHRoYXQgd3JvdGUgdGhlICoqRnJvc3RCZWFjb24qKiBiaW5hcnkgdG8gYC9vcHQvZnJvc3RiZWFjb24vdXBkYXRlcmAgYW5kIGxhdW5jaGVkIGl0IGluIG1lbW9yeS4KMy4gKipQZXJzaXN0ZW5jZToqKiBGcm9zdEJlYWNvbiBpbnN0YWxsZWQgYSByZWN1cnJpbmcgc2NoZWR1bGVkIHRhc2sgdmlhIGAvZXRjL2Nyb24uZC9mcm9zdGJlYWNvbi1zeW5jYCB0byByZXN0YXJ0IHRoZSBpbXBsYW50IGV2ZXJ5IDE1IG1pbnV0ZXMgYWZ0ZXIgcmVib290Lgo0LiAqKkNvbW1hbmQgYW5kIENvbnRyb2w6KiogVGhlIGltcGxhbnQgYmVhY29uZWQgb3ZlciBIVFRQUyB0byBgYzIuZXhhbXBsZS5uZXRgIChgMTk4LjUxLjEwMFsuXTc3YCkgYW5kIHVzZWQgcGVyaW9kaWMgRE5TIFRYVCBxdWVyaWVzIHRvIGB0ZWxlbWV0cnkuZXhhbXBsZS5jb21gIChgMjAzLjAuMTEzLjE5YCkgYXMgYSBmYWxsYmFjayBjaGFubmVsLiBJbml0aWFsIHN0YWdpbmcgdHJhZmZpYyB3YXMgb2JzZXJ2ZWQgZnJvbSBgMTkyLjAuMi40NGAuCgojIyBWdWxuZXJhYmlsaXRpZXMKQW5hbHlzdHMgb2JzZXJ2ZWQgYXR0ZW1wdHMgdG8gZXhwbG9pdCAqKkNWRS0yMDk5LTAwMDEqKiAoZmljdGlvbmFsIHJlbW90ZSBwYXJzaW5nIGZsYXcpIG9uIGFuIGludGVybmV0LWZhY2luZyBlZGdlIGdhdGV3YXkgZHVyaW5nIHJlY29ubmFpc3NhbmNlLCB0aG91Z2ggaW5pdGlhbCBhY2Nlc3Mgc3VjY2VlZGVkIHZpYSBwaGlzaGluZy4KCiMjIEluZGljYXRvcnMgb2YgQ29tcHJvbWlzZSAoSW9DcykKLSAqKklQdjQgKFJGQyA1NzM3KToqKiBgMTkyLjAuMi40NGAsIGAxOTguNTEuMTAwWy5dNzdgLCBgMjAzLjAuMTEzLjE5YAotICoqRG9tYWlucyAoUkZDIDI2MDYpOioqIGBjMi5leGFtcGxlLm5ldGAsIGB1cGRhdGVzLmV4YW1wbGUub3JnYCwgYHRlbGVtZXRyeS5leGFtcGxlLmNvbWAKLSAqKlVSTDoqKiBgaHh4cHM6Ly91cGRhdGVzWy5dZXhhbXBsZVsuXW9yZy9hcGkvdjEvc3RhZ2UyLmJpbmAKLSAqKkVtYWlsOioqIGBiaWxsaW5nLWFsZXJ0W2F0XXVwZGF0ZXMuZXhhbXBsZS5vcmdgCi0gKipTSEEtMjU2IChGcm9zdEJlYWNvbiBsb2FkZXIsIHN5bnRoZXRpYyk6KiogYGE3NjY1NTY4MWUyYWE3NWUzNDBmNThjMzI2ZGNmNzMzYjZiYzYzOTBhMWY1OGE2YzYxYmM4NjNlMTkyZDVjMzZgCi0gKipTSEEtMjU2IChGcm9zdEJlYWNvbiBwYXlsb2FkLCBzeW50aGV0aWMpOioqIGA2ZGYxNWZjODUxMjhiNDViNDlmOTViZDE2NDA4NTBmODRhMzE5YWIxMTI3NWY4MDI5MmQyNzM5NzhiOThjYWFmYAotICoqTUQ1IChGcm9zdEJlYWNvbiBsb2FkZXIsIHN5bnRoZXRpYyk6KiogYGU4NDliNjgyYzg3ZWZjNDcwYjlhYWExMjNlNWM1MmQxYAotICoqRmlsZSBQYXRoczoqKiBgL29wdC9mcm9zdGJlYWNvbi91cGRhdGVyYCwgYC9ldGMvY3Jvbi5kL2Zyb3N0YmVhY29uLXN5bmNgCgojIyBBdHRyaWJ1dGlvbiAmIFNjb3BlIEJvdW5kYXJpZXMKRXZpZGVuY2UgbGlua3MgdGhpcyBhY3Rpdml0eSB0byAqKlVOQy05OTAxIC8gQ29wcGVyTG9vbSoqIGJhc2VkIG9uIEZyb3N0QmVhY29uIGJlYWNvbiBoZWFkZXJzLiBUZWxlbWV0cnkgcmV2aWV3IGNvbmZpcm1lZCB0aGF0IHRoZSBhY3RvciBkaWQgKipub3QqKiBwZXJmb3JtIGNyZWRlbnRpYWwgZHVtcGluZywgbGF0ZXJhbCBtb3ZlbWVudCwgb3IgcmFuc29td2FyZSBmaWxlIGVuY3J5cHRpb24gYmVmb3JlIGNvbnRhaW5tZW50LgoKIyMgRGVmZW5zaXZlIFJlY29tbWVuZGF0aW9ucwpCbG9jayB0aGUgbGlzdGVkIGRvY3VtZW50YXRpb24gSVBzIGFuZCBleGFtcGxlIGRvbWFpbnMgaW4gbGFiIGRldGVjdGlvbiBydWxlcywgYWxlcnQgb24gZW5jb2RlZCBQb3dlclNoZWxsIGV4ZWN1dGlvbiwgYW5kIGF1ZGl0IHNjaGVkdWxlZCB0YXNrcyB1bmRlciBgL2V0Yy9jcm9uLmQvYC4K",
+            "object_marking_refs": [
+                "marking-definition--f88d31f6-486f-44da-b317-01333bde0b82"
+            ],
+            "hashes": {
+                "SHA-256": "273f3324b72a55729666803dde93b111e636be2596dd5fb57c70a41525ecd93f"
+            }
+        },
+        {
+            "type": "report",
+            "spec_version": "2.1",
+            "id": "report--4d160c67-a027-4cb6-9267-57d3e022f429",
+            "created_by_ref": "identity--df314057-d669-5e4d-aa9c-5257582a7ecd",
+            "created": "2026-12-07T08:57:51.080002Z",
+            "object_marking_refs": [
+                "marking-definition--f88d31f6-486f-44da-b317-01333bde0b82"
+            ],
+            "modified": "2026-12-07T08:57:51.080002Z",
+            "name": "fictional_advisory",
+            "description": "## Source document\n\n- **File:** fictional\\_advisory.md\n- **SHA-256:** `273f3324b72a55729666803dde93b111e636be2596dd5fb57c70a41525ecd93f`\n- **Attached:** the original file is attached to this report.\n\n## What CTIParsor extracted\n\n| Object type | Count |\n|---|---|\n| `indicator` | 10 |\n| `relationship` | 10 |\n| `file` | 6 |\n| `attack-pattern` | 3 |\n| `ipv4-addr` | 3 |\n| `domain-name` | 2 |\n| `artifact` | 1 |\n| `email-addr` | 1 |\n| `identity` | 1 |\n| `url` | 1 |\n| `vulnerability` | 1 |\n\n## Document text\n\n\\# Fictional SOC Threat Advisory: UNC-9901 (CopperLoom) FrostBeacon Campaign\n\n\\*\\*Notice:\\*\\* This is a completely fictional, defensive-only threat advisory created for offline SOC training using RFC 5737 documentation addresses and RFC 2606 example domains.\n\n\\#\\# Summary  \nIn November 2026, SOC analysts investigated a fictional intrusion attributed to \\*\\*UNC-9901\\*\\* (also tracked as \\*\\*CopperLoom\\*\\*) targeting the energy and manufacturing sectors in North America. The actor delivered the \\*\\*FrostBeacon\\*\\* loader via spearphishing emails containing a malicious link and established persistent command-and-control (C2) channels over HTTPS and DNS.\n\n\\#\\# Malware Analysis \\& Observed Behaviors  \n1\\. \\*\\*Initial Delivery:\\*\\* Targeted employees received phishing emails from \\`billing-alert\\[@\\]updates.example.org\\` directing them to \\`hxxps://updates.example.org/api/v1/stage2.bin\\`.  \n2\\. \\*\\*Execution:\\*\\* Upon retrieval, a launcher script executed an encoded PowerShell command that wrote the \\*\\*FrostBeacon\\*\\* binary to \\`/opt/frostbeacon/updater\\` and launched it in memory.  \n3\\. \\*\\*Persistence:\\*\\* FrostBeacon installed a recurring scheduled task via \\`/etc/cron.d/frostbeacon-sync\\` to restart the implant every 15 minutes after reboot.  \n4\\. \\*\\*Command and Control:\\*\\* The implant beaconed over HTTPS to \\`c2.example.net\\` (\\`198.51.100.77\\`) and used periodic DNS TXT queries to \\`telemetry.example.com\\` (\\`203.0.113.19\\`) as a fallback channel. Initial staging traffic was observed from \\`192.0.2.44\\`.\n\n\\#\\# Vulnerabilities  \nAnalysts observed attempts to exploit \\*\\*CVE-2099-0001\\*\\* (fictional remote parsing flaw) on an internet-facing edge gateway during reconnaissance, though initial access succeeded via phishing.\n\n\\#\\# Indicators of Compromise (IoCs)  \n\\- \\*\\*IPv4 (RFC 5737):\\*\\* \\`192.0.2.44\\`, \\`198.51.100.77\\`, \\`203.0.113.19\\`  \n\\- \\*\\*Domains (RFC 2606):\\*\\* \\`c2.example.net\\`, \\`updates.example.org\\`, \\`telemetry.example.com\\`  \n\\- \\*\\*URL:\\*\\* \\`hxxps://updates.example.org/api/v1/stage2.bin\\`  \n\\- \\*\\*Email:\\*\\* \\`billing-alert\\[@\\]updates.example.org\\`  \n\\- \\*\\*SHA-256 (FrostBeacon loader, synthetic):\\*\\* \\`a76655681e2aa75e340f58c326dcf733b6bc6390a1f58a6c61bc863e192d5c36\\`  \n\\- \\*\\*SHA-256 (FrostBeacon payload, synthetic):\\*\\* \\`6df15fc85128b45b49f95bd1640850f84a319ab11275f80292d273978b98caaf\\`  \n\\- \\*\\*MD5 (FrostBeacon loader, synthetic):\\*\\* \\`e849b682c87efc470b9aaa123e5c52d1\\`  \n\\- \\*\\*File Paths:\\*\\* \\`/opt/frostbeacon/updater\\`, \\`/etc/cron.d/frostbeacon-sync\\`\n\n\\#\\# Attribution \\& Scope Boundaries  \nEvidence links this activity to \\*\\*UNC-9901 / CopperLoom\\*\\* based on FrostBeacon beacon headers. Telemetry review confirmed that the actor did \\*\\*not\\*\\* perform credential dumping, lateral movement, or ransomware file encryption before containment.\n\n\\#\\# Defensive Recommendations  \nBlock the listed documentation IPs and example domains in lab detection rules, alert on encoded PowerShell execution, and audit scheduled tasks under \\`/etc/cron.d/\\`.",
+            "published": "2026-12-07T08:57:51.077718Z",
+            "object_refs": [
+                "file--70469adf-6357-5a1b-b5c7-d6a5dc6892a1",
+                "file--d5429552-0e74-55f3-96b4-dfce6a0cddf4",
+                "file--43abc085-0ef1-549a-9921-177fd54df6b9",
+                "ipv4-addr--efb3cb24-5b02-57b0-adb6-64563650dafa",
+                "ipv4-addr--eb780e48-1e2d-5f9b-bc12-aeb03136d2d9",
+                "ipv4-addr--59bca7b5-de05-591d-9d1c-266072549107",
+                "url--044f56a7-fb8b-5d84-a373-4664e70b9bde",
+                "email-addr--f5303296-9ce4-5723-8f1e-e7137254c49c",
+                "domain-name--5e525b76-acd9-5c9b-ac79-afa42fa54ca7",
+                "domain-name--cf990411-036f-55c5-bef6-5d2e42c19b40",
+                "file--57b4d70f-8307-5f52-8085-b3d9b5b3c643",
+                "file--fcc7cae4-7a8e-5e04-b795-eedd4ecd573b",
+                "file--fa82029e-f8c3-5513-8328-c328ccfbfde2",
+                "identity--0cece86e-d701-54ce-bc2e-b98a02160ecd",
+                "attack-pattern--9c791f68-2f7c-5afc-ad8e-f67307edefd6",
+                "attack-pattern--f2f375d0-bafd-545b-9b58-74bd33e97939",
+                "attack-pattern--9ed9bc66-89cb-5136-9adf-c2c4f3663fb0",
+                "vulnerability--6594b9cf-1258-5277-a9f5-751055b7b470",
+                "indicator--547f7869-345e-5f1c-bb5b-f4d2862b92c1",
+                "relationship--e7e65af1-6b6d-4a39-8eaf-d685edc1ad49",
+                "indicator--9f3a50a0-7008-5622-a8bb-d8954e80952a",
+                "relationship--b04e8ae8-5eef-4b73-9596-6d419231ece7",
+                "indicator--d145b12f-97c3-5cef-9821-e7fcb65490d2",
+                "relationship--c9aedbd3-3774-4191-9a47-3c7a82d76fea",
+                "indicator--73c62aa3-4467-58d1-bf00-3edd19090ae7",
+                "relationship--e8a4f3fb-10ec-4af4-8a46-f3660e76e599",
+                "indicator--b9d86ae1-b638-50ec-96c6-58a21913bb28",
+                "relationship--fce50638-ac62-4318-8439-7071a32d2292",
+                "indicator--d7936e75-b5ce-55da-a5b7-4832613c8ef5",
+                "relationship--8b5ec466-b9a8-4976-8fda-f7ae043189b2",
+                "indicator--d0c03ec5-a49b-51d7-bfba-ad2323a8c7ef",
+                "relationship--a33efda8-b576-4020-85c4-b8a3eb68a541",
+                "indicator--5a4570b9-1e4e-5820-9e1e-4d1eab60c9d0",
+                "relationship--037c2d7a-c312-446e-bc4c-a35f12e4be9b",
+                "indicator--ddbc66e2-3bf1-5461-ad9a-1cd63351f4e4",
+                "relationship--763d0184-1ad6-4d58-ac56-c6ed3463d195",
+                "indicator--c251525e-a425-5ecf-988b-d7402b2b3d73",
+                "relationship--eaa774e9-c3b9-4218-b6bf-0b25d4e55151",
+                "artifact--effe6514-6ede-5a33-8094-ebe1ee4e9117"
+            ],
+            "external_references": [
+                {
+                    "source_name": "original_document",
+                    "description": "Original CTI report: fictional_advisory.md",
+                    "hashes": {
+                        "SHA-256": "273f3324b72a55729666803dde93b111e636be2596dd5fb57c70a41525ecd93f"
+                    }
+                }
+            ],
+            "x_opencti_files": [
+                {
+                    "data": "IyBGaWN0aW9uYWwgU09DIFRocmVhdCBBZHZpc29yeTogVU5DLTk5MDEgKENvcHBlckxvb20pIEZyb3N0QmVhY29uIENhbXBhaWduCgoqKk5vdGljZToqKiBUaGlzIGlzIGEgY29tcGxldGVseSBmaWN0aW9uYWwsIGRlZmVuc2l2ZS1vbmx5IHRocmVhdCBhZHZpc29yeSBjcmVhdGVkIGZvciBvZmZsaW5lIFNPQyB0cmFpbmluZyB1c2luZyBSRkMgNTczNyBkb2N1bWVudGF0aW9uIGFkZHJlc3NlcyBhbmQgUkZDIDI2MDYgZXhhbXBsZSBkb21haW5zLgoKIyMgU3VtbWFyeQpJbiBOb3ZlbWJlciAyMDI2LCBTT0MgYW5hbHlzdHMgaW52ZXN0aWdhdGVkIGEgZmljdGlvbmFsIGludHJ1c2lvbiBhdHRyaWJ1dGVkIHRvICoqVU5DLTk5MDEqKiAoYWxzbyB0cmFja2VkIGFzICoqQ29wcGVyTG9vbSoqKSB0YXJnZXRpbmcgdGhlIGVuZXJneSBhbmQgbWFudWZhY3R1cmluZyBzZWN0b3JzIGluIE5vcnRoIEFtZXJpY2EuIFRoZSBhY3RvciBkZWxpdmVyZWQgdGhlICoqRnJvc3RCZWFjb24qKiBsb2FkZXIgdmlhIHNwZWFycGhpc2hpbmcgZW1haWxzIGNvbnRhaW5pbmcgYSBtYWxpY2lvdXMgbGluayBhbmQgZXN0YWJsaXNoZWQgcGVyc2lzdGVudCBjb21tYW5kLWFuZC1jb250cm9sIChDMikgY2hhbm5lbHMgb3ZlciBIVFRQUyBhbmQgRE5TLgoKIyMgTWFsd2FyZSBBbmFseXNpcyAmIE9ic2VydmVkIEJlaGF2aW9ycwoxLiAqKkluaXRpYWwgRGVsaXZlcnk6KiogVGFyZ2V0ZWQgZW1wbG95ZWVzIHJlY2VpdmVkIHBoaXNoaW5nIGVtYWlscyBmcm9tIGBiaWxsaW5nLWFsZXJ0W2F0XXVwZGF0ZXMuZXhhbXBsZS5vcmdgIGRpcmVjdGluZyB0aGVtIHRvIGBoeHhwczovL3VwZGF0ZXNbLl1leGFtcGxlWy5db3JnL2FwaS92MS9zdGFnZTIuYmluYC4KMi4gKipFeGVjdXRpb246KiogVXBvbiByZXRyaWV2YWwsIGEgbGF1bmNoZXIgc2NyaXB0IGV4ZWN1dGVkIGFuIGVuY29kZWQgUG93ZXJTaGVsbCBjb21tYW5kIHRoYXQgd3JvdGUgdGhlICoqRnJvc3RCZWFjb24qKiBiaW5hcnkgdG8gYC9vcHQvZnJvc3RiZWFjb24vdXBkYXRlcmAgYW5kIGxhdW5jaGVkIGl0IGluIG1lbW9yeS4KMy4gKipQZXJzaXN0ZW5jZToqKiBGcm9zdEJlYWNvbiBpbnN0YWxsZWQgYSByZWN1cnJpbmcgc2NoZWR1bGVkIHRhc2sgdmlhIGAvZXRjL2Nyb24uZC9mcm9zdGJlYWNvbi1zeW5jYCB0byByZXN0YXJ0IHRoZSBpbXBsYW50IGV2ZXJ5IDE1IG1pbnV0ZXMgYWZ0ZXIgcmVib290Lgo0LiAqKkNvbW1hbmQgYW5kIENvbnRyb2w6KiogVGhlIGltcGxhbnQgYmVhY29uZWQgb3ZlciBIVFRQUyB0byBgYzIuZXhhbXBsZS5uZXRgIChgMTk4LjUxLjEwMFsuXTc3YCkgYW5kIHVzZWQgcGVyaW9kaWMgRE5TIFRYVCBxdWVyaWVzIHRvIGB0ZWxlbWV0cnkuZXhhbXBsZS5jb21gIChgMjAzLjAuMTEzLjE5YCkgYXMgYSBmYWxsYmFjayBjaGFubmVsLiBJbml0aWFsIHN0YWdpbmcgdHJhZmZpYyB3YXMgb2JzZXJ2ZWQgZnJvbSBgMTkyLjAuMi40NGAuCgojIyBWdWxuZXJhYmlsaXRpZXMKQW5hbHlzdHMgb2JzZXJ2ZWQgYXR0ZW1wdHMgdG8gZXhwbG9pdCAqKkNWRS0yMDk5LTAwMDEqKiAoZmljdGlvbmFsIHJlbW90ZSBwYXJzaW5nIGZsYXcpIG9uIGFuIGludGVybmV0LWZhY2luZyBlZGdlIGdhdGV3YXkgZHVyaW5nIHJlY29ubmFpc3NhbmNlLCB0aG91Z2ggaW5pdGlhbCBhY2Nlc3Mgc3VjY2VlZGVkIHZpYSBwaGlzaGluZy4KCiMjIEluZGljYXRvcnMgb2YgQ29tcHJvbWlzZSAoSW9DcykKLSAqKklQdjQgKFJGQyA1NzM3KToqKiBgMTkyLjAuMi40NGAsIGAxOTguNTEuMTAwWy5dNzdgLCBgMjAzLjAuMTEzLjE5YAotICoqRG9tYWlucyAoUkZDIDI2MDYpOioqIGBjMi5leGFtcGxlLm5ldGAsIGB1cGRhdGVzLmV4YW1wbGUub3JnYCwgYHRlbGVtZXRyeS5leGFtcGxlLmNvbWAKLSAqKlVSTDoqKiBgaHh4cHM6Ly91cGRhdGVzWy5dZXhhbXBsZVsuXW9yZy9hcGkvdjEvc3RhZ2UyLmJpbmAKLSAqKkVtYWlsOioqIGBiaWxsaW5nLWFsZXJ0W2F0XXVwZGF0ZXMuZXhhbXBsZS5vcmdgCi0gKipTSEEtMjU2IChGcm9zdEJlYWNvbiBsb2FkZXIsIHN5bnRoZXRpYyk6KiogYGE3NjY1NTY4MWUyYWE3NWUzNDBmNThjMzI2ZGNmNzMzYjZiYzYzOTBhMWY1OGE2YzYxYmM4NjNlMTkyZDVjMzZgCi0gKipTSEEtMjU2IChGcm9zdEJlYWNvbiBwYXlsb2FkLCBzeW50aGV0aWMpOioqIGA2ZGYxNWZjODUxMjhiNDViNDlmOTViZDE2NDA4NTBmODRhMzE5YWIxMTI3NWY4MDI5MmQyNzM5NzhiOThjYWFmYAotICoqTUQ1IChGcm9zdEJlYWNvbiBsb2FkZXIsIHN5bnRoZXRpYyk6KiogYGU4NDliNjgyYzg3ZWZjNDcwYjlhYWExMjNlNWM1MmQxYAotICoqRmlsZSBQYXRoczoqKiBgL29wdC9mcm9zdGJlYWNvbi91cGRhdGVyYCwgYC9ldGMvY3Jvbi5kL2Zyb3N0YmVhY29uLXN5bmNgCgojIyBBdHRyaWJ1dGlvbiAmIFNjb3BlIEJvdW5kYXJpZXMKRXZpZGVuY2UgbGlua3MgdGhpcyBhY3Rpdml0eSB0byAqKlVOQy05OTAxIC8gQ29wcGVyTG9vbSoqIGJhc2VkIG9uIEZyb3N0QmVhY29uIGJlYWNvbiBoZWFkZXJzLiBUZWxlbWV0cnkgcmV2aWV3IGNvbmZpcm1lZCB0aGF0IHRoZSBhY3RvciBkaWQgKipub3QqKiBwZXJmb3JtIGNyZWRlbnRpYWwgZHVtcGluZywgbGF0ZXJhbCBtb3ZlbWVudCwgb3IgcmFuc29td2FyZSBmaWxlIGVuY3J5cHRpb24gYmVmb3JlIGNvbnRhaW5tZW50LgoKIyMgRGVmZW5zaXZlIFJlY29tbWVuZGF0aW9ucwpCbG9jayB0aGUgbGlzdGVkIGRvY3VtZW50YXRpb24gSVBzIGFuZCBleGFtcGxlIGRvbWFpbnMgaW4gbGFiIGRldGVjdGlvbiBydWxlcywgYWxlcnQgb24gZW5jb2RlZCBQb3dlclNoZWxsIGV4ZWN1dGlvbiwgYW5kIGF1ZGl0IHNjaGVkdWxlZCB0YXNrcyB1bmRlciBgL2V0Yy9jcm9uLmQvYC4K",
+                    "name": "fictional_advisory.md",
+                    "mime_type": "text/markdown",
+                    "no_trigger_import": true
+                }
+            ],
+            "x_synthesis_stats": {
+                "completion": {
+                    "aliases_merged": 0,
+                    "capped": false,
+                    "long_distance_added": 0,
+                    "notes": [],
+                    "reference_added": 0,
+                    "skipped_not_suggested": 0,
+                    "transitive_added": 0
+                },
+                "pin": {
+                    "budget": 0,
+                    "mode": "fair-share",
+                    "rules": [],
+                    "total_blocked": 0,
+                    "total_candidates": 0,
+                    "total_emitted": 0,
+                    "total_truncated": 0
+                }
+            }
+        }
+    ]
+}

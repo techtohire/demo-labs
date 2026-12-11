@@ -1,0 +1,161 @@
+services:
+  r1:
+    image: frrouting/frr:v8.4.1
+    container_name: r1
+    hostname: r1
+    command:
+      - /bin/bash
+      - -c
+      - |
+        until ip -o -4 addr show dev eth0 2>/dev/null | grep -q 'inet ' && ip -o -4 addr show dev eth1 2>/dev/null | grep -q 'inet '; do
+          sleep 0.2
+        done
+        sleep 1
+        exec /usr/lib/frr/docker-start
+    cap_add:
+      - NET_ADMIN
+      - NET_RAW
+      - SYS_ADMIN
+    sysctls:
+      - net.ipv4.ip_forward=1
+    volumes:
+      - ./routers/r1/daemons:/etc/frr/daemons:ro
+      - ./routers/r1/frr.conf:/etc/frr/frr.conf:ro
+      - ./routers/r1/vtysh.conf:/etc/frr/vtysh.conf:ro
+    networks:
+      link_r1_r2:
+        ipv4_address: 10.10.12.11
+        interface_name: eth0
+        priority: 200
+      link_r1_r3:
+        ipv4_address: 10.10.13.11
+        interface_name: eth1
+        priority: 100
+
+  r2:
+    image: frrouting/frr:v8.4.1
+    container_name: r2
+    hostname: r2
+    command:
+      - /bin/bash
+      - -c
+      - |
+        until ip -o -4 addr show dev eth0 2>/dev/null | grep -q 'inet ' && ip -o -4 addr show dev eth1 2>/dev/null | grep -q 'inet '; do
+          sleep 0.2
+        done
+        sleep 1
+        exec /usr/lib/frr/docker-start
+    cap_add:
+      - NET_ADMIN
+      - NET_RAW
+      - SYS_ADMIN
+    sysctls:
+      - net.ipv4.ip_forward=1
+    volumes:
+      - ./routers/r2/daemons:/etc/frr/daemons:ro
+      - ./routers/r2/frr.conf:/etc/frr/frr.conf:ro
+      - ./routers/r2/vtysh.conf:/etc/frr/vtysh.conf:ro
+    networks:
+      link_r1_r2:
+        ipv4_address: 10.10.12.12
+        interface_name: eth0
+        priority: 200
+      link_r2_r4:
+        ipv4_address: 10.10.24.12
+        interface_name: eth1
+        priority: 100
+
+  r3:
+    image: frrouting/frr:v8.4.1
+    container_name: r3
+    hostname: r3
+    command:
+      - /bin/bash
+      - -c
+      - |
+        until ip -o -4 addr show dev eth0 2>/dev/null | grep -q 'inet ' && ip -o -4 addr show dev eth1 2>/dev/null | grep -q 'inet '; do
+          sleep 0.2
+        done
+        sleep 1
+        exec /usr/lib/frr/docker-start
+    cap_add:
+      - NET_ADMIN
+      - NET_RAW
+      - SYS_ADMIN
+    sysctls:
+      - net.ipv4.ip_forward=1
+    volumes:
+      - ./routers/r3/daemons:/etc/frr/daemons:ro
+      - ./routers/r3/frr.conf:/etc/frr/frr.conf:ro
+      - ./routers/r3/vtysh.conf:/etc/frr/vtysh.conf:ro
+    networks:
+      link_r1_r3:
+        ipv4_address: 10.10.13.13
+        interface_name: eth0
+        priority: 200
+      link_r3_r4:
+        ipv4_address: 10.10.34.13
+        interface_name: eth1
+        priority: 100
+
+  r4:
+    image: frrouting/frr:v8.4.1
+    container_name: r4
+    hostname: r4
+    command:
+      - /bin/bash
+      - -c
+      - |
+        until ip -o -4 addr show dev eth0 2>/dev/null | grep -q 'inet ' && ip -o -4 addr show dev eth1 2>/dev/null | grep -q 'inet '; do
+          sleep 0.2
+        done
+        sleep 1
+        exec /usr/lib/frr/docker-start
+    cap_add:
+      - NET_ADMIN
+      - NET_RAW
+      - SYS_ADMIN
+    sysctls:
+      - net.ipv4.ip_forward=1
+    volumes:
+      - ./routers/r4/daemons:/etc/frr/daemons:ro
+      - ./routers/r4/frr.conf:/etc/frr/frr.conf:ro
+      - ./routers/r4/vtysh.conf:/etc/frr/vtysh.conf:ro
+    networks:
+      link_r2_r4:
+        ipv4_address: 10.10.24.14
+        interface_name: eth0
+        priority: 200
+      link_r3_r4:
+        ipv4_address: 10.10.34.14
+        interface_name: eth1
+        priority: 100
+
+networks:
+  link_r1_r2:
+    driver: bridge
+    internal: true
+    ipam:
+      config:
+        - subnet: 10.10.12.0/28
+
+  link_r1_r3:
+    driver: bridge
+    internal: true
+    ipam:
+      config:
+        - subnet: 10.10.13.0/28
+
+  link_r2_r4:
+    driver: bridge
+    internal: true
+    ipam:
+      config:
+        - subnet: 10.10.24.0/28
+
+  link_r3_r4:
+    driver: bridge
+    internal: true
+    ipam:
+      config:
+        - subnet: 10.10.34.0/28

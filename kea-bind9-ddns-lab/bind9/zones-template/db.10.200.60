@@ -1,0 +1,13 @@
+$ORIGIN 60.200.10.in-addr.arpa.
+$TTL 60
+@       IN SOA  ns1.lab.example. hostmaster.lab.example. (
+                2026113001 ; serial
+                300        ; refresh (5 minutes)
+                60         ; retry (1 minute)
+                604800     ; expire (1 week)
+                60         ; negative cache TTL (1 minute)
+                )
+        IN NS   ns1.lab.example.
+
+10      IN PTR  ns1.lab.example.
+20      IN PTR  kea.lab.example.

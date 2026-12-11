@@ -1,0 +1,11 @@
+apiVersion: batch/v1
+kind: CronJob
+metadata: {name: nightly-backup, namespace: edge}
+spec:
+  schedule: "5 4 * * 0"
+  jobTemplate:
+    spec:
+      template:
+        spec:
+          restartPolicy: OnFailure
+          containers: [{name: backup, image: busybox:1.36}]

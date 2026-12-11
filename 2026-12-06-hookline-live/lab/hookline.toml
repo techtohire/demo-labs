@@ -1,0 +1,17 @@
+# Hookline offline SOC triage configuration (local Ollama only, no cloud keys)
+
+[llm]
+provider = "ollama"
+ollama_url = "http://127.0.0.1:11434"
+ollama_model = "qwen3:8b"
+timeout_seconds = 240.0
+max_retries = 1
+max_output_tokens = 1024
+ollama_num_ctx = 4096
+redaction = "always"
+
+[checks]
+protected_domains = [
+    "example.com",
+    "example.net",
+]

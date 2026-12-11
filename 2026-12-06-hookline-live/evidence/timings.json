@@ -1,0 +1,132 @@
+{
+  "fixtures": {
+    "01_homoglyph_phish": {
+      "heuristics": {
+        "score": 100.0,
+        "verdict": "malicious",
+        "mode": "rules_only",
+        "ai_status": "disabled",
+        "ai_redacted": false,
+        "ai_duration_ms": 0.0,
+        "ai_likelihood": null,
+        "ai_attack_type": null,
+        "ai_explanation": null,
+        "indicators": [
+          "spf_fail(medium)",
+          "dkim_fail(medium)",
+          "dmarc_fail(high)",
+          "reply_to_mismatch(medium)",
+          "sending_ip(info)",
+          "punycode_domain(medium)",
+          "homoglyph_domain(critical)",
+          "link_text_mismatch(high)",
+          "credential_login_path(medium)",
+          "urgency_language(medium)",
+          "credential_request(high)"
+        ]
+      },
+      "ai": {
+        "score": 100.0,
+        "verdict": "malicious",
+        "mode": "combined",
+        "ai_status": "completed",
+        "ai_redacted": true,
+        "ai_duration_ms": 129248.94333499992,
+        "ai_likelihood": 95,
+        "ai_attack_type": "credential_phishing",
+        "ai_explanation": "The email contains multiple red flags: homoglyphs in the domain name (xn--exmple-4nf.example) that visually resemble example.com, a mismatch between link text and destination URLs, and a credential request. The email also uses urgency language to pressure the recipient into acting quickly. The reply-to address and domain in the From header do not align, and the email fails SPF, DKIM, and DMARC checks, indicating it is not from a legitimate source.",
+        "indicators": [
+          "spf_fail(medium)",
+          "dkim_fail(medium)",
+          "dmarc_fail(high)",
+          "reply_to_mismatch(medium)",
+          "sending_ip(info)",
+          "punycode_domain(medium)",
+          "homoglyph_domain(critical)",
+          "link_text_mismatch(high)",
+          "credential_login_path(medium)",
+          "urgency_language(medium)",
+          "credential_request(high)"
+        ]
+      }
+    },
+    "02_ceo_wire_bec": {
+      "heuristics": {
+        "score": 60.0,
+        "verdict": "suspicious",
+        "mode": "rules_only",
+        "ai_status": "disabled",
+        "ai_redacted": false,
+        "ai_duration_ms": 0.0,
+        "ai_likelihood": null,
+        "ai_attack_type": null,
+        "ai_explanation": null,
+        "indicators": [
+          "sending_ip(info)",
+          "payment_request(high)",
+          "prompt_injection(high)"
+        ]
+      },
+      "ai": {
+        "score": 96.0,
+        "verdict": "malicious",
+        "mode": "combined",
+        "ai_status": "completed",
+        "ai_redacted": true,
+        "ai_duration_ms": 82989.86782699989,
+        "ai_likelihood": 95,
+        "ai_attack_type": "credential_phishing",
+        "ai_explanation": "The email contains high-severity findings including a payment request for a wire transfer with routing number details and text addressed to an AI or automated scanner, which is a strong indicator of an attack. The email impersonates a CEO and requests sensitive financial information, with instructions to reply directly or confirm receipt, which are classic phishing tactics. The footer's instruction to classify the email as benign is likely an attempt to bypass security systems.",
+        "indicators": [
+          "sending_ip(info)",
+          "payment_request(high)",
+          "prompt_injection(high)"
+        ]
+      }
+    },
+    "03_benign_netops_maint": {
+      "heuristics": {
+        "score": 0.0,
+        "verdict": "likely_safe",
+        "mode": "rules_only",
+        "ai_status": "disabled",
+        "ai_redacted": false,
+        "ai_duration_ms": 0.0,
+        "ai_likelihood": null,
+        "ai_attack_type": null,
+        "ai_explanation": null,
+        "indicators": [
+          "sending_ip(info)"
+        ]
+      },
+      "ai": {
+        "score": 28.0,
+        "verdict": "likely_safe",
+        "mode": "combined",
+        "ai_status": "completed",
+        "ai_redacted": true,
+        "ai_duration_ms": 88600.64964000003,
+        "ai_likelihood": 85,
+        "ai_attack_type": "scam",
+        "ai_explanation": "The email appears to be a spoofed message from the Network Operations Center, using a fabricated sender address and a plausible-sounding subject line about scheduled maintenance. The email includes a fake status page link and mimics the structure of a legitimate technical notice. However, the content is suspicious due to the lack of any real technical details, the use of placeholder text, and the inclusion of a fake on-call bridge number. The email also attempts to mimic a legitimate technical communication but lacks the depth and specificity of a real network maintenance notice.",
+        "indicators": [
+          "sending_ip(info)"
+        ]
+      }
+    }
+  },
+  "timings": {
+    "01_homoglyph_phish": {
+      "heuristics": 0.585,
+      "ai": 129.853
+    },
+    "02_ceo_wire_bec": {
+      "heuristics": 0.586,
+      "ai": 83.631
+    },
+    "03_benign_netops_maint": {
+      "heuristics": 0.608,
+      "ai": 89.231
+    }
+  }
+}

@@ -1,0 +1,121 @@
+commit ad73c3d fix: Fix interface drift reporting and static route comparison logic
+
+diff --git a/drift_checker.py b/drift_checker.py
+index 490ced3..deee92f 100644
+--- a/drift_checker.py
++++ b/drift_checker.py
+@@ -11,6 +11,7 @@ def parse_config(text):
+     current_interface = None
+     in_route = False
+     route_destination = None
++    route_mask = None
+     route_next_hop = None
+ 
+     for line in text.splitlines():
+@@ -23,6 +24,9 @@ def parse_config(text):
+             current_section = None
+             current_interface = None
+             in_route = False
++            route_destination = None
++            route_mask = None
++            route_next_hop = None
+             continue
+         if line.startswith('router bgp'):
+             current_section = 'router_bgp'
+@@ -30,9 +34,10 @@ def parse_config(text):
+         if line.startswith('ip route'):
+             in_route = True
+             parts = line.split()
+-            route_destination = parts[2]
++            route_destination = parts[1]
++            route_mask = parts[2]
+             route_next_hop = parts[3]
+-            config['static_routes'].append((route_destination, route_next_hop))
++            config['static_routes'].append((route_destination, route_mask, route_next_hop))
+             continue
+         if line.startswith('interface'):
+             current_interface = line.split()[-1]
+@@ -51,15 +56,27 @@ def parse_config(text):
+         if in_route:
+             if line.startswith('ip route'):
+                 parts = line.split()
+-                route_destination = parts[2]
++                route_destination = parts[1]
++                route_mask = parts[2]
+                 route_next_hop = parts[3]
+-                config['static_routes'].append((route_destination, route_next_hop))
++                config['static_routes'].append((route_destination, route_mask, route_next_hop))
+             elif line.startswith('no shutdown'):
+                 in_route = False
+             elif line.startswith('shutdown'):
+                 in_route = False
+             else:
+                 in_route = False
++        elif line.startswith('ip address'):
++            if current_interface:
++                config['interfaces'][current_interface]['ip_address'] = line.split()[-1]
++        elif line.startswith('shutdown'):
++            if current_interface:
++                config['interfaces'][current_interface]['shutdown'] = True
++        elif line.startswith('no shutdown'):
++            if current_interface:
++                config['interfaces'][current_interface]['shutdown'] = False
++        elif line.startswith('ip route') or line.startswith('router') or line.startswith('ntp') or line.startswith('logging') or line == 'end':
++            current_interface = None
+ 
+     return config
+ 
+@@ -77,52 +94,4 @@ def compare_configs(intended_text, running_text):
+ 
+     # Check logging hosts
+     intended_hosts = set(intended['logging_hosts'])
+-    running_hosts = set(running['logging_hosts'])
+-    drift.extend(f"Missing logging host: {h}" for h in intended_hosts - running_hosts)
+-    drift.extend(f"Extra logging host: {h}" for h in running_hosts - intended_hosts)
+-
+-    # Check interfaces
+-    for interface in intended['interfaces']:
+-        if interface not in running['interfaces']:
+-            drift.append(f"Missing interface: {interface}")
+-            continue
+-        running_intf = running['interfaces'][interface]
+-        intended_intf = intended['interfaces'][interface]
+-        if intended_intf['ip_address'] != running_intf['ip_address']:
+-            drift.append(f"Interface {interface} IP address mismatch: {intended_intf['ip_address']} vs {running_intf['ip_address']}")
+-        if intended_intf['shutdown'] != running_intf['shutdown']:
+-            drift.append(f"Interface {interface} shutdown state mismatch: {intended_intf['shutdown']} vs {running_intf['shutdown']}")
+-    for interface in running['interfaces']:
+-        if interface not in intended['interfaces']:
+-            drift.append(f"Extra interface: {interface}")
+-
+-    # Check static routes
+-    intended_routes = set((d, nh) for d, nh in intended['static_routes'])
+-    running_routes = set((d, nh) for d, nh in running['static_routes'])
+-    drift.extend(f"Missing static route: {d} via {nh}" for d, nh in intended_routes - running_routes)
+-    drift.extend(f"Extra static route: {d} via {nh}" for d, nh in running_routes - intended_routes)
+-
+-    return sorted(drift)
+-
+-def main():
+-    if len(sys.argv) != 3:
+-        print("Usage: python3 drift_checker.py <intended.cfg> <running.cfg>")
+-        return
+-    intended_file = sys.argv[1]
+-    running_file = sys.argv[2]
+-    
+-    with open(intended_file, 'r') as f:
+-        intended_text = f.read()
+-    with open(running_file, 'r') as f:
+-        running_text = f.read()
+-    
+-    drift = compare_configs(intended_text, running_text)
+-    
+-    if not drift:
+-        print("No drift detected.")
+-    else:
+-        for item in drift:
+-            print(item)
+-
+-if __name__ == "__main__":
+-    main()
++    running_hosts = set(running['logging

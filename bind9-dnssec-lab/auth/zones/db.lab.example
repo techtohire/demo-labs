@@ -1,0 +1,24 @@
+; Authoritative zone file for the fictional DNSSEC lab zone: lab.example.
+; All target host addresses use RFC 5737 documentation ranges (TEST-NET-1/2/3).
+; The authoritative nameserver address uses the lab RFC 1918 auth_net subnet.
+$TTL 300
+$ORIGIN lab.example.
+
+@       IN SOA  ns1.lab.example. hostmaster.lab.example. (
+                2026010101 ; Serial
+                3600       ; Refresh
+                900        ; Retry
+                604800     ; Expire
+                300        ; Negative Cache TTL
+        )
+
+; Authoritative nameserver
+@       IN NS   ns1.lab.example.
+ns1     IN A    10.53.2.53
+
+; Lab application records (RFC 5737 TEST-NET-1, TEST-NET-2, TEST-NET-3)
+; app.lab.example is the primary DNSSEC validation and tamper test target
+; (tamper.sh alters 192.0.2.10 -> 192.0.2.99 without re-signing).
+app     IN A    192.0.2.10
+web     IN A    198.51.100.20
+api     IN A    203.0.113.30

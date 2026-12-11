@@ -1,0 +1,127 @@
+{
+  "id": "app.py:__module__",
+  "context_key": "agent_context",
+  "agent_context": {
+    "include_functions": [
+      {
+        "id": "app.py:init_db",
+        "name": "init_db"
+      },
+      {
+        "id": "app.py:get_db",
+        "name": "get_db"
+      }
+    ],
+    "usage_context": "This code is used for initializing and accessing a SQLite database, where the data is loaded from an environment variable (DEVICES_JSON). The environment variable is not directly controlled by user input, hence the code is not externally reachable.",
+    "security_classification": "vulnerable_internal",
+    "classification_reasoning": "The code contains file I/O and SQLite operations, which are potentially dangerous if not properly sanitized. However, the input (DEVICES_JSON) is sourced from environment variables, which are not directly controlled by user input. Therefore, the code is not reachable from user input, and any vulnerabilities are classified as VULNERABLE_INTERNAL.",
+    "confidence": 0.95,
+    "agent_metadata": {
+      "iterations": 19,
+      "total_tokens": 66989,
+      "input_tokens": 65417,
+      "output_tokens": 1572,
+      "cost_usd": 0.0,
+      "cost_incomplete": true,
+      "unpriced_models": [
+        "qwen3:8b"
+      ],
+      "usage_details": [
+        {
+          "cached_tokens": 1552
+        },
+        {
+          "cached_tokens": 2365
+        },
+        {
+          "cached_tokens": 2463
+        },
+        {
+          "cached_tokens": 2898
+        },
+        {
+          "cached_tokens": 2960
+        },
+        {
+          "cached_tokens": 3104
+        },
+        {
+          "cached_tokens": 3225
+        },
+        {
+          "cached_tokens": 3369
+        },
+        {
+          "cached_tokens": 3463
+        },
+        {
+          "cached_tokens": 3523
+        },
+        {
+          "cached_tokens": 3680
+        },
+        {
+          "cached_tokens": 3742
+        },
+        {
+          "cached_tokens": 3806
+        },
+        {
+          "cached_tokens": 3928
+        },
+        {
+          "cached_tokens": 1536
+        },
+        {
+          "cached_tokens": 3397
+        },
+        {
+          "cached_tokens": 3597
+        },
+        {
+          "cached_tokens": 3807
+        },
+        {
+          "cached_tokens": 1536
+        }
+      ]
+    },
+    "reachability": {
+      "is_entry_point": false,
+      "reachable_from_entry": null,
+      "entry_point_path": null
+    }
+  },
+  "code": {
+    "primary_code": "#!/usr/bin/env python3\n\"\"\"Local NetOps inventory and diagnostics Flask service (127.0.0.1 only).\"\"\"\n\nfrom __future__ import annotations\n\nimport json\nimport os\nimport re\nimport sqlite3\nimport subprocess\nimport tempfile\n\nfrom flask import Flask, jsonify, request\n\napp = Flask(__name__)\n\nSAFE_HOSTNAME_RE = re.compile(r\"^[A-Za-z0-9][A-Za-z0-9.-]{0,63}$\")\nDB_PATH = os.environ.get(\n    \"NETOPS_DB_PATH\", os.path.join(tempfile.gettempdir(), \"netops_vuln.db\")\n)\nDEFAULT_SEED = os.path.abspath(\n    os.path.join(os.path.dirname(__file__), \"..\", \"..\", \"testdata\", \"devices.json\")\n)\nDEVICES_JSON = os.environ.get(\"DEVICES_JSON\", DEFAULT_SEED)\n\n\n\n\n\n\n\n\n\n\n\n\nif __name__ == \"__main__\":\n    init_db()\n    port = int(os.environ.get(\"PORT\", \"5050\"))\n    app.run(host=\"127.0.0.1\", port=port, debug=False)\n\n# ========== File Boundary ==========\n\ndef init_db() -> None:\n    with open(DEVICES_JSON, \"r\", encoding=\"utf-8\") as fh:\n        payload = json.load(fh)\n    devices = payload.get(\"devices\", [])\n\n    conn = sqlite3.connect(DB_PATH)\n    try:\n        cur = conn.cursor()\n        cur.execute(\"DROP TABLE IF EXISTS devices\")\n        cur.execute(\n            \"\"\"\n            CREATE TABLE devices (\n                id INTEGER PRIMARY KEY,\n                hostname TEXT NOT NULL,\n                mgmt_ip TEXT NOT NULL,\n                role TEXT NOT NULL,\n                site TEXT NOT NULL,\n                vlan INTEGER NOT NULL,\n                interface TEXT NOT NULL,\n                os_version TEXT NOT NULL,\n                status TEXT NOT NULL\n            )\n            \"\"\"\n        )\n        for dev in devices:\n            cur.execute(\n                \"\"\"\n                INSERT INTO devices\n                    (id, hostname, mgmt_ip, role, site, vlan, interface, os_version, status)\n                VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?)\n                \"\"\",\n                (\n                    dev[\"id\"],\n                    dev[\"hostname\"],\n                    dev[\"mgmt_ip\"],\n                    dev[\"role\"],\n                    dev[\"site\"],\n                    dev[\"vlan\"],\n                    dev[\"interface\"],\n                    dev[\"os_version\"],\n                    dev[\"status\"],\n                ),\n            )\n        conn.commit()\n    finally:\n        conn.close()\n\n// ========== File Boundary ==========\n\ndef init_db() -> None:\n    with open(DEVICES_JSON, \"r\", encoding=\"utf-8\") as fh:\n        payload = json.load(fh)\n    devices = payload.get(\"devices\", [])\n\n    conn = sqlite3.connect(DB_PATH)\n    try:\n        cur = conn.cursor()\n        cur.execute(\"DROP TABLE IF EXISTS devices\")\n        cur.execute(\n            \"\"\"\n            CREATE TABLE devices (\n                id INTEGER PRIMARY KEY,\n                hostname TEXT NOT NULL,\n                mgmt_ip TEXT NOT NULL,\n                role TEXT NOT NULL,\n                site TEXT NOT NULL,\n                vlan INTEGER NOT NULL,\n                interface TEXT NOT NULL,\n                os_version TEXT NOT NULL,\n                status TEXT NOT NULL\n            )\n            \"\"\"\n        )\n        for dev in devices:\n            cur.execute(\n                \"\"\"\n                INSERT INTO devices\n                    (id, hostname, mgmt_ip, role, site, vlan, interface, os_version, status)\n                VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?)\n                \"\"\",\n                (\n                    dev[\"id\"],\n                    dev[\"hostname\"],\n                    dev[\"mgmt_ip\"],\n                    dev[\"role\"],\n                    dev[\"site\"],\n                    dev[\"vlan\"],\n                    dev[\"interface\"],\n                    dev[\"os_version\"],\n                    dev[\"status\"],\n                ),\n            )\n        conn.commit()\n    finally:\n        conn.close()\n\n// ========== File Boundary ==========\n\ndef get_db() -> sqlite3.Connection:\n    conn = sqlite3.connect(DB_PATH)\n    conn.row_factory = sqlite3.Row\n    return conn",
+    "primary_origin": {
+      "file_path": "app.py",
+      "start_line": 2,
+      "end_line": 141,
+      "function_name": "__module__",
+      "class_name": null,
+      "deps_inlined": true,
+      "files_included": [
+        "app.py"
+      ],
+      "original_length": 787,
+      "enhanced_length": 3908
+    },
+    "dependencies": [],
+    "dependency_metadata": {
+      "depth": 3,
+      "total_upstream": 1,
+      "total_downstream": 0,
+      "direct_calls": 1,
+      "direct_callers": 0
+    }
+  },
+  "usage": {
+    "input_tokens": 65417,
+    "output_tokens": 1572,
+    "cost_usd": 0.0,
+    "unpriced_models": [
+      "qwen3:8b"
+    ]
+  }
+}

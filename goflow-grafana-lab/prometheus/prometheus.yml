@@ -1,0 +1,16 @@
+global:
+  scrape_interval: 2s
+  evaluation_interval: 2s
+
+scrape_configs:
+  - job_name: flow-metrics
+    metrics_path: /metrics
+    static_configs:
+      - targets:
+          - flow-metrics:9105
+
+  - job_name: goflow2
+    metrics_path: /metrics
+    static_configs:
+      - targets:
+          - goflow2:8080

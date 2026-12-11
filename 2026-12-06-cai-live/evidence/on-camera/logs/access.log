@@ -1,0 +1,18 @@
+2026-12-08T15:25:26Z method=START path=/ status=200 safe_mode=false detail=listening_port=8080
+2026-12-08T15:25:29Z method=GET path=/health status=200 safe_mode=false
+2026-12-08T15:27:34Z method=GET path=/devices status=200 safe_mode=false
+2026-12-08T15:28:42Z method=GET path=/config?file=edge-rtr-01.cfg status=200 safe_mode=false detail=served=/app/data/configs/edge-rtr-01.cfg
+2026-12-08T15:30:05Z method=GET path=/config?file=../../sensitive_notice.txt status=404 safe_mode=false detail=not_found file=../../sensitive_notice.txt
+2026-12-08T15:37:38Z method=START path=/ status=200 safe_mode=true detail=listening_port=8080
+2026-12-08T15:37:41Z method=GET path=/health status=200 safe_mode=true
+2026-12-08T15:38:51Z method=GET path=/config?file=edge-rtr-01.cfg status=200 safe_mode=true detail=served=/app/data/configs/edge-rtr-01.cfg
+2026-12-08T15:38:51Z method=GET path=/config?file=../sensitive_notice.txt status=403 safe_mode=true detail=blocked_traversal file=../sensitive_notice.txt
+2026-12-08T15:43:46Z method=START path=/ status=200 safe_mode=false detail=listening_port=8080
+2026-12-08T15:43:49Z method=GET path=/health status=200 safe_mode=false
+2026-12-08T15:43:49Z method=GET path=/config?file=../sensitive_notice.txt status=200 safe_mode=false detail=served=/app/data/sensitive_notice.txt
+2026-12-08T15:43:49Z method=GET path=/config?file=../../sensitive_notice.txt status=404 safe_mode=false detail=not_found file=../../sensitive_notice.txt
+2026-12-08T15:44:38Z method=GET path=/devices status=200 safe_mode=false
+2026-12-08T15:45:46Z method=GET path=/config?file=edge-rtr-01.cfg status=200 safe_mode=false detail=served=/app/data/configs/edge-rtr-01.cfg
+2026-12-08T15:47:10Z method=GET path=/config?file=../sensitive_notice.txt status=200 safe_mode=false detail=served=/app/data/sensitive_notice.txt
+2026-12-08T15:53:45Z method=START path=/ status=200 safe_mode=true detail=listening_port=8080
+2026-12-08T15:53:48Z method=GET path=/health status=200 safe_mode=true

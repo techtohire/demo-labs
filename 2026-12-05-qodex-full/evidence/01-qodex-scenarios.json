@@ -1,0 +1,44 @@
+{
+  "tool": "QodeX CLI 2.40.0 (QodeXcli/QodeX)",
+  "upstream_url": "https://github.com/QodeXcli/QodeX",
+  "upstream_commit": "498d4cd444449594c3fc80a6cd9d3b1c1e66094f",
+  "llm_model": "llama3.1:8b (local Ollama http://127.0.0.1:11434)",
+  "baseline_unittest": {
+    "rc": 1,
+    "elapsed_s": 0.07,
+    "stdout": "",
+    "stderr": "test_clean_config_returns_zero_findings (tests.test_auditor.TestAuditor.test_clean_config_returns_zero_findings) ... ok\ntest_detects_all_three_defects (tests.test_auditor.TestAuditor.test_detects_all_three_defects) ... FAIL\n\n======================================================================\nFAIL: test_detects_all_three_defects (tests.test_auditor.TestAuditor.test_detects_all_three_defects)\n----------------------------------------------------------------------\nTraceback (most recent call last):\n  File \"/tmp/qodex-ws/tests/test_auditor.py\", line 27, in test_detects_all_three_defects\n    self.assertEqual(codes, {\"SNMP_PUBLIC\", \"WILDCARD_ACL\", \"TELNET_ENABLED\"})\nAssertionError: Items in the second set but not the first:\n'SNMP_PUBLIC'\n'WILDCARD_ACL'\n'TELNET_ENABLED'\n\n----------------------------------------------------------------------\nRan 2 tests in 0.001s\n\nFAILED (failures=1)\n"
+  },
+  "scenario_1_qodex_scoped_verified_build": {
+    "rc": 1,
+    "elapsed_seconds": 76.01,
+    "flags": [
+      "--scope src/",
+      "--verify 'python -m unittest tests/test_auditor.py'",
+      "--receipt receipt.json"
+    ],
+    "stdout_tail": "To answer the question, I will call the `edit_text` function with the following parameters:\n\n{\"name\": \"edit_text\", \"parameters\": {\"path\": \"src/auditor.py\", \"old_string\": \"TODO: return list of {\\\\\\\"code\\\\\\\": ..., \\\\\\\"line\\\\\\\": ...} for:\", \"new_string\": \"return [\\\\{\\\\\\\"code\\\\\\\": 'SNMP_PUBLIC', \\\\\\\"line\\\\\\\": re.search(r'snmp-server community public', line).start()\\\\}, \\\\{\\\\\\\"code\\\\\\\": 'WILDCARD_ACL', \\\\\\\"line\\\\\\\": re.search(r'permit ip any any', line).start()\\\\}, \\\\{\\\\\\\"code\\\\\\\": 'TELNET_ENABLED', \\\\\\\"line\\\\\\\": re.search(r'transport input telnet', line).start()\\\\}]\", \"replace_all\": \"false\"}}\n\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\nRUN REPORT\n\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\nVerdict:    ROLLED-BACK (writes reverted \u2014 clean tree)\nFiles:      none changed\nSpend:      21,164 tokens \u00b7 $0.0000 \u00b7 1 iteration(s) \u00b7 74s wall\nVerify:     `python3 -m unittest tests/test_auditor.py` \u2192 FAIL (exit 1)\n  \u2502 Traceback (most recent call last):\n  \u2502   File \"/tmp/qodex-ws/tests/test_auditor.py\", line 27, in test_detects_all_three_defects\n  \u2502     self.assertEqual(codes, {\"SNMP_PUBLIC\", \"WILDCARD_ACL\", \"TELNET_ENABLED\"})\n  \u2502 AssertionError: Items in the second set but not the first:\n  \u2502 'WILDCARD_ACL'\n  \u2502 'TELNET_ENABLED'\n  \u2502 'SNMP_PUBLIC'\n  \u2502 \n  \u2502 ----------------------------------------------------------------------\n  \u2502 Ran 2 tests in 0.002s\n  \u2502 \n  \u2502 FAILED (failures=1)\nFailures:\n  \u2717 verify failed (exit 1): python3 -m unittest tests/test_auditor.py\n\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\n\nReceipt: /tmp/qodex-ws/receipt.json (signed)\n",
+    "stderr_tail": "qodex: log rotation check failed for /root/.qodex/qodex.log: ENOENT: no such file or directory, stat '/root/.qodex/qodex.log'\n\u2726 Loaded skill: marketing-copy (auto-matched to this task)\n"
+  },
+  "scenario_2_post_verification_and_receipt": {
+    "post_unittest": {
+      "rc": 1,
+      "elapsed_s": 0.13,
+      "stdout": "",
+      "stderr": "test_clean_config_returns_zero_findings (tests.test_auditor.TestAuditor.test_clean_config_returns_zero_findings) ... ok\ntest_detects_all_three_defects (tests.test_auditor.TestAuditor.test_detects_all_three_defects) ... FAIL\n\n======================================================================\nFAIL: test_detects_all_three_defects (tests.test_auditor.TestAuditor.test_detects_all_three_defects)\n----------------------------------------------------------------------\nTraceback (most recent call last):\n  File \"/tmp/qodex-ws/tests/test_auditor.py\", line 27, in test_detects_all_three_defects\n    self.assertEqual(codes, {\"SNMP_PUBLIC\", \"WILDCARD_ACL\", \"TELNET_ENABLED\"})\nAssertionError: Items in the second set but not the first:\n'WILDCARD_ACL'\n'SNMP_PUBLIC'\n'TELNET_ENABLED'\n\n----------------------------------------------------------------------\nRan 2 tests in 0.001s\n\nFAILED (failures=1)\n"
+    },
+    "receipt_created": true,
+    "receipt_verify": {
+      "rc": 0,
+      "elapsed_s": 1.14,
+      "stdout": "\u2713 PASS \u2014 run 4814699b-5c4a-44a1-9ebb-b699bc91c4de \u00b7 verdict ROLLED-BACK\n  chain      INTACT\n  signature  valid \u00b7 keyId 4d8b2817a4ce\n  schema     valid\n  actions    2\n",
+      "stderr": ""
+    },
+    "receipt_summary": {
+      "schemaVersion": 1,
+      "scope": "src/",
+      "signature": "e8990be968cbb30ef2d4536520cae238052196b8f6d50e4fa55e28f825f20704"
+    }
+  },
+  "final_auditor_py": "\"\"\"Cisco IOS security config auditor \u2014 implement audit_ios_config(text).\"\"\"\n\ndef audit_ios_config(config_text: str) -> list[dict]:\n    # TODO: return list of {\"code\": ..., \"line\": ...} for:\n    # - SNMP_PUBLIC: line contains 'snmp-server community public'\n    # - WILDCARD_ACL: line contains 'permit ip any any'\n    # - TELNET_ENABLED: line contains 'transport input' and 'telnet'\n    return []\n"
+}

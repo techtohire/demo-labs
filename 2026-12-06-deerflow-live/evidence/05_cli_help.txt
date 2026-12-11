@@ -1,0 +1,26 @@
+usage: deerflow [-h] [--print [MESSAGE ...] | --json [MESSAGE ...]] [--tui]
+                [--tui-transparent] [--cli] [--continue] [--resume THREAD]
+                [--recursion-limit N]
+                [message ...]
+
+DeerFlow terminal workbench — a TUI over the embedded DeerFlow harness.
+
+positional arguments:
+  message               initial prompt for the TUI, or the message for
+                        --print, --json or --cli
+
+options:
+  -h, --help            show this help message and exit
+  --print [MESSAGE ...]
+                        headless one-shot: print the final answer and exit
+                        (reads stdin if no MESSAGE)
+  --json [MESSAGE ...]  headless streaming: emit newline-delimited JSON
+                        StreamEvents and exit
+  --tui                 force the terminal UI (error if unavailable)
+  --tui-transparent     use the terminal's default background in the TUI
+  --cli                 force headless/classic mode for one invocation
+  --continue            resume the most recent thread
+  --resume THREAD       resume a thread by id or title
+  --recursion-limit N   headless agent-loop super-step limit (default: 100)
+
+Extension management: deerflow extensions --help

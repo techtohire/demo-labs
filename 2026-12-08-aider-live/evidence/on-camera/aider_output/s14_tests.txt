@@ -1,0 +1,52 @@
+=== TESTS START ===
+Warning: Input is not a terminal (fd=0).
+
+Creating empty file ~/aider-lab/repo/test_drift_checker.py
+Aider v0.86.2
+Model: ollama_chat/qwen3:8b with whole edit format
+Git repo: .git with 7 files
+Repo-map: disabled
+Added test_drift_checker.py to the chat.
+Added drift_checker.py to the chat (read-only).
+
+
+fixtures/rtr-core-02.intended.cfg
+
+fixtures/rtr-core-02.running.cfg
+
+fixtures/rtr-edge-01.intended.cfg
+
+fixtures/rtr-edge-01.running.cfg
+test_drift_checker.py
+```
+import pytest
+from drift_checker import compare_configs
+from pathlib import Path
+
+def test_edge01_drift():
+    intended = Path('fixtures/rtr-edge-01.intended.cfg').read_text()
+    running = Path('fixtures/rtr-edge-01.running.cfg').read_text()
+    drift = compare_configs(intended, running)
+    assert len(drift) == 7
+    drift_text = '\n'.join(drift)
+    assert '192.0.2.11' in drift_text
+    assert '192.0.2.99' in drift_text
+    assert '192.0.2.20' in drift_text
+    assert 'GigabitEthernet0/0' in drift_text
+    assert 'GigabitEthernet0/1' in drift_text
+    assert '203.0.113.128' in drift_text
+    assert '192.0.2.128' in drift_text
+
+def test_core02_clean():
+    intended = Path('fixtures/rtr-core-02.intended.cfg').read_text()
+    running = Path('fixtures/rtr-core-02.running.cfg').read_text()
+    drift = compare_configs(intended, running)
+    assert drift == []
+```
+Tokens: 2.9k sent, 258 received.
+Committing test_drift_checker.py before applying edits.
+Commit 1ee9820 feat: Add test_drift_checker.py for drift detection functionality
+Applied edit to test_drift_checker.py
+Commit 74afe25 test: Add tests for drift checker with expected drift and clean config
+[ai.sh] aider exit=0 after 281 s
+=== TESTS DONE ===

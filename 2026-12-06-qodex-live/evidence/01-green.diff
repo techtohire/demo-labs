@@ -1,0 +1,22 @@
+diff --git a/auditor/audit.py b/auditor/audit.py
+index b6fa40e..7494697 100644
+--- a/auditor/audit.py
++++ b/auditor/audit.py
+@@ -133,7 +133,16 @@ def audit_config(text: str, fallback_name: str = "unknown") -> list[Finding]:
+             )
+         )
+ 
+-    # 7. no-snmpv2c-community (high) — TODO: implement check here
++    # 7. no-snmpv2c-community (high)
++    if any(line.startswith('snmp-server community ') for line in stripped):
++        findings.append(
++            Finding(
++                rule_id='no-snmpv2c-community',
++                severity='high',
++                device=device,
++                message='SNMPv2c community string configured'
++            )
++        )
+ 
+     return findings
+ 

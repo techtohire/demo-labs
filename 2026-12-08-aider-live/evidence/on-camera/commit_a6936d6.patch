@@ -1,0 +1,105 @@
+commit a6936d6 feat: Add static route comparison and CLI interface for config drift detection
+
+diff --git a/drift_checker.py b/drift_checker.py
+index 481df7b..490ced3 100644
+--- a/drift_checker.py
++++ b/drift_checker.py
+@@ -32,6 +32,7 @@ def parse_config(text):
+             parts = line.split()
+             route_destination = parts[2]
+             route_next_hop = parts[3]
++            config['static_routes'].append((route_destination, route_next_hop))
+             continue
+         if line.startswith('interface'):
+             current_interface = line.split()[-1]
+@@ -49,14 +50,79 @@ def parse_config(text):
+             continue
+         if in_route:
+             if line.startswith('ip route'):
+-                route_destination = line.split()[2]
+-                route_next_hop = line.split()[3]
+-            elif line.startswith('ip route'):
+-                route_destination = line.split()[2]
+-                route_next_hop = line.split()[3]
+-            elif line.startswith('ip route'):
+-                route_destination = line.split()[2]
+-                route_next_hop = line.split()[3]
+-            elif line.startswith('ip route'):
+-                route_destination = line.split()[2]
+-                route_next
++                parts = line.split()
++                route_destination = parts[2]
++                route_next_hop = parts[3]
++                config['static_routes'].append((route_destination, route_next_hop))
++            elif line.startswith('no shutdown'):
++                in_route = False
++            elif line.startswith('shutdown'):
++                in_route = False
++            else:
++                in_route = False
++
++    return config
++
++def compare_configs(intended_text, running_text):
++    intended = parse_config(intended_text)
++    running = parse_config(running_text)
++
++    drift = []
++
++    # Check NTP servers
++    intended_servers = set(intended['ntp_servers'])
++    running_servers = set(running['ntp_servers'])
++    drift.extend(f"Missing NTP server: {s}" for s in intended_servers - running_servers)
++    drift.extend(f"Extra NTP server: {s}" for s in running_servers - intended_servers)
++
++    # Check logging hosts
++    intended_hosts = set(intended['logging_hosts'])
++    running_hosts = set(running['logging_hosts'])
++    drift.extend(f"Missing logging host: {h}" for h in intended_hosts - running_hosts)
++    drift.extend(f"Extra logging host: {h}" for h in running_hosts - intended_hosts)
++
++    # Check interfaces
++    for interface in intended['interfaces']:
++        if interface not in running['interfaces']:
++            drift.append(f"Missing interface: {interface}")
++            continue
++        running_intf = running['interfaces'][interface]
++        intended_intf = intended['interfaces'][interface]
++        if intended_intf['ip_address'] != running_intf['ip_address']:
++            drift.append(f"Interface {interface} IP address mismatch: {intended_intf['ip_address']} vs {running_intf['ip_address']}")
++        if intended_intf['shutdown'] != running_intf['shutdown']:
++            drift.append(f"Interface {interface} shutdown state mismatch: {intended_intf['shutdown']} vs {running_intf['shutdown']}")
++    for interface in running['interfaces']:
++        if interface not in intended['interfaces']:
++            drift.append(f"Extra interface: {interface}")
++
++    # Check static routes
++    intended_routes = set((d, nh) for d, nh in intended['static_routes'])
++    running_routes = set((d, nh) for d, nh in running['static_routes'])
++    drift.extend(f"Missing static route: {d} via {nh}" for d, nh in intended_routes - running_routes)
++    drift.extend(f"Extra static route: {d} via {nh}" for d, nh in running_routes - intended_routes)
++
++    return sorted(drift)
++
++def main():
++    if len(sys.argv) != 3:
++        print("Usage: python3 drift_checker.py <intended.cfg> <running.cfg>")
++        return
++    intended_file = sys.argv[1]
++    running_file = sys.argv[2]
++    
++    with open(intended_file, 'r') as f:
++        intended_text = f.read()
++    with open(running_file, 'r') as f:
++        running_text = f.read()
++    
++    drift = compare_configs(intended_text, running_text)
++    
++    if not drift:
++        print("No drift detected.")
++    else:
++        for item in drift:
++            print(item)
++
++if __name__ == "__main__":
++    main()

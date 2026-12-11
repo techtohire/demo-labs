@@ -1,0 +1,72 @@
+{
+  "iac_type": "terraform",
+  "entry_path": "~/iac-lab/testdata/main.tf",
+  "findings": [
+    {
+      "severity": "critical",
+      "title": "Open SSH access to all IP addresses",
+      "description": "The security group allows SSH access from 0.0.0.0/0, which exposes the instance to potential brute-force attacks and unauthorized access.",
+      "location": "main.tf:12",
+      "source": "llm",
+      "rule_id": "iac-001",
+      "cwe": "CWE-732",
+      "framework": "CIS AWS 1.20",
+      "remediation": "Restrict SSH access to specific IP ranges or use a security group with a more restrictive CIDR block."
+    },
+    {
+      "severity": "high",
+      "title": "Public S3 bucket with public-read ACL",
+      "description": "The S3 bucket has a public-read ACL, which allows anyone to read the contents of the bucket, posing a significant risk of data exposure.",
+      "location": "main.tf:23",
+      "source": "llm",
+      "rule_id": "iac-002",
+      "cwe": "CWE-732",
+      "framework": "CIS AWS 1.20",
+      "remediation": "Set the ACL to private or restrict access using IAM policies and bucket policies."
+    },
+    {
+      "severity": "high",
+      "title": "Public access block disabled on S3 bucket",
+      "description": "The public access block is disabled, which allows public access to the bucket, increasing the risk of unauthorized access and data exposure.",
+      "location": "main.tf:28",
+      "source": "llm",
+      "rule_id": "iac-003",
+      "cwe": "CWE-732",
+      "framework": "CIS AWS 1.20",
+      "remediation": "Enable the public access block to prevent unintended public access to the bucket."
+    },
+    {
+      "severity": "high",
+      "title": "Unencrypted EBS volume",
+      "description": "The EBS volume is not encrypted, which could expose sensitive data if the volume is accessed by unauthorized users.",
+      "location": "main.tf:44",
+      "source": "llm",
+      "rule_id": "iac-004",
+      "cwe": "CWE-732",
+      "framework": "CIS AWS 1.20",
+      "remediation": "Enable encryption for the EBS volume to protect data at rest."
+    },
+    {
+      "severity": "critical",
+      "title": "Wildcard IAM policy with full permissions",
+      "description": "The IAM policy grants full permissions (Action = '*' and Resource = '*'), which is extremely permissive and could lead to severe security vulnerabilities.",
+      "location": "main.tf:55",
+      "source": "llm",
+      "rule_id": "iac-005",
+      "cwe": "CWE-732",
+      "framework": "CIS AWS 1.20",
+      "remediation": "Define specific and least-privilege permissions in the IAM policy to minimize potential damage."
+    }
+  ],
+  "findings_raw": "[{\"severity\":\"critical\",\"title\":\"Open SSH access to all IP addresses\",\"description\":\"The security group allows SSH access from 0.0.0.0/0, which exposes the instance to potential brute-force attacks and unauthorized access.\",\"location\":\"main.tf:12\",\"source\":\"llm\",\"rule_id\":\"iac-001\",\"cwe\":\"CWE-732\",\"framework\":\"CIS AWS 1.20\",\"remediation\":\"Restrict SSH access to specific IP ranges or use a security group with a more restrictive CIDR block.\"},{\"severity\":\"high\",\"title\":\"Public S3 bucket with public-read ACL\",\"description\":\"The S3 bucket has a public-read ACL, which allows anyone to read the contents of the bucket, posing a significant risk of data exposure.\",\"location\":\"main.tf:23\",\"source\":\"llm\",\"rule_id\":\"iac-002\",\"cwe\":\"CWE-732\",\"framework\":\"CIS AWS 1.20\",\"remediation\":\"Set the ACL to private or restrict access using IAM policies and bucket policies.\"},{\"severity\":\"high\",\"title\":\"Public access block disabled on S3 bucket\",\"description\":\"The public access block is disabled, which allows public access to the bucket, increasing the risk of unauthorized access and data exposure.\",\"location\":\"main.tf:28\",\"source\":\"llm\",\"rule_id\":\"iac-003\",\"cwe\":\"CWE-732\",\"framework\":\"CIS AWS 1.20\",\"remediation\":\"Enable the public access block to prevent unintended public access to the bucket.\"},{\"severity\":\"high\",\"title\":\"Unencrypted EBS volume\",\"description\":\"The EBS volume is not encrypted, which could expose sensitive data if the volume is accessed by unauthorized users.\",\"location\":\"main.tf:44\",\"source\":\"llm\",\"rule_id\":\"iac-004\",\"cwe\":\"CWE-732\",\"framework\":\"CIS AWS 1.20\",\"remediation\":\"Enable encryption for the EBS volume to protect data at rest.\"},{\"severity\":\"critical\",\"title\":\"Wildcard IAM policy with full permissions\",\"description\":\"The IAM policy grants full permissions (Action = '*' and Resource = '*'), which is extremely permissive and could lead to severe security vulnerabilities.\",\"location\":\"main.tf:55\",\"source\":\"llm\",\"rule_id\":\"iac-005\",\"cwe\":\"CWE-732\",\"framework\":\"CIS AWS 1.20\",\"remediation\":\"Define specific and least-privilege permissions in the IAM policy to minimize potential damage.\"}]",
+  "metadata": {
+    "files": [
+      "~/iac-lab/testdata/main.tf"
+    ]
+  },
+  "iac_scanner_version": "0.5.0",
+  "prompt_version": "2026-04-18.v1",
+  "provider": "ollama",
+  "analysis_model": "qwen3:8b",
+  "fix_model": "qwen3:8b"
+}

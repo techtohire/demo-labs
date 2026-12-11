@@ -1,0 +1,16 @@
+CAI Local Ollama (qwen3:8b) End-to-End Timing Summary
+======================================================
+red-vuln (Red Team Agent): 261.06s (4 calls)
+  call 1: 19.52s | prompt=1504 comp=49 tok/s=2.51 reasoning_off=True tools=['generic_linux_command']
+  call 2: 65.89s | prompt=2465 comp=57 tok/s=0.87 reasoning_off=True tools=['generic_linux_command']
+  call 3: 82.64s | prompt=3187 comp=56 tok/s=0.68 reasoning_off=True tools=['generic_linux_command']
+  call 4: 90.17s | prompt=3661 comp=56 tok/s=0.62 reasoning_off=True tools=[]
+blue-review (Blue Team Agent): 251.68s (3 calls)
+  call 1: 67.74s | prompt=1545 comp=30 tok/s=0.44 reasoning_off=True tools=['generic_linux_command']
+  call 2: 36.08s | prompt=2082 comp=28 tok/s=0.78 reasoning_off=True tools=['generic_linux_command']
+  call 3: 145.47s | prompt=3616 comp=142 tok/s=0.98 reasoning_off=True tools=[]
+red-fixed (Red Team Agent): 99.64s (2 calls)
+  call 1: 41.48s | prompt=1488 comp=114 tok/s=2.75 reasoning_off=True tools=['generic_linux_command']
+  call 2: 55.8s | prompt=2279 comp=52 tok/s=0.93 reasoning_off=True tools=[]
+------------------------------------------------------
+TOTAL: 612.38s across 9 model calls

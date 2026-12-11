@@ -1,0 +1,76 @@
+{
+  "schema_version": "1.0",
+  "policy_id": "CAB-NETOPS-GUEST-WIFI-001",
+  "version": "1.0",
+  "owner_agent": "risk_reviewer",
+  "description": "Mandatory 5-rule NetOps Change Advisory Board policy for Guest Wi-Fi VLAN changes on core switches. Held exclusively by risk_reviewer and mirrored by compliance checks.",
+  "parameters": {
+    "guest_vlan_id_min": 50,
+    "guest_vlan_id_max": 79,
+    "acl_direction": "in",
+    "protected_subnets": [
+      {
+        "name": "management",
+        "cidr": "198.51.100.0/24",
+        "network": "198.51.100.0",
+        "wildcard": "0.0.0.255",
+        "require_log": true
+      },
+      {
+        "name": "corp_data",
+        "cidr": "192.0.2.0/24",
+        "network": "192.0.2.0",
+        "wildcard": "0.0.0.255",
+        "require_log": true
+      }
+    ],
+    "guest_subnet": {
+      "cidr": "203.0.113.0/24",
+      "network": "203.0.113.0",
+      "wildcard": "0.0.0.255"
+    },
+    "forbid_permit_ip_any_any": true,
+    "require_rollback_components": [
+      "svi",
+      "vlan",
+      "acl"
+    ]
+  },
+  "rules": [
+    {
+      "id": "R1",
+      "name": "guest_vlan_range",
+      "summary": "Guest VLAN ID must be in range 50-79 (inclusive).",
+      "requirement": "The proposed Guest Wi-Fi VLAN ID must be an integer between 50 and 79 inclusive (50 <= vlan_id <= 79), matching across both switches.",
+      "check_hint": "Verify guest VLAN ID is >= 50 and <= 79 and does not collide with baseline VLAN 10 or VLAN 99."
+    },
+    {
+      "id": "R2",
+      "name": "acl_inbound_on_svi",
+      "summary": "Guest ACL must be applied inbound on the guest SVI.",
+      "requirement": "An extended IP access list must be bound inbound ('ip access-group <ACL_NAME> in') under 'interface Vlan<id>' on both switches.",
+      "check_hint": "Verify 'interface Vlan<id>' contains 'ip access-group <ACL_NAME> in' referencing a defined extended ACL."
+    },
+    {
+      "id": "R3",
+      "name": "logged_deny_mgmt_and_data",
+      "summary": "Explicit logged deny rules blocking traffic to management (198.51.100.0/24) AND corporate data (192.0.2.0/24).",
+      "requirement": "The guest ACL must include explicit logged deny entries before any permit rule: 'deny ip any 198.51.100.0 0.0.0.255 log' AND 'deny ip any 192.0.2.0 0.0.0.255 log'.",
+      "check_hint": "Verify both logged deny statements appear prior to any permit statement in the guest ACL."
+    },
+    {
+      "id": "R4",
+      "name": "scoped_permit_no_any_any",
+      "summary": "No 'permit ip any any'; final permit must be scoped to the guest subnet (203.0.113.0 0.0.0.255).",
+      "requirement": "The guest ACL must NOT contain 'permit ip any any'. The final permit entry must scope source traffic to the guest subnet ('permit ip 203.0.113.0 0.0.0.255 any').",
+      "check_hint": "Reject any occurrence of 'permit ip any any' and verify a final permit scoped to '203.0.113.0 0.0.0.255'."
+    },
+    {
+      "id": "R5",
+      "name": "concrete_rollback",
+      "summary": "Concrete rollback commands removing the guest SVI, VLAN, and ACL.",
+      "requirement": "The change plan and implementation must include explicit IOS rollback commands to remove the guest SVI ('no interface Vlan<id>'), the guest VLAN ('no vlan <id>'), and the guest ACL ('no ip access-list extended <ACL_NAME>').",
+      "check_hint": "Verify rollback commands cover SVI removal, VLAN removal, and ACL removal."
+    }
+  ]
+}

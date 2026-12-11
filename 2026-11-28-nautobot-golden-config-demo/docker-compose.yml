@@ -1,0 +1,143 @@
+services:
+  postgres:
+    image: postgres:16-alpine
+    container_name: gc-lab-postgres
+    environment:
+      POSTGRES_DB: nautobot
+      POSTGRES_USER: nautobot
+      POSTGRES_PASSWORD: ${NAUTOBOT_DB_PASSWORD:-LabNautobotDb2026!}
+    volumes:
+      - pg_data:/var/lib/postgresql/data
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U nautobot -d nautobot"]
+      interval: 5s
+      timeout: 5s
+      retries: 15
+    networks:
+      gc-lab-net:
+        ipv4_address: 198.51.100.2
+
+  redis:
+    image: redis:7-alpine
+    container_name: gc-lab-redis
+    command: ["redis-server", "--appendonly", "yes", "--requirepass", "${NAUTOBOT_REDIS_PASSWORD:-LabRedisPass2026!}"]
+    healthcheck:
+      test: ["CMD", "redis-cli", "-a", "${NAUTOBOT_REDIS_PASSWORD:-LabRedisPass2026!}", "ping"]
+      interval: 5s
+      timeout: 5s
+      retries: 15
+    networks:
+      gc-lab-net:
+        ipv4_address: 198.51.100.3
+
+  git-server:
+    build:
+      context: ./git-server
+    container_name: gc-lab-git
+    volumes:
+      - ./templates:/seed/templates:ro
+      - git_data:/srv/git
+    networks:
+      gc-lab-net:
+        ipv4_address: 198.51.100.4
+
+  nautobot:
+    build:
+      context: ./nautobot
+    image: gc-lab-nautobot:3.2-gc3.1
+    container_name: gc-lab-nautobot
+    depends_on:
+      postgres:
+        condition: service_healthy
+      redis:
+        condition: service_healthy
+      git-server:
+        condition: service_started
+    environment:
+      NAUTOBOT_CONFIG: /opt/nautobot/nautobot_config.py
+      NAUTOBOT_DB_HOST: postgres
+      NAUTOBOT_DB_NAME: nautobot
+      NAUTOBOT_DB_USER: nautobot
+      NAUTOBOT_DB_PASSWORD: ${NAUTOBOT_DB_PASSWORD:-LabNautobotDb2026!}
+      NAUTOBOT_REDIS_HOST: redis
+      NAUTOBOT_REDIS_PASSWORD: ${NAUTOBOT_REDIS_PASSWORD:-LabRedisPass2026!}
+      NAUTOBOT_SECRET_KEY: ${NAUTOBOT_SECRET_KEY:-lab-only-secret-key-change-in-prod-9876543210}
+      NAUTOBOT_CREATE_SUPERUSER: "true"
+      NAUTOBOT_SUPERUSER_NAME: ${NAUTOBOT_SUPERUSER_NAME:-admin}
+      NAUTOBOT_SUPERUSER_PASSWORD: ${NAUTOBOT_SUPERUSER_PASSWORD:-LabAdmin2026!}
+      NAUTOBOT_SUPERUSER_EMAIL: admin@lab.internal
+      NAUTOBOT_SUPERUSER_API_TOKEN: ${NAUTOBOT_SUPERUSER_API_TOKEN:-0123456789abcdef0123456789abcdef01234567}
+      LAB_DEVICE_USER: ${LAB_DEVICE_USER:-netops}
+      LAB_DEVICE_PASS: ${LAB_DEVICE_PASS:-LabNetOps2026!}
+    volumes:
+      - ./nautobot/nautobot_config.py:/opt/nautobot/nautobot_config.py:ro
+      - nautobot_git:/opt/nautobot/git
+    ports:
+      - "8080:8080"
+    networks:
+      gc-lab-net:
+        ipv4_address: 198.51.100.5
+
+  celery_worker:
+    build:
+      context: ./nautobot
+    image: gc-lab-nautobot:3.2-gc3.1
+    container_name: gc-lab-worker
+    entrypoint: ["nautobot-server", "celery", "worker", "-l", "INFO", "--concurrency=4"]
+    depends_on:
+      - nautobot
+    environment:
+      NAUTOBOT_CONFIG: /opt/nautobot/nautobot_config.py
+      NAUTOBOT_DB_HOST: postgres
+      NAUTOBOT_DB_NAME: nautobot
+      NAUTOBOT_DB_USER: nautobot
+      NAUTOBOT_DB_PASSWORD: ${NAUTOBOT_DB_PASSWORD:-LabNautobotDb2026!}
+      NAUTOBOT_REDIS_HOST: redis
+      NAUTOBOT_REDIS_PASSWORD: ${NAUTOBOT_REDIS_PASSWORD:-LabRedisPass2026!}
+      NAUTOBOT_SECRET_KEY: ${NAUTOBOT_SECRET_KEY:-lab-only-secret-key-change-in-prod-9876543210}
+      LAB_DEVICE_USER: ${LAB_DEVICE_USER:-netops}
+      LAB_DEVICE_PASS: ${LAB_DEVICE_PASS:-LabNetOps2026!}
+    volumes:
+      - ./nautobot/nautobot_config.py:/opt/nautobot/nautobot_config.py:ro
+      - nautobot_git:/opt/nautobot/git
+    networks:
+      gc-lab-net:
+        ipv4_address: 198.51.100.6
+
+  celery_beat:
+    build:
+      context: ./nautobot
+    image: gc-lab-nautobot:3.2-gc3.1
+    container_name: gc-lab-beat
+    entrypoint: ["nautobot-server", "celery", "beat", "-l", "INFO"]
+    depends_on:
+      - nautobot
+    environment:
+      NAUTOBOT_CONFIG: /opt/nautobot/nautobot_config.py
+      NAUTOBOT_DB_HOST: postgres
+      NAUTOBOT_DB_NAME: nautobot
+      NAUTOBOT_DB_USER: nautobot
+      NAUTOBOT_DB_PASSWORD: ${NAUTOBOT_DB_PASSWORD:-LabNautobotDb2026!}
+      NAUTOBOT_REDIS_HOST: redis
+      NAUTOBOT_REDIS_PASSWORD: ${NAUTOBOT_REDIS_PASSWORD:-LabRedisPass2026!}
+      NAUTOBOT_SECRET_KEY: ${NAUTOBOT_SECRET_KEY:-lab-only-secret-key-change-in-prod-9876543210}
+    volumes:
+      - ./nautobot/nautobot_config.py:/opt/nautobot/nautobot_config.py:ro
+      - nautobot_git:/opt/nautobot/git
+    networks:
+      gc-lab-net:
+        ipv4_address: 198.51.100.7
+
+volumes:
+  pg_data:
+  git_data:
+  nautobot_git:
+
+networks:
+  gc-lab-net:
+    name: gc-lab-net
+    driver: bridge
+    ipam:
+      config:
+        - subnet: 198.51.100.0/24
+          gateway: 198.51.100.1

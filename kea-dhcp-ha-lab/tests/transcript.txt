@@ -1,0 +1,1019 @@
+
+========================================================================
+Kea DHCPv4 HA Lab — Automated Verification Suite
+========================================================================
+[INFO] Repo root: /home/muse/ag-lab/kea-dhcp-ha-lab
+[INFO] Topology: subnet 172.28.10.0/24 | pool 172.28.10.100-172.28.10.120 | primary=172.28.10.11 | standby=172.28.10.12
+[INFO] Configured HA timers: heartbeat-delay=2000ms, max-response-delay=6000ms, max-ack-delay=2000ms, max-unacked-clients=0, sync-timeout=10000ms
+[INFO] Pre-flight clean start: 'make' is not installed on host; running exact Makefile clean and up commands
+[INFO]   + docker compose down -v --remove-orphans
+[INFO]   + rm -rf logs leases data runtime tmp *.leases *.leases.* *.csv *.csv.* *.log *.pid *.sock *.tmp
+[INFO]   + docker compose up -d
+ Network kea-dhcp-ha-lab_dhcp_lab_net Creating 
+ Volume kea-dhcp-ha-lab_kea_primary_leases Creating 
+ Volume kea-dhcp-ha-lab_kea_standby_leases Creating 
+ Volume kea-dhcp-ha-lab_kea_primary_leases Created 
+ Volume kea-dhcp-ha-lab_kea_standby_leases Created 
+ Network kea-dhcp-ha-lab_dhcp_lab_net Created 
+ Container kea-primary Creating 
+ Container kea-standby Creating 
+ Container kea-primary Created 
+ Container kea-standby Created 
+ Container lab-ctl Creating 
+ Container client1 Creating 
+ Container client2 Creating 
+ Container lab-ctl Created 
+ Container client1 Created 
+ Container client2 Created 
+ Container kea-primary Starting 
+ Container kea-standby Starting 
+ Container kea-primary Started 
+ Container kea-standby Started 
+ Container lab-ctl Starting 
+ Container client2 Starting 
+ Container client1 Starting 
+ Container lab-ctl Started 
+ Container client2 Started 
+ Container client1 Started 
+
+========================================================================
+Check 1 — Pair healthy
+========================================================================
+--- docker compose ps ---
+NAME          IMAGE                                             COMMAND                  SERVICE       CREATED          STATUS          PORTS
+client1       kea-dhcp-ha-lab-client:bookworm                   "sleep infinity"         client1       21 seconds ago   Up 2 seconds    
+client2       kea-dhcp-ha-lab-client:bookworm                   "sleep infinity"         client2       21 seconds ago   Up 5 seconds    
+kea-primary   docker.cloudsmith.io/isc/docker/kea-dhcp4:3.0.0   "/bin/sh -c 'rm -f /…"   kea-primary   27 seconds ago   Up 14 seconds   67/tcp, 8000-8001/tcp, 67/udp
+kea-standby   docker.cloudsmith.io/isc/docker/kea-dhcp4:3.0.0   "/bin/sh -c 'rm -f /…"   kea-standby   27 seconds ago   Up 11 seconds   67/tcp, 8000-8001/tcp, 67/udp
+lab-ctl       kea-dhcp-ha-lab-client:bookworm                   "sleep infinity"         lab-ctl       21 seconds ago   Up 8 seconds    
+[INFO] Check 1 — Pair healthy: waiting up to 30s for both partners to reach hot-standby (in-touch: true)...
+[INFO] Check 1 — Pair healthy: pair converged to hot-standby in 1s
+--- kea-primary (http://172.28.10.11:8000/) status-get high-availability ---
+[
+  {
+    "ha-mode": "hot-standby",
+    "ha-servers": {
+      "local": {
+        "role": "primary",
+        "scopes": [
+          "kea-primary"
+        ],
+        "server-name": "kea-primary",
+        "state": "hot-standby",
+        "system-time": "2026-12-01 17:49:25"
+      },
+      "remote": {
+        "age": 1,
+        "analyzed-packets": 0,
+        "clock-skew": 0,
+        "communication-interrupted": false,
+        "connecting-clients": 0,
+        "in-touch": true,
+        "last-scopes": [],
+        "last-state": "ready",
+        "role": "standby",
+        "server-name": "kea-standby",
+        "system-time": "2026-12-01 17:49:25",
+        "unacked-clients": 0,
+        "unacked-clients-left": 0
+      }
+    }
+  }
+]
+--- kea-standby (http://172.28.10.12:8000/) status-get high-availability ---
+[
+  {
+    "ha-mode": "hot-standby",
+    "ha-servers": {
+      "local": {
+        "role": "standby",
+        "scopes": [],
+        "server-name": "kea-standby",
+        "state": "hot-standby",
+        "system-time": "2026-12-01 17:49:25"
+      },
+      "remote": {
+        "age": 1,
+        "analyzed-packets": 0,
+        "clock-skew": 0,
+        "communication-interrupted": false,
+        "connecting-clients": 0,
+        "in-touch": true,
+        "last-scopes": [
+          "kea-primary"
+        ],
+        "last-state": "hot-standby",
+        "role": "primary",
+        "server-name": "kea-primary",
+        "system-time": "2026-12-01 17:49:25",
+        "unacked-clients": 0,
+        "unacked-clients-left": 0
+      }
+    }
+  }
+]
+--- kea-primary (http://172.28.10.11:8000/) ha-heartbeat ---
+[
+  {
+    "arguments": {
+      "date-time": "Tue, 01 Dec 2026 17:49:27 GMT",
+      "scopes": [
+        "kea-primary"
+      ],
+      "state": "hot-standby",
+      "unsent-update-count": 0
+    },
+    "result": 0,
+    "text": "HA peer status returned."
+  }
+]
+--- kea-standby (http://172.28.10.12:8000/) ha-heartbeat ---
+[
+  {
+    "arguments": {
+      "date-time": "Tue, 01 Dec 2026 17:49:27 GMT",
+      "scopes": [],
+      "state": "hot-standby",
+      "unsent-update-count": 0
+    },
+    "result": 0,
+    "text": "HA peer status returned."
+  }
+]
+PASS: Check 1 — Pair healthy: both kea-primary and kea-standby running and in hot-standby (in-touch: true, scopes verified)
+
+========================================================================
+Check 2 — Lease served
+========================================================================
+[INFO] Check 2 — Lease served: client1 eth0 MAC=52:ea:cc:2d:63:a4; flushing eth0 and running real dhclient...
+--- client1 dhclient output ---
+Internet Systems Consortium DHCP Client 4.4.3-P1
+Copyright 2004-2022 Internet Systems Consortium.
+All rights reserved.
+For info, please visit https://www.isc.org/software/dhcp/
+
+Listening on LPF/eth0/52:ea:cc:2d:63:a4
+Sending on   LPF/eth0/52:ea:cc:2d:63:a4
+Sending on   Socket/fallback
+DHCPDISCOVER on eth0 to 255.255.255.255 port 67 interval 5
+DHCPOFFER of 172.28.10.100 from 172.28.10.11
+DHCPREQUEST for 172.28.10.100 on eth0 to 255.255.255.255 port 67
+DHCPACK of 172.28.10.100 from 172.28.10.11
+bound to 172.28.10.100 -- renewal in 26 seconds.
+--- client1 /var/lib/dhcp/dhclient.leases ---
+lease {
+  interface "eth0";
+  fixed-address 172.28.10.100;
+  option subnet-mask 255.255.255.0;
+  option dhcp-lease-time 120;
+  option routers 172.28.10.1;
+  option dhcp-message-type 5;
+  option dhcp-server-identifier 172.28.10.11;
+  option domain-name-servers 172.28.10.1;
+  option dhcp-renewal-time 30;
+  option dhcp-rebinding-time 60;
+  option host-name "client1";
+  renew 2 2026/12/01 17:49:54;
+  rebind 2 2026/12/01 17:50:28;
+  expire 2 2026/12/01 17:51:28;
+}
+[INFO] Check 2 — Lease served: eth0 IP=172.28.10.100, lease fixed-address=172.28.10.100, dhcp-server-identifier=172.28.10.11
+--- kea-primary log evidence ---
+kea-primary  | 2026-12-01 17:49:28.517 INFO  [kea-dhcp4.leases/1.135563311930168] DHCP4_LEASE_ALLOC [hwtype=1 52:ea:cc:2d:63:a4], cid=[no info], tid=0xf0e58252: lease 172.28.10.100 has been allocated for 120 seconds
+kea-primary  | 2026-12-01 17:49:28.520 INFO  [kea-dhcp4.packets/1.135563311786808] DHCP4_PACKET_SEND [hwtype=1 52:ea:cc:2d:63:a4], cid=[no info], tid=0xf0e58252: trying to send packet DHCPACK (type 5) from 172.28.10.11:67 to 172.28.10.100:68 on interface eth0
+PASS: Check 2 — Lease served: client1 (52:ea:cc:2d:63:a4) leased 172.28.10.100 in pool from kea-primary (172.28.10.11)
+
+========================================================================
+Check 3 — Lease sync (part 1)
+========================================================================
+--- kea-primary (http://172.28.10.11:8000/) lease4-get (172.28.10.100) ---
+[
+  {
+    "arguments": {
+      "cltt": 1796147368,
+      "fqdn-fwd": false,
+      "fqdn-rev": false,
+      "hostname": "client1",
+      "hw-address": "52:ea:cc:2d:63:a4",
+      "ip-address": "172.28.10.100",
+      "state": 0,
+      "subnet-id": 1,
+      "valid-lft": 120
+    },
+    "result": 0,
+    "text": "IPv4 lease found."
+  }
+]
+--- kea-primary (http://172.28.10.11:8000/) lease4-get-all ---
+[
+  {
+    "arguments": {
+      "leases": [
+        {
+          "cltt": 1796147368,
+          "fqdn-fwd": false,
+          "fqdn-rev": false,
+          "hostname": "client1",
+          "hw-address": "52:ea:cc:2d:63:a4",
+          "ip-address": "172.28.10.100",
+          "state": 0,
+          "subnet-id": 1,
+          "valid-lft": 120
+        }
+      ]
+    },
+    "result": 0,
+    "text": "1 IPv4 lease(s) found."
+  }
+]
+--- kea-standby (http://172.28.10.12:8000/) lease4-get (172.28.10.100) ---
+[
+  {
+    "arguments": {
+      "cltt": 1796147368,
+      "fqdn-fwd": false,
+      "fqdn-rev": false,
+      "hostname": "client1",
+      "hw-address": "52:ea:cc:2d:63:a4",
+      "ip-address": "172.28.10.100",
+      "state": 0,
+      "subnet-id": 1,
+      "valid-lft": 120
+    },
+    "result": 0,
+    "text": "IPv4 lease found."
+  }
+]
+--- kea-standby (http://172.28.10.12:8000/) lease4-get-all ---
+[
+  {
+    "arguments": {
+      "leases": [
+        {
+          "cltt": 1796147368,
+          "fqdn-fwd": false,
+          "fqdn-rev": false,
+          "hostname": "client1",
+          "hw-address": "52:ea:cc:2d:63:a4",
+          "ip-address": "172.28.10.100",
+          "state": 0,
+          "subnet-id": 1,
+          "valid-lft": 120
+        }
+      ]
+    },
+    "result": 0,
+    "text": "1 IPv4 lease(s) found."
+  }
+]
+PASS: Check 3 — Lease sync (part 1): lease 172.28.10.100 (MAC 52:ea:cc:2d:63:a4) verified identically on BOTH kea-primary and kea-standby (including non-answering partner kea-standby)
+
+========================================================================
+Check 4 — Failover (part 2)
+========================================================================
+[INFO] Killing kea-primary via 'docker compose kill kea-primary'...
+ Container kea-primary Killing 
+ Container kea-primary Killed 
+[INFO] kea-primary confirmed stopped.
+[INFO] Bounded failover wait: 25s (sized to configured HA timers: heartbeat-delay=2000ms, max-response-delay=6000ms, max-ack-delay=2000ms, max-unacked-clients=0)
+[INFO] kea-standby transitioned to partner-down (serving scope 'kea-primary') in 6s
+--- kea-standby (http://172.28.10.12:8000/) status-get high-availability (failover) ---
+[
+  {
+    "ha-mode": "hot-standby",
+    "ha-servers": {
+      "local": {
+        "role": "standby",
+        "scopes": [
+          "kea-primary"
+        ],
+        "server-name": "kea-standby",
+        "state": "partner-down",
+        "system-time": null
+      },
+      "remote": {
+        "age": 12,
+        "analyzed-packets": 0,
+        "clock-skew": null,
+        "communication-interrupted": true,
+        "connecting-clients": 0,
+        "in-touch": true,
+        "last-scopes": [
+          "kea-primary"
+        ],
+        "last-state": "unavailable",
+        "role": "primary",
+        "server-name": "kea-primary",
+        "system-time": null,
+        "unacked-clients": 0,
+        "unacked-clients-left": 1
+      }
+    }
+  }
+]
+PASS: Check 4a — Failover state: kea-standby reached partner-down with scope 'kea-primary' in 6s
+[INFO] Check 4b — Failover new lease (client2): client2 eth0 MAC=ea:74:b7:07:14:42; flushing eth0 and running real dhclient...
+--- client2 dhclient output ---
+Internet Systems Consortium DHCP Client 4.4.3-P1
+Copyright 2004-2022 Internet Systems Consortium.
+All rights reserved.
+For info, please visit https://www.isc.org/software/dhcp/
+
+Listening on LPF/eth0/ea:74:b7:07:14:42
+Sending on   LPF/eth0/ea:74:b7:07:14:42
+Sending on   Socket/fallback
+DHCPDISCOVER on eth0 to 255.255.255.255 port 67 interval 7
+DHCPOFFER of 172.28.10.101 from 172.28.10.12
+DHCPREQUEST for 172.28.10.101 on eth0 to 255.255.255.255 port 67
+DHCPACK of 172.28.10.101 from 172.28.10.12
+bound to 172.28.10.101 -- renewal in 28 seconds.
+--- client2 /var/lib/dhcp/dhclient.leases ---
+lease {
+  interface "eth0";
+  fixed-address 172.28.10.101;
+  option subnet-mask 255.255.255.0;
+  option dhcp-lease-time 120;
+  option routers 172.28.10.1;
+  option dhcp-message-type 5;
+  option dhcp-server-identifier 172.28.10.12;
+  option domain-name-servers 172.28.10.1;
+  option dhcp-renewal-time 30;
+  option dhcp-rebinding-time 60;
+  option host-name "client2";
+  renew 2 2026/12/01 17:50:11;
+  rebind 2 2026/12/01 17:50:43;
+  expire 2 2026/12/01 17:51:43;
+}
+[INFO] Check 4b — Failover new lease (client2): eth0 IP=172.28.10.101, lease fixed-address=172.28.10.101, dhcp-server-identifier=172.28.10.12
+--- kea-standby log evidence ---
+kea-standby  | 2026-12-01 17:49:43.621 INFO  [kea-dhcp4.leases/1.134088057174840] DHCP4_LEASE_ALLOC [hwtype=1 ea:74:b7:07:14:42], cid=[no info], tid=0xf0cdc060: lease 172.28.10.101 has been allocated for 120 seconds
+kea-standby  | 2026-12-01 17:49:43.622 INFO  [kea-dhcp4.packets/1.134088057174840] DHCP4_PACKET_SEND [hwtype=1 ea:74:b7:07:14:42], cid=[no info], tid=0xf0cdc060: trying to send packet DHCPACK (type 5) from 172.28.10.12:67 to 172.28.10.101:68 on interface eth0
+PASS: Check 4b — Failover new lease (client2): client2 (ea:74:b7:07:14:42) leased 172.28.10.101 in pool from kea-standby (172.28.10.12)
+PASS: Check 4b — No double-issue: client2 (172.28.10.101) != client1 (172.28.10.100)
+[INFO] Check 4c: verifying kea-standby still holds client1 lease (172.28.10.100 / 52:ea:cc:2d:63:a4) via lease4-get...
+--- kea-standby lease4-get (172.28.10.100) during failover ---
+[
+  {
+    "arguments": {
+      "cltt": 1796147368,
+      "fqdn-fwd": false,
+      "fqdn-rev": false,
+      "hostname": "client1",
+      "hw-address": "52:ea:cc:2d:63:a4",
+      "ip-address": "172.28.10.100",
+      "state": 0,
+      "subnet-id": 1,
+      "valid-lft": 120
+    },
+    "result": 0,
+    "text": "IPv4 lease found."
+  }
+]
+[INFO] Check 4c: renewing client1 existing lease (172.28.10.100) via dhclient WITHOUT flushing eth0 or deleting dhclient.leases...
+--- client1 renewal dhclient output ---
+Internet Systems Consortium DHCP Client 4.4.3-P1
+Copyright 2004-2022 Internet Systems Consortium.
+All rights reserved.
+For info, please visit https://www.isc.org/software/dhcp/
+
+Listening on LPF/eth0/52:ea:cc:2d:63:a4
+Sending on   LPF/eth0/52:ea:cc:2d:63:a4
+Sending on   Socket/fallback
+DHCPREQUEST for 172.28.10.100 on eth0 to 255.255.255.255 port 67
+DHCPACK of 172.28.10.100 from 172.28.10.12
+Error: ipv4: Address already assigned.
+bound to 172.28.10.100 -- renewal in 26 seconds.
+--- client1 /var/lib/dhcp/dhclient.leases after renewal ---
+lease {
+  interface "eth0";
+  fixed-address 172.28.10.100;
+  option subnet-mask 255.255.255.0;
+  option routers 172.28.10.1;
+  option dhcp-lease-time 120;
+  option dhcp-message-type 5;
+  option domain-name-servers 172.28.10.1;
+  option dhcp-server-identifier 172.28.10.11;
+  option dhcp-renewal-time 30;
+  option dhcp-rebinding-time 60;
+  option host-name "client1";
+  renew 2 2026/12/01 17:49:54;
+  rebind 2 2026/12/01 17:50:28;
+  expire 2 2026/12/01 17:51:28;
+}
+lease {
+  interface "eth0";
+  fixed-address 172.28.10.100;
+  option subnet-mask 255.255.255.0;
+  option dhcp-lease-time 103;
+  option routers 172.28.10.1;
+  option dhcp-message-type 5;
+  option dhcp-server-identifier 172.28.10.12;
+  option domain-name-servers 172.28.10.1;
+  option dhcp-renewal-time 30;
+  option dhcp-rebinding-time 60;
+  option host-name "client1";
+  renew 2 2026/12/01 17:50:11;
+  rebind 2 2026/12/01 17:50:45;
+  expire 2 2026/12/01 17:51:28;
+}
+--- kea-standby log evidence for client1 renewal ---
+kea-standby  | 2026-12-01 17:49:45.235 INFO  [kea-dhcp4.leases/1.134088057031480] DHCP4_LEASE_ALLOC [hwtype=1 52:ea:cc:2d:63:a4], cid=[no info], tid=0x33d10b44: lease 172.28.10.100 has been allocated for 120 seconds
+kea-standby  | 2026-12-01 17:49:45.236 INFO  [kea-dhcp4.packets/1.134088057031480] DHCP4_PACKET_SEND [hwtype=1 52:ea:cc:2d:63:a4], cid=[no info], tid=0x33d10b44: trying to send packet DHCPACK (type 5) from 172.28.10.12:67 to 172.28.10.100:68 on interface eth0
+PASS: Check 4 — Failover (part 2): kea-standby took over in 6s, served client2 (172.28.10.101 != 172.28.10.100), and honored/renewed client1 (172.28.10.100)
+
+========================================================================
+Check 5 — Recovery
+========================================================================
+[INFO] Restarting kea-primary via 'docker compose start kea-primary'...
+ Container kea-primary Starting 
+ Container kea-primary Started 
+[INFO] Check 5 — Recovery: waiting up to 30s for both partners to reach hot-standby (in-touch: true)...
+[INFO] Check 5 — Recovery: pair converged to hot-standby in 3s
+--- kea-primary (http://172.28.10.11:8000/) status-get high-availability ---
+[
+  {
+    "ha-mode": "hot-standby",
+    "ha-servers": {
+      "local": {
+        "role": "primary",
+        "scopes": [
+          "kea-primary"
+        ],
+        "server-name": "kea-primary",
+        "state": "hot-standby",
+        "system-time": "2026-12-01 17:49:53"
+      },
+      "remote": {
+        "age": 0,
+        "analyzed-packets": 0,
+        "clock-skew": 0,
+        "communication-interrupted": false,
+        "connecting-clients": 0,
+        "in-touch": true,
+        "last-scopes": [],
+        "last-state": "hot-standby",
+        "role": "standby",
+        "server-name": "kea-standby",
+        "system-time": "2026-12-01 17:49:53",
+        "unacked-clients": 0,
+        "unacked-clients-left": 0
+      }
+    }
+  }
+]
+--- kea-standby (http://172.28.10.12:8000/) status-get high-availability ---
+[
+  {
+    "ha-mode": "hot-standby",
+    "ha-servers": {
+      "local": {
+        "role": "standby",
+        "scopes": [],
+        "server-name": "kea-standby",
+        "state": "hot-standby",
+        "system-time": "2026-12-01 17:49:53"
+      },
+      "remote": {
+        "age": 0,
+        "analyzed-packets": 0,
+        "clock-skew": 0,
+        "communication-interrupted": false,
+        "connecting-clients": 0,
+        "in-touch": true,
+        "last-scopes": [
+          "kea-primary"
+        ],
+        "last-state": "hot-standby",
+        "role": "primary",
+        "server-name": "kea-primary",
+        "system-time": "2026-12-01 17:49:53",
+        "unacked-clients": 0,
+        "unacked-clients-left": 0
+      }
+    }
+  }
+]
+--- kea-primary (http://172.28.10.11:8000/) ha-heartbeat ---
+[
+  {
+    "arguments": {
+      "date-time": "Tue, 01 Dec 2026 17:49:54 GMT",
+      "scopes": [
+        "kea-primary"
+      ],
+      "state": "hot-standby",
+      "unsent-update-count": 0
+    },
+    "result": 0,
+    "text": "HA peer status returned."
+  }
+]
+--- kea-standby (http://172.28.10.12:8000/) ha-heartbeat ---
+[
+  {
+    "arguments": {
+      "date-time": "Tue, 01 Dec 2026 17:49:55 GMT",
+      "scopes": [],
+      "state": "hot-standby",
+      "unsent-update-count": 1
+    },
+    "result": 0,
+    "text": "HA peer status returned."
+  }
+]
+[INFO] Check 5: verifying BOTH client1 (172.28.10.100) and outage-issued client2 (172.28.10.101) leases re-synced identically on BOTH partners...
+--- kea-primary (http://172.28.10.11:8000/) lease4-get (172.28.10.100) ---
+[
+  {
+    "arguments": {
+      "cltt": 1796147368,
+      "fqdn-fwd": false,
+      "fqdn-rev": false,
+      "hostname": "client1",
+      "hw-address": "52:ea:cc:2d:63:a4",
+      "ip-address": "172.28.10.100",
+      "state": 0,
+      "subnet-id": 1,
+      "valid-lft": 120
+    },
+    "result": 0,
+    "text": "IPv4 lease found."
+  }
+]
+--- kea-primary (http://172.28.10.11:8000/) lease4-get-all ---
+[
+  {
+    "arguments": {
+      "leases": [
+        {
+          "cltt": 1796147368,
+          "fqdn-fwd": false,
+          "fqdn-rev": false,
+          "hostname": "client1",
+          "hw-address": "52:ea:cc:2d:63:a4",
+          "ip-address": "172.28.10.100",
+          "state": 0,
+          "subnet-id": 1,
+          "valid-lft": 120
+        },
+        {
+          "cltt": 1796147383,
+          "fqdn-fwd": false,
+          "fqdn-rev": false,
+          "hostname": "client2",
+          "hw-address": "ea:74:b7:07:14:42",
+          "ip-address": "172.28.10.101",
+          "state": 0,
+          "subnet-id": 1,
+          "valid-lft": 120
+        }
+      ]
+    },
+    "result": 0,
+    "text": "2 IPv4 lease(s) found."
+  }
+]
+--- kea-standby (http://172.28.10.12:8000/) lease4-get (172.28.10.100) ---
+[
+  {
+    "arguments": {
+      "cltt": 1796147368,
+      "fqdn-fwd": false,
+      "fqdn-rev": false,
+      "hostname": "client1",
+      "hw-address": "52:ea:cc:2d:63:a4",
+      "ip-address": "172.28.10.100",
+      "state": 0,
+      "subnet-id": 1,
+      "valid-lft": 120
+    },
+    "result": 0,
+    "text": "IPv4 lease found."
+  }
+]
+--- kea-standby (http://172.28.10.12:8000/) lease4-get-all ---
+[
+  {
+    "arguments": {
+      "leases": [
+        {
+          "cltt": 1796147368,
+          "fqdn-fwd": false,
+          "fqdn-rev": false,
+          "hostname": "client1",
+          "hw-address": "52:ea:cc:2d:63:a4",
+          "ip-address": "172.28.10.100",
+          "state": 0,
+          "subnet-id": 1,
+          "valid-lft": 120
+        },
+        {
+          "cltt": 1796147383,
+          "fqdn-fwd": false,
+          "fqdn-rev": false,
+          "hostname": "client2",
+          "hw-address": "ea:74:b7:07:14:42",
+          "ip-address": "172.28.10.101",
+          "state": 0,
+          "subnet-id": 1,
+          "valid-lft": 120
+        }
+      ]
+    },
+    "result": 0,
+    "text": "2 IPv4 lease(s) found."
+  }
+]
+--- kea-primary (http://172.28.10.11:8000/) lease4-get (172.28.10.101) ---
+[
+  {
+    "arguments": {
+      "cltt": 1796147383,
+      "fqdn-fwd": false,
+      "fqdn-rev": false,
+      "hostname": "client2",
+      "hw-address": "ea:74:b7:07:14:42",
+      "ip-address": "172.28.10.101",
+      "state": 0,
+      "subnet-id": 1,
+      "valid-lft": 120
+    },
+    "result": 0,
+    "text": "IPv4 lease found."
+  }
+]
+--- kea-primary (http://172.28.10.11:8000/) lease4-get-all ---
+[
+  {
+    "arguments": {
+      "leases": [
+        {
+          "cltt": 1796147368,
+          "fqdn-fwd": false,
+          "fqdn-rev": false,
+          "hostname": "client1",
+          "hw-address": "52:ea:cc:2d:63:a4",
+          "ip-address": "172.28.10.100",
+          "state": 0,
+          "subnet-id": 1,
+          "valid-lft": 120
+        },
+        {
+          "cltt": 1796147383,
+          "fqdn-fwd": false,
+          "fqdn-rev": false,
+          "hostname": "client2",
+          "hw-address": "ea:74:b7:07:14:42",
+          "ip-address": "172.28.10.101",
+          "state": 0,
+          "subnet-id": 1,
+          "valid-lft": 120
+        }
+      ]
+    },
+    "result": 0,
+    "text": "2 IPv4 lease(s) found."
+  }
+]
+--- kea-standby (http://172.28.10.12:8000/) lease4-get (172.28.10.101) ---
+[
+  {
+    "arguments": {
+      "cltt": 1796147383,
+      "fqdn-fwd": false,
+      "fqdn-rev": false,
+      "hostname": "client2",
+      "hw-address": "ea:74:b7:07:14:42",
+      "ip-address": "172.28.10.101",
+      "state": 0,
+      "subnet-id": 1,
+      "valid-lft": 120
+    },
+    "result": 0,
+    "text": "IPv4 lease found."
+  }
+]
+--- kea-standby (http://172.28.10.12:8000/) lease4-get-all ---
+[
+  {
+    "arguments": {
+      "leases": [
+        {
+          "cltt": 1796147368,
+          "fqdn-fwd": false,
+          "fqdn-rev": false,
+          "hostname": "client1",
+          "hw-address": "52:ea:cc:2d:63:a4",
+          "ip-address": "172.28.10.100",
+          "state": 0,
+          "subnet-id": 1,
+          "valid-lft": 120
+        },
+        {
+          "cltt": 1796147383,
+          "fqdn-fwd": false,
+          "fqdn-rev": false,
+          "hostname": "client2",
+          "hw-address": "ea:74:b7:07:14:42",
+          "ip-address": "172.28.10.101",
+          "state": 0,
+          "subnet-id": 1,
+          "valid-lft": 120
+        }
+      ]
+    },
+    "result": 0,
+    "text": "2 IPv4 lease(s) found."
+  }
+]
+--- Normalized active lease table comparison ---
+kea-primary: [{"ip":"172.28.10.100","mac":"52:ea:cc:2d:63:a4","state":0},{"ip":"172.28.10.101","mac":"ea:74:b7:07:14:42","state":0}]
+kea-standby: [{"ip":"172.28.10.100","mac":"52:ea:cc:2d:63:a4","state":0},{"ip":"172.28.10.101","mac":"ea:74:b7:07:14:42","state":0}]
+PASS: Check 5 — Recovery: kea-primary recovered to hot-standby and re-synced both client1 (172.28.10.100) and outage-issued client2 (172.28.10.101) leases identically on both partners
+
+========================================================================
+Check 6 — Clean teardown and reproducibility
+========================================================================
+[INFO] Check 6 — Clean teardown and rebuild: 'make' is not installed on host; running exact Makefile clean and up commands
+[INFO]   + docker compose down -v --remove-orphans
+ Container client1 Stopping 
+ Container client2 Stopping 
+ Container lab-ctl Stopping 
+ Container lab-ctl Stopped 
+ Container lab-ctl Removing 
+ Container client1 Stopped 
+ Container client1 Removing 
+ Container lab-ctl Removed 
+ Container client2 Stopped 
+ Container client2 Removing 
+ Container client1 Removed 
+ Container client2 Removed 
+ Container kea-standby Stopping 
+ Container kea-primary Stopping 
+ Container kea-standby Stopped 
+ Container kea-standby Removing 
+ Container kea-primary Stopped 
+ Container kea-primary Removing 
+ Container kea-primary Removed 
+ Container kea-standby Removed 
+ Volume kea-dhcp-ha-lab_kea_standby_leases Removing 
+ Volume kea-dhcp-ha-lab_kea_primary_leases Removing 
+ Network kea-dhcp-ha-lab_dhcp_lab_net Removing 
+ Volume kea-dhcp-ha-lab_kea_standby_leases Removed 
+ Volume kea-dhcp-ha-lab_kea_primary_leases Removed 
+ Network kea-dhcp-ha-lab_dhcp_lab_net Removed 
+[INFO]   + rm -rf logs leases data runtime tmp *.leases *.leases.* *.csv *.csv.* *.log *.pid *.sock *.tmp
+[INFO]   + docker compose up -d
+ Network kea-dhcp-ha-lab_dhcp_lab_net Creating 
+ Volume kea-dhcp-ha-lab_kea_primary_leases Creating 
+ Volume kea-dhcp-ha-lab_kea_standby_leases Creating 
+ Volume kea-dhcp-ha-lab_kea_primary_leases Created 
+ Volume kea-dhcp-ha-lab_kea_standby_leases Created 
+ Network kea-dhcp-ha-lab_dhcp_lab_net Created 
+ Container kea-standby Creating 
+ Container kea-primary Creating 
+ Container kea-primary Created 
+ Container kea-standby Created 
+ Container lab-ctl Creating 
+ Container client1 Creating 
+ Container client2 Creating 
+ Container client1 Created 
+ Container lab-ctl Created 
+ Container client2 Created 
+ Container kea-primary Starting 
+ Container kea-standby Starting 
+ Container kea-primary Started 
+ Container kea-standby Started 
+ Container lab-ctl Starting 
+ Container client1 Starting 
+ Container client2 Starting 
+ Container lab-ctl Started 
+ Container client1 Started 
+ Container client2 Started 
+--- docker compose ps ---
+NAME          IMAGE                                             COMMAND                  SERVICE       CREATED          STATUS          PORTS
+client1       kea-dhcp-ha-lab-client:bookworm                   "sleep infinity"         client1       18 seconds ago   Up 3 seconds    
+client2       kea-dhcp-ha-lab-client:bookworm                   "sleep infinity"         client2       18 seconds ago   Up 1 second     
+kea-primary   docker.cloudsmith.io/isc/docker/kea-dhcp4:3.0.0   "/bin/sh -c 'rm -f /…"   kea-primary   25 seconds ago   Up 10 seconds   67/tcp, 8000-8001/tcp, 67/udp
+kea-standby   docker.cloudsmith.io/isc/docker/kea-dhcp4:3.0.0   "/bin/sh -c 'rm -f /…"   kea-standby   25 seconds ago   Up 7 seconds    67/tcp, 8000-8001/tcp, 67/udp
+lab-ctl       kea-dhcp-ha-lab-client:bookworm                   "sleep infinity"         lab-ctl       18 seconds ago   Up 5 seconds    
+[INFO] Check 6a — Reproducibility: pair healthy: waiting up to 30s for both partners to reach hot-standby (in-touch: true)...
+[INFO] Check 6a — Reproducibility: pair healthy: pair converged to hot-standby in 0s
+--- kea-primary (http://172.28.10.11:8000/) status-get high-availability ---
+[
+  {
+    "ha-mode": "hot-standby",
+    "ha-servers": {
+      "local": {
+        "role": "primary",
+        "scopes": [
+          "kea-primary"
+        ],
+        "server-name": "kea-primary",
+        "state": "hot-standby",
+        "system-time": "2026-12-01 17:50:46"
+      },
+      "remote": {
+        "age": 2,
+        "analyzed-packets": 0,
+        "clock-skew": 0,
+        "communication-interrupted": false,
+        "connecting-clients": 0,
+        "in-touch": true,
+        "last-scopes": [],
+        "last-state": "ready",
+        "role": "standby",
+        "server-name": "kea-standby",
+        "system-time": "2026-12-01 17:50:46",
+        "unacked-clients": 0,
+        "unacked-clients-left": 0
+      }
+    }
+  }
+]
+--- kea-standby (http://172.28.10.12:8000/) status-get high-availability ---
+[
+  {
+    "ha-mode": "hot-standby",
+    "ha-servers": {
+      "local": {
+        "role": "standby",
+        "scopes": [],
+        "server-name": "kea-standby",
+        "state": "hot-standby",
+        "system-time": "2026-12-01 17:50:46"
+      },
+      "remote": {
+        "age": 2,
+        "analyzed-packets": 0,
+        "clock-skew": 0,
+        "communication-interrupted": false,
+        "connecting-clients": 0,
+        "in-touch": true,
+        "last-scopes": [
+          "kea-primary"
+        ],
+        "last-state": "hot-standby",
+        "role": "primary",
+        "server-name": "kea-primary",
+        "system-time": "2026-12-01 17:50:46",
+        "unacked-clients": 0,
+        "unacked-clients-left": 0
+      }
+    }
+  }
+]
+--- kea-primary (http://172.28.10.11:8000/) ha-heartbeat ---
+[
+  {
+    "arguments": {
+      "date-time": "Tue, 01 Dec 2026 17:50:49 GMT",
+      "scopes": [
+        "kea-primary"
+      ],
+      "state": "hot-standby",
+      "unsent-update-count": 0
+    },
+    "result": 0,
+    "text": "HA peer status returned."
+  }
+]
+--- kea-standby (http://172.28.10.12:8000/) ha-heartbeat ---
+[
+  {
+    "arguments": {
+      "date-time": "Tue, 01 Dec 2026 17:50:50 GMT",
+      "scopes": [],
+      "state": "hot-standby",
+      "unsent-update-count": 0
+    },
+    "result": 0,
+    "text": "HA peer status returned."
+  }
+]
+PASS: Check 6a — Reproducibility: pair healthy: both kea-primary and kea-standby running and in hot-standby (in-touch: true, scopes verified)
+[INFO] Check 6: post-clean lease counts -> kea-primary=0, kea-standby=0
+PASS: Check 6 — Clean state verified: both partners started with 0 leases after clean teardown
+[INFO] Check 6b — Reproducibility: fresh lease served: client1 eth0 MAC=32:7e:be:34:c6:7c; flushing eth0 and running real dhclient...
+--- client1 dhclient output ---
+Internet Systems Consortium DHCP Client 4.4.3-P1
+Copyright 2004-2022 Internet Systems Consortium.
+All rights reserved.
+For info, please visit https://www.isc.org/software/dhcp/
+
+Listening on LPF/eth0/32:7e:be:34:c6:7c
+Sending on   LPF/eth0/32:7e:be:34:c6:7c
+Sending on   Socket/fallback
+DHCPDISCOVER on eth0 to 255.255.255.255 port 67 interval 7
+DHCPOFFER of 172.28.10.100 from 172.28.10.11
+DHCPREQUEST for 172.28.10.100 on eth0 to 255.255.255.255 port 67
+DHCPACK of 172.28.10.100 from 172.28.10.11
+bound to 172.28.10.100 -- renewal in 30 seconds.
+--- client1 /var/lib/dhcp/dhclient.leases ---
+lease {
+  interface "eth0";
+  fixed-address 172.28.10.100;
+  option subnet-mask 255.255.255.0;
+  option dhcp-lease-time 120;
+  option routers 172.28.10.1;
+  option dhcp-message-type 5;
+  option dhcp-server-identifier 172.28.10.11;
+  option domain-name-servers 172.28.10.1;
+  option dhcp-renewal-time 30;
+  option dhcp-rebinding-time 60;
+  option host-name "client1";
+  renew 2 2026/12/01 17:51:21;
+  rebind 2 2026/12/01 17:51:51;
+  expire 2 2026/12/01 17:52:51;
+}
+[INFO] Check 6b — Reproducibility: fresh lease served: eth0 IP=172.28.10.100, lease fixed-address=172.28.10.100, dhcp-server-identifier=172.28.10.11
+--- kea-primary log evidence ---
+kea-primary  | 2026-12-01 17:50:51.295 INFO  [kea-dhcp4.leases/1.128407211371320] DHCP4_LEASE_ALLOC [hwtype=1 32:7e:be:34:c6:7c], cid=[no info], tid=0xeb1d001e: lease 172.28.10.100 has been allocated for 120 seconds
+kea-primary  | 2026-12-01 17:50:51.299 INFO  [kea-dhcp4.packets/1.128407211227960] DHCP4_PACKET_SEND [hwtype=1 32:7e:be:34:c6:7c], cid=[no info], tid=0xeb1d001e: trying to send packet DHCPACK (type 5) from 172.28.10.11:67 to 172.28.10.100:68 on interface eth0
+PASS: Check 6b — Reproducibility: fresh lease served: client1 (32:7e:be:34:c6:7c) leased 172.28.10.100 in pool from kea-primary (172.28.10.11)
+--- kea-primary (http://172.28.10.11:8000/) lease4-get (172.28.10.100) ---
+[
+  {
+    "arguments": {
+      "cltt": 1796147451,
+      "fqdn-fwd": false,
+      "fqdn-rev": false,
+      "hostname": "client1",
+      "hw-address": "32:7e:be:34:c6:7c",
+      "ip-address": "172.28.10.100",
+      "state": 0,
+      "subnet-id": 1,
+      "valid-lft": 120
+    },
+    "result": 0,
+    "text": "IPv4 lease found."
+  }
+]
+--- kea-primary (http://172.28.10.11:8000/) lease4-get-all ---
+[
+  {
+    "arguments": {
+      "leases": [
+        {
+          "cltt": 1796147451,
+          "fqdn-fwd": false,
+          "fqdn-rev": false,
+          "hostname": "client1",
+          "hw-address": "32:7e:be:34:c6:7c",
+          "ip-address": "172.28.10.100",
+          "state": 0,
+          "subnet-id": 1,
+          "valid-lft": 120
+        }
+      ]
+    },
+    "result": 0,
+    "text": "1 IPv4 lease(s) found."
+  }
+]
+--- kea-standby (http://172.28.10.12:8000/) lease4-get (172.28.10.100) ---
+[
+  {
+    "arguments": {
+      "cltt": 1796147451,
+      "fqdn-fwd": false,
+      "fqdn-rev": false,
+      "hostname": "client1",
+      "hw-address": "32:7e:be:34:c6:7c",
+      "ip-address": "172.28.10.100",
+      "state": 0,
+      "subnet-id": 1,
+      "valid-lft": 120
+    },
+    "result": 0,
+    "text": "IPv4 lease found."
+  }
+]
+--- kea-standby (http://172.28.10.12:8000/) lease4-get-all ---
+[
+  {
+    "arguments": {
+      "leases": [
+        {
+          "cltt": 1796147451,
+          "fqdn-fwd": false,
+          "fqdn-rev": false,
+          "hostname": "client1",
+          "hw-address": "32:7e:be:34:c6:7c",
+          "ip-address": "172.28.10.100",
+          "state": 0,
+          "subnet-id": 1,
+          "valid-lft": 120
+        }
+      ]
+    },
+    "result": 0,
+    "text": "1 IPv4 lease(s) found."
+  }
+]
+PASS: Check 6c — Reproducibility: lease sync: lease 172.28.10.100 (MAC 32:7e:be:34:c6:7c) verified identically on BOTH kea-primary and kea-standby (including non-answering partner kea-standby)
+PASS: Check 6 — Clean teardown and reproducibility: clean reset succeeded and Checks 1-3 reproduced cleanly from scratch
+
+========================================================================
+ALL 6 CHECKS PASSED (13 assertions/checkpoints passed)
+========================================================================

@@ -1,0 +1,230 @@
+{
+  "alert_raw_data": "{\"alert_id\": \"OSPF-ADJ-0001\", \"device\": \"LAB-EDGE-1\", \"timestamp\": \"2026-12-04T10:15:00Z\", \"severity\": \"high\", \"message\": \"OSPF neighbor 192.0.2.10 on GigabitEthernet0/1 dropped to DOWN\", \"raw_event\": \"%OSPF-5-ADJCHG: Process 1, Nbr 192.0.2.10 on GigabitEthernet0/1 from FULL to DOWN, Neighbor Down: Dead timer expired\"}",
+  "fault_summary": {
+    "title": "OSPF Neighbor Down on Interface",
+    "summary": "OSPF neighbor 192.0.2.10 on interface GigabitEthernet0/1 dropped to DOWN state due to dead timer expiration, causing adjacency loss.",
+    "hostname": "LAB-EDGE-1",
+    "timestamp": "2026-12-04 10:15:00+00:00",
+    "severity": "High",
+    "metadata": {
+      "neighbor_ip": "192.0.2.10",
+      "interface": "GigabitEthernet0/1",
+      "process_id": "1",
+      "event_code": "OSPF-5-ADJCHG"
+    }
+  },
+  "action_plan": [
+    {
+      "description": "Check current OSPF neighbor status and verify which interface is associated with the neighbor.",
+      "action_type": "diagnostic",
+      "commands": [
+        "show ip ospf neighbor"
+      ],
+      "output_expectation": "Should display OSPF neighbor states, including neighbor 192.0.2.10, showing its interface and current state. Use this to confirm adjacency loss and relevant interface.",
+      "requires_approval": false,
+      "analysis_report": {
+        "analysis": "The output confirms both OSPF neighbors, including 192.0.2.10, are currently in FULL state with correct interface and neighbor mapping. This means, at the moment, the OSPF adjacencies are up and stable, contradicting the most recent reported fault of neighbor 192.0.2.10 being down. There are no abnormal or error states detected in the neighbor status.",
+        "findings": [
+          "192.0.2.10      1    FULL/DR         00:00:33    192.0.2.10      GigabitEthernet0/0",
+          "192.0.2.20      1    FULL/BDR        00:00:39    192.0.2.20      GigabitEthernet0/1"
+        ],
+        "next_action_type": "resolve",
+        "next_action_reason": "OSPF neighbor 192.0.2.10 is in FULL state, which means the original fault is no longer present.",
+        "updated_action_plan_remaining": []
+      }
+    },
+    {
+      "description": "Inspect physical-layer interface statistics on GigabitEthernet0/1 for errors, focusing on the presence of input errors or CRC errors.",
+      "action_type": "diagnostic",
+      "commands": [
+        "show interfaces GigabitEthernet0/1"
+      ],
+      "output_expectation": "Should show detailed counters including input errors, CRC errors, and other stats. Look for increasing CRC or input errors as potential root cause for OSPF hello loss.",
+      "requires_approval": false,
+      "analysis_report": null
+    },
+    {
+      "description": "Narrow focus specifically to CRC counter for GigabitEthernet0/1.",
+      "action_type": "diagnostic",
+      "commands": [
+        "show interfaces GigabitEthernet0/1 | include CRC"
+      ],
+      "output_expectation": "Output isolates the CRC error count, making it easy to see if it is high and/or increasing, strengthening case for layer 1 fault.",
+      "requires_approval": false,
+      "analysis_report": null
+    },
+    {
+      "description": "Correlate CRC/interface errors with the timing of OSPF adjacency drops to confirm Layer 1 issues are causing OSPF hellos to be lost.",
+      "action_type": "diagnostic",
+      "commands": [],
+      "output_expectation": "If CRC counter is high/increasing and matches OSPF flap events, this confirms a physical layer (cable/SFP) fault as the root cause.",
+      "requires_approval": false,
+      "analysis_report": null
+    },
+    {
+      "description": "Escalate to physical intervention: request a cable or SFP replacement on GigabitEthernet0/1 due to confirmed CRC errors affecting OSPF adjacency.",
+      "action_type": "escalation",
+      "commands": [],
+      "output_expectation": "Network technician should replace the cable or SFP as recommended. Step does not use CLI.",
+      "requires_approval": false,
+      "analysis_report": null
+    },
+    {
+      "description": "After hardware replacement, clear interface counters and verify OSPF adjacency restoration to FULL state.",
+      "action_type": "exec",
+      "commands": [
+        "clear counters GigabitEthernet0/1",
+        "show ip ospf neighbor"
+      ],
+      "output_expectation": "Counters reset; OSPF neighbor state checked again to ensure adjacency is restored to FULL. If CRC errors remain low and OSPF is stable, fix is confirmed.",
+      "requires_approval": true,
+      "analysis_report": null
+    }
+  ],
+  "action_plan_history": [
+    {
+      "description": "Check current OSPF neighbor status and verify which interface is associated with the neighbor.",
+      "action_type": "diagnostic",
+      "commands": [
+        "show ip ospf neighbor"
+      ],
+      "output_expectation": "Should display OSPF neighbor states, including neighbor 192.0.2.10, showing its interface and current state. Use this to confirm adjacency loss and relevant interface.",
+      "requires_approval": false,
+      "analysis_report": {
+        "analysis": "The output confirms both OSPF neighbors, including 192.0.2.10, are currently in FULL state with correct interface and neighbor mapping. This means, at the moment, the OSPF adjacencies are up and stable, contradicting the most recent reported fault of neighbor 192.0.2.10 being down. There are no abnormal or error states detected in the neighbor status.",
+        "findings": [
+          "192.0.2.10      1    FULL/DR         00:00:33    192.0.2.10      GigabitEthernet0/0",
+          "192.0.2.20      1    FULL/BDR        00:00:39    192.0.2.20      GigabitEthernet0/1"
+        ],
+        "next_action_type": "resolve",
+        "next_action_reason": "OSPF neighbor 192.0.2.10 is in FULL state, which means the original fault is no longer present.",
+        "updated_action_plan_remaining": []
+      }
+    }
+  ],
+  "action_plan_remaining": [
+    {
+      "description": "Inspect physical-layer interface statistics on GigabitEthernet0/1 for errors, focusing on the presence of input errors or CRC errors.",
+      "action_type": "diagnostic",
+      "commands": [
+        "show interfaces GigabitEthernet0/1"
+      ],
+      "output_expectation": "Should show detailed counters including input errors, CRC errors, and other stats. Look for increasing CRC or input errors as potential root cause for OSPF hello loss.",
+      "requires_approval": false,
+      "analysis_report": null
+    },
+    {
+      "description": "Narrow focus specifically to CRC counter for GigabitEthernet0/1.",
+      "action_type": "diagnostic",
+      "commands": [
+        "show interfaces GigabitEthernet0/1 | include CRC"
+      ],
+      "output_expectation": "Output isolates the CRC error count, making it easy to see if it is high and/or increasing, strengthening case for layer 1 fault.",
+      "requires_approval": false,
+      "analysis_report": null
+    },
+    {
+      "description": "Correlate CRC/interface errors with the timing of OSPF adjacency drops to confirm Layer 1 issues are causing OSPF hellos to be lost.",
+      "action_type": "diagnostic",
+      "commands": [],
+      "output_expectation": "If CRC counter is high/increasing and matches OSPF flap events, this confirms a physical layer (cable/SFP) fault as the root cause.",
+      "requires_approval": false,
+      "analysis_report": null
+    },
+    {
+      "description": "Escalate to physical intervention: request a cable or SFP replacement on GigabitEthernet0/1 due to confirmed CRC errors affecting OSPF adjacency.",
+      "action_type": "escalation",
+      "commands": [],
+      "output_expectation": "Network technician should replace the cable or SFP as recommended. Step does not use CLI.",
+      "requires_approval": false,
+      "analysis_report": null
+    },
+    {
+      "description": "After hardware replacement, clear interface counters and verify OSPF adjacency restoration to FULL state.",
+      "action_type": "exec",
+      "commands": [
+        "clear counters GigabitEthernet0/1",
+        "show ip ospf neighbor"
+      ],
+      "output_expectation": "Counters reset; OSPF neighbor state checked again to ensure adjacency is restored to FULL. If CRC errors remain low and OSPF is stable, fix is confirmed.",
+      "requires_approval": true,
+      "analysis_report": null
+    }
+  ],
+  "current_step_index": 0,
+  "current_step": {
+    "description": "Check current OSPF neighbor status and verify which interface is associated with the neighbor.",
+    "action_type": "diagnostic",
+    "commands": [
+      "show ip ospf neighbor"
+    ],
+    "output_expectation": "Should display OSPF neighbor states, including neighbor 192.0.2.10, showing its interface and current state. Use this to confirm adjacency loss and relevant interface.",
+    "requires_approval": false,
+    "analysis_report": {
+      "analysis": "The output confirms both OSPF neighbors, including 192.0.2.10, are currently in FULL state with correct interface and neighbor mapping. This means, at the moment, the OSPF adjacencies are up and stable, contradicting the most recent reported fault of neighbor 192.0.2.10 being down. There are no abnormal or error states detected in the neighbor status.",
+      "findings": [
+        "192.0.2.10      1    FULL/DR         00:00:33    192.0.2.10      GigabitEthernet0/0",
+        "192.0.2.20      1    FULL/BDR        00:00:39    192.0.2.20      GigabitEthernet0/1"
+      ],
+      "next_action_type": "resolve",
+      "next_action_reason": "OSPF neighbor 192.0.2.10 is in FULL state, which means the original fault is no longer present.",
+      "updated_action_plan_remaining": []
+    }
+  },
+  "action_executor_history": [
+    "ActionExecutorOutput(description='Check current OSPF neighbor status and verify which interface is associated with the neighbor.', command_outputs=[{'cmd': 'show ip ospf neighbor', 'output': 'Neighbor ID     Pri   State           Dead Time   Address         Interface\\n192.0.2.10      1    FULL/DR         00:00:33    192.0.2.10      GigabitEthernet0/0\\n192.0.2.20      1    FULL/BDR        00:00:39    192.0.2.20      GigabitEthernet0/1'}], errors=[])"
+  ],
+  "device_facts": {
+    "hostname": "LAB-EDGE-1",
+    "vendor": "cisco",
+    "model": "CSR1000v",
+    "uptime": 12345,
+    "os_version": "16.9.3",
+    "serial_number": "9KLAVM0JJ62",
+    "interface_list": [
+      "GigabitEthernet0/0",
+      "GigabitEthernet0/1",
+      "Loopback0"
+    ],
+    "fqdn": "LAB-EDGE-1.example.com",
+    "os": "ios",
+    "reachable": true,
+    "errors": []
+  },
+  "settings": {
+    "adaptive_mode": true,
+    "custom_instructions": "Lab scenario (synthetic, documentation addresses only). An OSPF adjacency on a lab\nedge router keeps dropping. Follow a non-disruptive, layered methodology:\n1. Confirm the OSPF neighbor state and which interface the adjacency uses.\n   CLI: show ip ospf neighbor\n2. Inspect that uplink interface for physical-layer errors (look for input errors / CRC).\n   CLI: show interfaces GigabitEthernet0/1\n3. Narrow in on the CRC counter specifically.\n   CLI: show interfaces GigabitEthernet0/1 | include CRC\n4. Correlate CRC errors with the OSPF hello loss as the root cause.\nExpected root cause: a high and increasing CRC error count on GigabitEthernet0/1 is\ncorrupting OSPF hello packets at layer 1, so the dead timer expires and the adjacency\ndrops. The fix is to replace the faulty cable/SFP, then clear counters and verify the\nadjacency returns to FULL. Keep all addresses in the documentation ranges\n(192.0.2.0/24, 198.51.100.0/24). Do not propose disruptive changes without noting them.\n",
+    "debug_mode": false,
+    "golden_rules": [],
+    "max_steps": 6,
+    "simulation_mode": true,
+    "step_mode": false,
+    "test_mode": false,
+    "test_name": ""
+  },
+  "result_summary": {
+    "summary_title": "OSPF Neighbor Down Alert Cleared After Verification",
+    "fault_recap": "At 2026-12-04T10:15:00Z, LAB-EDGE-1 reported OSPF neighbor 192.0.2.10 on GigabitEthernet0/1 went DOWN due to a dead timer expiry, resulting in adjacency loss (alert OSPF-ADJ-0001).",
+    "resolution_status": "Resolved",
+    "key_findings": [
+      "Current OSPF neighbor status shows 192.0.2.10 is in FULL/DR state, indicating adjacency has been restored.",
+      "No error states present in current OSPF adjacency table.",
+      "The reported outage was transient; the fault is not present during troubleshooting."
+    ],
+    "successful_actions": [
+      "Executed 'show ip ospf neighbor' to verify neighbor state and interface association.",
+      "Identified that all OSPF adjacencies are presently stable and fully established."
+    ],
+    "failed_actions": [],
+    "root_cause": "Not conclusively determined; likely a transient or self-corrected event as neighbor adjacencies currently show no error or loss.",
+    "recommended_next_steps": [
+      "Continue monitoring OSPF adjacency stability on LAB-EDGE-1 for recurrence.",
+      "If issue recurs, proceed with queued diagnostics for interface errors and CRC analysis as planned."
+    ],
+    "escalation_details": "",
+    "time_metrics": {
+      "total_execution_time": "Less than 5 minutes (single diagnostic step executed).",
+      "steps_executed": 1
+    }
+  }
+}

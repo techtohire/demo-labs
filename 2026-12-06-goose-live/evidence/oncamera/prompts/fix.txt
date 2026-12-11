@@ -1,0 +1,6 @@
+subnet_auditor.py has three bugs. Fix them with the edit tool only (do not rewrite the file), making exactly these four replacements, keeping the indentation shown:
+(1) Replace "network = ipaddress.IPV4Network(cidr, strict=False)" with "network = ipaddress.IPv4Network(cidr, strict=False)" (the class name is IPv4Network).
+(2) Replace the line "    duplicate_site_vlan = set()" with two lines: "    duplicate_site_vlan = set()" and "    seen_site_vlan = set()".
+(3) Replace "            if key in duplicate_site_vlan:" with "            if key in seen_site_vlan:" and replace the "else:" branch body "                duplicate_site_vlan.add(key)" that follows "            else:" with "                seen_site_vlan.add(key)".
+(4) Replace the line "        if site and vlan:" with two lines: "        subnet['network'] = network" and "        if site and vlan:" so that earlier subnets carry their parsed network for the overlap check.
+Then reply DONE.

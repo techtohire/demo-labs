@@ -1,0 +1,27 @@
+# Northbridge Campus Network Topology Overview
+
+**Document ID:** NB-NET-001  
+**Scope:** Layer-3 Campus Core, Distribution, and Building Access Architecture  
+**Fictional Organization:** Northbridge Campus Network (`campus.example`)
+
+## Current Footprint
+
+The Northbridge Campus Network interconnects 18 academic and administrative buildings across two adjacent districts (North Quad and South Quad). The routed backbone uses a collapsed-core and dual-homed distribution design:
+
+- **Core Layer:** 4 modular chassis routers (`core-rtr01.campus.example` through `core-rtr04.campus.example`) arranged in a full mesh of 100G point-to-point links (6 inter-core links).
+- **Distribution Layer:** 18 redundant building distribution pairs (36 routers total, `dist-b01a.campus.example` through `dist-b18b.campus.example`), each dual-homed to two core routers via 25G/40G uplinks (72 core-to-distribution links).
+- **Access Layer:** 142 Layer-2/Layer-3 access switches terminating wired workstations, wireless access points, and lab VLANs.
+- **External Peering:** Two campus border routers (`edge-rtr01.campus.example`, `edge-rtr02.campus.example`) running eBGP under private ASN `65100` to simulated regional transit ASN `65200`.
+
+## Addressing Plan (Documentation Ranges)
+
+All internal routing uses RFC 5737 IPv4 documentation blocks and RFC 3849 IPv6 documentation space:
+
+- **Router Loopbacks (IPv4):** `192.0.2.0/26` (64 `/32` loopbacks; core uses `192.0.2.1/32`–`192.0.2.4/32`, distribution starts at `192.0.2.11/32`).
+- **Point-to-Point Transit Links (IPv4):** `198.51.100.0/24` allocated as `/31` subnets (RFC 3021) for inter-core and core-to-distribution links.
+- **Campus Edge and Services (IPv4):** `203.0.113.0/24` reserved for border peering and shared campus services.
+- **Dual-Stack IPv6 Allocation:** `2001:db8:10::/48` across the campus, with `2001:db8:10:0::/64` for router loopbacks (`/128`s) and `2001:db8:10:100::/56` carved into `/127` point-to-point transit links.
+
+## Routing Scale
+
+The current IGP table carries approximately 420 IPv4 prefixes and 420 IPv6 prefixes (loopbacks, transit links, and building SVI summaries), with an expected growth to roughly 1,100 dual-stack prefixes over the next five years.

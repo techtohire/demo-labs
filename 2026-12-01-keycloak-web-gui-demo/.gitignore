@@ -1,0 +1,27 @@
+# Secrets and environment files
+.env
+*.env
+!sample.env
+secrets/
+*.secret
+*.key
+*.pem
+id_ed25519*
+id_rsa*
+
+# Virtual machine artifacts (VM lives on E:, never commit disks or state)
+vm/
+*.vhdx
+*.vmdk
+*.qcow2
+*.img
+*.iso
+*.avhdx
+*.vmcx
+*.vmrs
+
+# Runtime logs and temporary files
+*.log
+*.pid
+tmp/
+.cache/

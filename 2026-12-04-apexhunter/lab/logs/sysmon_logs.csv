@@ -1,0 +1,10 @@
+timestamp,host,event_id,process_name,command_line,user,parent_process,target_object
+2026-12-02T09:00:20Z,192.0.2.15,1,OUTLOOK.EXE,./lab Files\Microsoft Office\OUTLOOK.EXE,alice,explorer.exe,
+2026-12-02T09:00:50Z,192.0.2.15,1,EXCEL.EXE,./lab Files\Microsoft Office\EXCEL.EXE /dde,alice,OUTLOOK.EXE,
+2026-12-02T09:01:00Z,192.0.2.15,1,powershell.exe,powershell.exe -nop -w hidden -enc JABjAD0ATgBlAHcALQBPAGIAagBlAGMAdAAgAE4AZQB0AC4AVwBlAGIAQwBsAGkAZQBuAHQA,alice,EXCEL.EXE,
+2026-12-02T09:01:30Z,192.0.2.15,1,schtasks.exe,"schtasks /create /sc minute /mo 1 /tn ""CdnSync"" /tr ./lab",alice,powershell.exe,
+2026-12-02T09:03:00Z,192.0.2.40,1,explorer.exe,./lab
+2026-12-02T09:13:50Z,192.0.2.10,1,services.exe,./lab
+2026-12-02T09:13:53Z,192.0.2.10,1,cmd.exe,cmd.exe /c ./lab
+2026-12-02T09:14:10Z,192.0.2.10,10,rundll32.exe,"rundll32.exe ./lab MiniDump 672 ./lab full",SYSTEM,cmd.exe,./lab
+2026-12-02T09:14:25Z,192.0.2.10,1,svc_update.exe,svc_update.exe -o dump.bin,SYSTEM,cmd.exe,

@@ -1,0 +1,557 @@
+[Scan] LLM config: local
+============================================================
+OPENANT SCAN
+============================================================
+  Repository:    /home/demo/openant-lab/lab/app_vuln
+  Output:        /home/demo/openant-lab/out/scan_vuln
+  Language:      python
+  Level:         reachable
+  Enhance:       True (agentic)
+  Verify (S2):   True
+  App context:   True
+  Report:        True
+  Dynamic test:  False
+  Workers:       1 (sequential)
+  Rate backoff:  30s
+============================================================
+
+[1/7] Parsing repository...
+[Parser] Running Python parser...
+============================================================
+PYTHON REPOSITORY PARSER
+Repository: /home/demo/openant-lab/lab/app_vuln
+============================================================
+
+[Phase 1] Scanning repository for Python files...
+  Found 1 Python files
+  Total size: 4,252 bytes
+  Saved: /home/demo/openant-lab/out/scan_vuln/scan_result.json
+
+[Phase 2] Extracting functions and classes...
+  Total functions: 6
+    Standalone: 5
+    Methods: 0
+    Module-level: 1
+  Total classes: 0
+  Saved: /home/demo/openant-lab/out/scan_vuln/functions.json
+
+[Phase 3] Building call graph...
+  Total edges: 3
+  Avg out-degree: 0.5
+  Max out-degree: 1
+  Isolated functions: 1
+  Saved: /home/demo/openant-lab/out/scan_vuln/call_graph.json
+
+[Phase 4] Generating analysis units...
+  Total units: 6
+  Enhanced units: 5
+  With upstream deps: 3
+  With downstream callers: 2
+
+  By type:
+    function: 2
+    module_level: 1
+    route_handler: 3
+
+[Stage 2 Support] Generated analyzer output: 6 functions
+  Saved: /home/demo/openant-lab/out/scan_vuln/analyzer_output.json
+
+============================================================
+PARSING COMPLETE
+============================================================
+
+[Reachability Filter] Filtering to reachable units...
+  Entry points detected: 5
+  Units: 6 -> 6 (0.0% reduction)
+  Python parser complete: 6 units
+[parse] Report: /home/demo/openant-lab/out/scan_vuln/parse.report.json (0.06s, $0.0000)
+  Parsed: 6 units (python)
+
+[2/7] Generating application context...
+Gathering context sources from /home/demo/openant-lab/lab/app_vuln...
+Generating context with ollama/qwen3:8b...
+warning: no pricing for model 'qwen3:8b'; cost will be reported as $0. Add it to config/models.json (the shared model registry) for accurate totals.
+Context saved to /home/demo/openant-lab/out/scan_vuln/application_context.json
+  App type: web_app
+[app-context] Report: /home/demo/openant-lab/out/scan_vuln/app-context.report.json (87.9s, $0.0000)
+
+
+[3/7] Enhancing dataset...
+[Enhance] Mode: agentic
+[Enhance] Provider: ollama, Model: qwen3:8b
+[Enhance] Loading dataset: /home/demo/openant-lab/out/scan_vuln/dataset.json
+[Enhance] Units to enhance: 6
+Enhancing 6 units with agentic analysis (0 already done) units=6
+Mode: Iterative tool use (traces call paths)
+Provider: ollama, Model: qwen3:8b
+Workers: sequential
+Checkpoint dir: /home/demo/openant-lab/out/scan_vuln/enhance_checkpoints
+Loading repository index from /home/demo/openant-lab/out/scan_vuln/analyzer_output.json
+Indexed 6 functions from 1 files
+[Enhance]  1/6  app.py:init_db  vulnerable_internal  257.7s  (elapsed 4m17s, ETA ~21m28s, $0.0000 (run cost incomplete: 1 unpriced model(s) — this unit's figure may exclude their spend))
+[Enhance] --- 1/6 (16.7%) | avg 257.7s/unit | elapsed 4m17s | ETA ~21m28s | cost $0.0000 (incomplete: 1 unpriced model(s) — an under-count) ---
+[Enhance]  2/6  app.py:get_db  incomplete  255.1s  (elapsed 8m32s, ETA ~17m05s, $0.0000 (run cost incomplete: 1 unpriced model(s) — this unit's figure may exclude their spend))
+[Enhance] --- 2/6 (33.3%) | avg 256.4s/unit | elapsed 8m32s | ETA ~17m05s | cost $0.0000 (incomplete: 1 unpriced model(s) — an under-count) ---
+[Enhance]  3/6  app.py:api_ping  exploitable  207.9s  (elapsed 12m00s, ETA ~12m00s, $0.0000 (run cost incomplete: 1 unpriced model(s) — this unit's figure may exclude their spend))
+[Enhance] --- 3/6 (50.0%) | avg 240.3s/unit | elapsed 12m00s | ETA ~12m00s | cost $0.0000 (incomplete: 1 unpriced model(s) — an under-count) ---
+[Enhance]  4/6  app.py:api_device  exploitable  95.2s  (elapsed 13m35s, ETA ~6m47s, $0.0000 (run cost incomplete: 1 unpriced model(s) — this unit's figure may exclude their spend))
+[Enhance] --- 4/6 (66.7%) | avg 204.0s/unit | elapsed 13m35s | ETA ~6m47s | cost $0.0000 (incomplete: 1 unpriced model(s) — an under-count) ---
+[Enhance]  5/6  app.py:api_status  vulnerable_internal  203.7s  (elapsed 16m59s, ETA ~3m23s, $0.0000 (run cost incomplete: 1 unpriced model(s) — this unit's figure may exclude their spend))
+[Enhance] --- 5/6 (83.3%) | avg 203.9s/unit | elapsed 16m59s | ETA ~3m23s | cost $0.0000 (incomplete: 1 unpriced model(s) — an under-count) ---
+[Enhance]  6/6  app.py:__module__  vulnerable_internal  882.1s  (elapsed 31m41s, ETA ~0s, $0.0000 (run cost incomplete: 1 unpriced model(s) — this unit's figure may exclude their spend))
+Agentic enhancement complete units=6 functions_added=8 iterations=65 details={'units_with_context': 5, 'avg_iterations_per_unit': 10.8, 'security_controls': 0, 'exploitable': 2, 'vulnerable_internal': 3, 'neutral': 0, 'incomplete': 1, 'errors': 0}
+Token usage input_tokens=186854 output_tokens=3837 total_tokens=190691 cost=$0.0000 (incomplete: 1 unpriced model(s) — an under-count)
+[Enhance] Done: 6/6 units in 31m41s | avg 317.0s/unit | cost $0.0000 (incomplete: 1 unpriced model(s) — an under-count)
+[Enhance] Enhanced dataset: /home/demo/openant-lab/out/scan_vuln/dataset_enhanced.json
+[Enhance] Classifications: {'vulnerable_internal': 3, 'incomplete': 1, 'exploitable': 2}
+  Enhance: 65 completions (6 records), 189,482 tokens, $0.0000 (run cost incomplete: 1 unpriced model(s) — this phase's figure may exclude their spend)
+  Enhanced: 5 units
+  Classifications: {'vulnerable_internal': 3, 'incomplete': 1, 'exploitable': 2}
+[enhance] Report: /home/demo/openant-lab/out/scan_vuln/enhance.report.json (1901.79s, $0.0000)
+
+[4/7] Running vulnerability detection (Stage 1)...
+[Analyze] Provider: ollama, Model: qwen3:8b
+[Analyze] App context: web_app
+[Analyze] Loading dataset: /home/demo/openant-lab/out/scan_vuln/dataset_enhanced.json
+[Analyze] Analyzing 6 units...
+[Detect] Mode: sequential, 6 units to process (0 already done)
+[Detect]  1/6  app.py:init_db  safe  139.5s  (elapsed 2m19s, ETA ~11m37s, $0.0000 (run cost incomplete: 1 unpriced model(s) — this unit's figure may exclude their spend))
+[Detect] --- 1/6 (16.7%) | avg 139.5s/unit | elapsed 2m19s | ETA ~11m37s | cost $0.0000 (incomplete: 1 unpriced model(s) — an under-count) ---
+[Detect]  2/6  app.py:get_db  safe  91.4s  (elapsed 3m50s, ETA ~7m41s, $0.0000 (run cost incomplete: 1 unpriced model(s) — this unit's figure may exclude their spend))
+[Detect] --- 2/6 (33.3%) | avg 115.4s/unit | elapsed 3m50s | ETA ~7m41s | cost $0.0000 (incomplete: 1 unpriced model(s) — an under-count) ---
+[Detect]  3/6  app.py:api_ping  vulnerable  107.1s  (elapsed 5m37s, ETA ~5m37s, $0.0000 (run cost incomplete: 1 unpriced model(s) — this unit's figure may exclude their spend))
+[Detect] --- 3/6 (50.0%) | avg 112.7s/unit | elapsed 5m37s | ETA ~5m37s | cost $0.0000 (incomplete: 1 unpriced model(s) — an under-count) ---
+      Attempting JSON correction with LLM...
+      JSON correction failed: could not extract JSON
+[Detect]  4/6  app.py:api_device  error  165.9s  (elapsed 8m23s, ETA ~4m11s, $0.0000 (run cost incomplete: 1 unpriced model(s) — this unit's figure may exclude their spend))
+[Detect] --- 4/6 (66.7%) | avg 126.0s/unit | elapsed 8m23s | ETA ~4m11s | cost $0.0000 (incomplete: 1 unpriced model(s) — an under-count) ---
+[Detect]  5/6  app.py:api_status  safe  107.8s  (elapsed 10m11s, ETA ~2m02s, $0.0000 (run cost incomplete: 1 unpriced model(s) — this unit's figure may exclude their spend))
+[Detect] --- 5/6 (83.3%) | avg 122.3s/unit | elapsed 10m11s | ETA ~2m02s | cost $0.0000 (incomplete: 1 unpriced model(s) — an under-count) ---
+[Detect]  6/6  app.py:__module__  safe  127.6s  (elapsed 12m19s, ETA ~0s, $0.0000 (run cost incomplete: 1 unpriced model(s) — this unit's figure may exclude their spend))
+[Detect] Done: 6/6 units in 12m19s | avg 123.2s/unit | cost $0.0000 (incomplete: 1 unpriced model(s) — an under-count)
+[Analyze] Retrying 1 failed units (transient errors)...
+  Retry 4/1: vulnerable (retry)
+  Stage 1: 8 completions (8 records), 15,034 tokens, $0.0000 (run cost incomplete: 1 unpriced model(s) — this phase's figure may exclude their spend)
+
+[Analyze] Running consistency check...
+
+[Analyze] Results written to /home/demo/openant-lab/out/scan_vuln/results.json
+[analyze] Report: /home/demo/openant-lab/out/scan_vuln/analyze.report.json (783.56s, $0.0000)
+
+[5/7] Running verification (Stage 2)...
+[Verify] Loading results: /home/demo/openant-lab/out/scan_vuln/results.json
+[Verify] 5 Stage-2 candidate findings to verify (out of 6 total)
+[Verify] Loading repository index...
+  Index loaded: 6 functions
+[Verify] App context: web_app
+[Verify] Provider: ollama, Model: qwen3:8b
+[Verify] Running Stage 2 attacker simulation on 5 findings...
+[Verify] Mode: sequential, 5 findings to verify (0 already done)
+[Verify]  1/5  app.py:init_db  agreed:safe  122.1s  (elapsed 2m02s, ETA ~8m08s, $0.0000 (run cost incomplete: 1 unpriced model(s) — this unit's figure may exclude their spend))
+[Verify] --- 1/5 (20.0%) | avg 122.1s/unit | elapsed 2m02s | ETA ~8m08s | cost $0.0000 (incomplete: 1 unpriced model(s) — an under-count) ---
+[Verify]  2/5  app.py:api_ping  agreed:vulnerable  143.4s  (elapsed 4m25s, ETA ~6m38s, $0.0000 (run cost incomplete: 1 unpriced model(s) — this unit's figure may exclude their spend))
+[Verify] --- 2/5 (40.0%) | avg 132.7s/unit | elapsed 4m25s | ETA ~6m38s | cost $0.0000 (incomplete: 1 unpriced model(s) — an under-count) ---
+[Verify]  3/5  app.py:api_device  agreed:vulnerable  72.0s  (elapsed 5m37s, ETA ~3m45s, $0.0000 (run cost incomplete: 1 unpriced model(s) — this unit's figure may exclude their spend))
+[Verify] --- 3/5 (60.0%) | avg 112.5s/unit | elapsed 5m37s | ETA ~3m45s | cost $0.0000 (incomplete: 1 unpriced model(s) — an under-count) ---
+      Attempting JSON correction with LLM...
+      JSON correction successful! keys=['agree', 'correct_finding', 'exploit_path', 'explanation', 'security_weakness', 'json_corrected']
+[Verify]  4/5  app.py:api_status  incomplete:inconclusive  213.6s  (elapsed 9m11s, ETA ~2m17s, $0.0000 (run cost incomplete: 1 unpriced model(s) — this unit's figure may exclude their spend))
+[Verify] --- 4/5 (80.0%) | avg 137.8s/unit | elapsed 9m11s | ETA ~2m17s | cost $0.0000 (incomplete: 1 unpriced model(s) — an under-count) ---
+[Verify]  5/5  app.py:__module__  incomplete:protected  429.0s  (elapsed 16m20s, ETA ~0s, $0.0000 (run cost incomplete: 1 unpriced model(s) — this unit's figure may exclude their spend))
+[Verify] Done: 5/5 units in 16m20s | avg 196.0s/unit | cost $0.0000 (incomplete: 1 unpriced model(s) — an under-count)
+
+[Verify] Results: 3 agreed, 0 disagreed to safe (0 to inconclusive, 0 to protected), 2 need manual review, 2 confirmed vulnerabilities
+[Verify] Coverage: Adjudicated 3/5 (60%): agreed 3, disagreed 0, confirmed-still-vulnerable 0, reclassified-inconclusive 0, reclassified-protected 0, errored 0 (incl. refused 0), needs_review 2
+  Stage 2: 21 completions (6 records), 50,016 tokens, $0.0000 (run cost incomplete: 1 unpriced model(s) — this phase's figure may exclude their spend)
+[Verify] Verified results written to /home/demo/openant-lab/out/scan_vuln/results_verified.json
+  [Note] analyze and verify use the same model (ollama/qwen3:8b); Stage 2 is not an independent instrument — adjudication shares the model's blind spots, so the disagreement rate does not establish independence
+  Confirmed: 2 vulnerabilities
+  Needs manual review: 2 (verification incomplete)
+[verify] Report: /home/demo/openant-lab/out/scan_vuln/verify.report.json (980.17s, $0.0000)
+
+[6/7] Building pipeline_output.json...
+[Report] Building pipeline_output.json...
+  pipeline_output.json: 2 findings
+  Written to /home/demo/openant-lab/out/scan_vuln/pipeline_output.json
+[build-output] Report: /home/demo/openant-lab/out/scan_vuln/build-output.report.json (0.01s, $0.0000)
+
+  - Skipping dynamic test (not enabled).
+
+[7/7] Generating reports...
+[Report] Generating summary report (LLM)...
+  Summary report: /home/demo/openant-lab/out/scan_vuln/report/SUMMARY_REPORT.md
+  Cost: $0.0000 (3,103 tokens) (incomplete: 1 unpriced model(s) — an under-count)
+  Summary: /home/demo/openant-lab/out/scan_vuln/report/SUMMARY_REPORT.md
+[Report] Generating disclosure documents (LLM)...
+  Generating 2 disclosures in parallel (8 workers)...
+  [1/2] VULNERABLE -> /home/demo/openant-lab/out/scan_vuln/report/disclosures/DISCLOSURE_01_VULNERABLE.md
+  [2/2] VULNERABLE -> /home/demo/openant-lab/out/scan_vuln/report/disclosures/DISCLOSURE_02_VULNERABLE.md
+  Disclosures: 2 files in /home/demo/openant-lab/out/scan_vuln/report/disclosures
+  Cost: $0.0000 (3,170 tokens) (incomplete: 1 unpriced model(s) — an under-count)
+  Disclosures: /home/demo/openant-lab/out/scan_vuln/report/disclosures
+[report] Report: /home/demo/openant-lab/out/scan_vuln/report.report.json (441.27s, $0.0000)
+
+[Scan] Aggregate report: /home/demo/openant-lab/out/scan_vuln/scan.report.json
+============================================================
+SCAN COMPLETE
+============================================================
+  Units analyzed: 6
+  Vulnerable:     2
+  Bypassable:     0
+  Protected:      0
+  Safe:           4
+  Inconclusive:   0
+  Needs review:   2 (verification incomplete)
+  Errors:         0
+  Verified:       5 (3 agreed, 0 disagreed to safe)
+  Cost:           $0.0000 (incomplete: 1 unpriced model(s) — an under-count)
+  Output:         /home/demo/openant-lab/out/scan_vuln
+  Skipped:        llm-reachability, dynamic-test
+============================================================
+{
+  "status": "success",
+  "data": {
+    "output_dir": "/home/demo/openant-lab/out/scan_vuln",
+    "scan_status": "partial",
+    "scan_errors": [],
+    "dataset_path": "/home/demo/openant-lab/out/scan_vuln/dataset.json",
+    "enhanced_dataset_path": "/home/demo/openant-lab/out/scan_vuln/dataset_enhanced.json",
+    "analyzer_output_path": "/home/demo/openant-lab/out/scan_vuln/analyzer_output.json",
+    "app_context_path": "/home/demo/openant-lab/out/scan_vuln/application_context.json",
+    "results_path": "/home/demo/openant-lab/out/scan_vuln/results.json",
+    "verified_results_path": "/home/demo/openant-lab/out/scan_vuln/results_verified.json",
+    "pipeline_output_path": "/home/demo/openant-lab/out/scan_vuln/pipeline_output.json",
+    "report_path": null,
+    "summary_path": "/home/demo/openant-lab/out/scan_vuln/report/SUMMARY_REPORT.md",
+    "dynamic_test_path": null,
+    "units_count": 6,
+    "language": "python",
+    "metrics": {
+      "total": 6,
+      "vulnerable": 2,
+      "bypassable": 0,
+      "inconclusive": 0,
+      "protected": 0,
+      "safe": 4,
+      "errors": 0,
+      "verified": 5,
+      "stage2_agreed": 3,
+      "stage2_disagreed": 0,
+      "stage2_disagreed_protected": 0,
+      "needs_review": 2
+    },
+    "usage": {
+      "total_calls": 23,
+      "total_turns": 98,
+      "total_input_tokens": 254041,
+      "total_output_tokens": 7973,
+      "total_tokens": 262014,
+      "total_cost_usd": 0.0,
+      "cost_incomplete": true,
+      "unpriced_models": [
+        "qwen3:8b"
+      ],
+      "total_cache_read_tokens": 211050
+    },
+    "step_reports": [
+      {
+        "step": "parse",
+        "status": "success",
+        "timestamp": "2026-12-08T06:01:55.551155Z",
+        "duration_seconds": 0.06,
+        "cost_usd": 0.0,
+        "token_usage": {
+          "input_tokens": 0,
+          "output_tokens": 0,
+          "total_tokens": 0
+        },
+        "summary": {
+          "total_units": 6,
+          "language": "python",
+          "processing_level": "reachable",
+          "discovery": {
+            "per_language": {
+              "python": {
+                "directories_excluded": 0,
+                "excluded_dir_names": {},
+                "excluded_dir_examples": {},
+                "excluded_dir_names_overflow": 0
+              }
+            }
+          }
+        },
+        "inputs": {
+          "repo_path": "/home/demo/openant-lab/lab/app_vuln",
+          "language": "python",
+          "processing_level": "reachable",
+          "skip_tests": true
+        },
+        "outputs": {
+          "dataset_path": "/home/demo/openant-lab/out/scan_vuln/dataset.json",
+          "analyzer_output_path": "/home/demo/openant-lab/out/scan_vuln/analyzer_output.json"
+        },
+        "errors": []
+      },
+      {
+        "step": "app-context",
+        "status": "success",
+        "timestamp": "2026-12-08T06:01:55.618553Z",
+        "duration_seconds": 87.9,
+        "cost_usd": 0.0,
+        "token_usage": {
+          "input_tokens": 989,
+          "output_tokens": 220,
+          "total_tokens": 1209,
+          "cache_read": 3,
+          "cost_incomplete": true,
+          "unpriced_models": [
+            "qwen3:8b"
+          ]
+        },
+        "summary": {
+          "application_type": "web_app",
+          "context_source": "generated"
+        },
+        "inputs": {
+          "repo_path": "/home/demo/openant-lab/lab/app_vuln",
+          "llm": {
+            "provider": "ollama",
+            "model": "qwen3:8b",
+            "thinking": null
+          }
+        },
+        "outputs": {
+          "app_context_path": "/home/demo/openant-lab/out/scan_vuln/application_context.json"
+        },
+        "errors": []
+      },
+      {
+        "step": "enhance",
+        "status": "partial",
+        "timestamp": "2026-12-08T06:03:23.527996Z",
+        "duration_seconds": 1901.79,
+        "cost_usd": 0.0,
+        "token_usage": {
+          "input_tokens": 185865,
+          "output_tokens": 3617,
+          "total_tokens": 189482,
+          "cache_read": 170206,
+          "cost_incomplete": true,
+          "unpriced_models": [
+            "qwen3:8b"
+          ]
+        },
+        "summary": {
+          "units_enhanced": 5,
+          "error_count": 0,
+          "classifications": {
+            "vulnerable_internal": 3,
+            "incomplete": 1,
+            "exploitable": 2
+          },
+          "mode": "agentic",
+          "incomplete_count": 1,
+          "total_units": 6,
+          "incomplete_summary": {
+            "max_iterations": 1
+          }
+        },
+        "inputs": {
+          "dataset_path": "/home/demo/openant-lab/out/scan_vuln/dataset.json",
+          "analyzer_output_path": "/home/demo/openant-lab/out/scan_vuln/analyzer_output.json",
+          "repo_path": "/home/demo/openant-lab/lab/app_vuln",
+          "mode": "agentic",
+          "llm": {
+            "provider": "ollama",
+            "model": "qwen3:8b",
+            "thinking": null
+          }
+        },
+        "outputs": {
+          "enhanced_dataset_path": "/home/demo/openant-lab/out/scan_vuln/dataset_enhanced.json"
+        },
+        "errors": []
+      },
+      {
+        "step": "analyze",
+        "status": "success",
+        "timestamp": "2026-12-08T06:35:05.324332Z",
+        "duration_seconds": 783.56,
+        "cost_usd": 0.0,
+        "token_usage": {
+          "input_tokens": 13728,
+          "output_tokens": 1306,
+          "total_tokens": 15034,
+          "cache_read": 2853,
+          "cost_incomplete": true,
+          "unpriced_models": [
+            "qwen3:8b"
+          ]
+        },
+        "summary": {
+          "total_units": 6,
+          "analyzed": 6,
+          "error_count": 0,
+          "verdicts": {
+            "vulnerable": 2,
+            "bypassable": 0,
+            "inconclusive": 0,
+            "protected": 0,
+            "safe": 4,
+            "errors": 0
+          }
+        },
+        "inputs": {
+          "dataset_path": "/home/demo/openant-lab/out/scan_vuln/dataset_enhanced.json",
+          "model": "qwen3:8b",
+          "provider": "ollama",
+          "llm": {
+            "provider": "ollama",
+            "model": "qwen3:8b",
+            "thinking": null
+          },
+          "limit": null
+        },
+        "outputs": {
+          "results_path": "/home/demo/openant-lab/out/scan_vuln/results.json"
+        },
+        "errors": []
+      },
+      {
+        "step": "verify",
+        "status": "success",
+        "timestamp": "2026-12-08T06:48:08.894619Z",
+        "duration_seconds": 980.17,
+        "cost_usd": 0.0,
+        "token_usage": {
+          "input_tokens": 48101,
+          "output_tokens": 1915,
+          "total_tokens": 50016,
+          "cache_read": 37469,
+          "cost_incomplete": true,
+          "unpriced_models": [
+            "qwen3:8b"
+          ]
+        },
+        "summary": {
+          "findings_input": 5,
+          "findings_verified": 5,
+          "agreed": 3,
+          "disagreed": 0,
+          "disagreed_inconclusive": 0,
+          "disagreed_protected": 0,
+          "consistency_protected": 0,
+          "consistency_safe": 0,
+          "consistency_inconclusive": 0,
+          "confirmed_vulnerabilities": 2,
+          "needs_review": 2,
+          "error_count": 0,
+          "units_analyzed_total": 6,
+          "downgraded": 0,
+          "upgraded": 0,
+          "attacker_model": {
+            "kind": "browser_only",
+            "attacker": "Remote attacker with browser access, no server-side access, no admin credentials."
+          },
+          "same_model_verification": true
+        },
+        "inputs": {
+          "results_path": "/home/demo/openant-lab/out/scan_vuln/results.json",
+          "analyzer_output_path": "/home/demo/openant-lab/out/scan_vuln/analyzer_output.json",
+          "llm": {
+            "provider": "ollama",
+            "model": "qwen3:8b",
+            "thinking": null
+          }
+        },
+        "outputs": {
+          "verified_results_path": "/home/demo/openant-lab/out/scan_vuln/results_verified.json"
+        },
+        "errors": []
+      },
+      {
+        "step": "build-output",
+        "status": "success",
+        "timestamp": "2026-12-08T07:04:29.066839Z",
+        "duration_seconds": 0.01,
+        "cost_usd": 0.0,
+        "token_usage": {
+          "input_tokens": 0,
+          "output_tokens": 0,
+          "total_tokens": 0,
+          "cost_incomplete": true,
+          "unpriced_models": [
+            "qwen3:8b"
+          ]
+        },
+        "summary": {},
+        "inputs": {
+          "results_path": "/home/demo/openant-lab/out/scan_vuln/results_verified.json"
+        },
+        "outputs": {
+          "pipeline_output_path": "/home/demo/openant-lab/out/scan_vuln/pipeline_output.json"
+        },
+        "errors": []
+      },
+      {
+        "step": "report",
+        "status": "success",
+        "timestamp": "2026-12-08T07:04:29.082233Z",
+        "duration_seconds": 441.27,
+        "cost_usd": 0.0,
+        "token_usage": {
+          "input_tokens": 5358,
+          "output_tokens": 915,
+          "total_tokens": 6273,
+          "cache_read": 519,
+          "cost_incomplete": true,
+          "unpriced_models": [
+            "qwen3:8b"
+          ]
+        },
+        "summary": {
+          "formats_generated": [
+            "summary_path",
+            "disclosures_dir"
+          ]
+        },
+        "inputs": {
+          "pipeline_output_path": "/home/demo/openant-lab/out/scan_vuln/pipeline_output.json",
+          "llm": {
+            "provider": "ollama",
+            "model": "qwen3:8b",
+            "thinking": null
+          }
+        },
+        "outputs": {
+          "summary_path": "/home/demo/openant-lab/out/scan_vuln/report/SUMMARY_REPORT.md",
+          "disclosures_dir": "/home/demo/openant-lab/out/scan_vuln/report/disclosures"
+        },
+        "errors": []
+      }
+    ],
+    "skipped_steps": [
+      "llm-reachability",
+      "dynamic-test"
+    ],
+    "skipped_step_reasons": {
+      "llm-reachability": "not_requested",
+      "dynamic-test": "not_requested"
+    },
+    "languages": [],
+    "language_stats": {},
+    "per_language": {},
+    "parse_errors": [],
+    "excluded_languages": {},
+    "context_source": "generated",
+    "threat_model_sha256": null,
+    "threat_model_warnings": [],
+    "degraded": false,
+    "reachability": {
+      "reachable_units": 6,
+      "original_units": 6,
+      "reachability_reduction_percentage": 0.0
+    }
+  },
+  "errors": []
+}

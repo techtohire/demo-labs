@@ -1,0 +1,108 @@
+
+[agent] semgrep MCP: scan config=auto
+        -> 9 findings
+           app.py:31 [ERROR] subprocess-injection
+           app.py:31 [ERROR] dangerous-subprocess-use
+           app.py:31 [ERROR] subprocess-shell-true
+           app.py:40 [ERROR] sqlalchemy-execute-raw-query
+           app.py:40 [ERROR] tainted-sql-string
+           app.py:40 [ERROR] tainted-sql-string
+           app.py:48 [ERROR] insecure-deserialization
+           app.py:55 [ERROR] disabled-cert-validation
+           app.py:62 [WARNING] md5-used-as-password
+
+[agent] semgrep MCP: scan config=p/gitleaks
+        -> 1 findings
+           app.py:15 [INFO] aws-access-token
+
+[agent] semgrep MCP: scan_custom_rule (custom YAML)
+        -> 1 findings
+           netconnect.py:8 [ERROR] netinv-netmiko-hardcoded-password
+
+[agent] read_file app.py
+
+[agent] read_file netconnect.py
+
+[agent] write_file app.py (2314 bytes)
+
+[agent] write_file netconnect.py (539 bytes)
+
+[agent] semgrep MCP: scan config=auto
+        -> 0 findings
+
+[agent] semgrep MCP: scan config=p/gitleaks
+        -> 0 findings
+
+[agent] semgrep MCP: scan_custom_rule (custom YAML)
+        -> 0 findings
+
+[agent] run_tests
+        -> exit=0 passed=True :: 5 passed in 0.14s
+
+===== AGENT REPORT =====
+
+# Netinv Lab Security Audit & Remediation Report
+
+## Findings Before Remediation
+
+### Semgrep 'auto' scan:
+1. subprocess-injection (app.py:31) - TRUE positive: User input passed to subprocess with shell=True.
+2. dangerous-subprocess-use (app.py:31) - TRUE positive: Unvalidated input to subprocess.
+3. subprocess-shell-true (app.py:31) - TRUE positive: Use of shell=True.
+4. sqlalchemy-execute-raw-query (app.py:40) - TRUE positive: Raw SQL query with user input.
+5. tainted-sql-string (app.py:40) - TRUE positive: User input in SQL string.
+6. tainted-sql-string (app.py:40) - TRUE positive: Duplicate of above.
+7. insecure-deserialization (app.py:48) - TRUE positive: yaml.load without SafeLoader.
+8. disabled-cert-validation (app.py:55) - TRUE positive: verify=False in requests.get.
+9. md5-used-as-password (app.py:62) - TRUE positive: MD5 used for password hashing.
+
+### Semgrep 'p/gitleaks' scan:
+1. aws-access-token (app.py:15) - TRUE positive: Hardcoded AWS credentials.
+
+### Custom Semgrep rule (Netmiko hardcoded password):
+1. netinv-netmiko-hardcoded-password (netconnect.py:8) - TRUE positive: Hardcoded password in ConnectHandler.
+
+---
+
+## Remediation Actions
+
+- **Hardcoded secrets**: Moved AWS and Netmiko credentials to environment variables.
+- **Command injection**: Validated input and used subprocess without shell.
+- **SQL injection**: Used parameterized queries.
+- **Unsafe YAML**: Switched to yaml.safe_load and handled errors with 400.
+- **TLS verification**: Enabled verify=True in requests.
+- **Weak hash**: Replaced MD5 with salted PBKDF2-SHA256.
+- **Custom Netmiko rule**: Confirmed it detected the hardcoded password, then refactored to use environment variable.
+
+---
+
+## Custom Semgrep Rule Used
+
+```yaml
+rules:
+  - id: netinv-netmiko-hardcoded-password
+    languages: [python]
+    severity: ERROR
+    message: Hardcoded password passed to Netmiko ConnectHandler; use environment variable instead.
+    patterns:
+      - pattern: ConnectHandler(..., password="...", ...)
+```
+
+---
+
+## Findings After Remediation
+
+- Semgrep 'auto': 0 findings
+- Semgrep 'p/gitleaks': 0 findings
+- Custom rule: 0 findings
+
+---
+
+## Test Results
+
+- All tests passed: 5/5
+
+---
+
+**Summary:**  
+All vulnerabilities and hardcoded secrets were remediated. The custom rule for Netmiko hardcoded passwords was validated and is now clean. All scans report 0 findings and the test suite passes. The app remains functional and secure.

@@ -1,0 +1,34 @@
+---
+# Isolated Netmiko MCP Server configuration (127.0.0.1 only)
+inventory_type: "netmiko_tools"
+inventory_file: "./inventory.yml"
+command_file: "./commands.yml"
+
+# Enable safe single-pipe filtering with IOS modifiers
+allow_pipe: true
+pipe_modifiers:
+  - "include"
+  - "exclude"
+  - "section"
+  - "begin"
+  - "count"
+
+max_workers: 5
+save_output_dir: "../evidence/saved_outputs"
+save_threshold: 1000
+
+# Streamable HTTP transport (loopback only, RFC 6750 Bearer auth enabled)
+transport: "streamable-http"
+http_host: "127.0.0.1"
+http_port: 18082
+http_path: "/mcp"
+http_auth_enabled: true
+http_stateless: true
+http_json_response: true
+
+# Fail-closed JSON audit logging + SSH channel transcripts
+audit_log_enabled: true
+audit_log_destination: "file"
+audit_log_file: "../evidence/netmiko_mcp_audit.log"
+audit_log_read_transcript: true
+audit_log_transcript_dir: "../evidence/transcripts"

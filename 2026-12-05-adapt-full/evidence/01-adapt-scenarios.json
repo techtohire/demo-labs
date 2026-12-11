@@ -1,0 +1,113 @@
+{
+  "upstream_repo": "https://github.com/cisco-ie/adapt",
+  "upstream_commit": "fdcc52b",
+  "models": {
+    "OPENAI_BASE_URL": "http://127.0.0.1:11434/v1",
+    "SMALL_MODEL": "openai:llama3.1-64k:latest",
+    "LARGE_MODEL": "openai:llama3.1-64k:latest",
+    "REASONER_MODEL": "openai:llama3.1-64k:latest"
+  },
+  "scenario1_bgp_neighbor_down": {
+    "test_name": "bgp_neighbor_down",
+    "adaptive_mode": false,
+    "max_steps": 2,
+    "elapsed_seconds": 253.76,
+    "nodes_visited": [
+      "fault_summary_node",
+      "init_deps"
+    ],
+    "error": "UnexpectedModelBehavior: Exceeded maximum retries (5) for result validation",
+    "stream_events_count": 2,
+    "stream_events_tail": [
+      "## \ud83d\udea8 Alert Received\n\nThe following alert has been received:\n```\n{\"alert_id\":\"BGPDOWN-0001\",\"device\":\"NCS5508-1\",\"timestamp\":\"2024-06-05T12:34:56Z\",\"severity\":\"high\",\"message\":\"BGP neighbor 1.2.3.4 is Down\",\"raw_event\":\"%ROUTING-BGP-5-ADJCHANGE : neighbor 1.2.3.4 - Hold timer expired\"}\n```\n\n## \ud83d\udcca Fault Summary\n\n**Title:** BGP Neighbor Down  \n**Summary:** BGP neighbor 1.2.3.4 is Down due to Hold timer expired  \n**Device:** NCS5508-1  \n**Severity:** High  \n**Timestamp:** 2024-06-05 12:34:56  \n**Addi",
+      "## \ud83d\udd0c Device Dependency Initialization\n\n**Device:** NCS5508-1\n**Status:** \u2705 Device reachable\n\n### Device Facts:\n- **hostname:** NCS5508-1\n- **vendor:** cisco\n- **model:** CSR1000v\n- **uptime:** 12345\n- **os_version:** 16.9.3\n- **serial_number:** 9KLAVM0JJ62\n- **interface_list:** ['GigabitEthernet0/0', 'GigabitEthernet0/1', 'Loopback0']\n- **fqdn:** NCS5508-1.example.com\n- **os:** ios\n- **reachable:** True\n\n\n\n\n"
+    ],
+    "captured_state": {
+      "fault_summary": {
+        "title": "BGP Neighbor Down",
+        "summary": "BGP neighbor 1.2.3.4 is Down due to Hold timer expired",
+        "hostname": "NCS5508-1",
+        "timestamp": "2024-06-05 12:34:56+00:00",
+        "severity": "High",
+        "metadata": {
+          "bgp_state": "Down",
+          "neighbor_ip": "1.2.3.4"
+        }
+      }
+    }
+  },
+  "scenario2_interface_flap_adaptive": {
+    "test_name": "interface_flap",
+    "adaptive_mode": true,
+    "max_steps": 2,
+    "elapsed_seconds": 207.64,
+    "nodes_visited": [
+      "fault_summary_node",
+      "init_deps",
+      "action_planner",
+      "action_router",
+      "action_executor"
+    ],
+    "error": "UnexpectedModelBehavior: Exceeded maximum retries (5) for result validation",
+    "stream_events_count": 6,
+    "stream_events_tail": [
+      "## \ud83d\udea8 Alert Received\n\nThe following alert has been received:\n```\n{\n  \"alert_id\": \"INTF-5678\",\n  \"device\": \"switch1\",\n  \"timestamp\": \"2025-05-15T08:30:00\",\n  \"severity\": \"high\",\n  \"message\": \"Interface GigabitEthernet1/0/24 is flapping\",\n  \"details\": \"Physical interface GigabitEthernet1/0/24 has changed state 8 times in the past hour. Current state: down.\"\n}\n\n```\n\n## \ud83d\udcca Fault Summary\n\n**Title:** Interface Flapping  \n**Summary:** Interface GigabitEthernet1/0/24 has changed state 8 times in the past ",
+      "## \ud83d\udd0c Device Dependency Initialization\n\n**Device:** switch1\n**Status:** \u2705 Device reachable\n\n### Device Facts:\n- **hostname:** switch1\n- **vendor:** cisco\n- **model:** CSR1000v\n- **uptime:** 12345\n- **os_version:** 16.9.3\n- **serial_number:** 9KLAVM0JJ62\n- **interface_list:** ['GigabitEthernet0/0', 'GigabitEthernet0/1', 'Loopback0']\n- **fqdn:** switch1.example.com\n- **os:** ios\n- **reachable:** True\n\n\n\n\n",
+      "\n\n\n\n## \ud83d\udd0d Action Plan\n\n**Total Steps:** 2\n\n### Step 1: Verify interface status and state changes\n- **\ud83d\udd04 Action Type:** diagnostic\n- **\ud83d\udcdf Commands:** \n  - `show interface GigabitEthernet1/0/24`\n  - `show interface gigabitethernet1/0/24 state`\n- **\ud83d\udd0d Expected Output:** Verify interface is up and state has stabilized\n- **\u26a0\ufe0f Requires Approval:** No\n### Step 2: Check configuration for interface\n- **\ud83d\udd04 Action Type:** config\n- **\ud83d\udcdf Commands:** \n  - `show running-config interface GigabitEthernet1/0/24`\n- **\ud83d\udd0d ",
+      "## \u26a1 Executing Step 1\n    \n**Step Description:** Verify interface status and state changes\n\n**Action Type:** diagnostic\n\n**Commands to Execute:**\n- `show interface GigabitEthernet1/0/24`\n- `show interface gigabitethernet1/0/24 state`\n\n**Expected Output:** Verify interface is up and state has stabilized\n\n**Requires Approval:** No\n",
+      "\n\n\u2705 **No approval required. Proceeding to execution.**\n\n",
+      "## \ud83d\udd27 Executing Action\n\n**Description:** \nVerify interface status and state changes\n\n**Commands:** \n- `show interface GigabitEthernet1/0/24`\n- `show interface gigabitethernet1/0/24 state`\n\n\n**\u26a0\ufe0f SIMULATION MODE \u26a0\ufe0f**\n\n### Output:\n```\nERROR: Simulated command output missing from test data\n```\n```\nERROR: Simulated command output missing from test data\n```\n\n\n### Status: \n\u2705 **No errors encountered**\n"
+    ],
+    "captured_state": {
+      "fault_summary": {
+        "title": "Interface Flapping",
+        "summary": "Interface GigabitEthernet1/0/24 has changed state 8 times in the past hour and is currently down.",
+        "hostname": "switch1",
+        "timestamp": "2025-05-15 08:30:00",
+        "severity": "High",
+        "metadata": {
+          "interface": "GigabitEthernet1/0/24",
+          "state_changes": "8"
+        }
+      },
+      "action_plan": [
+        {
+          "description": "Verify interface status and state changes",
+          "action_type": "diagnostic",
+          "commands": [
+            "show interface GigabitEthernet1/0/24",
+            "show interface gigabitethernet1/0/24 state"
+          ],
+          "output_expectation": "Verify interface is up and state has stabilized",
+          "requires_approval": false,
+          "analysis_report": null
+        },
+        {
+          "description": "Check configuration for interface",
+          "action_type": "config",
+          "commands": [
+            "show running-config interface GigabitEthernet1/0/24"
+          ],
+          "output_expectation": "Verify interface configuration is correct",
+          "requires_approval": true,
+          "analysis_report": null
+        }
+      ],
+      "action_executor_history": [
+        "{'description': 'Verify interface status and state changes', 'command_outputs': [{'cmd': 'show interface GigabitEthernet1/0/24', 'output': 'ERROR: Simulated command output missing from test data'}, {'cmd': 'show interface gigabitethernet1/0/24 state', 'output': 'ERROR: Simulated command output missing from test data'}], 'errors': []}"
+      ]
+    }
+  },
+  "scenario3_alert_queue_api": {
+    "post_valid": {
+      "status": 200,
+      "body": "{\"status\":\"success\"}"
+    },
+    "post_invalid": {
+      "status": 400,
+      "body": "{\"status\":\"error\",\"message\":\"Invalid JSON: Expecting value: line 1 column 1 (char 0)\"}"
+    },
+    "queue_file_contents": "{\"alert_id\": \"BGPDOWN-LAB-01\", \"device\": \"NCS5508-1\", \"severity\": \"high\", \"message\": \"BGP neighbor 198.51.100.1 is Down (Hold timer expired)\"}"
+  },
+  "total_elapsed_seconds": 466.5
+}

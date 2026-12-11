@@ -1,0 +1,37 @@
+{
+  "result": {
+    "function_analyzed": "def api_status():",
+    "finding": "protected",
+    "reasoning": "The code uses parameterized SQL queries with SQLite's ? placeholder, which prevents SQL injection. The input is also validated against a regex pattern (SAFE_HOSTNAME_RE), which likely filters out special characters. Even though the code is an internal route, the use of parameterized queries makes it safe from SQL injection attacks.",
+    "attack_vector": null,
+    "confidence": 0.95,
+    "cwe_id": 89,
+    "cwe_name": "SQL Injection",
+    "verdict": "PROTECTED",
+    "route_key": "app.py:api_status",
+    "elapsed_seconds": 101.413937,
+    "prompt_length": 7213,
+    "response_length": 555,
+    "code_length": 1557,
+    "files_included": [
+      "app.py"
+    ],
+    "has_deps_inlined": true,
+    "context_reviewed": false,
+    "security_classification": "vulnerable_internal",
+    "classification_reasoning": "The code contains a SQL query that uses user-controlled input (`name` parameter) directly in the SQL statement, which is a potential SQL injection vulnerability. However, the code is not reachable from user input since it is an internal route handler and does not accept user input directly. The regex check for `SAFE_HOSTNAME_RE` is not defined in the codebase, so it cannot be verified whether it properly sanitizes input. The vulnerability is not exploitable from external sources, making it a VULNERABLE_INTERNAL issue.",
+    "unit_id": "app.py:api_status"
+  },
+  "route_key": "app.py:api_status",
+  "code_for_route": "@app.route(\"/api/status\", methods=[\"GET\"])\ndef api_status():\n    name = request.args.get(\"name\", \"\")\n    if not SAFE_HOSTNAME_RE.fullmatch(name):\n        return jsonify({\"error\": \"invalid hostname\"}), 400\n    conn = get_db()\n    try:\n        cur = conn.cursor()\n        row = cur.execute(\n            \"SELECT hostname, mgmt_ip, role, site, status FROM devices WHERE hostname = ?\",\n            (name,),\n        ).fetchone()\n        if row is None:\n            return jsonify({\"error\": \"device not found\"}), 404\n        return jsonify({\"device\": dict(row)}), 200\n    finally:\n        conn.close()\n\n# ========== File Boundary ==========\n\ndef get_db() -> sqlite3.Connection:\n    conn = sqlite3.connect(DB_PATH)\n    conn.row_factory = sqlite3.Row\n    return conn\n\n// ========== File Boundary ==========\n\n@app.route(\"/api/status\", methods=[\"GET\"])\ndef api_status():\n    name = request.args.get(\"name\", \"\")\n    if not SAFE_HOSTNAME_RE.fullmatch(name):\n        return jsonify({\"error\": \"invalid hostname\"}), 400\n    conn = get_db()\n    try:\n        cur = conn.cursor()\n        row = cur.execute(\n            \"SELECT hostname, mgmt_ip, role, site, status FROM devices WHERE hostname = ?\",\n            (name,),\n        ).fetchone()\n        if row is None:\n            return jsonify({\"error\": \"device not found\"}), 404\n        return jsonify({\"device\": dict(row)}), 200\n    finally:\n        conn.close()\n\n// ========== File Boundary ==========\n\ndef get_db() -> sqlite3.Connection:\n    conn = sqlite3.connect(DB_PATH)\n    conn.row_factory = sqlite3.Row\n    return conn",
+  "usage": {
+    "input_tokens": 1811,
+    "output_tokens": 135,
+    "cost_usd": 0.0,
+    "cost_incomplete": true,
+    "unpriced_models": [
+      "qwen3:8b"
+    ]
+  },
+  "id": "app.py:api_status"
+}

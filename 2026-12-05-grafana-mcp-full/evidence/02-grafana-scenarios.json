@@ -1,0 +1,28 @@
+{
+  "grafana_version": "13.0.2",
+  "mcp_url": "http://127.0.0.1:18085/mcp",
+  "full_tool_count": 65,
+  "readonly_tool_count": 52,
+  "update_dashboard_in_readonly": false,
+  "scenario_1": {
+    "datasources": "{\"datasources\":[{\"id\":1,\"uid\":\"prom-netops\",\"name\":\"Prometheus-NetOps\",\"type\":\"prometheus\",\"isDefault\":true}],\"total\":1,\"hasMore\":false}",
+    "metrics_list": "[\"netops_uplink_bps\",\"netops_uplink_latency_ms\",\"netops_uplink_packet_drops_total\",\"netops_uplink_utilization_percent\"]",
+    "utilization_query": "{\"data\":[{\"metric\":{\"__name__\":\"netops_uplink_utilization_percent\",\"circuit\":\"WAN-PRIMARY\",\"instance\":\"exporter:9105\",\"interface\":\"et-0/0/0\",\"job\":\"netops-wan-uplinks\",\"router\":\"edge-rtr-01\",\"site\":\"dc-east-01\"},\"value\":[1796477446.915,\"96.44\"]},{\"metric\":{\"__name__\":\"netops_uplink_utilization_percent\",\"circuit\":\"WAN-BACKUP\",\"instance\":\"exporter:9105\",\"interface\":\"et-0/0/1\",\"job\":\"netops-wan-uplinks\",\"router\":\"edge-rtr-01\",\"site\":\"dc-east-01\"},\"value\":[1796477446.915,\"19.62\"]}]}",
+    "latency_query": "{\"data\":[{\"metric\":{\"__name__\":\"netops_uplink_latency_ms\",\"circuit\":\"WAN-PRIMARY\",\"instance\":\"exporter:9105\",\"interface\":\"et-0/0/0\",\"job\":\"netops-wan-uplinks\",\"router\":\"edge-rtr-01\"},\"value\":[1796477446.961,\"90.66\"]},{\"metric\":{\"__name__\":\"netops_uplink_latency_ms\",\"circuit\":\"WAN-BACKUP\",\"instance\":\"exporter:9105\",\"interface\":\"et-0/0/1\",\"job\":\"netops-wan-uplinks\",\"router\":\"edge-rtr-01\"},\"value\":[1796477446.961,\"11.96\"]}]}",
+    "drops_rate_query": "{\"data\":[{\"metric\":{\"circuit\":\"WAN-PRIMARY\",\"direction\":\"egress\",\"instance\":\"exporter:9105\",\"interface\":\"et-0/0/0\",\"job\":\"netops-wan-uplinks\",\"router\":\"edge-rtr-01\"},\"value\":[1796477447.002,\"14.5\"]},{\"metric\":{\"circuit\":\"WAN-BACKUP\",\"direction\":\"egress\",\"instance\":\"exporter:9105\",\"interface\":\"et-0/0/1\",\"job\":\"netops-wan-uplinks\",\"router\":\"edge-rtr-01\"},\"value\":[1796477447.002,\"0\"]}]}"
+  },
+  "scenario_2": {
+    "create_dashboard": "{\"id\":3507488784863232,\"status\":\"success\",\"title\":null,\"uid\":\"wan-uplink-triage\",\"url\":\"/d/wan-uplink-triage/congested-wan-uplink-triage-edge-rtr-01\",\"version\":1}",
+    "dashboard_summary": "{\"uid\":\"wan-uplink-triage\",\"title\":\"Congested WAN Uplink Triage (edge-rtr-01)\",\"tags\":[\"netops\",\"wan\",\"mcp-demo\"],\"panelCount\":3,\"panels\":[{\"id\":1,\"title\":\"WAN Uplink Utilization (%)\",\"type\":\"timeseries\",\"queryCount\":1},{\"id\":2,\"title\":\"WAN Round-Trip Latency (ms)\",\"type\":\"timeseries\",\"queryCount\":1},{\"id\":3,\"title\":\"Egress Tail Drops (packets/sec)\",\"type\":\"timeseries\",\"queryCount\":1}],\"timeRange\":{\"from\":\"now-15m\",\"to\":\"now\"},\"refresh\":\"5s\",\"meta\":{\"created\":\"0001-01-01T00:00:00.000Z\",\"expires\":\"0001-01-01T00:00:00.000Z\",\"updated\":\"0001-01-01T00:00:00.000Z\"}}",
+    "panel_titles_jsonpath": "[\"WAN Uplink Utilization (%)\",\"WAN Round-Trip Latency (ms)\",\"Egress Tail Drops (packets/sec)\"]"
+  },
+  "scenario_3": {
+    "create_annotation": "{\"Payload\":{\"id\":2,\"message\":\"Annotation added\"}}",
+    "search_dashboards": "{\"dashboards\":[{\"uid\":\"wan-uplink-triage\",\"title\":\"Congested WAN Uplink Triage (edge-rtr-01)\",\"url\":\"/d/wan-uplink-triage/congested-wan-uplink-triage-edge-rtr-01\",\"type\":\"dash-db\",\"tags\":[\"mcp-demo\",\"netops\",\"wan\"]}],\"total\":1,\"hasMore\":false}",
+    "llm_incident_brief": "**Summary:**\n\n1. **Congested Uplink:**  \n   - **WAN-PRIMARY** (interface `et-0/0/0`) is congested at **96.44% utilization**, with **90.66 ms latency** and **14.5 packets/sec egress tail drops**.\n\n2. **Backup Circuit Comparison:**  \n   - **WAN-BACKUP** (interface `et-0/0/1`) shows **19.62% utilization**, **11.96 ms latency**, and **0 egress tail drops** \u2014 indicating it is underutilized and performing well.\n\n3. **Dashboard Confirmation & Recommendation:**  \n   - The **new Grafana dashboard \"WAN Uplink Triage\"** is confirmed and operational, monitoring utilization, latency, and drop rates for both circuits.  \n   - **Next Step:** Initiate traffic engineering to **redirect or reduce traffic on WAN-PRIMARY** to the underutilized **WAN-BACKUP** interface to alleviate congestion and improve reliability."
+  },
+  "edge_cases": {
+    "readonly_tools_removed": 13,
+    "invalid_promql_error": "querying Prometheus instant: bad_data: invalid parameter \"query\": 1:39: parse error: unexpected \")\" in subquery or range selector, expected number, duration, step(), or range()"
+  }
+}

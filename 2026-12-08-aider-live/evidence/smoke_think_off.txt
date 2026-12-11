@@ -1,0 +1,47 @@
+=== 01_smoke_think_check.log (cold model load, --chat-mode ask, think: false) ===
+Warning: Input is not a terminal (fd=0).
+
+Aider v0.86.2
+Model: ollama_chat/qwen3:8b with ask edit format
+Git repo: .git with 5 files
+Repo-map: using 4096 tokens, auto refresh
+
+
+https://aider.chat/HISTORY.html#release-notes
+
+OK
+
+Tokens: 217 sent, 2 received.
+smoke_seconds=21.49
+
+=== 01b_verbose_think_check.log (LiteLLM request kwargs excerpt proving think: false forwarded) ===
+USER I am not sharing the full contents of any files with you yet.
+-------
+ASSISTANT Ok.
+-------
+USER Say the word hello and nothing else.
+USER 
+USER Reply in English.
+kwargs:
+{
+    "model": "ollama_chat/qwen3:8b",
+    "stream": true,
+    "temperature": 0.2,
+    "think": false,
+    "num_ctx": 8192,
+    "timeout": 600
+}
+Hello.
+Tokens: 202 sent, 2 received.
+
+=== 01c_think_code_check.log (warm model, --chat-mode ask, short code reply, zero thinking tokens) ===
+Warning: Input is not a terminal (fd=0).
+
+Aider v0.86.2
+Model: ollama_chat/qwen3:8b with ask edit format
+Git repo: .git with 5 files
+Repo-map: using 4096 tokens, auto refresh
+
+def add(a, b):
+    return a + b
+Tokens: 210 sent, 11 received.

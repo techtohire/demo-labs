@@ -1,0 +1,118 @@
+services:
+  bind9:
+    image: internetsystemsconsortium/bind9:9.20
+    container_name: kea-lab-bind9
+    entrypoint: ["/bin/sh", "/etc/bind/entrypoint.sh"]
+    volumes:
+      - ./bind9/named.conf:/etc/bind/named.conf:ro
+      - ./bind9/tsig.key:/etc/bind/tsig.key:ro
+      - ./bind9/entrypoint.sh:/etc/bind/entrypoint.sh:ro
+      - ./bind9/zones-template:/etc/bind/zones-template:ro
+      - bind9_lib:/var/lib/bind
+      - bind9_cache:/var/cache/bind
+    networks:
+      lab_lan:
+        ipv4_address: 10.200.60.10
+    healthcheck:
+      test: ["CMD-SHELL", "dig @127.0.0.1 +short SOA lab.example | grep -q ns1.lab.example."]
+      interval: 2s
+      timeout: 3s
+      retries: 15
+      start_period: 2s
+
+  kea:
+    image: docker.cloudsmith.io/isc/docker/kea-dhcp4:2.6.2
+    container_name: kea-lab-kea
+    command: ["/usr/sbin/kea-dhcp4", "-c", "/etc/kea/kea-dhcp4.conf"]
+    cap_add:
+      - NET_RAW
+      - NET_BIND_SERVICE
+    volumes:
+      - ./kea/kea-dhcp4.conf:/etc/kea/kea-dhcp4.conf:ro
+      - kea_leases:/var/lib/kea
+    networks:
+      lab_lan:
+        ipv4_address: 10.200.60.20
+    depends_on:
+      bind9:
+        condition: service_healthy
+    healthcheck:
+      test: ["CMD-SHELL", "test -f /var/lib/kea/kea-leases4.csv && tr '\\0' ' ' < /proc/1/cmdline | grep -q kea-dhcp4"]
+      interval: 2s
+      timeout: 3s
+      retries: 15
+      start_period: 2s
+
+  kea-ddns:
+    image: docker.cloudsmith.io/isc/docker/kea-dhcp-ddns:2.6.2
+    container_name: kea-lab-kea-ddns
+    command: ["/usr/sbin/kea-dhcp-ddns", "-c", "/etc/kea/kea-dhcp-ddns.conf"]
+    network_mode: "service:kea"
+    volumes:
+      - ./kea/kea-dhcp-ddns.conf:/etc/kea/kea-dhcp-ddns.conf:ro
+    depends_on:
+      kea:
+        condition: service_healthy
+      bind9:
+        condition: service_healthy
+    healthcheck:
+      test: ["CMD-SHELL", "grep -qi '0100007F:CF09 ' /proc/net/udp && tr '\\0' ' ' < /proc/1/cmdline | grep -q kea-dhcp-ddns"]
+      interval: 2s
+      timeout: 3s
+      retries: 15
+      start_period: 2s
+
+  client-dynamic:
+    build:
+      context: ./client
+    container_name: kea-lab-client-dynamic
+    hostname: client-dynamic
+    init: true
+    cap_add:
+      - NET_ADMIN
+      - NET_RAW
+    command: ["sleep", "infinity"]
+    networks:
+      - lab_lan
+    depends_on:
+      kea:
+        condition: service_healthy
+      kea-ddns:
+        condition: service_healthy
+      bind9:
+        condition: service_healthy
+
+  client-reserved:
+    build:
+      context: ./client
+    container_name: kea-lab-client-reserved
+    hostname: client-reserved
+    mac_address: "02:42:0a:c8:3c:50"
+    init: true
+    cap_add:
+      - NET_ADMIN
+      - NET_RAW
+    command: ["sleep", "infinity"]
+    networks:
+      - lab_lan
+    depends_on:
+      kea:
+        condition: service_healthy
+      kea-ddns:
+        condition: service_healthy
+      bind9:
+        condition: service_healthy
+
+networks:
+  lab_lan:
+    driver: bridge
+    ipam:
+      config:
+        - subnet: 10.200.60.0/24
+          ip_range: 10.200.60.240/28
+          gateway: 10.200.60.1
+
+volumes:
+  bind9_lib:
+  bind9_cache:
+  kea_leases:

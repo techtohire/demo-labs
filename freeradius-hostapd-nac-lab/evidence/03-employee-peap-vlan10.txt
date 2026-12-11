@@ -1,0 +1,46 @@
+$ docker exec nac-employee sh -c 'grep -E "CTRL-EVENT-EAP|PEAP|MSCHAPV2|CTRL-EVENT-CONNECTED|EAP-TLS" /var/log/wpa_supplicant.log | tail -n 25'
+1796008970.790533: MSCHAPV2: auth_challenge - hexdump(len=16): f7 e1 50 0e 96 f2 ff 41 aa 30 e1 56 1d 85 88 41
+1796008970.790539: MSCHAPV2: peer_challenge - hexdump(len=16): e2 b3 46 f2 bf e1 cf 9f 2f ae 94 b0 f1 b2 c6 b7
+1796008970.790544: MSCHAPV2: username - hexdump_ascii(len=5):
+1796008970.790550: MSCHAPV2: password - hexdump_ascii(len=20): [REMOVED]
+1796008970.790578: MSCHAPV2: NT Response - hexdump(len=24): 36 4f c4 ec f2 35 b9 b7 cc 41 82 f2 0f 75 c6 a8 41 ac c4 df 71 94 91 40
+1796008970.790585: MSCHAPV2: Auth Response - hexdump(len=20): 2e 86 7a a0 96 56 de e1 64 c0 d6 e1 25 e2 44 e7 b9 a5 aa b7
+1796008970.790593: MSCHAPV2: Master Key - hexdump(len=16): [REMOVED]
+1796008970.790597: EAP-MSCHAPV2: TX identifier 8 mschapv2_id 8 (response)
+1796008970.790600: EAP-PEAP: Encrypting Phase 2 data - hexdump(len=64): [REMOVED]
+1796008970.793140: EAP-PEAP: received 76 bytes encrypted data for Phase 2
+1796008970.793166: EAP-PEAP: Decrypted Phase 2 EAP - hexdump(len=47): 1a 03 08 00 2e 53 3d 32 45 38 36 37 41 41 30 39 36 35 36 44 45 45 31 36 34 43 30 44 36 45 31 32 35 45 32 34 34 45 37 42 39 41 35 41 41 42 37
+1796008970.793191: EAP-PEAP: received Phase 2: code=1 identifier=9 length=51
+1796008970.793195: EAP-PEAP: Phase 2 Request: type=26
+1796008970.793199: EAP-MSCHAPV2: RX identifier 9 mschapv2_id 8
+1796008970.793201: EAP-MSCHAPV2: Received success
+1796008970.793205: EAP-MSCHAPV2: Success message - hexdump_ascii(len=0):
+1796008970.793208: EAP-MSCHAPV2: Authentication succeeded
+1796008970.793211: EAP-PEAP: Encrypting Phase 2 data - hexdump(len=6): [REMOVED]
+1796008970.796128: EAP-PEAP: received 40 bytes encrypted data for Phase 2
+1796008970.796155: EAP-PEAP: Decrypted Phase 2 EAP - hexdump(len=11): 01 0a 00 0b 21 80 03 00 02 00 01
+1796008970.796161: EAP-PEAP: received Phase 2: code=1 identifier=10 length=11
+1796008970.796164: EAP-PEAP: Phase 2 Request: type=33
+1796008970.796194: EAP-PEAP: Encrypting Phase 2 data - hexdump(len=11): [REMOVED]
+1796008970.798109: lan0: CTRL-EVENT-EAP-SUCCESS EAP authentication completed successfully
+1796008970.798162: lan0: CTRL-EVENT-CONNECTED - Connection to 01:80:c2:00:00:03 completed [id=0 id_str=]
+
+$ docker exec nac-employee ip -4 addr show dev lan0
+3: lan0: <BROADCAST,MULTICAST,UP,LOWER_UP> mtu 1450 qdisc noqueue state UNKNOWN group default qlen 1000
+    inet 10.10.10.100/24 brd 10.10.10.255 scope global lan0
+       valid_lft forever preferred_lft forever
+
+$ docker exec nac-employee ip route
+default via 10.10.10.1 dev lan0 
+10.10.10.0/24 dev lan0 proto kernel scope link src 10.10.10.100 
+172.28.0.0/24 dev eth0 proto kernel scope link src 172.28.0.31 
+
+$ docker exec nac-employee ping -c 3 -I lan0 10.10.10.1
+PING 10.10.10.1 (10.10.10.1) from 10.10.10.100 lan0: 56(84) bytes of data.
+64 bytes from 10.10.10.1: icmp_seq=1 ttl=64 time=0.114 ms
+64 bytes from 10.10.10.1: icmp_seq=2 ttl=64 time=0.113 ms
+64 bytes from 10.10.10.1: icmp_seq=3 ttl=64 time=0.129 ms
+
+--- 10.10.10.1 ping statistics ---
+3 packets transmitted, 3 received, 0% packet loss, time 2075ms
+rtt min/avg/max/mdev = 0.113/0.118/0.129/0.007 ms

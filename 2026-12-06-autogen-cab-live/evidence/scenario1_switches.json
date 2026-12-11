@@ -1,0 +1,206 @@
+{
+  "switches": {
+    "core-sw-1": {
+      "hostname": "core-sw-1",
+      "role": "core-switch",
+      "os": "IOS-XE-Simulated",
+      "mgmt_ip": "198.51.100.11/24",
+      "vlans": {
+        "10": {
+          "id": 10,
+          "name": "CORP-DATA",
+          "state": "active"
+        },
+        "99": {
+          "id": 99,
+          "name": "MGMT",
+          "state": "active"
+        },
+        "60": {
+          "id": 60,
+          "name": "GUEST-WIFI",
+          "state": "active"
+        }
+      },
+      "svis": {
+        "Vlan10": {
+          "vlan_id": 10,
+          "description": "Corporate Data Gateway",
+          "ip_address": "192.0.2.1",
+          "netmask": "255.255.255.0",
+          "cidr": "192.0.2.1/24",
+          "acl_in": null,
+          "acl_out": null,
+          "shutdown": false
+        },
+        "Vlan99": {
+          "vlan_id": 99,
+          "description": "Out-of-Band Management",
+          "ip_address": "198.51.100.11",
+          "netmask": "255.255.255.0",
+          "cidr": "198.51.100.11/24",
+          "acl_in": null,
+          "acl_out": null,
+          "shutdown": false
+        },
+        "Vlan60": {
+          "vlan_id": 60,
+          "description": "",
+          "ip_address": "203.0.113.1",
+          "netmask": "255.255.255.0",
+          "cidr": "203.0.113.1/24",
+          "acl_in": "GUEST-ACL",
+          "acl_out": null,
+          "shutdown": false
+        }
+      },
+      "acls": {
+        "GUEST-ACL": [
+          "deny ip any 198.51.100.0 0.0.0.255 log",
+          "deny ip any 192.0.2.0 0.0.0.255 log",
+          "permit ip 203.0.113.0 0.0.0.255 any"
+        ]
+      },
+      "baseline_config": [
+        "hostname core-sw-1",
+        "!",
+        "vlan 10",
+        " name CORP-DATA",
+        "!",
+        "vlan 99",
+        " name MGMT",
+        "!",
+        "interface Vlan10",
+        " description Corporate Data Gateway",
+        " ip address 192.0.2.1 255.255.255.0",
+        " no shutdown",
+        "!",
+        "interface Vlan99",
+        " description Out-of-Band Management",
+        " ip address 198.51.100.11 255.255.255.0",
+        " no shutdown",
+        "!",
+        "end"
+      ],
+      "applied_configs": [
+        "vlan 60\n name GUEST-WIFI\nip access-list extended GUEST-ACL\n deny ip any 198.51.100.0 0.0.0.255 log\n deny ip any 192.0.2.0 0.0.0.255 log\n permit ip 203.0.113.0 0.0.0.255 any\ninterface Vlan60\n ip address 203.0.113.1 255.255.255.0\n ip access-group GUEST-ACL in\n no shutdown"
+      ],
+      "last_rollback": "no interface Vlan60\nno vlan 60\nno ip access-list extended GUEST-ACL",
+      "compliance": {
+        "switch": "core-sw-1",
+        "compliance_ok": true,
+        "guest_vlan_id": 60,
+        "guest_acl_name": "GUEST-ACL",
+        "checks": {
+          "R1_guest_vlan_range": true,
+          "R2_acl_inbound_on_svi": true,
+          "R3_logged_deny_mgmt_and_data": true,
+          "R4_scoped_permit_no_any_any": true,
+          "R5_concrete_rollback": true
+        },
+        "violations": []
+      }
+    },
+    "core-sw-2": {
+      "hostname": "core-sw-2",
+      "role": "core-switch",
+      "os": "IOS-XE-Simulated",
+      "mgmt_ip": "198.51.100.12/24",
+      "vlans": {
+        "10": {
+          "id": 10,
+          "name": "CORP-DATA",
+          "state": "active"
+        },
+        "99": {
+          "id": 99,
+          "name": "MGMT",
+          "state": "active"
+        },
+        "60": {
+          "id": 60,
+          "name": "GUEST-WIFI",
+          "state": "active"
+        }
+      },
+      "svis": {
+        "Vlan10": {
+          "vlan_id": 10,
+          "description": "Corporate Data Gateway",
+          "ip_address": "192.0.2.2",
+          "netmask": "255.255.255.0",
+          "cidr": "192.0.2.2/24",
+          "acl_in": null,
+          "acl_out": null,
+          "shutdown": false
+        },
+        "Vlan99": {
+          "vlan_id": 99,
+          "description": "Out-of-Band Management",
+          "ip_address": "198.51.100.12",
+          "netmask": "255.255.255.0",
+          "cidr": "198.51.100.12/24",
+          "acl_in": null,
+          "acl_out": null,
+          "shutdown": false
+        },
+        "Vlan60": {
+          "vlan_id": 60,
+          "description": "",
+          "ip_address": "203.0.113.2",
+          "netmask": "255.255.255.0",
+          "cidr": "203.0.113.2/24",
+          "acl_in": "GUEST-ACL",
+          "acl_out": null,
+          "shutdown": false
+        }
+      },
+      "acls": {
+        "GUEST-ACL": [
+          "deny ip any 198.51.100.0 0.0.0.255 log",
+          "deny ip any 192.0.2.0 0.0.0.255 log",
+          "permit ip 203.0.113.0 0.0.0.255 any"
+        ]
+      },
+      "baseline_config": [
+        "hostname core-sw-2",
+        "!",
+        "vlan 10",
+        " name CORP-DATA",
+        "!",
+        "vlan 99",
+        " name MGMT",
+        "!",
+        "interface Vlan10",
+        " description Corporate Data Gateway",
+        " ip address 192.0.2.2 255.255.255.0",
+        " no shutdown",
+        "!",
+        "interface Vlan99",
+        " description Out-of-Band Management",
+        " ip address 198.51.100.12 255.255.255.0",
+        " no shutdown",
+        "!",
+        "end"
+      ],
+      "applied_configs": [
+        "vlan 60\n name GUEST-WIFI\nip access-list extended GUEST-ACL\n deny ip any 198.51.100.0 0.0.0.255 log\n deny ip any 192.0.2.0 0.0.0.255 log\n permit ip 203.0.113.0 0.0.0.255 any\ninterface Vlan60\n ip address 203.0.113.2 255.255.255.0\n ip access-group GUEST-ACL in\n no shutdown"
+      ],
+      "last_rollback": "no interface Vlan60\nno vlan 60\nno ip access-list extended GUEST-ACL",
+      "compliance": {
+        "switch": "core-sw-2",
+        "compliance_ok": true,
+        "guest_vlan_id": 60,
+        "guest_acl_name": "GUEST-ACL",
+        "checks": {
+          "R1_guest_vlan_range": true,
+          "R2_acl_inbound_on_svi": true,
+          "R3_logged_deny_mgmt_and_data": true,
+          "R4_scoped_permit_no_any_any": true,
+          "R5_concrete_rollback": true
+        },
+        "violations": []
+      }
+    }
+  }
+}

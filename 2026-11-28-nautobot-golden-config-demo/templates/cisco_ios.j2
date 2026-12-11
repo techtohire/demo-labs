@@ -1,0 +1,25 @@
+!
+hostname {{ host.data.name }}
+!
+{% for line in host.data.config_context.get("logging", []) %}
+{{ line }}
+{% endfor %}
+!
+{% for route in host.data.config_context.get("static_routes", []) %}
+ip route {{ route.prefix }} {{ route.next_hop }}
+{% endfor %}
+!
+{% for intf in host.data.interfaces %}
+{% if intf.name == "lo" %}
+interface {{ intf.name }}
+{% if intf.description %}
+ description {{ intf.description }}
+{% endif %}
+{% for ip in intf.ip_addresses %}
+ ip address {{ ip.address }}
+{% endfor %}
+exit
+{% endif %}
+{% endfor %}
+!
+end

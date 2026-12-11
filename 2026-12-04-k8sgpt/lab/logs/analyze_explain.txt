@@ -1,0 +1,68 @@
+
+   0% |                                                | (0/8, 0 it/hr) [0s:0s]
+                                                                               
+
+  12% |█████                                         | (1/8, 45 it/min) [1s:9s]
+                                                                               
+
+  25% |████████████                                     | (2/8, 3 it/s) [1s:1s]
+                                                                               
+
+  37% |██████████████████                               | (3/8, 2 it/s) [3s:2s]
+                                                                               
+
+  50% |████████████████████████                         | (4/8, 2 it/s) [3s:2s]
+                                                                               
+
+  62% |██████████████████████████████                   | (5/8, 2 it/s) [5s:1s]
+                                                                               
+
+  75% |████████████████████████████████████             | (6/8, 1 it/s) [6s:1s]
+                                                                               
+
+  87% |██████████████████████████████████████████       | (7/8, 1 it/s) [6s:0s]
+                                                                               
+
+ 100% |█████████████████████████████████████████████████| (8/8, 1 it/s)
+AI Provider: openai
+
+0: CronJob edge/nightly-backup()
+- Error: CronJob nightly-backup has an invalid schedule: end of range (9) above maximum (6): 9
+Error: The CronJob schedule uses a number (9) that's too high for the allowed range (maximum is 6), likely in the day-of-week field.
+
+Solution: 1. Edit the CronJob YAML. 2. Change any 9 in the schedule to a valid value (0-6). 3. Save and apply the changes.
+1: Deployment edge/api()
+- Error: Deployment edge/api has 2 replicas but 0 are available with status running
+Error: The deployment wants 2 pods running, but none are actually running.
+
+Solution: 1) Run kubectl describe deployment edge/api to check events. 2) Check pod logs for errors. 3) Fix image, config, or resource issues. 4) Redeploy.
+2: NetworkPolicy edge/deny-orphan()
+- Error: Network policy is not applied to any pods: deny-orphan
+Error: The network policy "deny-orphan" isn't affecting any pods because its selector doesn't match any existing pods.
+
+Solution: 1) Check the policy's podSelector. 2) Make sure pods have matching labels. 3) Update pod labels or the policy selector so they match.
+3: Ingress edge/web-ingress()
+- Error: Ingress edge/web-ingress does not specify an Ingress class.
+- Error: Ingress uses the service edge/missing-svc which does not exist.
+Error: The Ingress "web-ingress" has no Ingress class set and refers to a service "missing-svc" that doesn't exist.
+Solution: 1. Add an Ingress class to "web-ingress". 2. Create the "missing-svc" service in the "edge" namespace or update the Ingress to use an existing service.
+4: PersistentVolumeClaim edge/data-pvc()
+- Error: storageclass.storage.k8s.io "nonexistent-fast" not found
+Error: Kubernetes can't find the "nonexistent-fast" storage class.
+
+Solution: 1. Check your storage class name for typos. 2. Create the storage class if it doesn't exist. 3. Update your resource to use an existing storage class.
+5: Service edge/web-svc()
+- Error: Service has no endpoints, expected label app=nonexistent-web
+Error: The Service can't find any Pods with the label app=nonexistent-web, so it has no endpoints to send traffic to.  
+Solution: 1. Check if any Pods have the label app=nonexistent-web. 2. If not, update your Pod labels or Service selector to match. 3. Apply the changes.
+6: Pod edge/api-8954989b6-nbs8z(Deployment/api)
+- Error: no nodes available to schedule pods
+Error: Kubernetes can't find any nodes to run your pods.
+
+Solution: 1. Check if your cluster has any nodes (kubectl get nodes). 2. Add nodes if none exist. 3. Make sure nodes are Ready and not tainted to block pods. 4. Retry scheduling your pods.
+7: Pod edge/api-8954989b6-zshnc(Deployment/api)
+- Error: no nodes available to schedule pods
+Error: Kubernetes can't find any nodes to run your pods.
+
+Solution: 1. Check if your cluster has any nodes (kubectl get nodes). 2. Add nodes if none exist. 3. Make sure nodes are Ready and not tainted to block pods. 4. Retry scheduling your pods.
+

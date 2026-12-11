@@ -1,0 +1,28 @@
+diff --git a/src/hookline/ai/ollama.py b/src/hookline/ai/ollama.py
+index 6a8f1b2..3c9d4e1 100644
+--- a/src/hookline/ai/ollama.py
++++ b/src/hookline/ai/ollama.py
+@@ -6,6 +6,7 @@ schema, at temperature 0, with an explicit context window so long prompts are
+ """
+ 
+ import logging
++import os
+ import time
+ from collections.abc import Callable
+ from typing import Any
+@@ -80,9 +81,15 @@ class OllamaProvider:
+ 
+     def complete(self, request: ModelRequest) -> str:
+         """Send one chat request, retrying timeouts and server errors with backoff."""
++        think = os.environ.get("HOOKLINE_OLLAMA_THINK", "").strip().lower() in {
++            "1",
++            "true",
++            "yes",
++        }
+         body = {
+             "model": self.model,
+             "stream": False,
++            "think": think,
+             "format": request.schema or "json",
+             "options": self._options,
+             "messages": [

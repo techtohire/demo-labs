@@ -1,0 +1,66 @@
+# Synthetic insecure Kubernetes manifests for offline kubelint-mcp audit lab (NO cluster needed)
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: netops-api
+  namespace: prod-netops
+spec:
+  replicas: 1
+  selector:
+    matchLabels:
+      app: netops-api
+  template:
+    metadata:
+      labels:
+        app: netops-api
+    spec:
+      hostNetwork: true
+      containers:
+        - name: api
+          image: registry.lab.internal/netops-api:latest
+          securityContext:
+            privileged: true
+            runAsUser: 0
+            allowPrivilegeEscalation: true
+          ports:
+            - containerPort: 8080
+          env:
+            - name: DB_PASSWORD
+              valueFrom:
+                secretKeyRef:
+                  name: netops-db-creds
+                  key: password
+            - name: MISSING_CFG
+              valueFrom:
+                configMapKeyRef:
+                  name: netops-config
+                  key: nonexistent_key
+---
+apiVersion: v1
+kind: ConfigMap
+metadata:
+  name: netops-config
+  namespace: prod-netops
+data:
+  log_level: "info"
+---
+apiVersion: v1
+kind: Secret
+metadata:
+  name: netops-db-creds
+  namespace: prod-netops
+type: Opaque
+stringData:
+  password: "synthetic-placeholder-secret-value-never-echoed"
+---
+apiVersion: v1
+kind: Service
+metadata:
+  name: netops-api-svc
+  namespace: prod-netops
+spec:
+  selector:
+    app: netops-api-typo
+  ports:
+    - port: 80
+      targetPort: 8080

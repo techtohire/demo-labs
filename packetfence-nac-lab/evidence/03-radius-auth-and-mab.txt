@@ -1,0 +1,77 @@
+=== 03: PacketFence FreeRADIUS Authentication & MAB / VLAN Placement ===
+Captured: 2026-11-30T02:03:56Z
+Local authenticator substitute: radclient inside pf-radiusd-auth -> 127.0.0.1:1812 (NAS-IP-Address=192.0.2.10)
+
+--- Case 1: Test user labuser1 with valid password (expect Access-Accept + VLAN 100 / corp-staff) ---
+$ printf 'User-Name = "labuser1"\nUser-Password = "LabUserPass2026!"\nCalling-Station-Id = "02:00:00:10:00:01"\nNAS-IP-Address = 192.0.2.10\nNAS-Port = 1\nNAS-Port-Type = Ethernet\n' | docker exec -i pf-radiusd-auth radclient -x 127.0.0.1:1812 auth LabRadiusSecret2026
+Sent Access-Request Id 119 from 0.0.0.0:39686 to 127.0.0.1:1812 length 103
+	Message-Authenticator = 0x
+	User-Name = "labuser1"
+	User-Password = "LabUserPass2026!"
+	Calling-Station-Id = "02:00:00:10:00:01"
+	NAS-IP-Address = 192.0.2.10
+	NAS-Port = 1
+	NAS-Port-Type = Ethernet
+	Cleartext-Password = "LabUserPass2026!"
+Received Access-Accept Id 119 from 127.0.0.1:1812 to 127.0.0.1:39686 length 67
+	Message-Authenticator = 0xf040d7f006ea591f2542f4e0d39a95cb
+	Tunnel-Private-Group-Id:0 = "100"
+	Tunnel-Medium-Type:0 = IEEE-802
+	Tunnel-Type:0 = VLAN
+	Filter-Id = "corp-staff"
+exit_code=0
+
+--- Case 2: Test user labuser1 with wrong password (expect Access-Reject) ---
+$ printf 'User-Name = "labuser1"\nUser-Password = "WrongLabPass2026!"\nCalling-Station-Id = "02:00:00:10:00:01"\nNAS-IP-Address = 192.0.2.10\nNAS-Port = 1\nNAS-Port-Type = Ethernet\n' | docker exec -i pf-radiusd-auth radclient -x 127.0.0.1:1812 auth LabRadiusSecret2026
+Sent Access-Request Id 159 from 0.0.0.0:57842 to 127.0.0.1:1812 length 119
+	Message-Authenticator = 0x
+	User-Name = "labuser1"
+	User-Password = "WrongLabPass2026!"
+	Calling-Station-Id = "02:00:00:10:00:01"
+	NAS-IP-Address = 192.0.2.10
+	NAS-Port = 1
+	NAS-Port-Type = Ethernet
+	Cleartext-Password = "WrongLabPass2026!"
+Received Access-Reject Id 159 from 127.0.0.1:1812 to 127.0.0.1:57842 length 38
+	Message-Authenticator = 0x5e0dfa3c9ecde8b85c4cfca21b685439
+exit_code=1
+
+--- Case 3: MAB for registered node 02:00:00:10:00:01 (expect Access-Accept + corp-staff -> VLAN 100) ---
+$ printf 'User-Name = "020000100001"\nUser-Password = "020000100001"\nCalling-Station-Id = "02:00:00:10:00:01"\nNAS-IP-Address = 192.0.2.10\nNAS-Port = 1\nNAS-Port-Type = Ethernet\nService-Type = Call-Check\n' | docker exec -i pf-radiusd-auth radclient -x 127.0.0.1:1812 auth LabRadiusSecret2026
+Sent Access-Request Id 127 from 0.0.0.0:47848 to 127.0.0.1:1812 length 113
+	Message-Authenticator = 0x
+	User-Name = "020000100001"
+	User-Password = "020000100001"
+	Calling-Station-Id = "02:00:00:10:00:01"
+	NAS-IP-Address = 192.0.2.10
+	NAS-Port = 1
+	NAS-Port-Type = Ethernet
+	Service-Type = Call-Check
+	Cleartext-Password = "020000100001"
+Received Access-Accept Id 127 from 127.0.0.1:1812 to 127.0.0.1:47848 length 67
+	Message-Authenticator = 0x9c44bd303f9cea5a8fdcf8e94800efa6
+	Tunnel-Private-Group-Id:0 = "100"
+	Filter-Id = "corp-staff"
+	Tunnel-Type:0 = VLAN
+	Tunnel-Medium-Type:0 = IEEE-802
+exit_code=0
+
+--- Case 4: MAB for unregistered node 02:00:00:10:00:02 (expect Access-Accept + registration -> VLAN 20) ---
+$ printf 'User-Name = "020000100002"\nUser-Password = "020000100002"\nCalling-Station-Id = "02:00:00:10:00:02"\nNAS-IP-Address = 192.0.2.10\nNAS-Port = 2\nNAS-Port-Type = Ethernet\nService-Type = Call-Check\n' | docker exec -i pf-radiusd-auth radclient -x 127.0.0.1:1812 auth LabRadiusSecret2026
+Sent Access-Request Id 192 from 0.0.0.0:60144 to 127.0.0.1:1812 length 113
+	Message-Authenticator = 0x
+	User-Name = "020000100002"
+	User-Password = "020000100002"
+	Calling-Station-Id = "02:00:00:10:00:02"
+	NAS-IP-Address = 192.0.2.10
+	NAS-Port = 2
+	NAS-Port-Type = Ethernet
+	Service-Type = Call-Check
+	Cleartext-Password = "020000100002"
+Received Access-Accept Id 192 from 127.0.0.1:1812 to 127.0.0.1:60144 length 68
+	Message-Authenticator = 0x26f4eecbde3b88719e2bc4cffa134863
+	Tunnel-Private-Group-Id:0 = "20"
+	Filter-Id = "registration"
+	Tunnel-Medium-Type:0 = IEEE-802
+	Tunnel-Type:0 = VLAN
+exit_code=0

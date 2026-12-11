@@ -1,0 +1,96 @@
+{
+  "inventory_name": "campus-netops-risky",
+  "generated_at": "2026-01-15T00:00:00Z",
+  "subnets": [
+    {
+      "id": "rsk-001",
+      "site": "dc-east",
+      "vlan": 10,
+      "role": "aggregate",
+      "cidr": "192.0.2.0/24",
+      "gateway": "192.0.2.1",
+      "device": "core-sw-01.lab.internal"
+    },
+    {
+      "id": "rsk-002",
+      "site": "dc-east",
+      "vlan": 20,
+      "role": "servers",
+      "cidr": "192.0.2.64/26",
+      "gateway": "192.0.2.65",
+      "device": "tor-sw-01.lab.internal"
+    },
+    {
+      "id": "rsk-003",
+      "site": "branch-north",
+      "vlan": 210,
+      "role": "users",
+      "cidr": "203.0.113.0/26",
+      "gateway": "203.0.113.1",
+      "device": "br-sw-01.lab.internal"
+    },
+    {
+      "id": "rsk-004",
+      "site": "branch-north",
+      "vlan": 210,
+      "role": "guest",
+      "cidr": "203.0.113.0/26",
+      "gateway": "203.0.113.1",
+      "device": "br-sw-02.lab.internal"
+    },
+    {
+      "id": "rsk-005",
+      "site": "dc-west",
+      "vlan": 110,
+      "role": "servers",
+      "cidr": "198.51.100.5/25",
+      "gateway": "198.51.100.1",
+      "device": "tor-sw-02.lab.internal"
+    },
+    {
+      "id": "rsk-006",
+      "site": "dc-west",
+      "vlan": 120,
+      "role": "dmz",
+      "cidr": "198.51.100.64/26",
+      "gateway": "198.51.100.65",
+      "device": "fw-edge-01.lab.internal"
+    },
+    {
+      "id": "rsk-007",
+      "site": "dc-east",
+      "vlan": 40,
+      "role": "lab-test",
+      "cidr": "192.0.2.999/24",
+      "gateway": "192.0.2.1",
+      "device": "lab-sw-01.lab.internal"
+    },
+    {
+      "id": "rsk-008",
+      "site": "branch-north",
+      "vlan": 220,
+      "role": "voice",
+      "cidr": "203.0.113.128/26",
+      "gateway": "203.0.113.129",
+      "device": "br-sw-03.lab.internal"
+    },
+    {
+      "id": "rsk-009",
+      "site": "branch-north",
+      "vlan": 230,
+      "role": "loopback",
+      "cidr": "203.0.113.140/32",
+      "gateway": "203.0.113.140",
+      "device": "br-rtr-01.lab.internal"
+    },
+    {
+      "id": "rsk-010",
+      "site": "branch-north",
+      "vlan": 240,
+      "role": "transit",
+      "cidr": "203.0.113.192/28",
+      "gateway": "203.0.113.193",
+      "device": "br-rtr-02.lab.internal"
+    }
+  ]
+}

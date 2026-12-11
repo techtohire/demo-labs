@@ -1,0 +1,60 @@
+# =============================================================================
+# FreeRADIUS EAP-TLS Lab — Docker Compose Topology
+# =============================================================================
+# Security & isolation invariants:
+#   - ZERO published host ports (all access is via `docker exec`)
+#   - NO `privileged: true` anywhere
+#   - `cap_drop: [ALL]` and `no-new-privileges:true` on both containers
+#   - Pinned image tags (no floating `:latest` tags)
+#   - CA private keys are NEVER mounted into either container
+# =============================================================================
+
+services:
+  freeradius:
+    image: freeradius/freeradius-server:3.2.11-alpine
+    container_name: eap-tls-freeradius
+    hostname: radius.lab.local
+    environment:
+      - PATH=/opt/sbin:/opt/bin:/usr/local/sbin:/usr/local/bin:/usr/sbin:/usr/bin:/sbin:/bin
+    command: ["radiusd", "-f", "-xx", "-l", "stdout"]
+    cap_drop:
+      - ALL
+    security_opt:
+      - no-new-privileges:true
+    volumes:
+      - ./freeradius/clients.conf:/opt/etc/raddb/clients.conf:ro
+      - ./freeradius/mods-available/eap:/opt/etc/raddb/mods-available/eap:ro
+      - ./freeradius/sites-available/default:/opt/etc/raddb/sites-available/default:ro
+      - ./certs/ca-store:/opt/etc/raddb/certs/ca-store:ro
+      - ./certs/server:/opt/etc/raddb/certs/server:ro
+    networks:
+      lab-net:
+        ipv4_address: 172.29.181.10
+
+  supplicant:
+    build:
+      context: ./supplicant
+    image: freeradius-eap-tls-lab-supplicant:ubuntu-24.04
+    container_name: eap-tls-supplicant
+    hostname: supplicant.lab.local
+    init: true
+    cap_drop:
+      - ALL
+    security_opt:
+      - no-new-privileges:true
+    depends_on:
+      - freeradius
+    volumes:
+      - ./certs/ca-store:/etc/eapol_test/certs/ca-store:ro
+      - ./certs/clients:/etc/eapol_test/certs/clients:ro
+    networks:
+      lab-net:
+        ipv4_address: 172.29.181.20
+
+networks:
+  lab-net:
+    name: freeradius-eap-tls-lab-net
+    driver: bridge
+    ipam:
+      config:
+        - subnet: 172.29.181.0/24

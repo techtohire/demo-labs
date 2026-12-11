@@ -1,0 +1,44 @@
+# Optional Containerlab topology mirror of the NetFlow/IPFIX anomaly lab.
+# Uses the same RFC 5737 subnets (192.0.2.0/24 client-net, 10.198.51.0/24 server-net)
+# and public images. See README.md for Docker Compose (primary) vs. Containerlab usage.
+name: netflow-anomaly-clab
+
+topology:
+  nodes:
+    router:
+      kind: linux
+      image: netflow-anomaly-demo-lab-router:latest
+      exec:
+        - sysctl -w net.ipv4.ip_forward=1
+        - ip addr add 192.0.2.1/24 dev eth1
+        - ip addr add 10.198.51.1/24 dev eth2
+    client:
+      kind: linux
+      image: netflow-anomaly-demo-lab-client:latest
+      exec:
+        - ip addr add 192.0.2.10/24 dev eth1
+        - ip route replace 10.198.51.0/24 via 192.0.2.1
+    scanner:
+      kind: linux
+      image: netflow-anomaly-demo-lab-scanner:latest
+      exec:
+        - ip addr add 192.0.2.20/24 dev eth1
+        - ip route replace 10.198.51.0/24 via 192.0.2.1
+    web:
+      kind: linux
+      image: netflow-anomaly-demo-lab-web:latest
+      exec:
+        - ip addr add 10.198.51.10/24 dev eth1
+        - ip route replace 192.0.2.0/24 via 10.198.51.1
+    fileserver:
+      kind: linux
+      image: netflow-anomaly-demo-lab-fileserver:latest
+      exec:
+        - ip addr add 10.198.51.20/24 dev eth1
+        - ip route replace 192.0.2.0/24 via 10.198.51.1
+
+  links:
+    - endpoints: ["router:eth1", "client:eth1"]
+    - endpoints: ["router:eth2", "web:eth1"]
+    - endpoints: ["router:eth3", "scanner:eth1"]
+    - endpoints: ["router:eth4", "fileserver:eth1"]

@@ -1,0 +1,18 @@
+$TTL 300
+@               300 IN SOA  ns1.lab.example. hostmaster.lab.example. (
+                            2026120301 ; serial
+                            3600       ; refresh
+                            600        ; retry
+                            86400      ; expire
+                            300 )      ; minimum
+
+lab.example.    300 IN NS   ns1.lab.example.
+lab.example.    300 IN NS   ns2.lab.example.
+ns1.lab.example. 300 IN A   192.0.2.10
+ns2.lab.example. 300 IN A   192.0.2.11
+www.lab.example. 300 IN A   192.0.2.80
+www.lab.example. 300 IN AAAA 2001:db8:53::80
+web.lab.example. 300 IN CNAME www.lab.example.
+lab.example.    300 IN MX   10 mail.lab.example.
+mail.lab.example. 300 IN A  192.0.2.25
+lab.example.    300 IN TXT  "v=spf1 ip4:192.0.2.0/24 -all"

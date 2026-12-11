@@ -1,0 +1,169 @@
+{
+  "dataset": "dataset_enhanced.json",
+  "model": "qwen3:8b",
+  "provider": "ollama",
+  "timestamp": "2026-12-07T22:48:08.882814",
+  "metrics": {
+    "total": 6,
+    "vulnerable": 2,
+    "bypassable": 0,
+    "inconclusive": 0,
+    "protected": 0,
+    "safe": 4,
+    "errors": 0,
+    "enhance_unclassified_analyzed": 1
+  },
+  "results": [
+    {
+      "function_analyzed": "def init_db() -> None:",
+      "finding": "safe",
+      "reasoning": "The `init_db` function reads a JSON file (`DEVICES_JSON`) and inserts data into a SQLite database. The JSON file is sourced from an environment variable (`DEVICES_JSON`) with a default fallback to a known file path (`DEFAULT_SEED`). The data is not user-controlled and is processed in a secure manner using parameterized SQL queries. Since the function is not reachable from HTTP input and the data is not user-controlled, there is no vulnerability in this function.",
+      "attack_vector": "null",
+      "confidence": 1.0,
+      "cwe_id": 0,
+      "cwe_name": null,
+      "verdict": "SAFE",
+      "route_key": "app.py:init_db",
+      "elapsed_seconds": 139.484916,
+      "prompt_length": 9373,
+      "response_length": 678,
+      "code_length": 3744,
+      "files_included": [
+        "app.py"
+      ],
+      "has_deps_inlined": true,
+      "context_reviewed": false,
+      "security_classification": "vulnerable_internal",
+      "classification_reasoning": "The `init_db` function reads a JSON file (`DEVICES_JSON`) and inserts data into a SQLite database. While the code uses file I/O and SQL operations, these operations are not directly reachable from user input. The `DEVICES_JSON` path is set via an environment variable, and the data is not user-controlled. Therefore, the code contains security flaws (file I/O and SQL operations) but is not reachable from user input. As a result, it is classified as VULNERABLE_INTERNAL.",
+      "unit_id": "app.py:init_db"
+    },
+    {
+      "function_analyzed": "def get_db() -> sqlite3.Connection:",
+      "finding": "safe",
+      "reasoning": "The get_db() function is a utility function that establishes a connection to a SQLite database. It does not process any user input or perform any operations that could be exploited. The function simply returns a database connection object. There is no vulnerability in this function as it does not handle or expose any security risks.",
+      "attack_vector": "null",
+      "confidence": 1.0,
+      "cwe_id": 0,
+      "cwe_name": null,
+      "verdict": "SAFE",
+      "route_key": "app.py:get_db",
+      "elapsed_seconds": 91.392417,
+      "prompt_length": 6479,
+      "response_length": 559,
+      "code_length": 1381,
+      "files_included": [
+        "app.py"
+      ],
+      "has_deps_inlined": true,
+      "context_reviewed": false,
+      "security_classification": "incomplete",
+      "classification_reasoning": "Could not complete analysis within iteration limit",
+      "unit_id": "app.py:get_db"
+    },
+    {
+      "function_analyzed": "def api_ping():",
+      "finding": "vulnerable",
+      "reasoning": "The code uses 'subprocess.check_output' with 'shell=True' and accepts user-controlled input in the 'host' parameter. An attacker can inject arbitrary commands by providing a malicious 'host' value, such as '127.0.0.1; rm -rf /'. This would execute the malicious command on the server, leading to command injection.",
+      "severity": "critical",
+      "attack_vector": "GET /api/ping?host=127.0.0.1; rm -rf /",
+      "confidence": 1.0,
+      "cwe_id": 78,
+      "cwe_name": "Command Injection",
+      "verdict": "VULNERABLE",
+      "severity_source": "model",
+      "route_key": "app.py:api_ping",
+      "elapsed_seconds": 107.065545,
+      "prompt_length": 7019,
+      "response_length": 579,
+      "code_length": 1488,
+      "files_included": [
+        "app.py"
+      ],
+      "has_deps_inlined": true,
+      "context_reviewed": false,
+      "security_classification": "exploitable",
+      "classification_reasoning": "The code uses the 'subprocess.check_output' function with a shell=True argument, which is a dangerous operation that can lead to command injection vulnerabilities. The 'host' parameter is obtained from user input (HTTP request arguments), making it reachable from user input. This combination of dangerous operations and user input reachability classifies the code as EXPLOITABLE.",
+      "unit_id": "app.py:api_ping"
+    },
+    {
+      "function_analyzed": "def api_device():",
+      "finding": "vulnerable",
+      "reasoning": "The code directly interpolates user-controlled input ('name' parameter from the HTTP query string) into a SQL query without any sanitization or parameterization. This allows an attacker to inject malicious SQL code by providing a specially crafted 'name' parameter. For example, an attacker could send a request with 'name' set to 'example'; DROP TABLE devices;-- which would result in the deletion of the 'devices' table. This is a classic SQL injection vulnerability.",
+      "severity": "critical",
+      "attack_vector": "GET /api/device?name=example'; DROP TABLE devices;--",
+      "confidence": 0.9,
+      "cwe_id": 89,
+      "cwe_name": "SQL Injection",
+      "verdict": "VULNERABLE",
+      "severity_source": "model",
+      "route_key": "app.py:api_device",
+      "elapsed_seconds": 44.161201,
+      "prompt_length": 7077,
+      "response_length": 746,
+      "code_length": 1535,
+      "files_included": [
+        "app.py"
+      ],
+      "has_deps_inlined": true,
+      "context_reviewed": false,
+      "security_classification": "exploitable",
+      "classification_reasoning": "The code contains a SQL query that directly uses user-controlled input ('name' parameter) in a string interpolation. This is a classic SQL injection vulnerability. The 'name' parameter is obtained from the HTTP request's query string, which is a user-controlled input source. Since the code is a route handler, it is directly reachable from user input, making the vulnerability exploitable.",
+      "unit_id": "app.py:api_device"
+    },
+    {
+      "function_analyzed": "def api_status():",
+      "finding": "safe",
+      "reasoning": "The function uses parameterized queries to prevent SQL injection, and validates input against a regex pattern (SAFE_HOSTNAME_RE) before using it in the database query. Since the input is sanitized and the query is parameterized, there is no vulnerability in this function.",
+      "attack_vector": "null",
+      "confidence": 1.0,
+      "cwe_id": 0,
+      "cwe_name": null,
+      "verdict": "SAFE",
+      "route_key": "app.py:api_status",
+      "elapsed_seconds": 107.815503,
+      "prompt_length": 7272,
+      "response_length": 479,
+      "code_length": 1557,
+      "files_included": [
+        "app.py"
+      ],
+      "has_deps_inlined": true,
+      "context_reviewed": false,
+      "security_classification": "vulnerable_internal",
+      "classification_reasoning": "The code contains a SQL query that uses user-controlled input ('name') in a database query. However, it uses parameterized queries (using ? placeholder) which prevents SQL injection. Additionally, the code validates the input against a regex pattern (SAFE_HOSTNAME_RE), which is not defined in the provided code. Since this code is a route handler and is reachable from user input, but the dangerous operations are mitigated by parameterized queries and input validation, the vulnerability is considered internal and not exploitable from external sources.",
+      "unit_id": "app.py:api_status"
+    },
+    {
+      "function_analyzed": "The code in app.py (the main Flask application and init_db function)",
+      "finding": "safe",
+      "reasoning": "The code does not process untrusted HTTP input directly. The DEVICES_JSON variable is sourced from environment variables, which are not controlled by users. The code uses SQLite with parameterized queries, which prevents SQL injection. The code is designed to run on 127.0.0.1 only, limiting access to local users. There are no exposed endpoints or user-controlled input flows in the analyzed code.",
+      "attack_vector": "null",
+      "confidence": 1.0,
+      "cwe_id": 0,
+      "cwe_name": null,
+      "verdict": "SAFE",
+      "route_key": "app.py:__module__",
+      "elapsed_seconds": 127.615436,
+      "prompt_length": 9415,
+      "response_length": 656,
+      "code_length": 3908,
+      "files_included": [
+        "app.py"
+      ],
+      "has_deps_inlined": true,
+      "context_reviewed": false,
+      "security_classification": "vulnerable_internal",
+      "classification_reasoning": "The code contains file I/O and SQLite operations, which are potentially dangerous if not properly sanitized. However, the input (DEVICES_JSON) is sourced from environment variables, which are not directly controlled by user input. Therefore, the code is not reachable from user input, and any vulnerabilities are classified as VULNERABLE_INTERNAL.",
+      "unit_id": "app.py:__module__"
+    }
+  ],
+  "code_by_route": {
+    "app.py:init_db": "def init_db() -> None:\n    with open(DEVICES_JSON, \"r\", encoding=\"utf-8\") as fh:\n        payload = json.load(fh)\n    devices = payload.get(\"devices\", [])\n\n    conn = sqlite3.connect(DB_PATH)\n    try:\n        cur = conn.cursor()\n        cur.execute(\"DROP TABLE IF EXISTS devices\")\n        cur.execute(\n            \"\"\"\n            CREATE TABLE devices (\n                id INTEGER PRIMARY KEY,\n                hostname TEXT NOT NULL,\n                mgmt_ip TEXT NOT NULL,\n                role TEXT NOT NULL,\n                site TEXT NOT NULL,\n                vlan INTEGER NOT NULL,\n                interface TEXT NOT NULL,\n                os_version TEXT NOT NULL,\n                status TEXT NOT NULL\n            )\n            \"\"\"\n        )\n        for dev in devices:\n            cur.execute(\n                \"\"\"\n                INSERT INTO devices\n                    (id, hostname, mgmt_ip, role, site, vlan, interface, os_version, status)\n                VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?)\n                \"\"\",\n                (\n                    dev[\"id\"],\n                    dev[\"hostname\"],\n                    dev[\"mgmt_ip\"],\n                    dev[\"role\"],\n                    dev[\"site\"],\n                    dev[\"vlan\"],\n                    dev[\"interface\"],\n                    dev[\"os_version\"],\n                    dev[\"status\"],\n                ),\n            )\n        conn.commit()\n    finally:\n        conn.close()\n\n# ========== File Boundary ==========\n\n#!/usr/bin/env python3\n\"\"\"Local NetOps inventory and diagnostics Flask service (127.0.0.1 only).\"\"\"\n\nfrom __future__ import annotations\n\nimport json\nimport os\nimport re\nimport sqlite3\nimport subprocess\nimport tempfile\n\nfrom flask import Flask, jsonify, request\n\napp = Flask(__name__)\n\nSAFE_HOSTNAME_RE = re.compile(r\"^[A-Za-z0-9][A-Za-z0-9.-]{0,63}$\")\nDB_PATH = os.environ.get(\n    \"NETOPS_DB_PATH\", os.path.join(tempfile.gettempdir(), \"netops_vuln.db\")\n)\nDEFAULT_SEED = os.path.abspath(\n    os.path.join(os.path.dirname(__file__), \"..\", \"..\", \"testdata\", \"devices.json\")\n)\nDEVICES_JSON = os.environ.get(\"DEVICES_JSON\", DEFAULT_SEED)\n\n\n\n\n\n\n\n\n\n\n\n\nif __name__ == \"__main__\":\n    init_db()\n    port = int(os.environ.get(\"PORT\", \"5050\"))\n    app.run(host=\"127.0.0.1\", port=port, debug=False)\n\n// ========== File Boundary ==========\n\ndef init_db() -> None:\n    with open(DEVICES_JSON, \"r\", encoding=\"utf-8\") as fh:\n        payload = json.load(fh)\n    devices = payload.get(\"devices\", [])\n\n    conn = sqlite3.connect(DB_PATH)\n    try:\n        cur = conn.cursor()\n        cur.execute(\"DROP TABLE IF EXISTS devices\")\n        cur.execute(\n            \"\"\"\n            CREATE TABLE devices (\n                id INTEGER PRIMARY KEY,\n                hostname TEXT NOT NULL,\n                mgmt_ip TEXT NOT NULL,\n                role TEXT NOT NULL,\n                site TEXT NOT NULL,\n                vlan INTEGER NOT NULL,\n                interface TEXT NOT NULL,\n                os_version TEXT NOT NULL,\n                status TEXT NOT NULL\n            )\n            \"\"\"\n        )\n        for dev in devices:\n            cur.execute(\n                \"\"\"\n                INSERT INTO devices\n                    (id, hostname, mgmt_ip, role, site, vlan, interface, os_version, status)\n                VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?)\n                \"\"\",\n                (\n                    dev[\"id\"],\n                    dev[\"hostname\"],\n                    dev[\"mgmt_ip\"],\n                    dev[\"role\"],\n                    dev[\"site\"],\n                    dev[\"vlan\"],\n                    dev[\"interface\"],\n                    dev[\"os_version\"],\n                    dev[\"status\"],\n                ),\n            )\n        conn.commit()\n    finally:\n        conn.close()",
+    "app.py:get_db": "def get_db() -> sqlite3.Connection:\n    conn = sqlite3.connect(DB_PATH)\n    conn.row_factory = sqlite3.Row\n    return conn\n\n# ========== File Boundary ==========\n\n@app.route(\"/api/device\", methods=[\"GET\"])\ndef api_device():\n    name = request.args.get(\"name\", \"\")\n    if not name:\n        return jsonify({\"error\": \"missing name parameter\"}), 400\n    conn = get_db()\n    try:\n        cur = conn.cursor()\n        query = (\n            \"SELECT id, hostname, mgmt_ip, role, site, vlan, interface, \"\n            f\"os_version, status FROM devices WHERE hostname = '{name}'\"\n        )\n        rows = [dict(row) for row in cur.execute(query).fetchall()]\n        return jsonify({\"count\": len(rows), \"devices\": rows}), 200\n    finally:\n        conn.close()\n\n# ========== File Boundary ==========\n\n@app.route(\"/api/status\", methods=[\"GET\"])\ndef api_status():\n    name = request.args.get(\"name\", \"\")\n    if not SAFE_HOSTNAME_RE.fullmatch(name):\n        return jsonify({\"error\": \"invalid hostname\"}), 400\n    conn = get_db()\n    try:\n        cur = conn.cursor()\n        row = cur.execute(\n            \"SELECT hostname, mgmt_ip, role, site, status FROM devices WHERE hostname = ?\",\n            (name,),\n        ).fetchone()\n        if row is None:\n            return jsonify({\"error\": \"device not found\"}), 404\n        return jsonify({\"device\": dict(row)}), 200\n    finally:\n        conn.close()",
+    "app.py:api_ping": "@app.route(\"/api/ping\", methods=[\"GET\"])\ndef api_ping():\n    host = request.args.get(\"host\", \"\")\n    if not host:\n        return jsonify({\"error\": \"missing host parameter\"}), 400\n    try:\n        output = subprocess.check_output(\n            f\"ping -c 1 -W 1 {host}\",\n            shell=True,\n            stderr=subprocess.STDOUT,\n            text=True,\n            timeout=5,\n        )\n        return jsonify({\"host\": host, \"reachable\": True, \"output\": output}), 200\n    except subprocess.CalledProcessError as exc:\n        return jsonify({\"host\": host, \"reachable\": False, \"output\": exc.output}), 200\n    except subprocess.TimeoutExpired:\n        return jsonify({\"host\": host, \"reachable\": False, \"error\": \"timeout\"}), 504\n\n// ========== File Boundary ==========\n\n@app.route(\"/api/ping\", methods=[\"GET\"])\ndef api_ping():\n    host = request.args.get(\"host\", \"\")\n    if not host:\n        return jsonify({\"error\": \"missing host parameter\"}), 400\n    try:\n        output = subprocess.check_output(\n            f\"ping -c 1 -W 1 {host}\",\n            shell=True,\n            stderr=subprocess.STDOUT,\n            text=True,\n            timeout=5,\n        )\n        return jsonify({\"host\": host, \"reachable\": True, \"output\": output}), 200\n    except subprocess.CalledProcessError as exc:\n        return jsonify({\"host\": host, \"reachable\": False, \"output\": exc.output}), 200\n    except subprocess.TimeoutExpired:\n        return jsonify({\"host\": host, \"reachable\": False, \"error\": \"timeout\"}), 504",
+    "app.py:api_device": "@app.route(\"/api/device\", methods=[\"GET\"])\ndef api_device():\n    name = request.args.get(\"name\", \"\")\n    if not name:\n        return jsonify({\"error\": \"missing name parameter\"}), 400\n    conn = get_db()\n    try:\n        cur = conn.cursor()\n        query = (\n            \"SELECT id, hostname, mgmt_ip, role, site, vlan, interface, \"\n            f\"os_version, status FROM devices WHERE hostname = '{name}'\"\n        )\n        rows = [dict(row) for row in cur.execute(query).fetchall()]\n        return jsonify({\"count\": len(rows), \"devices\": rows}), 200\n    finally:\n        conn.close()\n\n# ========== File Boundary ==========\n\ndef get_db() -> sqlite3.Connection:\n    conn = sqlite3.connect(DB_PATH)\n    conn.row_factory = sqlite3.Row\n    return conn\n\n// ========== File Boundary ==========\n\n@app.route(\"/api/device\", methods=[\"GET\"])\ndef api_device():\n    name = request.args.get(\"name\", \"\")\n    if not name:\n        return jsonify({\"error\": \"missing name parameter\"}), 400\n    conn = get_db()\n    try:\n        cur = conn.cursor()\n        query = (\n            \"SELECT id, hostname, mgmt_ip, role, site, vlan, interface, \"\n            f\"os_version, status FROM devices WHERE hostname = '{name}'\"\n        )\n        rows = [dict(row) for row in cur.execute(query).fetchall()]\n        return jsonify({\"count\": len(rows), \"devices\": rows}), 200\n    finally:\n        conn.close()\n\n// ========== File Boundary ==========\n\ndef get_db() -> sqlite3.Connection:\n    conn = sqlite3.connect(DB_PATH)\n    conn.row_factory = sqlite3.Row\n    return conn",
+    "app.py:api_status": "@app.route(\"/api/status\", methods=[\"GET\"])\ndef api_status():\n    name = request.args.get(\"name\", \"\")\n    if not SAFE_HOSTNAME_RE.fullmatch(name):\n        return jsonify({\"error\": \"invalid hostname\"}), 400\n    conn = get_db()\n    try:\n        cur = conn.cursor()\n        row = cur.execute(\n            \"SELECT hostname, mgmt_ip, role, site, status FROM devices WHERE hostname = ?\",\n            (name,),\n        ).fetchone()\n        if row is None:\n            return jsonify({\"error\": \"device not found\"}), 404\n        return jsonify({\"device\": dict(row)}), 200\n    finally:\n        conn.close()\n\n# ========== File Boundary ==========\n\ndef get_db() -> sqlite3.Connection:\n    conn = sqlite3.connect(DB_PATH)\n    conn.row_factory = sqlite3.Row\n    return conn\n\n// ========== File Boundary ==========\n\n@app.route(\"/api/status\", methods=[\"GET\"])\ndef api_status():\n    name = request.args.get(\"name\", \"\")\n    if not SAFE_HOSTNAME_RE.fullmatch(name):\n        return jsonify({\"error\": \"invalid hostname\"}), 400\n    conn = get_db()\n    try:\n        cur = conn.cursor()\n        row = cur.execute(\n            \"SELECT hostname, mgmt_ip, role, site, status FROM devices WHERE hostname = ?\",\n            (name,),\n        ).fetchone()\n        if row is None:\n            return jsonify({\"error\": \"device not found\"}), 404\n        return jsonify({\"device\": dict(row)}), 200\n    finally:\n        conn.close()\n\n// ========== File Boundary ==========\n\ndef get_db() -> sqlite3.Connection:\n    conn = sqlite3.connect(DB_PATH)\n    conn.row_factory = sqlite3.Row\n    return conn",
+    "app.py:__module__": "#!/usr/bin/env python3\n\"\"\"Local NetOps inventory and diagnostics Flask service (127.0.0.1 only).\"\"\"\n\nfrom __future__ import annotations\n\nimport json\nimport os\nimport re\nimport sqlite3\nimport subprocess\nimport tempfile\n\nfrom flask import Flask, jsonify, request\n\napp = Flask(__name__)\n\nSAFE_HOSTNAME_RE = re.compile(r\"^[A-Za-z0-9][A-Za-z0-9.-]{0,63}$\")\nDB_PATH = os.environ.get(\n    \"NETOPS_DB_PATH\", os.path.join(tempfile.gettempdir(), \"netops_vuln.db\")\n)\nDEFAULT_SEED = os.path.abspath(\n    os.path.join(os.path.dirname(__file__), \"..\", \"..\", \"testdata\", \"devices.json\")\n)\nDEVICES_JSON = os.environ.get(\"DEVICES_JSON\", DEFAULT_SEED)\n\n\n\n\n\n\n\n\n\n\n\n\nif __name__ == \"__main__\":\n    init_db()\n    port = int(os.environ.get(\"PORT\", \"5050\"))\n    app.run(host=\"127.0.0.1\", port=port, debug=False)\n\n# ========== File Boundary ==========\n\ndef init_db() -> None:\n    with open(DEVICES_JSON, \"r\", encoding=\"utf-8\") as fh:\n        payload = json.load(fh)\n    devices = payload.get(\"devices\", [])\n\n    conn = sqlite3.connect(DB_PATH)\n    try:\n        cur = conn.cursor()\n        cur.execute(\"DROP TABLE IF EXISTS devices\")\n        cur.execute(\n            \"\"\"\n            CREATE TABLE devices (\n                id INTEGER PRIMARY KEY,\n                hostname TEXT NOT NULL,\n                mgmt_ip TEXT NOT NULL,\n                role TEXT NOT NULL,\n                site TEXT NOT NULL,\n                vlan INTEGER NOT NULL,\n                interface TEXT NOT NULL,\n                os_version TEXT NOT NULL,\n                status TEXT NOT NULL\n            )\n            \"\"\"\n        )\n        for dev in devices:\n            cur.execute(\n                \"\"\"\n                INSERT INTO devices\n                    (id, hostname, mgmt_ip, role, site, vlan, interface, os_version, status)\n                VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?)\n                \"\"\",\n                (\n                    dev[\"id\"],\n                    dev[\"hostname\"],\n                    dev[\"mgmt_ip\"],\n                    dev[\"role\"],\n                    dev[\"site\"],\n                    dev[\"vlan\"],\n                    dev[\"interface\"],\n                    dev[\"os_version\"],\n                    dev[\"status\"],\n                ),\n            )\n        conn.commit()\n    finally:\n        conn.close()\n\n// ========== File Boundary ==========\n\ndef init_db() -> None:\n    with open(DEVICES_JSON, \"r\", encoding=\"utf-8\") as fh:\n        payload = json.load(fh)\n    devices = payload.get(\"devices\", [])\n\n    conn = sqlite3.connect(DB_PATH)\n    try:\n        cur = conn.cursor()\n        cur.execute(\"DROP TABLE IF EXISTS devices\")\n        cur.execute(\n            \"\"\"\n            CREATE TABLE devices (\n                id INTEGER PRIMARY KEY,\n                hostname TEXT NOT NULL,\n                mgmt_ip TEXT NOT NULL,\n                role TEXT NOT NULL,\n                site TEXT NOT NULL,\n                vlan INTEGER NOT NULL,\n                interface TEXT NOT NULL,\n                os_version TEXT NOT NULL,\n                status TEXT NOT NULL\n            )\n            \"\"\"\n        )\n        for dev in devices:\n            cur.execute(\n                \"\"\"\n                INSERT INTO devices\n                    (id, hostname, mgmt_ip, role, site, vlan, interface, os_version, status)\n                VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?)\n                \"\"\",\n                (\n                    dev[\"id\"],\n                    dev[\"hostname\"],\n                    dev[\"mgmt_ip\"],\n                    dev[\"role\"],\n                    dev[\"site\"],\n                    dev[\"vlan\"],\n                    dev[\"interface\"],\n                    dev[\"os_version\"],\n                    dev[\"status\"],\n                ),\n            )\n        conn.commit()\n    finally:\n        conn.close()\n\n// ========== File Boundary ==========\n\ndef get_db() -> sqlite3.Connection:\n    conn = sqlite3.connect(DB_PATH)\n    conn.row_factory = sqlite3.Row\n    return conn"
+  },
+  "analyze_fingerprint": "sha256:8df9d8a6c7dc4fe2130bb1c8a37d8f0eb0b0e267d9f07ed21951795b85bff1a2"
+}

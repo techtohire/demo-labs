@@ -1,0 +1,69 @@
+services:
+  kea:
+    image: docker.cloudsmith.io/isc/docker/kea-dhcp6:2.6.2
+    container_name: kea-pd-server
+    hostname: kea-pd-server
+    volumes:
+      - ./kea/kea-dhcp6.conf:/etc/kea/kea-dhcp6.conf:ro
+      - kea_leases:/var/lib/kea
+    networks:
+      dhcpv6_lab:
+        ipv6_address: 2001:db8:1:1::10
+    healthcheck:
+      test: ["CMD-SHELL", "supervisorctl status kea-dhcp6 | grep -q RUNNING"]
+      interval: 2s
+      timeout: 5s
+      retries: 15
+      start_period: 2s
+
+  client1:
+    build:
+      context: ./client
+    image: kea-dhcpv6-pd-lab-client:ubuntu-24.04
+    container_name: kea-pd-client1
+    hostname: client1
+    depends_on:
+      kea:
+        condition: service_healthy
+    cap_add:
+      - NET_ADMIN
+    sysctls:
+      net.ipv6.conf.all.disable_ipv6: "0"
+      net.ipv6.conf.default.disable_ipv6: "0"
+      net.ipv6.conf.all.forwarding: "1"
+    volumes:
+      - ./client/dhclient6-dynamic.conf:/etc/dhcp/dhclient6.conf:ro
+    networks:
+      - dhcpv6_lab
+
+  client2:
+    build:
+      context: ./client
+    image: kea-dhcpv6-pd-lab-client:ubuntu-24.04
+    container_name: kea-pd-client2
+    hostname: client2
+    depends_on:
+      kea:
+        condition: service_healthy
+    cap_add:
+      - NET_ADMIN
+    sysctls:
+      net.ipv6.conf.all.disable_ipv6: "0"
+      net.ipv6.conf.default.disable_ipv6: "0"
+      net.ipv6.conf.all.forwarding: "1"
+    volumes:
+      - ./client/dhclient6-reserved.conf:/etc/dhcp/dhclient6.conf:ro
+    networks:
+      - dhcpv6_lab
+
+volumes:
+  kea_leases:
+
+networks:
+  dhcpv6_lab:
+    driver: bridge
+    enable_ipv6: true
+    ipam:
+      config:
+        - subnet: 2001:db8:1:1::/64
+          gateway: 2001:db8:1:1::1

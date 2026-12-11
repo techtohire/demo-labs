@@ -1,0 +1,57 @@
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: netops-api
+  namespace: lab-broken
+spec:
+  replicas: 1
+  selector:
+    matchLabels:
+      app: netops-api
+  template:
+    metadata:
+      labels:
+        app: netops-api
+    spec:
+      containers:
+        - name: api
+          image: python:3.12-alpine
+          imagePullPolicy: IfNotPresent
+          command: ["python3", "-m", "http.server", "8080"]
+          ports:
+            - containerPort: 8080
+---
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: bad-image-app
+  namespace: lab-broken
+spec:
+  replicas: 1
+  selector:
+    matchLabels:
+      app: bad-image-app
+  template:
+    metadata:
+      labels:
+        app: bad-image-app
+    spec:
+      containers:
+        - name: web
+          image: python:3.12-alpine
+          imagePullPolicy: IfNotPresent
+          command: ["python3", "-m", "http.server", "8081"]
+          ports:
+            - containerPort: 8081
+---
+apiVersion: v1
+kind: Service
+metadata:
+  name: netops-api-svc
+  namespace: lab-broken
+spec:
+  selector:
+    app: netops-api
+  ports:
+    - port: 80
+      targetPort: 8080

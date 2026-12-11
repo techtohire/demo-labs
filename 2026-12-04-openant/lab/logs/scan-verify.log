@@ -1,0 +1,214 @@
+[Scan] LLM config: oa-openai
+============================================================
+OPENANT SCAN
+============================================================
+  Repository:    ./lab/vulnflask
+  Output:        ./lab
+  Language:      python
+  Level:         reachable
+  Enhance:       True (agentic)
+  Verify (S2):   True
+  App context:   True
+  Report:        True
+  Dynamic test:  False
+  Workers:       8 (parallel)
+  Rate backoff:  30s
+============================================================
+
+[1/7] Parsing repository...
+[Parser] Running Python parser...
+============================================================
+PYTHON REPOSITORY PARSER
+Repository: ./lab/vulnflask
+============================================================
+
+[Phase 1] Scanning repository for Python files...
+  Found 1 Python files
+  Total size: 1,662 bytes
+  Saved: ./lab/scan_result.json
+
+[Phase 2] Extracting functions and classes...
+  Total functions: 5
+    Standalone: 4
+    Methods: 0
+    Module-level: 1
+  Total classes: 0
+  Saved: ./lab/functions.json
+
+[Phase 3] Building call graph...
+  Total edges: 1
+  Avg out-degree: 0.2
+  Max out-degree: 1
+  Isolated functions: 3
+  Saved: ./lab/call_graph.json
+
+[Phase 4] Generating analysis units...
+  Total units: 5
+  Enhanced units: 2
+  With upstream deps: 1
+  With downstream callers: 1
+
+  By type:
+    function: 1
+    module_level: 1
+    route_handler: 3
+
+[Stage 2 Support] Generated analyzer output: 5 functions
+  Saved: ./lab/analyzer_output.json
+
+============================================================
+PARSING COMPLETE
+============================================================
+
+[Reachability Filter] Filtering to reachable units...
+  Entry points detected: 4
+  Units: 5 -> 5 (0.0% reduction)
+  Python parser complete: 5 units
+[parse] Report: ./lab/parse.report.json (0.02s, $0.0000)
+  Parsed: 5 units (python)
+
+[2/7] Generating application context...
+Gathering context sources from ./lab/vulnflask...
+Generating context with openai/gpt-4.1...
+Context saved to ./lab/application_context.json
+  App type: web_app
+[app-context] Report: ./lab/app-context.report.json (1.55s, $0.0039)
+
+
+[3/7] Enhancing dataset...
+[Enhance] Mode: agentic
+[Enhance] Provider: openai, Model: gpt-4.1
+[Enhance] Loading dataset: ./lab/dataset.json
+[Enhance] Units to enhance: 5
+Enhancing 5 units with agentic analysis (0 already done) units=5
+Mode: Iterative tool use (traces call paths)
+Provider: openai, Model: gpt-4.1
+Workers: parallel (8 workers)
+Checkpoint dir: ./lab/enhance_checkpoints
+Loading repository index from ./lab/analyzer_output.json
+Indexed 5 functions from 1 files
+[Enhance]  1/5  app.py:index  neutral  [ThreadPoolExecutor-0_1]  2.0s  (elapsed 2s, ETA ~8s, $0.0035)
+[Enhance] --- 1/5 (20.0%) | avg 2.0s/unit | elapsed 2s | ETA ~8s | cost $0.0035 ---
+[Enhance]  2/5  app.py:ping  exploitable  [ThreadPoolExecutor-0_2]  2.7s  (elapsed 3s, ETA ~4s, $0.0041)
+[Enhance] --- 2/5 (40.0%) | avg 1.3s/unit | elapsed 3s | ETA ~4s | cost $0.0076 ---
+[Enhance]  3/5  app.py:lookup  exploitable  [ThreadPoolExecutor-0_3]  2.9s  (elapsed 3s, ETA ~2s, $0.0062)
+[Enhance] --- 3/5 (60.0%) | avg 1.0s/unit | elapsed 3s | ETA ~2s | cost $0.01 ---
+[Enhance]  4/5  app.py:init_db  neutral  [ThreadPoolExecutor-0_0]  5.3s  (elapsed 5s, ETA ~1s, $0.01)
+[Enhance] --- 4/5 (80.0%) | avg 1.3s/unit | elapsed 5s | ETA ~1s | cost $0.03 ---
+[Enhance]  5/5  app.py:__module__  neutral  [ThreadPoolExecutor-0_4]  8.8s  (elapsed 9s, ETA ~0s, $0.03)
+Agentic enhancement complete units=5 functions_added=9 iterations=23 details={'units_with_context': 5, 'avg_iterations_per_unit': 4.6, 'security_controls': 0, 'exploitable': 2, 'vulnerable_internal': 0, 'neutral': 3, 'incomplete': 0, 'errors': 0}
+Token usage input_tokens=57232 output_tokens=1799 total_tokens=59031 cost=$0.0580
+[Enhance] Done: 5/5 units in 9s | avg 1.8s/unit | cost $0.05
+[Enhance] Enhanced dataset: ./lab/dataset_enhanced.json
+[Enhance] Classifications: {'neutral': 3, 'exploitable': 2}
+  Enhance: 23 completions (5 records), 57,755 tokens, $0.0541
+  Enhanced: 5 units
+  Classifications: {'neutral': 3, 'exploitable': 2}
+[enhance] Report: ./lab/enhance.report.json (8.78s, $0.0541)
+
+[4/7] Running vulnerability detection (Stage 1)...
+[Analyze] Provider: openai, Model: gpt-4.1
+[Analyze] App context: web_app
+[Analyze] Loading dataset: ./lab/dataset_enhanced.json
+[Analyze] Analyzing 5 units...
+[Detect] Mode: parallel (8 workers), 5 units to process (0 already done)
+[Detect]  1/5  app.py:index  safe  [ThreadPoolExecutor-1_1]  1.7s  (elapsed 2s, ETA ~7s, $0.0046)
+[Detect] --- 1/5 (20.0%) | avg 1.7s/unit | elapsed 2s | ETA ~7s | cost $0.0046 ---
+[Detect]  2/5  app.py:lookup  vulnerable  [ThreadPoolExecutor-1_3]  1.7s  (elapsed 2s, ETA ~3s, $0.0051)
+[Detect] --- 2/5 (40.0%) | avg 0.9s/unit | elapsed 2s | ETA ~3s | cost $0.0096 ---
+[Detect]  3/5  app.py:__module__  safe  [ThreadPoolExecutor-1_4]  1.8s  (elapsed 2s, ETA ~1s, $0.0058)
+[Detect] --- 3/5 (60.0%) | avg 0.6s/unit | elapsed 2s | ETA ~1s | cost $0.02 ---
+[Detect]  4/5  app.py:init_db  safe  [ThreadPoolExecutor-1_0]  1.8s  (elapsed 2s, ETA ~0s, $0.0053)
+[Detect] --- 4/5 (80.0%) | avg 0.4s/unit | elapsed 2s | ETA ~0s | cost $0.02 ---
+[Detect]  5/5  app.py:ping  vulnerable  [ThreadPoolExecutor-1_2]  1.8s  (elapsed 2s, ETA ~0s, $0.0050)
+[Detect] Done: 5/5 units in 2s | avg 0.4s/unit | cost $0.03
+  Stage 1: 5 completions (5 records), 9,520 tokens, $0.0257
+
+[Analyze] Running consistency check...
+
+[Analyze] Results written to ./lab/results.json
+[analyze] Report: ./lab/analyze.report.json (1.8s, $0.0257)
+
+[5/7] Running verification (Stage 2)...
+[Verify] Loading results: ./lab/results.json
+[Verify] 2 Stage-2 candidate findings to verify (out of 5 total)
+[Verify] Loading repository index...
+  Index loaded: 5 functions
+[Verify] App context: web_app
+[Verify] Provider: openai, Model: gpt-4.1
+[Verify] Running Stage 2 attacker simulation on 2 findings...
+[Verify] Mode: parallel (8 workers), 2 findings to verify (0 already done)
+[Verify]  1/2  app.py:ping  agreed:vulnerable  [ThreadPoolExecutor-2_0]  2.1s  (elapsed 2s, ETA ~2s, $0.0045)
+[Verify] --- 1/2 (50.0%) | avg 2.1s/unit | elapsed 2s | ETA ~2s | cost $0.0045 ---
+[Verify]  2/2  app.py:lookup  agreed:vulnerable  [ThreadPoolExecutor-2_1]  2.8s  (elapsed 3s, ETA ~0s, $0.0056)
+[Verify] Done: 2/2 units in 3s | avg 1.4s/unit | cost $0.01
+
+[Verify] Results: 2 agreed, 0 disagreed to safe (0 to inconclusive, 0 to protected), 0 need manual review, 2 confirmed vulnerabilities
+[Verify] Coverage: Adjudicated 2/2 (100%): agreed 2, disagreed 0, confirmed-still-vulnerable 0, reclassified-inconclusive 0, reclassified-protected 0, errored 0 (incl. refused 0), needs_review 0
+  Stage 2: 2 completions (2 records), 2,869 tokens, $0.0101
+[Verify] Verified results written to ./lab/results_verified.json
+  [Note] analyze and verify use the same model (openai/gpt-4.1); Stage 2 is not an independent instrument — adjudication shares the model's blind spots, so the disagreement rate does not establish independence
+  Confirmed: 2 vulnerabilities
+[verify] Report: ./lab/verify.report.json (2.83s, $0.0101)
+
+[6/7] Building pipeline_output.json...
+[Report] Building pipeline_output.json...
+  pipeline_output.json: 2 findings
+  Written to ./lab/pipeline_output.json
+[build-output] Report: ./lab/build-output.report.json (0.0s, $0.0000)
+
+  - Skipping dynamic test (not enabled).
+
+[7/7] Generating reports...
+[Report] Generating summary report (LLM)...
+  Summary report: ./lab/report/SUMMARY_REPORT.md
+  Cost: $0.0071 (2,891 tokens)
+  Summary: ./lab/report/SUMMARY_REPORT.md
+[Report] Generating disclosure documents (LLM)...
+  Generating 2 disclosures in parallel (8 workers)...
+  [1/2] VULNERABLE -> ./lab/report/disclosures/DISCLOSURE_02_VULNERABLE.md
+  [2/2] VULNERABLE -> ./lab/report/disclosures/DISCLOSURE_01_VULNERABLE.md
+  Disclosures: 2 files in ./lab/report/disclosures
+  Cost: $0.0112 (3,789 tokens)
+  Disclosures: ./lab/report/disclosures
+[report] Report: ./lab/report.report.json (4.95s, $0.0182)
+
+[Scan] Aggregate report: ./lab/scan.report.json
+============================================================
+SCAN COMPLETE
+============================================================
+  Units analyzed: 5
+  Vulnerable:     2
+  Bypassable:     0
+  Protected:      0
+  Safe:           3
+  Inconclusive:   0
+  Errors:         0
+  Verified:       2 (2 agreed, 0 disagreed to safe)
+  Cost:           $0.1121
+  Output:         ./lab
+  Skipped:        llm-reachability, dynamic-test
+============================================================
+
+Scan Results
+────────────
+  Total units analyzed: 5
+  Reachability: 5 of 5 units in scope (0.0% reduction)
+  Vulnerable: 2
+  Protected: 0
+  Safe: 3
+  Verified (Stage 2): 2 (2 agreed, 0 disagreed)
+
+Usage
+─────
+  Cost: $0.1121
+  Tokens: 73644 input / 4456 output / 47232 cache read
+
+Output Files
+────────────
+  Directory: ./lab
+  Pipeline output: ./lab/pipeline_output.json
+  Summary report: ./lab/report/SUMMARY_REPORT.md
+  Skipped: llm-reachability, dynamic-test
+
+⚠ Found 2 vulnerabilities

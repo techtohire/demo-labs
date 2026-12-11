@@ -1,0 +1,72 @@
+commit b3b855a fix: correct route parsing, ip address handling, sort drift, and add CLI main function
+
+diff --git a/drift_checker.py b/drift_checker.py
+index 5c9e522..c9215cd 100644
+--- a/drift_checker.py
++++ b/drift_checker.py
+@@ -34,9 +34,9 @@ def parse_config(text):
+         if line.startswith('ip route'):
+             in_route = True
+             parts = line.split()
+-            route_destination = parts[1]
+-            route_mask = parts[2]
+-            route_next_hop = parts[3]
++            route_destination = parts[2]
++            route_mask = parts[3]
++            route_next_hop = parts[4]
+             config['static_routes'].append((route_destination, route_mask, route_next_hop))
+             continue
+         if line.startswith('interface'):
+@@ -56,9 +56,9 @@ def parse_config(text):
+         if in_route:
+             if line.startswith('ip route'):
+                 parts = line.split()
+-                route_destination = parts[1]
+-                route_mask = parts[2]
+-                route_next_hop = parts[3]
++                route_destination = parts[2]
++                route_mask = parts[3]
++                route_next_hop = parts[4]
+                 config['static_routes'].append((route_destination, route_mask, route_next_hop))
+             elif line.startswith('no shutdown'):
+                 in_route = False
+@@ -68,7 +68,7 @@ def parse_config(text):
+                 in_route = False
+         elif line.startswith('ip address'):
+             if current_interface:
+-                config['interfaces'][current_interface]['ip_address'] = line.split()[-1]
++                config['interfaces'][current_interface]['ip_address'] = ' '.join(line.split()[2:4])
+         elif line.startswith('shutdown'):
+             if current_interface:
+                 config['interfaces'][current_interface]['shutdown'] = True
+@@ -130,4 +130,29 @@ def compare_configs(intended_text, running_text):
+         if route not in intended_routes:
+             drift.append(f"Extra static route: {route[0]} {route[1]} via {route[2]}")
+ 
+-    return drift
++    return sorted(drift)
++
++def main():
++    if len(sys.argv) != 3:
++        print("Usage: python drift_checker.py <intended_file> <running_file>")
++        return
++    
++    intended_file = sys.argv[1]
++    running_file = sys.argv[2]
++    
++    with open(intended_file, 'r') as f:
++        intended_text = f.read()
++    
++    with open(running_file, 'r') as f:
++        running_text = f.read()
++    
++    drift = compare_configs(intended_text, running_text)
++    
++    if not drift:
++        print("No drift detected.")
++    else:
++        for item in drift:
++            print(item)
++
++if __name__ == '__main__':
++    main()

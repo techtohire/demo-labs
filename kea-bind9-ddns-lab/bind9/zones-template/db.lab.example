@@ -1,0 +1,13 @@
+$ORIGIN lab.example.
+$TTL 60
+@       IN SOA  ns1.lab.example. hostmaster.lab.example. (
+                2026113001 ; serial
+                300        ; refresh (5 minutes)
+                60         ; retry (1 minute)
+                604800     ; expire (1 week)
+                60         ; negative cache TTL (1 minute)
+                )
+        IN NS   ns1.lab.example.
+
+ns1     IN A    10.200.60.10
+kea     IN A    10.200.60.20

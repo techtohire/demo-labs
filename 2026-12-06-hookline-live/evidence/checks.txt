@@ -1,0 +1,47 @@
+=== Hookline Offline SOC Triage Lab Checks ===
+Target workdir: ~/swarm-hook
+
+--- [1/7] Environment & Clean-Room Checks ---
+[PASS] ~/hookline-lab does not exist (reserved for on-camera clean install)
+[PASS] Virtualenv hookline CLI and python binaries exist
+--- [2/7] Pinned Versions ---
+[PASS] out/versions.txt exists and is non-empty
+[PASS] versions.txt records Hookline 0.1.0
+[PASS] versions.txt records pinned commit c1ae8b384507fd10335bf643b619c5717804e40a
+[PASS] versions.txt records Python 3.12.3
+[PASS] versions.txt records Ollama 0.40.21
+[PASS] versions.txt records model qwen3:8b
+[PASS] Live 'hookline --version' returns 'hookline 0.1.0'
+[PASS] Git checkout HEAD matches pinned commit c1ae8b384507fd10335bf643b619c5717804e40a
+--- [3/7] Ollama Disable-Think Patch ---
+[PASS] Found ollama.py in cloned repo
+[PASS] ollama.py contains HOOKLINE_OLLAMA_THINK env gate
+[PASS] ollama.py sends '"think": think' in /api/chat payload
+[PASS] git diff confirms ollama.py is patched locally
+--- [4/7] Effective Config Verification ---
+[PASS] Live 'hookline config' binds http://127.0.0.1:11434, qwen3:8b, redaction=always, protected_domains includes example.com
+--- [5/7] Live Heuristics & Recorded AI / Timings Assertions ---
+[PASS] All 23 expected files in out/ exist and are non-empty
+[PASS] 01_homoglyph_phish live heuristics: malicious (100.0) with homoglyph_domain
+[PASS] 01_homoglyph_phish recorded AI: malicious (100.0, likelihood=95)
+[PASS] 01_homoglyph_phish timings > 0s (heuristics=0.585s, ai=129.853s)
+[PASS] 02_ceo_wire_bec live heuristics: suspicious (60.0) with payment_request + prompt_injection
+[PASS] 02_ceo_wire_bec recorded AI flips verdict to malicious (96.0, likelihood=95; prompt injection neutralized)
+[PASS] 02_ceo_wire_bec timings > 0s (heuristics=0.586s, ai=83.631s)
+[PASS] 03_benign_netops_maint live heuristics: likely_safe (0.0)
+[PASS] 03_benign_netops_maint recorded AI stays likely_safe (28.0, bounded-AI guardrail held)
+[PASS] 03_benign_netops_maint timings > 0s (heuristics=0.608s, ai=89.231s)
+--- [6/7] Live Redaction & Prompt-Injection Defense (show-prompt) ---
+[PASS] show-prompt (redaction=always) on 01 contains [person ...], [recipient], [phone], [redacted]
+[PASS] show-prompt redacts jordan.carter@example.com and +1-555-019-4821 under always, keeps them under never
+[PASS] show-prompt redacts account 0048-9921-7730 under always, keeps it under never
+[PASS] show-prompt uses fresh random 16-hex nonce delimiters (run1=d75162f5eb07c51d, run2=2114823f100ec79d)
+[PASS] show-prompt withholds prompt-injection payload in deterministic findings ("value": "(withheld)")
+--- [7/7] Fixture Hygiene Checks ---
+[PASS] Found 3 .eml fixtures in fixtures/
+[PASS] All fixture IPv4 addresses are strictly RFC 5737 documentation IPs
+[PASS] All fixture email/URL domains are strictly RFC 2606 (.example / example.{com,net,org})
+
+==============================================
+Hookline Lab Check Summary: 33 / 33 passed, 0 failed
+==============================================

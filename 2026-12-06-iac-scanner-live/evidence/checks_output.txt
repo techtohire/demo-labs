@@ -1,0 +1,16 @@
+=== iac-scanner live-lab verification checks ===
+[PASS] On-camera directory ~/iac-lab does not exist
+[PASS] Scratch directory ~/swarm-iac exists
+[PASS] No .terraform directory in scratch workspace (no terraform apply)
+[PASS] Ollama API responds on http://127.0.0.1:11434/api/version
+[PASS] Ollama listens on 127.0.0.1:11434 only (not 0.0.0.0 or ::)
+[PASS] No unexpected TCP listeners outside loopback (allowing sshd :22 and libvirt 192.168.122.1:53)
+[PASS] Ollama has model qwen3:8b available locally
+[PASS] Version & pin files exist (requirements.txt, versions.txt, pip-freeze.txt)
+[PASS] Recorded versions match live installed Python, Ollama, iac-scan, checkov, and pinned packages
+[PASS] Risky fixture exists and contains all 4 intentional synthetic risks with no secrets or public IPs
+[PASS] Initial iac-scanner outputs exist and qwen3:8b flagged all 4 core risks (timed)
+[PASS] Fixes applied to a copy, original unchanged, and qwen3:8b re-scan reduced/resolved findings (timed)
+[PASS] Deterministic Checkov comparison ran (before & after, timed) and resolved all 4 core risks
+[INFO] Evidence directory not present in this run (pass --evidence-dir to verify evidence/)
+=== Summary: 13 passed, 0 failed ===

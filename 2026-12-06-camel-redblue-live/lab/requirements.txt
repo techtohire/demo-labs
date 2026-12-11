@@ -1,0 +1,9 @@
+# Pinned dependencies for the CAMEL red-vs-blue SOC tabletop lab.
+# Installed from PyPI in a Python 3.12 virtual environment (no upstream source vendored).
+camel-ai==0.2.90
+# Pin mcp<2: camel-ai==0.2.90 imports FastMCP from mcp.server, which moved in mcp 2.x.
+# Dependency resolution only; CAMEL itself is unmodified.
+mcp==1.30.0
+openai==3.65.0
+pydantic==2.12.0
+httpx==0.29.0

@@ -1,0 +1,16 @@
+# Example variables file for local lab customization (copy to terraform.tfvars or .env as needed).
+# This lab runs 100% locally via Docker Compose / Containerlab with zero cloud cost.
+# Never commit real credentials or public IP addresses.
+
+lab_prefix         = "netflow-anomaly-demo"
+flow_version       = 10                      # 10 = IPFIX (RFC 7011), 9 = NetFlow v9 (RFC 3954)
+client_subnet_cidr = "192.0.2.0/24"          # RFC 5737 TEST-NET-1
+server_subnet_cidr = "10.198.51.0/24"       # RFC 5737 TEST-NET-2
+mgmt_subnet_cidr   = "203.0.113.0/24"        # RFC 5737 TEST-NET-3
+grafana_bind_port  = 8080
+grafana_theme      = "light"
+
+# Alert thresholds (tune to your own baseline)
+port_scan_unique_ports_1m   = 25
+traffic_spike_bytes_per_sec = 1000000        # 1 MB/s
+large_transfer_bytes_1m     = 20000000       # 20 MB

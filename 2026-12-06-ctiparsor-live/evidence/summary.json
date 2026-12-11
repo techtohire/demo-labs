@@ -1,0 +1,111 @@
+{
+  "ctiparsor_version": "1.0.0",
+  "ollama_model": "qwen3:8b",
+  "deterministic_nollm": {
+    "exit_code": 0,
+    "elapsed_seconds": 34,
+    "stix_valid": true,
+    "validation_warnings": 52,
+    "total_objects": 42,
+    "counts_by_type": {
+      "artifact": 1,
+      "attack-pattern": 3,
+      "domain-name": 2,
+      "email-addr": 1,
+      "file": 6,
+      "identity": 2,
+      "indicator": 10,
+      "ipv4-addr": 3,
+      "marking-definition": 1,
+      "relationship": 10,
+      "report": 1,
+      "url": 1,
+      "vulnerability": 1
+    },
+    "threat_actors": [],
+    "malware": [],
+    "attack_patterns": [
+      {
+        "name": "Exploit Public-Facing Application",
+        "mitre_id": "T1190"
+      },
+      {
+        "name": "Name Resolution Poisoning and SMB Relay",
+        "mitre_id": "T1557.001"
+      },
+      {
+        "name": "Domains",
+        "mitre_id": "T1583.001"
+      }
+    ]
+  },
+  "ollama_enriched": {
+    "exit_code": 0,
+    "elapsed_seconds": 686,
+    "stix_valid": true,
+    "validation_warnings": 64,
+    "stage3d_relationships_verified": 2,
+    "stage3d_relationships_total": 2,
+    "stage3d_relationships_refuted": 0,
+    "stage3d_relationships_held": 0,
+    "stage3f_ttps_accepted": 6,
+    "stage3f_ttps_rejected": 5,
+    "total_objects": 49,
+    "counts_by_type": {
+      "artifact": 1,
+      "attack-pattern": 6,
+      "domain-name": 2,
+      "email-addr": 1,
+      "file": 6,
+      "identity": 2,
+      "indicator": 10,
+      "ipv4-addr": 3,
+      "malware": 1,
+      "marking-definition": 1,
+      "relationship": 11,
+      "report": 1,
+      "threat-actor": 2,
+      "url": 1,
+      "vulnerability": 1
+    },
+    "threat_actors": [
+      "UNC-9901",
+      "CopperLoom"
+    ],
+    "malware": [
+      "FrostBeacon"
+    ],
+    "attack_patterns": [
+      {
+        "name": "System Network Configuration Discovery",
+        "mitre_id": "T1016"
+      },
+      {
+        "name": "System Checks",
+        "mitre_id": "T1497.001"
+      },
+      {
+        "name": "Remote System Discovery",
+        "mitre_id": "T1018"
+      },
+      {
+        "name": "Obfuscated Files or Information",
+        "mitre_id": "T1027"
+      },
+      {
+        "name": "SMB/Windows Admin Shares",
+        "mitre_id": "T1021.002"
+      },
+      {
+        "name": "Component Object Model",
+        "mitre_id": "T1559.001"
+      }
+    ]
+  },
+  "ci_guardrail": {
+    "pass_exit_code": 0,
+    "fail_exit_code": 1,
+    "fail_elapsed_seconds": 32,
+    "fail_bundle_written": false
+  }
+}

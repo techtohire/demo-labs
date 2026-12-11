@@ -1,0 +1,34 @@
+diff --git a/package-lock.json b/package-lock.json
+index c914249..53bbf67 100644
+--- a/package-lock.json
++++ b/package-lock.json
+@@ -6,7 +6,7 @@
+   "packages": {
+     "": {
+       "name": "@qodex/cli",
+-      "version": "2.39.0",
++      "version": "2.40.0",
+       "license": "Apache-2.0",
+       "dependencies": {
+         "@anthropic-ai/sdk": "^0.32.1",
+diff --git a/src/llm/providers/openai.ts b/src/llm/providers/openai.ts
+index cf73c99..6c9ca40 100644
+--- a/src/llm/providers/openai.ts
++++ b/src/llm/providers/openai.ts
+@@ -213,8 +213,14 @@ export class OpenAIProvider extends Provider {
+       const extra: Record<string, unknown> = {};
+       if (req.responseFormat) extra.response_format = req.responseFormat;
+       if (req.grammar) extra.grammar = req.grammar;
+-      // Reasoning effort for models that support it. Unknown field elsewhere → ignored.
+-      if (req.reasoningEffort) extra.reasoning_effort = req.reasoningEffort;
++      // Reasoning effort only for reasoning-capable models. Cloud OpenAI's
++      // non-reasoning models (e.g. gpt-4.1) REJECT an unknown reasoning_effort
++      // with HTTP 400, so gate it by model id. (compat shim)
++      {
++        const rm = String(req.model || "");
++        const reasoningCapable = /^(o[0-9]|gpt-5|o-)/.test(rm);
++        if (req.reasoningEffort && reasoningCapable) extra.reasoning_effort = req.reasoningEffort;
++      }
+       // Ollama-compat / some local servers honor `think`. Cloud OpenAI ignores it.
+       if (req.think !== undefined) extra.think = req.think;
+       // Speculative decoding hints. Different local servers (LM Studio,

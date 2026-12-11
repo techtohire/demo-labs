@@ -1,0 +1,21 @@
+{
+  "interfaces": [
+    {"name": "eth0", "role": "WAN",  "ip": "203.0.113.2/30",  "enabled": true, "status": "up"},
+    {"name": "eth1", "role": "LAN",  "ip": "192.0.2.1/24",    "enabled": true, "status": "up"},
+    {"name": "eth2", "role": "DMZ",  "ip": "198.51.100.1/24",  "enabled": true, "status": "up"},
+    {"name": "eth3", "role": "spare", "ip": "-",               "enabled": true, "status": "up"}
+  ],
+  "aliases": {
+    "lan-net":    "192.0.2.0/24",
+    "dmz-web-01": "198.51.100.10",
+    "guest-net":  "192.0.2.128/25"
+  },
+  "firewall": [
+    {"name": "allow-lan-out", "action": "accept", "proto": "tcp", "src": "192.0.2.0/24", "dst": "lan-net", "dport": "any"}
+  ],
+  "dhcp": [
+    {"subnet": "192.0.2.0/24", "range": "192.0.2.50-192.0.2.150", "gw": "192.0.2.1", "enabled": true}
+  ],
+  "applied": false,
+  "dirty": false
+}

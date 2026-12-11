@@ -1,0 +1,44 @@
+{
+  "webhook": {
+    "name": "Lab Automation Receiver",
+    "payload_url": "http://nb-events-receiver:8086/webhook",
+    "http_method": "POST",
+    "http_content_type": "application/json",
+    "additional_headers": "X-Lab-Source: netbox-demo\nX-NetBox-Event: {{ event }}",
+    "body_template": "{\n  \"event\": \"{{ event }}\",\n  \"model\": \"{{ model }}\",\n  \"timestamp\": \"{{ timestamp }}\",\n  \"username\": \"{{ username }}\",\n  \"device_name\": \"{{ data.name }}\",\n  \"site\": \"{{ data.site.name }}\",\n  \"role\": \"{{ data.role.name }}\",\n  \"status\": \"{{ data.status.value }}\",\n  \"prechange_status\": \"{{ snapshots.prechange.status if snapshots.prechange else 'none' }}\",\n  \"postchange_status\": \"{{ snapshots.postchange.status if snapshots.postchange else 'none' }}\"\n}",
+    "secret": "lab-demo-signing-secret-2026",
+    "ssl_verification": false
+  },
+  "event_rule_webhook": {
+    "name": "Active Device Webhook",
+    "object_types": ["dcim.device"],
+    "enabled": true,
+    "event_types": ["object_created", "object_updated"],
+    "conditions": {
+      "and": [
+        {
+          "attr": "status.value",
+          "value": "active"
+        }
+      ]
+    },
+    "action_type": "webhook",
+    "action_object": "Lab Automation Receiver"
+  },
+  "event_rule_script": {
+    "name": "Device Onboarding Auto-Tag",
+    "object_types": ["dcim.device"],
+    "enabled": true,
+    "event_types": ["object_created"],
+    "conditions": {
+      "and": [
+        {
+          "attr": "status.value",
+          "value": "active"
+        }
+      ]
+    },
+    "action_type": "script",
+    "action_object": "device_onboarding.DeviceOnboardingTagAndJournal"
+  }
+}

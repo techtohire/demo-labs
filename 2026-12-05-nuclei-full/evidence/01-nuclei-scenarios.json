@@ -1,0 +1,58 @@
+{
+  "upstream_commit": "a716951fdc2b24e184016852681941beacd036e6",
+  "nuclei_version": "v3.11.1",
+  "target_scope": "http://127.0.0.1:18190 (isolated local synthetic lab ONLY)",
+  "template_validation": {
+    "exit_code": 0,
+    "output": "__     _\n   ____  __  _______/ /__  (_)\n  / __ \\/ / / / ___/ / _ \\/ /\n / / / / /_/ / /__/ /  __/ /\n/_/ /_/\\__,_/\\___/_/\\___/_/   v3.11.1\n\n\t\tprojectdiscovery.io\n\n[WRN] The given path (/templates) is outside the default template directory path (/root/nuclei-templates)! Referenced sub-templates with relative paths in workflows will be resolved against the default template directory.\n[VER] Started metrics server at localhost:9092\n[INF] All templates validated successfully"
+  },
+  "scenario_1_vulnerable_scan": {
+    "count": 4,
+    "findings": [
+      {
+        "template_id": "lab-missing-sec-headers",
+        "name": "Missing Security Headers & Verbose Server Banner",
+        "severity": "info",
+        "matched_at": "http://127.0.0.1:18190/",
+        "type": "http"
+      },
+      {
+        "template_id": "lab-git-head-exposure",
+        "name": "Exposed .git/HEAD Repository Metadata",
+        "severity": "medium",
+        "matched_at": "http://127.0.0.1:18190/.git/HEAD",
+        "type": "http"
+      },
+      {
+        "template_id": "lab-env-exposure",
+        "name": "Exposed .env Configuration File",
+        "severity": "high",
+        "matched_at": "http://127.0.0.1:18190/.env",
+        "type": "http"
+      },
+      {
+        "template_id": "lab-debug-api-unauth",
+        "name": "Unauthenticated Debug Metrics API Exposure",
+        "severity": "high",
+        "matched_at": "http://127.0.0.1:18190/api/v1/debug/metrics",
+        "type": "http"
+      }
+    ]
+  },
+  "scenario_2_high_severity_gate": {
+    "count": 2,
+    "template_ids": [
+      "lab-debug-api-unauth",
+      "lab-env-exposure"
+    ]
+  },
+  "scenario_3_llm_triage": "### **Summary of Nuclei Findings (High to Info):**\n\n1. **High - Exposed .env Configuration File**  \n   **Impact:** Sensitive configuration data (e.g., secrets, database credentials) is exposed, risking data leakage and unauthorized access.  \n   **Remediation:**  \n   - Remove or secure `.env` file (e.g., move to server-side config, use environment variables).  \n   - Ensure `.env` is not accessible via web server (e.g., deny access in `.htaccess`, configure Nginx/Apache to block `.env` files).  \n   - Use secure configuration management tools (e.g., Vault, AWS Secrets Manager).\n\n2. **High - Unauthenticated Debug Metrics API Exposure**  \n   **Impact:** Exposes internal host inventory and system metrics, potentially enabling further exploitation.  \n   **Remediation:**  \n   - Disable or restrict access to `/api/v1/debug/metrics` (e.g., via middleware, rate limiting, or IP whitelisting).  \n   - Implement authentication and authorization (e.g., OAuth2, API keys) for access to debug endpoints.  \n   - Monitor and log access to debug APIs for suspicious activity.\n\n3. **Medium - Exposed .git/HEAD Repository Metadata**  \n   **Impact:** Reveals version control metadata, potentially enabling code leakage or exploitation of known vulnerabilities.  \n   **Remediation:**  \n   - Remove or disable `.git` directory access (e.g., via server config or file system permissions).  \n   - Use `.gitignore` to exclude sensitive files and directories.  \n   - Ensure deployment processes do not expose source code or repository metadata.\n\n4. **Info - Missing Security Headers & Verbose Server Banner**  \n   **Impact:** May indicate misconfigured security headers, increasing vulnerability to clickjacking, XSS, and information disclosure.  \n   **Remediation:**  \n   - Set appropriate security headers (e.g., `X-Frame-Options: DENY`, `Content-Security-Policy: default-src 'none'`).  \n   - Disable verbose server banners (e.g., remove `Server` header, configure web server to hide version info).  \n   - Use HTTP headers to enforce secure practices (e.g., `X-Content-Type-Options: nosniff`).\n\n---\n\n### **CI/CD Severity Gating Policy for Nuclei:**\n\n- **Block on High severity findings** (e.g., `.env` exposure, debug API access).  \n- **Warn on Medium severity findings** (e.g., `.git/HEAD` exposure).  \n- **Ignore Info severity findings** unless they relate to critical security headers or server banners.  \n- **Automate header validation** in CI/CD pipelines using tools like `curl` or `nuclei` with custom templates.  \n- **Enforce secure deployment practices** (e.g., no `.env` or `.git` files in production, secure API endpoints).  \n\n**Policy Enforcement:**  \n- Use `nuclei` with severity filtering in CI/CD pipelines.  \n- Integrate with vulnerability scanners (e.g., OWASP ZAP, Snyk) for deeper validation.  \n- Enforce code and config reviews for any exposure of sensitive files or endpoints.",
+  "edge_case_hardened_rescan": {
+    "count": 0,
+    "findings": []
+  },
+  "edge_case_invalid_template": {
+    "exit_code": 1,
+    "output": "__     _\n   ____  __  _______/ /__  (_)\n  / __ \\/ / / / ___/ / _ \\/ /\n / / / / /_/ / /__/ /  __/ /\n/_/ /_/\\__,_/\\___/_/\\___/_/   v3.11.1\n\n\t\tprojectdiscovery.io\n\n[VER] Started metrics server at localhost:9092\n[ERR] Error occurred loading template /bad.yaml: cause=\"Could not load template /bad.yaml: Invalid HTTP method verb: INVALID_VERB\"\n[FTL] Could not validate templates: errors occurred during template validation"
+  }
+}

@@ -1,0 +1,97 @@
+{
+    "playbook": {
+        "name": "Clean Baseline - False-Positive Validation Hunt",
+        "description": "Runs the four deterministic SOC detection queries across the entire clean synthetic dataset to verify zero false positives.",
+        "author": "Network Technician Demo Lab",
+        "severity": "Informational",
+        "hypothesis": "A clean corporate telemetry baseline with normal workstation browsing, internal SMB/Kerberos traffic, and legitimate backup server operations should produce zero hits across all four Beacon-to-Breach deterministic detection rules.",
+        "mitre_techniques": [
+            "T1071.001",
+            "T1566.001",
+            "T1059.001",
+            "T1003.001",
+            "T1550.002"
+        ],
+        "data_sources": [
+            "zeek_conn",
+            "zeek_dns",
+            "sysmon_logs",
+            "security_logs"
+        ],
+        "global": {
+            "ti_dir": "intel"
+        },
+        "steps": [
+            {
+                "id": "step1_c2_beaconing",
+                "description": "Check clean Zeek connection logs for periodic outbound HTTPS C2 beaconing",
+                "query_type": "sql",
+                "query": "SELECT\n  src_ip,\n  src_host,\n  dst_ip,\n  dst_host,\n  dst_port,\n  COUNT(*) AS beacon_count,\n  ROUND(AVG(delta_sec), 2) AS avg_interval_sec,\n  ROUND(STDDEV_SAMP(delta_sec), 2) AS stddev_interval_sec,\n  ROUND(AVG(orig_bytes), 1) AS avg_orig_bytes,\n  ROUND(AVG(resp_bytes), 1) AS avg_resp_bytes\nFROM (\n  SELECT\n    src_ip,\n    src_host,\n    dst_ip,\n    dst_host,\n    dst_port,\n    orig_bytes,\n    resp_bytes,\n    EPOCH(ts - LAG(ts) OVER (PARTITION BY src_ip, dst_ip, dst_port ORDER BY ts)) AS delta_sec\n  FROM zeek_conn\n  WHERE dst_port = 443\n    AND orig_bytes < 10000\n) sub\nWHERE delta_sec IS NOT NULL\nGROUP BY src_ip, src_host, dst_ip, dst_host, dst_port\nHAVING COUNT(*) >= 15\n  AND AVG(delta_sec) BETWEEN 10 AND 300\n  AND STDDEV_SAMP(delta_sec) < 10\nORDER BY beacon_count DESC\n",
+                "enrich_keys": [
+                    "dst_ip",
+                    "dst_host"
+                ],
+                "condition": "count > 0",
+                "next_on_hit": "step2_initial_access_office_ps",
+                "next_on_miss": "step2_initial_access_office_ps"
+            },
+            {
+                "id": "step2_initial_access_office_ps",
+                "description": "Check clean Sysmon logs across all hosts for Office applications spawning PowerShell or scripting interpreters",
+                "query_type": "sql",
+                "query": "SELECT\n  ts,\n  host,\n  host_ip,\n  user,\n  parent_process,\n  process_name,\n  command_line\nFROM sysmon_logs\nWHERE event_id = 1\n  AND LOWER(parent_process) IN ('excel.exe', 'winword.exe', 'powerpnt.exe')\n  AND LOWER(process_name) IN ('powershell.exe', 'pwsh.exe', 'cmd.exe', 'wscript.exe', 'cscript.exe')\nORDER BY ts ASC\n",
+                "condition": "count > 0",
+                "next_on_hit": "step3_credential_dump",
+                "next_on_miss": "step3_credential_dump"
+            },
+            {
+                "id": "step3_credential_dump",
+                "description": "Check clean Sysmon logs across all hosts for LSASS memory dumping tool invocations or LSASS process access",
+                "query_type": "sql",
+                "query": "SELECT\n  ts,\n  event_id,\n  host,\n  user,\n  parent_process,\n  process_name,\n  command_line,\n  target_image,\n  granted_access\nFROM sysmon_logs\nWHERE (\n    event_id = 1\n    AND (\n      LOWER(command_line) LIKE '%comsvcs.dll%'\n      OR LOWER(command_line) LIKE '%minidump%'\n      OR LOWER(command_line) LIKE '%procdump%'\n    )\n  )\n  OR (\n    event_id = 10\n    AND LOWER(target_image) LIKE '%lsass.exe'\n  )\nORDER BY ts ASC\n",
+                "condition": "count > 0",
+                "next_on_hit": "step4_lateral_movement_pth",
+                "next_on_miss": "step4_lateral_movement_pth"
+            },
+            {
+                "id": "step4_lateral_movement_pth",
+                "description": "Check clean Security logs across all hosts for anomalous NTLM Type 3 network logons with KeyLength=0",
+                "query_type": "sql",
+                "query": "SELECT\n  ts,\n  event_id,\n  src_host,\n  src_ip,\n  host AS target_host,\n  host_ip AS target_ip,\n  target_domain,\n  target_user,\n  logon_type,\n  auth_package,\n  key_length,\n  logon_process,\n  details\nFROM security_logs\nWHERE event_id = 4624\n  AND logon_type = 3\n  AND UPPER(auth_package) = 'NTLM'\n  AND key_length = 0\nORDER BY ts ASC\n",
+                "condition": "count > 0",
+                "next_on_hit": null,
+                "next_on_miss": null
+            }
+        ]
+    },
+    "results": [
+        {
+            "step_id": "step1_c2_beaconing",
+            "description": "Check clean Zeek connection logs for periodic outbound HTTPS C2 beaconing",
+            "hits_count": 0,
+            "hits": [],
+            "llm_analysis": null
+        },
+        {
+            "step_id": "step2_initial_access_office_ps",
+            "description": "Check clean Sysmon logs across all hosts for Office applications spawning PowerShell or scripting interpreters",
+            "hits_count": 0,
+            "hits": [],
+            "llm_analysis": null
+        },
+        {
+            "step_id": "step3_credential_dump",
+            "description": "Check clean Sysmon logs across all hosts for LSASS memory dumping tool invocations or LSASS process access",
+            "hits_count": 0,
+            "hits": [],
+            "llm_analysis": null
+        },
+        {
+            "step_id": "step4_lateral_movement_pth",
+            "description": "Check clean Security logs across all hosts for anomalous NTLM Type 3 network logons with KeyLength=0",
+            "hits_count": 0,
+            "hits": [],
+            "llm_analysis": null
+        }
+    ]
+}

@@ -1,0 +1,154 @@
+services:
+  pe1:
+    image: quay.io/frrouting/frr:10.4.0
+    container_name: mpls-pe1
+    hostname: pe1
+    privileged: true
+    volumes:
+      - ./scripts/start-frr.sh:/usr/local/bin/start-frr.sh:ro
+      - ./configs/daemons:/etc/frr/daemons:ro
+      - ./configs/vtysh.conf:/etc/frr/vtysh.conf:ro
+      - ./configs/pe1.conf.tmpl:/etc/frr/frr.conf.tmpl:ro
+    environment:
+      ROUTER_ROLE: pe1
+      LOOPBACK_IP: 10.255.0.1/32
+      CORE_IF_IPS: 10.0.12.1
+      VRF_ALPHA_IF_IP: 192.0.2.1
+      VRF_ALPHA_TABLE: "100"
+    entrypoint: ["/bin/sh", "/usr/local/bin/start-frr.sh"]
+    networks:
+      net01_pe1_p1:
+        ipv4_address: 10.0.12.1
+      net04_site_a:
+        ipv4_address: 192.0.2.1
+
+  p1:
+    image: quay.io/frrouting/frr:10.4.0
+    container_name: mpls-p1
+    hostname: p1
+    privileged: true
+    volumes:
+      - ./scripts/start-frr.sh:/usr/local/bin/start-frr.sh:ro
+      - ./configs/daemons:/etc/frr/daemons:ro
+      - ./configs/vtysh.conf:/etc/frr/vtysh.conf:ro
+      - ./configs/p1.conf.tmpl:/etc/frr/frr.conf.tmpl:ro
+    environment:
+      ROUTER_ROLE: p1
+      LOOPBACK_IP: 10.255.0.2/32
+      CORE_IF_IPS: "10.0.12.2 10.0.23.2"
+    entrypoint: ["/bin/sh", "/usr/local/bin/start-frr.sh"]
+    networks:
+      net01_pe1_p1:
+        ipv4_address: 10.0.12.2
+      net02_p1_p2:
+        ipv4_address: 10.0.23.2
+
+  p2:
+    image: quay.io/frrouting/frr:10.4.0
+    container_name: mpls-p2
+    hostname: p2
+    privileged: true
+    volumes:
+      - ./scripts/start-frr.sh:/usr/local/bin/start-frr.sh:ro
+      - ./configs/daemons:/etc/frr/daemons:ro
+      - ./configs/vtysh.conf:/etc/frr/vtysh.conf:ro
+      - ./configs/p2.conf.tmpl:/etc/frr/frr.conf.tmpl:ro
+    environment:
+      ROUTER_ROLE: p2
+      LOOPBACK_IP: 10.255.0.3/32
+      CORE_IF_IPS: "10.0.23.3 10.0.34.3"
+    entrypoint: ["/bin/sh", "/usr/local/bin/start-frr.sh"]
+    networks:
+      net02_p1_p2:
+        ipv4_address: 10.0.23.3
+      net03_p2_pe2:
+        ipv4_address: 10.0.34.3
+
+  pe2:
+    image: quay.io/frrouting/frr:10.4.0
+    container_name: mpls-pe2
+    hostname: pe2
+    privileged: true
+    volumes:
+      - ./scripts/start-frr.sh:/usr/local/bin/start-frr.sh:ro
+      - ./configs/daemons:/etc/frr/daemons:ro
+      - ./configs/vtysh.conf:/etc/frr/vtysh.conf:ro
+      - ./configs/pe2.conf.tmpl:/etc/frr/frr.conf.tmpl:ro
+    environment:
+      ROUTER_ROLE: pe2
+      LOOPBACK_IP: 10.255.0.4/32
+      CORE_IF_IPS: 10.0.34.4
+      VRF_ALPHA_IF_IP: 198.51.100.4
+      VRF_ALPHA_TABLE: "100"
+      VRF_BETA_PREFIX: 198.51.100.4/24
+      VRF_BETA_TABLE: "200"
+    entrypoint: ["/bin/sh", "/usr/local/bin/start-frr.sh"]
+    networks:
+      net03_p2_pe2:
+        ipv4_address: 10.0.34.4
+      net05_site_b:
+        ipv4_address: 198.51.100.4
+
+  ce-alpha-a:
+    image: alpine:3.21
+    container_name: mpls-ce-alpha-a
+    hostname: ce-alpha-a
+    cap_add:
+      - NET_ADMIN
+    command:
+      - /bin/sh
+      - -c
+      - |
+        ip route replace default via 192.0.2.1
+        exec sleep infinity
+    networks:
+      net04_site_a:
+        ipv4_address: 192.0.2.10
+
+  ce-alpha-b:
+    image: alpine:3.21
+    container_name: mpls-ce-alpha-b
+    hostname: ce-alpha-b
+    cap_add:
+      - NET_ADMIN
+    command:
+      - /bin/sh
+      - -c
+      - |
+        ip route replace default via 198.51.100.4
+        exec sleep infinity
+    networks:
+      net05_site_b:
+        ipv4_address: 198.51.100.20
+
+networks:
+  net01_pe1_p1:
+    driver: bridge
+    ipam:
+      config:
+        - subnet: 10.0.12.0/24
+          gateway: 10.0.12.254
+  net02_p1_p2:
+    driver: bridge
+    ipam:
+      config:
+        - subnet: 10.0.23.0/24
+          gateway: 10.0.23.254
+  net03_p2_pe2:
+    driver: bridge
+    ipam:
+      config:
+        - subnet: 10.0.34.0/24
+          gateway: 10.0.34.254
+  net04_site_a:
+    driver: bridge
+    ipam:
+      config:
+        - subnet: 192.0.2.0/24
+          gateway: 192.0.2.254
+  net05_site_b:
+    driver: bridge
+    ipam:
+      config:
+        - subnet: 198.51.100.0/24
+          gateway: 198.51.100.254

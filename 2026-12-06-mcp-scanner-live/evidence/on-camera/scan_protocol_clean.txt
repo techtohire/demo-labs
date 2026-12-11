@@ -1,0 +1,29 @@
+{
+  "server_url": "http://127.0.0.1:8001/mcp",
+  "findings": [
+    {
+      "severity": "HIGH",
+      "summary": "MCP server is accessible over unencrypted HTTP. All JSON-RPC messages, tool arguments, and responses are visible to network observers.",
+      "threat_category": "Unencrypted Transport",
+      "analyzer": "PROTOCOL",
+      "details": {
+        "check_id": "MCPS-001",
+        "cwe": "CWE-319",
+        "target": "http://127.0.0.1:8001/mcp",
+        "owasp_ref": "MCP Security Cheat Sheet Section 6"
+      }
+    },
+    {
+      "severity": "MEDIUM",
+      "summary": "MCP server exposes tool definitions to unauthenticated callers. Tool invocation permissions were not tested.",
+      "threat_category": "Unauthenticated Tool Discovery",
+      "analyzer": "PROTOCOL",
+      "details": {
+        "check_id": "MCPS-002",
+        "cwe": "CWE-306",
+        "status_code": 200,
+        "owasp_ref": "MCP Security Cheat Sheet Section 6"
+      }
+    }
+  ]
+}

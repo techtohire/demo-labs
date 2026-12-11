@@ -1,0 +1,27 @@
+id: lab-missing-sec-headers
+
+info:
+  name: Missing Security Headers & Verbose Server Banner
+  author: lab-security-demo
+  severity: info
+  description: Flags missing X-Frame-Options/CSP headers alongside a verbose beta server banner.
+  tags: misconfig,headers,lab
+
+http:
+  - method: GET
+    path:
+      - "{{BaseURL}}/"
+    matchers-condition: and
+    matchers:
+      - type: status
+        status:
+          - 200
+      - type: word
+        part: header
+        words:
+          - "NetOps-Portal/2.4.1-beta"
+      - type: word
+        part: header
+        words:
+          - "X-Frame-Options"
+        negative: true

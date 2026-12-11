@@ -1,0 +1,44 @@
+========================================================================
+ FreeRADIUS EAP-TLS Lab — Verification Suite
+========================================================================
+
+--- Check 1: Server health & configuration ---
+  Published host ports: none (access via docker exec only)
+  radiusd -C: Configuration appears to be OK
+  FreeRADIUS logs: Ready to process requests
+[PASS] Check 1: FreeRADIUS container healthy, radiusd -C OK, ready to process requests, zero published ports
+
+--- Check 2: Valid client certificate accepted (client-valid@lab.local) ---
+  Supplicant: RADIUS message: code=2 (Access-Accept) identifier=6 length=190 CTRL-EVENT-EAP-SUCCESS EAP authentication completed successfully SUCCESS 
+  FreeRADIUS: (5) eap_tls:   TLS-Client-Cert-Common-Name = "client-valid@lab.local" (6) Sent Access-Accept Id 6 from 172.29.181.10:1812 to 172.29.181.20:34857 length 190 
+[PASS] Check 2: Valid client cert (client-valid@lab.local) returned Access-Accept / SUCCESS
+
+--- Check 3: No client certificate rejected (nocert.conf) ---
+  Supplicant: EAP-TLS: Private key not configured RADIUS message: code=3 (Access-Reject) identifier=1 length=44 FAILURE 
+  FreeRADIUS: (8) Sent Access-Reject Id 1 from 172.29.181.10:1812 to 172.29.181.20:58648 length 44
+[PASS] Check 3: Supplicant with no client certificate returned Access-Reject / FAILURE
+
+--- Check 4: Untrusted CA client certificate rejected (client-untrusted@untrusted.local) ---
+  Supplicant: RADIUS message: code=3 (Access-Reject) identifier=5 length=44 FAILURE 
+  FreeRADIUS: (14) eap_tls:   ERROR: (TLS) OpenSSL says error 20 : unable to get local issuer certificate (14) eap_tls: ERROR: (TLS) TLS - Alert write:fatal:unknown CA (14) Sent Access-Reject Id 5 from 172.29.181.10:1812 to 172.29.181.20:50646 length 44 
+[PASS] Check 4: Untrusted CA cert (client-untrusted@untrusted.local) rejected with unknown CA / Access-Reject
+
+--- Check 5: Revoked client certificate rejected via CRL + selective proof ---
+  Revoked supplicant: RADIUS message: code=3 (Access-Reject) identifier=5 length=44 FAILURE 
+  Revoked FreeRADIUS: (20) eap_tls:   ERROR: (TLS) OpenSSL says error 23 : certificate revoked (20) eap_tls: ERROR: (TLS) TLS - Alert write:fatal:certificate revoked (20) Sent Access-Reject Id 5 from 172.29.181.10:1812 to 172.29.181.20:51177 length 44 
+  Selective re-check (valid cert): RADIUS message: code=2 (Access-Accept) identifier=6 length=190 SUCCESS 
+[PASS] Check 5: Revoked cert rejected by real CRL check (error 23: certificate revoked) AND valid cert still accepted
+
+--- Check 6: Clean teardown and reproducibility (make clean && make up) ---
+  Server cert serial before clean: 69C9A3492A2B453130F873CA7D7E6DD2
+  make clean: OK (containers, network, and certs/ removed)
+  make up: OK (fresh PKI generated and FreeRADIUS ready)
+  Server cert serial after rebuild: 6519C9721329B2A2ADE5A08DC09C349B
+  Rebuilt valid cert: RADIUS message: code=2 (Access-Accept) identifier=6 length=190 SUCCESS 
+  Rebuilt revoked cert: (12) eap_tls:   ERROR: (TLS) OpenSSL says error 23 : certificate revoked (12) Sent Access-Reject Id 5 from 172.29.181.10:1812 to 172.29.181.20:35437 length 44 
+  Rebuilt selective valid cert: RADIUS message: code=2 (Access-Accept) identifier=6 length=190 SUCCESS 
+[PASS] Check 6: Clean teardown & rebuild regenerated fresh PKI/CRL and reproduced valid + revoked + selective checks
+
+========================================================================
+ Summary: 6 passed, 0 failed
+========================================================================

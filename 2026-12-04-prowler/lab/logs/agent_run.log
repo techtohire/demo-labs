@@ -1,0 +1,93 @@
+
+[AGENT] ### Triage & Prioritization
+
+**1. Internet-Exposed Services (Highest Priority)**
+- **sg-2977542b64705bd14**: Security group allows ingress from 0.0.0.0/0 (the entire internet) on:
+  - SSH (22)
+  - RDP (3389)
+  - Postgres (5432)
+  - **Why it matters:** These ports allow remote admin and database access. If exposed to the internet, attackers can attempt brute force, exploit vulnerabilities, or access sensitive data. The blast radius is account-wide compromise or data breach.
+
+**2. Public Data Exposure**
+- **edge-public-assets-lab (S3 bucket):**
+  - Public access via ACL and Block Public Access not configured.
+  - **Why it matters:** Anyone on the internet can read or write to this bucket, risking data leakage or tampering.
+
+**3. Identity (No MFA)**
+- **svc-deploy (IAM user):**
+  - Console access enabled, but no MFA.
+  - **Why it matters:** If credentials are phished or leaked, attackers can log in without a second factor, increasing risk of account takeover.
+
+**4. Encryption-at-Rest**
+- **EBS Default Encryption not enabled**
+- **Unencrypted EBS Volumes:** vol-cae564448197cf841, vol-089a1cde5a75b55f9
+  - **Why it matters:** Data at rest is vulnerable if disks are lost, stolen, or snapshots are shared. Default encryption prevents future unencrypted volumes, but existing volumes require migration.
+
+---
+
+### Remediation Plan (Highest Priority First)
+
+#### 1. Restrict Security Group (sg-2977542b64705bd14)
+- Remove 0.0.0.0/0 ingress and restrict to admin network (192.0.2.0/24).
+
+#### 2. Fix S3 Public Access (edge-public-assets-lab)
+- Block public access and set private ACL.
+
+#### 3. Remove Console Access from svc-deploy
+- Service accounts should not have console access.
+
+#### 4. Enable EBS Default Encryption
+- This will only affect new volumes. Existing unencrypted volumes require snapshot + recreate, which is a follow-up.
+
+---
+
+#### Remediation Actions
+
+Proceeding with the highest priority fix first: restricting the security group.
+  -> TOOL restrict_security_group({'group_id': 'sg-2977542b64705bd14'}) => restricted 3 internet-open ingress rule(s) on sg-2977542b64705bd14 to admin CIDR 192.0.2.0/24
+  -> TOOL fix_s3_public_access({'bucket': 'edge-public-assets-lab'}) => enabled Block Public Access (all 4) and set private ACL on bucket edge-public-assets-lab
+  -> TOOL remove_user_console_access({'user': 'svc-deploy'}) => removed console password (login profile) for IAM user svc-deploy - service account should not have console access
+  -> TOOL enable_ebs_default_encryption({}) => enabled EBS encryption by default (account-wide, for NEW volumes)
+  -> TOOL rescan_prowler({}) => {"total_fail": 2, "by_severity": {"High": 2}, "remaining": [{"check": "ec2_ebs_volume_encryption", "severity": "High", "resource": "vol-cae564448197cf841"}, {"check": "ec2_ebs_volume_encryption", "severity": "High", "resource": "vol-089a1cde5a75b55f9"}]}
+
+[AGENT] ### Summary: Triage, Remediation, and Results
+
+#### 1. Internet-Exposed Services (Highest Priority)
+- **Security group sg-2977542b64705bd14** had SSH (22), RDP (3389), and Postgres (5432) open to the internet (0.0.0.0/0).
+  - **Why it matters:** Exposes critical admin and database ports to the world, risking brute force, exploitation, and data breach.
+  - **Remediation:** All internet-open rules were restricted to the admin network (192.0.2.0/24).
+
+#### 2. Public Data Exposure
+- **S3 bucket edge-public-assets-lab** was publicly accessible via ACL and lacked Block Public Access.
+  - **Why it matters:** Anyone could read/write data, risking data leakage or tampering.
+  - **Remediation:** Block Public Access enabled (all four settings) and ACL set to private.
+
+#### 3. Identity (No MFA)
+- **IAM user svc-deploy** had console access but no MFA.
+  - **Why it matters:** If credentials are compromised, attackers could log in without a second factor.
+  - **Remediation:** Console access removed (service accounts should not have console access).
+
+#### 4. Encryption-at-Rest
+- **EBS Default Encryption** was not enabled, and two volumes were unencrypted.
+  - **Why it matters:** Data at rest is vulnerable if disks are lost or snapshots are shared.
+  - **Remediation:** EBS default encryption enabled for all new volumes. Note: Existing unencrypted volumes (vol-cae564448197cf841, vol-089a1cde5a75b55f9) require snapshot + recreate to encrypt, which is a follow-up task.
+
+---
+
+### Prowler Scan Results
+
+**Before Remediation:**
+- Multiple critical/high findings: internet-exposed services, public S3, no MFA, and encryption issues.
+
+**After Remediation:**
+- Only 2 findings remain, both related to existing unencrypted EBS volumes:
+  - vol-cae564448197cf841 (unencrypted)
+  - vol-089a1cde5a75b55f9 (unencrypted)
+
+**Note:** Existing EBS volumes cannot be encrypted in place. They require snapshotting, creating a new encrypted volume, and swapping in the new volume. This is a follow-up action.
+
+---
+
+**All high-priority network and data exposure risks have been remediated. Only legacy encryption issues remain.**
+
+[AGENT DONE]

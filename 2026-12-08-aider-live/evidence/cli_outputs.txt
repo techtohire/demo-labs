@@ -1,0 +1,41 @@
+=== Human output - rtr-edge-01 (drifted) ===
+$ python3 drift_checker.py fixtures/rtr-edge-01.intended.cfg fixtures/rtr-edge-01.running.cfg
+interface admin state drift: GigabitEthernet0/1 (shutdown)
+interface ip address drift: GigabitEthernet0/0 (198.51.100.1/255.255.255.252 vs 198.51.100.5/255.255.255.252)
+logging host missing: logging host 192.0.2.20
+ntp server extra: ntp server 192.0.2.99
+ntp server missing: ntp server 192.0.2.11
+static route extra: ip route 192.0.2.128 255.255.255.128 198.51.100.2
+static route missing: ip route 203.0.113.128 255.255.255.128 203.0.113.2
+exit_code=1
+
+=== Human output - rtr-core-02 (clean) ===
+$ python3 drift_checker.py fixtures/rtr-core-02.intended.cfg fixtures/rtr-core-02.running.cfg
+No drift detected.
+exit_code=0
+
+=== JSON output - rtr-edge-01 (drifted) ===
+$ python3 drift_checker.py --json fixtures/rtr-edge-01.intended.cfg fixtures/rtr-edge-01.running.cfg
+{
+  "drifted": true,
+  "count": 7,
+  "items": [
+    "interface admin state drift: GigabitEthernet0/1 (shutdown)",
+    "interface ip address drift: GigabitEthernet0/0 (198.51.100.1/255.255.255.252 vs 198.51.100.5/255.255.255.252)",
+    "logging host missing: logging host 192.0.2.20",
+    "ntp server extra: ntp server 192.0.2.99",
+    "ntp server missing: ntp server 192.0.2.11",
+    "static route extra: ip route 192.0.2.128 255.255.255.128 198.51.100.2",
+    "static route missing: ip route 203.0.113.128 255.255.255.128 203.0.113.2"
+  ]
+}
+exit_code=1
+
+=== JSON output - rtr-core-02 (clean) ===
+$ python3 drift_checker.py --json fixtures/rtr-core-02.intended.cfg fixtures/rtr-core-02.running.cfg
+{
+  "drifted": false,
+  "count": 0,
+  "items": []
+}
+exit_code=0

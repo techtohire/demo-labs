@@ -1,0 +1,46 @@
+{
+  "tool": "luaniao-security-agent 2.0.0 (SanMuzZzZz/LuaN1aoAgent)",
+  "upstream_url": "https://github.com/SanMuzZzZz/LuaN1aoAgent",
+  "upstream_commit": "78c1d38948c77788a89a8a49923bd200d0c6789c",
+  "llm_model": "qwen3:8b (local Ollama http://127.0.0.1:11434/v1)",
+  "windows_posix_note": "Traffic-proxy requires POSIX 0700 Unix sockets; running inside node:25-slim resolves cleanly.",
+  "scenario_1_fail_closed_docker": {
+    "sandbox_mode": "docker (default fail-closed)",
+    "returncode": 1,
+    "elapsed_seconds": 3.46,
+    "stderr_tail": "to fall back to an unsandboxed mode\n    at shouldUseDockerSandbox (file:///C:/Users/superuser/ag-lab/remakes/_scratch/luaniao-src/dist/src/executor-sandbox-docker.js:110:19)\n    at process.processTicksAndRejections (node:internal/process/task_queues:104:5)\n    at async bootstrapAgentRuntime (file:///C:/Users/superuser/ag-lab/remakes/_scratch/luaniao-src/dist/src/agent-runtime-bootstrap.js:24:27)\n    at async run (file:///C:/Users/superuser/ag-lab/remakes/_scratch/luaniao-src/dist/src/cli.js:52:24)\n    at async file:///C:/Users/superuser/ag-lab/remakes/_scratch/luaniao-src/dist/src/cli.js:16:9\n"
+  },
+  "scenario_2_live_graph_run": {
+    "sandbox_mode": "workspace (Linux node:25-slim + compiled 16.6MB Go traffic-proxy)",
+    "runtime_artifacts": [
+      "execution.jsonl",
+      "graph-deltas.jsonl",
+      "state.sqlite",
+      "traffic-proxy-ca.crt",
+      "2 executor-sessions JSONL"
+    ],
+    "execution_events_count": 57,
+    "graph_deltas_count": 4,
+    "planner_tasks_created": [
+      "task:fetch_robots",
+      "task:fetch_status",
+      "task:fetch_audit"
+    ],
+    "roles_observed": [
+      "executor",
+      "observer",
+      "planner",
+      "runtime"
+    ],
+    "event_types_count": 33,
+    "traffic_proxy_ready": true,
+    "planner_tokens": 3080,
+    "executor_tool_calls": 1
+  },
+  "scenario_3_unit_tests": {
+    "returncode": 0,
+    "elapsed_seconds": 105.0,
+    "stdout_tail": " projection batch (87.296527ms)\n\u2714 reports artifact count, bytes and kind distribution (76.983122ms)\n\u2714 artifact_read explicitly materializes complete binary artifacts into the Executor workspace (63.706428ms)\n\u2714 artifact_read only exposes materialize when an Executor workspace is available (43.261502ms)\n\u2714 artifact materialization rejects a workspace artifact-directory symlink (65.708824ms)\n\u2714 artifact_write imports a complete workspace file without exposing its host path (74.253408ms)\n\u2714 artifact_write persists an explicit report Artifact with a Markdown extension (63.347747ms)\n\u2714 artifact tools expose one strict canonical schema without argument shims (99.941703ms)\n\u2714 artifact extension normalization accepts file names and keeps the final suffix (67.639737ms)\n\u2714 artifact_write imports sandbox files through the sandbox-owned reader (68.541429ms)\n\u2714 artifact_write rejects files outside or symlinked from the Executor workspace (69.891639ms)\n\u2714 uses TUI only for an interactive terminal without machine output flags (1.215724ms)\n\u2714 rejects missing and invalid numeric option values (0.573538ms)\n\u2139 tests 17\n\u2139 suites 0\n\u2139 pass 17\n\u2139 fail 0\n\u2139 cancelled 0\n\u2139 skipped 0\n\u2139 todo 0\n\u2139 duration_ms 102645.539624\n",
+    "stderr_tail": ""
+  }
+}

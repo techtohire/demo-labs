@@ -1,0 +1,125 @@
+name: powerdns-lab
+
+services:
+  pdns-primary:
+    image: powerdns/pdns-auth-49:4.9.20
+    container_name: pdns-primary
+    hostname: pdns-primary
+    restart: unless-stopped
+    cap_drop:
+      - ALL
+    cap_add:
+      - NET_BIND_SERVICE
+    security_opt:
+      - no-new-privileges:true
+    volumes:
+      - ./primary/pdns.conf:/etc/powerdns/pdns.conf:ro
+      - ./zone:/etc/powerdns/zone:ro
+      - ./data/primary:/var/lib/powerdns
+    networks:
+      lab-net:
+        ipv4_address: 172.30.53.10
+    healthcheck:
+      test: ["CMD", "pdns_control", "rping"]
+      interval: 3s
+      timeout: 3s
+      retries: 15
+      start_period: 3s
+
+  pdns-secondary:
+    image: powerdns/pdns-auth-49:4.9.20
+    container_name: pdns-secondary
+    hostname: pdns-secondary
+    restart: unless-stopped
+    depends_on:
+      pdns-primary:
+        condition: service_healthy
+    cap_drop:
+      - ALL
+    cap_add:
+      - NET_BIND_SERVICE
+    security_opt:
+      - no-new-privileges:true
+    volumes:
+      - ./secondary/pdns.conf:/etc/powerdns/pdns.conf:ro
+      - ./data/secondary:/var/lib/powerdns
+    networks:
+      lab-net:
+        ipv4_address: 172.30.53.11
+    healthcheck:
+      test: ["CMD", "pdns_control", "rping"]
+      interval: 3s
+      timeout: 3s
+      retries: 15
+      start_period: 3s
+
+  pdns-recursor:
+    image: powerdns/pdns-recursor-51:5.1.10
+    container_name: pdns-recursor
+    hostname: pdns-recursor
+    restart: unless-stopped
+    depends_on:
+      pdns-primary:
+        condition: service_healthy
+    cap_drop:
+      - ALL
+    cap_add:
+      - NET_BIND_SERVICE
+    security_opt:
+      - no-new-privileges:true
+    volumes:
+      - ./recursor/recursor.yml:/etc/powerdns/recursor.yml:ro
+      - ./generated/recursor-trust-anchors.ds:/etc/powerdns/recursor-trust-anchors.ds:ro
+    networks:
+      lab-net:
+        ipv4_address: 172.30.53.12
+    healthcheck:
+      test: ["CMD", "rec_control", "ping"]
+      interval: 3s
+      timeout: 3s
+      retries: 15
+      start_period: 3s
+
+  dns-toolbox:
+    build:
+      context: ./toolbox
+      dockerfile: Dockerfile
+    image: powerdns-lab-toolbox:alpine-3.21
+    container_name: dns-toolbox
+    hostname: dns-toolbox
+    init: true
+    restart: unless-stopped
+    depends_on:
+      pdns-primary:
+        condition: service_healthy
+      pdns-secondary:
+        condition: service_healthy
+      pdns-recursor:
+        condition: service_healthy
+    cap_drop:
+      - ALL
+    security_opt:
+      - no-new-privileges:true
+    dns:
+      - 172.30.53.12
+    volumes:
+      - ./generated/trust-anchor.delv:/etc/dns/trust-anchor.delv:ro
+      - ./generated/tsig-update.secret:/etc/dns/tsig-update.secret:ro
+    networks:
+      lab-net:
+        ipv4_address: 172.30.53.20
+    healthcheck:
+      test: ["CMD-SHELL", "test -r /etc/dns/trust-anchor.delv && test -r /etc/dns/tsig-update.secret"]
+      interval: 3s
+      timeout: 3s
+      retries: 10
+      start_period: 2s
+
+networks:
+  lab-net:
+    name: powerdns-lab_lab-net
+    driver: bridge
+    ipam:
+      config:
+        - subnet: 172.30.53.0/24
+          gateway: 172.30.53.1

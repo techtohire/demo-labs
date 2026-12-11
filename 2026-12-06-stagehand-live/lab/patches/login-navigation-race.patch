@@ -1,0 +1,39 @@
+--- a/lab/stagehand_audit.py
++++ b/lab/stagehand_audit.py
+@@ -271,6 +271,18 @@
+     return user_sel, pass_sel, submit_sel
+ 
+ 
++async def _wait_after_navigation(page: Any, selector: str, attempts: int = 20) -> None:
++    """Wait for a selector after a click that navigates; retry if the old page context is destroyed mid-call."""
++    for i in range(attempts):
++        try:
++            await page.wait_for_selector(selector)
++            return
++        except Exception as exc:
++            if "context" not in str(exc).lower() or i == attempts - 1:
++                raise
++            await asyncio.sleep(0.5)
++
++
+ def _write_csv(path: Path, columns: list[str], rows: list[dict[str, Any]]) -> None:
+     path.parent.mkdir(parents=True, exist_ok=True)
+     with path.open("w", encoding="utf-8", newline="\n") as fh:
+@@ -374,7 +386,7 @@
+         await page.locator(user_sel).fill(username)
+         await page.locator(pass_sel).fill(password)
+         await page.locator(submit_sel).click()
+-        await page.wait_for_selector("#nat-rules-table")
++        await _wait_after_navigation(page, "#nat-rules-table")
+         print("[audit] Logged in cleanly -> landed on /nat", flush=True)
+ 
+         # 2. Extract NAT Rules table with strict Pydantic schema (scoped to table)
+@@ -395,7 +407,7 @@
+         # 3. Navigate to /firewall and extract Firewall Rules table (scoped to table)
+         print("[audit] Step 3/3: Extracting Firewall Rules table via Stagehand extract()...", flush=True)
+         await page.goto(f"{base_url}/firewall")
+-        await page.wait_for_selector("#firewall-rules-table")
++        await _wait_after_navigation(page, "#firewall-rules-table")
+         ollama_cb.current_stage = "extract_firewall"
+         fw_res = await stagehand.extract(
+             EXTRACT_FW_PROMPT,

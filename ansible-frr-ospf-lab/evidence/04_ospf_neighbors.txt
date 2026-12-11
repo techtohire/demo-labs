@@ -1,0 +1,22 @@
+=== frr-r1 ===
+$ docker exec frr-r1 vtysh -c "show ip ospf neighbor"
+
+Neighbor ID     Pri State           Up Time         Dead Time Address         Interface                        RXmtL RqstL DBsmL
+198.51.100.2      1 Full/-          21.259s           38.739s 10.12.0.2       eth0:10.12.0.1                       0     0     0
+
+
+=== frr-r2 ===
+$ docker exec frr-r2 vtysh -c "show ip ospf neighbor"
+
+Neighbor ID     Pri State           Up Time         Dead Time Address         Interface                        RXmtL RqstL DBsmL
+198.51.100.1      1 Full/-          21.406s           38.593s 10.12.0.1       eth0:10.12.0.2                       0     0     0
+198.51.100.3      1 Full/-          21.118s           30.359s 10.23.0.2       eth1:10.23.0.1                       0     0     0
+
+
+=== frr-r3 ===
+$ docker exec frr-r3 vtysh -c "show ip ospf neighbor"
+
+Neighbor ID     Pri State           Up Time         Dead Time Address         Interface                        RXmtL RqstL DBsmL
+198.51.100.2      1 Full/-          21.266s           38.732s 10.23.0.1       eth0:10.23.0.2                       0     0     0
+
+

@@ -1,0 +1,177 @@
+{
+ "before": {
+  "instance": {
+   "default": {
+    "bgp_id": 65001,
+    "vrf": {
+     "default": {
+      "neighbor": {
+       "203.0.113.2": {
+        "remote_as": 65002,
+        "shutdown": false,
+        "bgp_version": 4,
+        "session_state": "Established",
+        "bgp_negotiated_keepalive_timers": {
+         "keepalive_interval": 60,
+         "hold_time": 180
+        },
+        "bgp_session_transport": {
+         "connection": {
+          "state": "Established",
+          "last_reset": "never"
+         },
+         "transport": {
+          "local_port": "179",
+          "local_host": "203.0.113.1",
+          "foreign_port": "51000",
+          "foreign_host": "203.0.113.2"
+         }
+        },
+        "bgp_negotiated_capabilities": {
+         "route_refresh": "advertised and received(new)",
+         "four_octets_asn": "advertised and received"
+        },
+        "bgp_neighbor_counters": {
+         "messages": {
+          "sent": {
+           "opens": 1,
+           "updates": 4,
+           "notifications": 0,
+           "keepalives": 50
+          },
+          "received": {
+           "opens": 1,
+           "updates": 3,
+           "notifications": 0,
+           "keepalives": 48
+          }
+         }
+        },
+        "address_family": {
+         "ipv4 unicast": {
+          "bgp_table_version": 12,
+          "routing_table_version": 12,
+          "prefixes": {
+           "total_entries": 6,
+           "memory_usage": 1488
+          },
+          "path": {
+           "total_entries": 6,
+           "memory_usage": 816
+          },
+          "total_memory": 3240
+         }
+        }
+       },
+       "198.51.100.2": {
+        "address_family": {
+         "ipv4 unicast": {
+          "bgp_table_version": 12,
+          "routing_table_version": 12,
+          "prefixes": {
+           "total_entries": 6,
+           "memory_usage": 1488
+          },
+          "path": {
+           "total_entries": 6,
+           "memory_usage": 816
+          },
+          "total_memory": 3240
+         }
+        }
+       }
+      }
+     }
+    }
+   }
+  }
+ },
+ "after": {
+  "instance": {
+   "default": {
+    "bgp_id": 65001,
+    "vrf": {
+     "default": {
+      "neighbor": {
+       "203.0.113.2": {
+        "remote_as": 65002,
+        "shutdown": false,
+        "bgp_version": 4,
+        "session_state": "Idle",
+        "bgp_negotiated_keepalive_timers": {
+         "keepalive_interval": 60,
+         "hold_time": 180
+        },
+        "bgp_session_transport": {
+         "connection": {
+          "state": "Idle",
+          "last_reset": "never"
+         },
+         "transport": {
+          "local_port": "179",
+          "local_host": "203.0.113.1",
+          "foreign_port": "51000",
+          "foreign_host": "203.0.113.2"
+         }
+        },
+        "bgp_negotiated_capabilities": {
+         "route_refresh": "advertised and received(new)",
+         "four_octets_asn": "advertised and received"
+        },
+        "bgp_neighbor_counters": {
+         "messages": {
+          "sent": {
+           "opens": 1,
+           "updates": 4,
+           "notifications": 0,
+           "keepalives": 50
+          },
+          "received": {
+           "opens": 1,
+           "updates": 3,
+           "notifications": 0,
+           "keepalives": 48
+          }
+         }
+        },
+        "address_family": {
+         "ipv4 unicast": {
+          "bgp_table_version": 12,
+          "routing_table_version": 12,
+          "prefixes": {
+           "total_entries": 6,
+           "memory_usage": 1488
+          },
+          "path": {
+           "total_entries": 6,
+           "memory_usage": 816
+          },
+          "total_memory": 3240
+         }
+        }
+       },
+       "198.51.100.2": {
+        "address_family": {
+         "ipv4 unicast": {
+          "bgp_table_version": 12,
+          "routing_table_version": 12,
+          "prefixes": {
+           "total_entries": 6,
+           "memory_usage": 1488
+          },
+          "path": {
+           "total_entries": 6,
+           "memory_usage": 816
+          },
+          "total_memory": 3240
+         }
+        }
+       }
+      }
+     }
+    }
+   }
+  }
+ },
+ "diff": " instance:\n  default:\n   vrf:\n    default:\n     neighbor:\n      203.0.113.2:\n       bgp_session_transport:\n        connection:\n-        state: Established\n+        state: Idle\n-      session_state: Established\n+      session_state: Idle"
+}

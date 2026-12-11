@@ -1,0 +1,148 @@
+{
+  "repository": "/home/demo/openant-lab/lab/app_fixed",
+  "functions": {
+    "app.py:init_db": {
+      "name": "init_db",
+      "qualified_name": "init_db",
+      "file_path": "app.py",
+      "start_line": 27,
+      "end_line": 72,
+      "code": "def init_db() -> None:\n    with open(DEVICES_JSON, \"r\", encoding=\"utf-8\") as fh:\n        payload = json.load(fh)\n    devices = payload.get(\"devices\", [])\n\n    conn = sqlite3.connect(DB_PATH)\n    try:\n        cur = conn.cursor()\n        cur.execute(\"DROP TABLE IF EXISTS devices\")\n        cur.execute(\n            \"\"\"\n            CREATE TABLE devices (\n                id INTEGER PRIMARY KEY,\n                hostname TEXT NOT NULL,\n                mgmt_ip TEXT NOT NULL,\n                role TEXT NOT NULL,\n                site TEXT NOT NULL,\n                vlan INTEGER NOT NULL,\n                interface TEXT NOT NULL,\n                os_version TEXT NOT NULL,\n                status TEXT NOT NULL\n            )\n            \"\"\"\n        )\n        for dev in devices:\n            cur.execute(\n                \"\"\"\n                INSERT INTO devices\n                    (id, hostname, mgmt_ip, role, site, vlan, interface, os_version, status)\n                VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?)\n                \"\"\",\n                (\n                    dev[\"id\"],\n                    dev[\"hostname\"],\n                    dev[\"mgmt_ip\"],\n                    dev[\"role\"],\n                    dev[\"site\"],\n                    dev[\"vlan\"],\n                    dev[\"interface\"],\n                    dev[\"os_version\"],\n                    dev[\"status\"],\n                ),\n            )\n        conn.commit()\n    finally:\n        conn.close()",
+      "class_name": null,
+      "decorators": [],
+      "is_async": false,
+      "parameters": [],
+      "docstring": null,
+      "unit_type": "function",
+      "property_role": null
+    },
+    "app.py:get_db": {
+      "name": "get_db",
+      "qualified_name": "get_db",
+      "file_path": "app.py",
+      "start_line": 75,
+      "end_line": 78,
+      "code": "def get_db() -> sqlite3.Connection:\n    conn = sqlite3.connect(DB_PATH)\n    conn.row_factory = sqlite3.Row\n    return conn",
+      "class_name": null,
+      "decorators": [],
+      "is_async": false,
+      "parameters": [],
+      "docstring": null,
+      "unit_type": "function",
+      "property_role": null
+    },
+    "app.py:api_ping": {
+      "name": "api_ping",
+      "qualified_name": "api_ping",
+      "file_path": "app.py",
+      "start_line": 81,
+      "end_line": 100,
+      "code": "@app.route(\"/api/ping\", methods=[\"GET\"])\ndef api_ping():\n    host = request.args.get(\"host\", \"\")\n    if not SAFE_HOSTNAME_RE.fullmatch(host):\n        return jsonify({\"error\": \"invalid host parameter\"}), 400\n    try:\n        proc = subprocess.run(\n            [\"ping\", \"-c\", \"1\", \"-W\", \"1\", host],\n            shell=False,\n            capture_output=True,\n            text=True,\n            timeout=5,\n            check=False,\n        )\n        output = (proc.stdout or \"\") + (proc.stderr or \"\")\n        return jsonify(\n            {\"host\": host, \"reachable\": proc.returncode == 0, \"output\": output}\n        ), 200\n    except subprocess.TimeoutExpired:\n        return jsonify({\"host\": host, \"reachable\": False, \"error\": \"timeout\"}), 504",
+      "class_name": null,
+      "decorators": [
+        "@app.route(...)"
+      ],
+      "is_async": false,
+      "parameters": [],
+      "docstring": null,
+      "unit_type": "route_handler",
+      "property_role": null
+    },
+    "app.py:api_device": {
+      "name": "api_device",
+      "qualified_name": "api_device",
+      "file_path": "app.py",
+      "start_line": 103,
+      "end_line": 121,
+      "code": "@app.route(\"/api/device\", methods=[\"GET\"])\ndef api_device():\n    name = request.args.get(\"name\", \"\")\n    if not SAFE_HOSTNAME_RE.fullmatch(name):\n        return jsonify({\"error\": \"invalid name parameter\"}), 400\n    conn = get_db()\n    try:\n        cur = conn.cursor()\n        rows = [\n            dict(row)\n            for row in cur.execute(\n                \"SELECT id, hostname, mgmt_ip, role, site, vlan, interface, \"\n                \"os_version, status FROM devices WHERE hostname = ?\",\n                (name,),\n            ).fetchall()\n        ]\n        return jsonify({\"count\": len(rows), \"devices\": rows}), 200\n    finally:\n        conn.close()",
+      "class_name": null,
+      "decorators": [
+        "@app.route(...)"
+      ],
+      "is_async": false,
+      "parameters": [],
+      "docstring": null,
+      "unit_type": "route_handler",
+      "property_role": null
+    },
+    "app.py:api_status": {
+      "name": "api_status",
+      "qualified_name": "api_status",
+      "file_path": "app.py",
+      "start_line": 124,
+      "end_line": 140,
+      "code": "@app.route(\"/api/status\", methods=[\"GET\"])\ndef api_status():\n    name = request.args.get(\"name\", \"\")\n    if not SAFE_HOSTNAME_RE.fullmatch(name):\n        return jsonify({\"error\": \"invalid hostname\"}), 400\n    conn = get_db()\n    try:\n        cur = conn.cursor()\n        row = cur.execute(\n            \"SELECT hostname, mgmt_ip, role, site, status FROM devices WHERE hostname = ?\",\n            (name,),\n        ).fetchone()\n        if row is None:\n            return jsonify({\"error\": \"device not found\"}), 404\n        return jsonify({\"device\": dict(row)}), 200\n    finally:\n        conn.close()",
+      "class_name": null,
+      "decorators": [
+        "@app.route(...)"
+      ],
+      "is_async": false,
+      "parameters": [],
+      "docstring": null,
+      "unit_type": "route_handler",
+      "property_role": null
+    },
+    "app.py:__module__": {
+      "name": "__module__",
+      "qualified_name": "__module__",
+      "file_path": "app.py",
+      "start_line": 2,
+      "end_line": 146,
+      "code": "#!/usr/bin/env python3\n\"\"\"Local NetOps inventory and diagnostics Flask service (127.0.0.1 only).\"\"\"\n\nfrom __future__ import annotations\n\nimport json\nimport os\nimport re\nimport sqlite3\nimport subprocess\nimport tempfile\n\nfrom flask import Flask, jsonify, request\n\napp = Flask(__name__)\n\nSAFE_HOSTNAME_RE = re.compile(r\"^[A-Za-z0-9][A-Za-z0-9.-]{0,63}$\")\nDB_PATH = os.environ.get(\n    \"NETOPS_DB_PATH\", os.path.join(tempfile.gettempdir(), \"netops_fixed.db\")\n)\nDEFAULT_SEED = os.path.abspath(\n    os.path.join(os.path.dirname(__file__), \"..\", \"..\", \"testdata\", \"devices.json\")\n)\nDEVICES_JSON = os.environ.get(\"DEVICES_JSON\", DEFAULT_SEED)\n\n\n\n\n\n\n\n\n\n\n\n\nif __name__ == \"__main__\":\n    init_db()\n    port = int(os.environ.get(\"PORT\", \"5050\"))\n    app.run(host=\"127.0.0.1\", port=port, debug=False)",
+      "class_name": null,
+      "decorators": [],
+      "is_async": false,
+      "parameters": [],
+      "docstring": null,
+      "unit_type": "module_level",
+      "is_module_level": true
+    }
+  },
+  "classes": {},
+  "imports": {
+    "app.py": {
+      "annotations": "__future__.annotations",
+      "json": "json",
+      "os": "os",
+      "re": "re",
+      "sqlite3": "sqlite3",
+      "subprocess": "subprocess",
+      "tempfile": "tempfile",
+      "Flask": "flask.Flask",
+      "jsonify": "flask.jsonify",
+      "request": "flask.request"
+    }
+  },
+  "call_graph": {
+    "app.py:init_db": [],
+    "app.py:get_db": [],
+    "app.py:api_ping": [],
+    "app.py:api_device": [
+      "app.py:get_db"
+    ],
+    "app.py:api_status": [
+      "app.py:get_db"
+    ],
+    "app.py:__module__": [
+      "app.py:init_db"
+    ]
+  },
+  "reverse_call_graph": {
+    "app.py:get_db": [
+      "app.py:api_device",
+      "app.py:api_status"
+    ],
+    "app.py:init_db": [
+      "app.py:__module__"
+    ]
+  },
+  "statistics": {
+    "total_functions": 6,
+    "total_edges": 3,
+    "avg_out_degree": 0.5,
+    "avg_in_degree": 0.5,
+    "max_out_degree": 1,
+    "max_in_degree": 2,
+    "isolated_functions": 1
+  }
+}

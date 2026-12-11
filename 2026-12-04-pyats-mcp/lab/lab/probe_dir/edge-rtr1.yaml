@@ -1,0 +1,33 @@
+general_login:
+  prompt: 'Username: '
+  commands:
+    netops:
+      new_state: general_password
+general_password:
+  prompt: 'Password: '
+  commands:
+    labonly:
+      new_state: general_enable
+general_enable:
+  prompt: '%N#'
+  commands:
+    term length 0: ''
+    term width 0: ''
+    terminal length 0: ''
+    terminal width 0: ''
+    show version | include operating mode: ''
+    show version: 'Cisco IOS XE Software, Version 17.09.04
+
+      cisco CSR1000V (VXE) processor
+
+      edge-rtr1 uptime is 2 hours
+
+      '
+    show bgp all summary: ''
+    show bgp all: ''
+    show bgp all detail: ''
+    show bgp all neighbors: "For address family: IPv4 Unicast\n\nBGP neighbor is 203.0.113.2,  remote AS 65002, external link\n  BGP version 4, remote router ID 203.0.113.2\n  BGP state = Established, up for 00:42:11\n  Last read 00:00:12, last write 00:00:05, hold time is 180, keepalive interval is 60 seconds\n  Neighbor sessions:\n    1 active, is not multisession capable (disabled)\n  Neighbor capabilities:\n    Route refresh: advertised and received(new)\n    Four-octets ASN Capability: advertised and received\n    Address family IPv4 Unicast: advertised and received\n  Message statistics:\n    InQ depth is 0\n    OutQ depth is 0\n                         Sent       Rcvd\n    Opens:                  1          1\n    Notifications:          0          0\n    Updates:                4          3\n    Keepalives:            50         48\n    Route Refresh:          0          0\n    Total:                 55         52\n  Default minimum time between advertisement runs is 30 seconds\n\n For address family: IPv4 Unicast\n  Session: 203.0.113.2\n  BGP table version 12, neighbor version 12/0\n  Output queue size : 0\n  Index 1, Advertise bit 0\n  Sent   Rcvd\n  Prefix activity:               ----       ----\n    Prefixes Current:               3          3\n  Connections established 1; dropped 0\n  Last reset never\n  External BGP neighbor configured for connected checks (single-hop no-disable-connected-check)\n  Interface associations is not configured\n  Address tracking is enabled, the RIB does have a route to 203.0.113.2\n  Connection is ECN Disabled, Mininum incoming TTL 0, Outgoing TTL 1\n  Local host: 203.0.113.1, Local port: 179\n  Foreign host: 203.0.113.2, Foreign port: 51000\n  Connection tableid (VRF): 0\n  Maximum output segment queue size: 50\n\n"
+    show ip bgp all dampening parameters: ''
+    show ip bgp template peer-policy: ''
+    show ip bgp template peer-session: ''
+    show vrf detail | inc \(VRF: ''

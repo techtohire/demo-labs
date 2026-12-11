@@ -1,0 +1,72 @@
+name: arkime-demo
+
+services:
+  arkime-demo-opensearch:
+    image: opensearchproject/opensearch:2.18.0
+    container_name: arkime-demo-opensearch
+    environment:
+      - node.name=arkime-demo-opensearch
+      - discovery.type=single-node
+      - bootstrap.memory_lock=true
+      - OPENSEARCH_JAVA_OPTS=-Xms512m -Xmx512m
+      - DISABLE_SECURITY_PLUGIN=true
+      - DISABLE_INSTALL_DEMO_CONFIG=true
+    ulimits:
+      memlock:
+        soft: -1
+        hard: -1
+      nofile:
+        soft: 65536
+        hard: 65536
+    volumes:
+      - arkime-demo-opensearch-data:/usr/share/opensearch/data
+    healthcheck:
+      test: ["CMD-SHELL", "curl -fsS http://127.0.0.1:9200/_cluster/health || exit 1"]
+      interval: 10s
+      timeout: 5s
+      retries: 15
+    networks:
+      - arkime-demo-net
+
+  arkime-demo-viewer:
+    image: ghcr.io/arkime/arkime/arkime:v6-latest
+    container_name: arkime-demo-viewer
+    hostname: arkime-demo
+    depends_on:
+      arkime-demo-opensearch:
+        condition: service_healthy
+    ports:
+      - "127.0.0.1:8005:8005"
+    volumes:
+      - ./etc/config.ini:/opt/arkime/etc/config.ini:ro
+      - ./pcap:/opt/arkime/raw:ro
+    entrypoint: ["/bin/bash", "-lc"]
+    command:
+      - >
+        cd /opt/arkime/viewer &&
+        /opt/arkime/bin/node viewer.js -c /opt/arkime/etc/config.ini -n arkime-demo
+    networks:
+      - arkime-demo-net
+
+  arkime-demo-tools:
+    image: ghcr.io/arkime/arkime/arkime:v6-latest
+    container_name: arkime-demo-tools
+    hostname: arkime-demo
+    profiles: ["tools"]
+    depends_on:
+      arkime-demo-opensearch:
+        condition: service_healthy
+    volumes:
+      - ./etc/config.ini:/opt/arkime/etc/config.ini:ro
+      - ./pcap:/opt/arkime/raw
+    entrypoint: ["/bin/bash", "-lc"]
+    command: ["sleep infinity"]
+    networks:
+      - arkime-demo-net
+
+volumes:
+  arkime-demo-opensearch-data:
+
+networks:
+  arkime-demo-net:
+    driver: bridge

@@ -1,0 +1,133 @@
+services:
+  freeradius:
+    image: freeradius/freeradius-server:3.2.11-alpine
+    container_name: nac-freeradius
+    command: ["-X"]
+    networks:
+      nac-underlay:
+        ipv4_address: 172.28.0.10
+    volumes:
+      - ./config/freeradius/clients.conf:/etc/raddb/clients.conf:ro
+      - ./config/freeradius/authorize:/etc/raddb/mods-config/files/authorize:ro
+      - ./config/freeradius/eap:/etc/raddb/mods-enabled/eap:ro
+      - ./config/freeradius/sites-default:/etc/raddb/sites-enabled/default:ro
+      - ./config/freeradius/sites-inner-tunnel:/etc/raddb/sites-enabled/inner-tunnel:ro
+    healthcheck:
+      test: ["CMD-SHELL", "pidof radiusd >/dev/null && netstat -uln | grep -q ':1812 '"]
+      interval: 2s
+      timeout: 3s
+      retries: 15
+      start_period: 2s
+
+  authenticator:
+    build: ./docker/authenticator
+    container_name: nac-authenticator
+    privileged: true
+    networks:
+      nac-underlay:
+        ipv4_address: 172.28.0.20
+    depends_on:
+      freeradius:
+        condition: service_healthy
+    volumes:
+      - ./config/hostapd:/etc/hostapd:ro
+      - ./config/dnsmasq/dnsmasq.conf:/etc/dnsmasq.conf:ro
+    environment:
+      RADIUS_SERVER: "172.28.0.10"
+      RADIUS_PORT: "1812"
+      RADIUS_SECRET: "LabRadiusSecret2026!"
+      MAB_GRACE_SECONDS: "4"
+    healthcheck:
+      test:
+        [
+          "CMD-SHELL",
+          "ip -o link show br0 | grep -q 'UP' && [ -S /var/run/hostapd/swp1 ] && [ -S /var/run/hostapd/swp2 ] && [ -S /var/run/hostapd/swp3 ] && [ -S /var/run/hostapd/swp4 ] && [ -f /var/run/nac-state.json ] && pgrep -f nac-controller.py >/dev/null && pidof dnsmasq >/dev/null",
+        ]
+      interval: 2s
+      timeout: 3s
+      retries: 20
+      start_period: 3s
+
+  employee:
+    build: ./docker/endpoint
+    container_name: nac-employee
+    cap_add:
+      - NET_ADMIN
+    networks:
+      nac-underlay:
+        ipv4_address: 172.28.0.31
+    depends_on:
+      authenticator:
+        condition: service_healthy
+    volumes:
+      - ./config/supplicant/employee.conf:/etc/wpa_supplicant/wpa_supplicant.conf:ro
+    environment:
+      ENDPOINT_MODE: "dot1x"
+      VXLAN_ID: "101"
+      AUTH_UNDERLAY_IP: "172.28.0.20"
+      LOCAL_UNDERLAY_IP: "172.28.0.31"
+      LAN_MAC: "02:10:00:00:00:01"
+
+  unknown-device:
+    build: ./docker/endpoint
+    container_name: nac-unknown
+    cap_add:
+      - NET_ADMIN
+    networks:
+      nac-underlay:
+        ipv4_address: 172.28.0.32
+    depends_on:
+      authenticator:
+        condition: service_healthy
+    environment:
+      ENDPOINT_MODE: "plain"
+      VXLAN_ID: "102"
+      AUTH_UNDERLAY_IP: "172.28.0.20"
+      LOCAL_UNDERLAY_IP: "172.28.0.32"
+      LAN_MAC: "02:30:00:00:00:01"
+
+  printer:
+    build: ./docker/endpoint
+    container_name: nac-printer
+    cap_add:
+      - NET_ADMIN
+    networks:
+      nac-underlay:
+        ipv4_address: 172.28.0.33
+    depends_on:
+      authenticator:
+        condition: service_healthy
+    environment:
+      ENDPOINT_MODE: "plain"
+      VXLAN_ID: "103"
+      AUTH_UNDERLAY_IP: "172.28.0.20"
+      LOCAL_UNDERLAY_IP: "172.28.0.33"
+      LAN_MAC: "02:20:00:00:00:01"
+
+  bad-employee:
+    build: ./docker/endpoint
+    container_name: nac-bad-employee
+    cap_add:
+      - NET_ADMIN
+    networks:
+      nac-underlay:
+        ipv4_address: 172.28.0.34
+    depends_on:
+      authenticator:
+        condition: service_healthy
+    volumes:
+      - ./config/supplicant/bad-employee.conf:/etc/wpa_supplicant/wpa_supplicant.conf:ro
+    environment:
+      ENDPOINT_MODE: "dot1x"
+      VXLAN_ID: "104"
+      AUTH_UNDERLAY_IP: "172.28.0.20"
+      LOCAL_UNDERLAY_IP: "172.28.0.34"
+      LAN_MAC: "02:99:00:00:00:01"
+
+networks:
+  nac-underlay:
+    driver: bridge
+    internal: true
+    ipam:
+      config:
+        - subnet: 172.28.0.0/24

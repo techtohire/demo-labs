@@ -1,0 +1,87 @@
+{
+  "inventory_name": "campus-netops-clean",
+  "generated_at": "2026-01-15T00:00:00Z",
+  "subnets": [
+    {
+      "id": "sub-001",
+      "site": "dc-east",
+      "vlan": 10,
+      "role": "management",
+      "cidr": "192.0.2.0/26",
+      "gateway": "192.0.2.1",
+      "device": "core-sw-01.lab.internal"
+    },
+    {
+      "id": "sub-002",
+      "site": "dc-east",
+      "vlan": 20,
+      "role": "servers",
+      "cidr": "192.0.2.64/26",
+      "gateway": "192.0.2.65",
+      "device": "tor-sw-01.lab.internal"
+    },
+    {
+      "id": "sub-003",
+      "site": "dc-east",
+      "vlan": 30,
+      "role": "workstations",
+      "cidr": "192.0.2.128/25",
+      "gateway": "192.0.2.129",
+      "device": "acc-sw-01.lab.internal"
+    },
+    {
+      "id": "sub-004",
+      "site": "dc-west",
+      "vlan": 110,
+      "role": "servers",
+      "cidr": "198.51.100.0/25",
+      "gateway": "198.51.100.1",
+      "device": "tor-sw-02.lab.internal"
+    },
+    {
+      "id": "sub-005",
+      "site": "dc-west",
+      "vlan": 120,
+      "role": "dmz",
+      "cidr": "198.51.100.128/26",
+      "gateway": "198.51.100.129",
+      "device": "fw-edge-01.lab.internal"
+    },
+    {
+      "id": "sub-006",
+      "site": "dc-west",
+      "vlan": 130,
+      "role": "transit",
+      "cidr": "198.51.100.192/28",
+      "gateway": "198.51.100.193",
+      "device": "edge-rtr-01.lab.internal"
+    },
+    {
+      "id": "sub-007",
+      "site": "branch-north",
+      "vlan": 210,
+      "role": "users",
+      "cidr": "203.0.113.0/26",
+      "gateway": "203.0.113.1",
+      "device": "br-sw-01.lab.internal"
+    },
+    {
+      "id": "sub-008",
+      "site": "branch-north",
+      "vlan": 220,
+      "role": "voice",
+      "cidr": "203.0.113.64/26",
+      "gateway": "203.0.113.65",
+      "device": "br-sw-02.lab.internal"
+    },
+    {
+      "id": "sub-009",
+      "site": "branch-north",
+      "vlan": 230,
+      "role": "wan-link",
+      "cidr": "203.0.113.128/30",
+      "gateway": "203.0.113.129",
+      "device": "br-rtr-01.lab.internal"
+    }
+  ]
+}

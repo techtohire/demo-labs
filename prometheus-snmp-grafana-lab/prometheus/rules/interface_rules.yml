@@ -1,0 +1,7 @@
+groups:
+  - name: interface_traffic_rules
+    rules:
+      - record: device:if_in_bps:rate1m
+        expr: rate(ifHCInOctets[1m]) * 8
+      - record: device:if_out_bps:rate1m
+        expr: rate(ifHCOutOctets[1m]) * 8

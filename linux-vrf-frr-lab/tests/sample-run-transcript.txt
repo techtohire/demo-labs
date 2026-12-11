@@ -1,0 +1,393 @@
+$ make up
+docker compose build red-host
+ Image linux-vrf-frr-lab-host:alpine-3.21 Building 
+#1 [internal] load local bake definitions
+#1 reading from stdin 568B done
+#1 DONE 0.0s
+
+#2 [internal] load build definition from Dockerfile
+#2 transferring dockerfile: 233B done
+#2 DONE 0.0s
+
+#3 [internal] load metadata for docker.io/library/alpine:3.21
+#3 DONE 0.0s
+
+#4 [internal] load .dockerignore
+#4 transferring context: 2B done
+#4 DONE 0.0s
+
+#5 [internal] load build context
+#5 DONE 0.0s
+
+#6 [1/4] FROM docker.io/library/alpine:3.21@sha256:bc21487101ae47172509130ee1092cc273a831968d64b617776d1f69c81e42ab
+#6 resolve docker.io/library/alpine:3.21@sha256:bc21487101ae47172509130ee1092cc273a831968d64b617776d1f69c81e42ab 0.0s done
+#6 DONE 0.0s
+
+#5 [internal] load build context
+#5 transferring context: 783B done
+#5 DONE 0.0s
+
+#7 [2/4] RUN apk add --no-cache iproute2 iputils
+#7 CACHED
+
+#8 [3/4] COPY entrypoint.sh /usr/local/bin/entrypoint.sh
+#8 DONE 0.1s
+
+#9 [4/4] RUN chmod +x /usr/local/bin/entrypoint.sh
+#9 DONE 0.3s
+
+#10 exporting to image
+#10 exporting layers
+#10 exporting layers 0.2s done
+#10 exporting manifest sha256:b7af3f80510f1339fd7f46b81e8848e37a22be9de743c0c806f55ae4929a70b3 0.0s done
+#10 exporting config sha256:7c81258a90782dd2b5543a97e3a34fd48cdc316cefddd414ee91317881ba6495 0.0s done
+#10 exporting attestation manifest sha256:3d53cfc6e177727031f90bc53b852bc5e7b84b86d122494fea9814055f2afe67 0.0s done
+#10 exporting manifest list sha256:88a52b7c731ed92330a6cd541bbd456bb1160c57125e389b144064b9105cfa60
+#10 exporting manifest list sha256:88a52b7c731ed92330a6cd541bbd456bb1160c57125e389b144064b9105cfa60 0.0s done
+#10 naming to docker.io/library/linux-vrf-frr-lab-host:alpine-3.21 done
+#10 unpacking to docker.io/library/linux-vrf-frr-lab-host:alpine-3.21 0.1s done
+#10 DONE 0.5s
+
+#11 resolving provenance for metadata file
+#11 DONE 0.0s
+ Image linux-vrf-frr-lab-host:alpine-3.21 Built 
+docker compose up -d
+ Network linux-vrf-frr-lab_net-blue Creating 
+ Network linux-vrf-frr-lab_net-blue-svc Creating 
+ Network linux-vrf-frr-lab_net-red Creating 
+ Network linux-vrf-frr-lab_net-red-svc Creating 
+ Network linux-vrf-frr-lab_net-blue-svc Created 
+ Container blue-svc Creating 
+ Network linux-vrf-frr-lab_net-blue Created 
+ Container blue-host Creating 
+ Network linux-vrf-frr-lab_net-red-svc Created 
+ Container red-svc Creating 
+ Network linux-vrf-frr-lab_net-red Created 
+ Container red-host Creating 
+ Container vrf-router Creating 
+ Container blue-svc Created 
+ Container blue-host Created 
+ Container red-svc Created 
+ Container vrf-router Created 
+ Container red-host Created 
+ Container vrf-router Starting 
+ Container blue-svc Starting 
+ Container red-host Starting 
+ Container red-svc Starting 
+ Container blue-host Starting 
+ Container vrf-router Started 
+ Container blue-svc Started 
+ Container red-host Started 
+ Container red-svc Started 
+ Container blue-host Started 
+Waiting for vrf-router VRFs and FRR daemons to become ready...
+vrf-router is ready.
+
+$ make test
+./tests/run-tests.sh
+
+================================================================================
+CHECK 1: Router and VRF Health
+================================================================================
+[PASS] Container vrf-router is running
+[PASS] Container vrf-router publishes zero host ports (PortBindings={}, Ports={})
+[PASS] Container vrf-router runs non-privileged (Privileged=false)
+[PASS] Container red-host is running
+[PASS] Container red-host publishes zero host ports (PortBindings={}, Ports={})
+[PASS] Container red-host runs non-privileged (Privileged=false)
+[PASS] Container red-svc is running
+[PASS] Container red-svc publishes zero host ports (PortBindings={}, Ports={})
+[PASS] Container red-svc runs non-privileged (Privileged=false)
+[PASS] Container blue-host is running
+[PASS] Container blue-host publishes zero host ports (PortBindings={}, Ports={})
+[PASS] Container blue-host runs non-privileged (Privileged=false)
+[PASS] Container blue-svc is running
+[PASS] Container blue-svc publishes zero host ports (PortBindings={}, Ports={})
+[PASS] Container blue-svc runs non-privileged (Privileged=false)
+6: vrf-red: <NOARP,MASTER,UP,LOWER_UP> mtu 65575 qdisc noqueue state UP mode DEFAULT group default qlen 1000
+    link/ether da:8a:8e:62:18:e5 brd ff:ff:ff:ff:ff:ff promiscuity 0 allmulti 0 minmtu 1280 maxmtu 65575 
+    vrf table 100 addrgenmode eui64 numtxqueues 1 numrxqueues 1 gso_max_size 65536 gso_max_segs 65535 tso_max_size 65536 tso_max_segs 65535 gro_max_size 65536 gso_ipv4_max_size 65536 gro_ipv4_max_size 65536 
+7: vrf-blue: <NOARP,MASTER,UP,LOWER_UP> mtu 65575 qdisc noqueue state UP mode DEFAULT group default qlen 1000
+    link/ether 4e:5f:0b:70:42:2d brd ff:ff:ff:ff:ff:ff promiscuity 0 allmulti 0 minmtu 1280 maxmtu 65575 
+    vrf table 200 addrgenmode eui64 numtxqueues 1 numrxqueues 1 gso_max_size 65536 gso_max_segs 65535 tso_max_size 65536 tso_max_segs 65535 gro_max_size 65536 gso_ipv4_max_size 65536 gro_ipv4_max_size 65536 
+[PASS] vrf-red device exists and is UP
+[PASS] vrf-red uses routing table 100
+[PASS] vrf-blue device exists and is UP
+[PASS] vrf-blue uses routing table 200
+[PASS] eth-red is enslaved to vrf-red
+[PASS] eth-red-svc is enslaved to vrf-red
+[PASS] eth-blue is enslaved to vrf-blue
+[PASS] eth-blue-svc is enslaved to vrf-blue
+FRR daemons:  mgmtd zebra watchfrr staticd
+[PASS] FRR zebra daemon is running
+[PASS] FRR staticd daemon is running
+
+================================================================================
+CHECK 2: Per-VRF Routing Tables
+================================================================================
+--- FRR: show ip route vrf vrf-red ---
+Codes: K - kernel route, C - connected, L - local, S - static,
+       R - RIP, O - OSPF, I - IS-IS, B - BGP, E - EIGRP, N - NHRP,
+       T - Table, v - VNC, V - VNC-Direct, A - Babel, F - PBR,
+       f - OpenFabric, t - Table-Direct,
+       > - selected route, * - FIB route, q - queued, r - rejected, b - backup
+       t - trapped, o - offload failure
+
+IPv4 unicast VRF vrf-red:
+C>* 198.51.100.0/24 is directly connected, eth-red, weight 1, 00:00:05
+L>* 198.51.100.1/32 is directly connected, eth-red, weight 1, 00:00:05
+C>* 203.0.113.0/24 is directly connected, eth-red-svc, weight 1, 00:00:05
+L>* 203.0.113.1/32 is directly connected, eth-red-svc, weight 1, 00:00:05
+
+--- FRR: show ip route vrf vrf-blue ---
+Codes: K - kernel route, C - connected, L - local, S - static,
+       R - RIP, O - OSPF, I - IS-IS, B - BGP, E - EIGRP, N - NHRP,
+       T - Table, v - VNC, V - VNC-Direct, A - Babel, F - PBR,
+       f - OpenFabric, t - Table-Direct,
+       > - selected route, * - FIB route, q - queued, r - rejected, b - backup
+       t - trapped, o - offload failure
+
+IPv4 unicast VRF vrf-blue:
+C>* 192.0.2.0/24 is directly connected, eth-blue-svc, weight 1, 00:00:05
+L>* 192.0.2.1/32 is directly connected, eth-blue-svc, weight 1, 00:00:05
+C>* 198.51.100.0/24 is directly connected, eth-blue, weight 1, 00:00:05
+L>* 198.51.100.1/32 is directly connected, eth-blue, weight 1, 00:00:05
+S>* 203.0.113.0/24 [1/0] via 203.0.113.10, eth-red-svc (vrf vrf-red) onlink, weight 1, 00:00:04
+
+[PASS] vrf-red has connected route 198.51.100.0/24 on eth-red
+[PASS] vrf-red has connected route 203.0.113.0/24 on eth-red-svc
+[PASS] vrf-red does NOT contain BLUE service subnet 192.0.2.0/24
+[PASS] vrf-red does NOT reference eth-blue
+[PASS] vrf-red does NOT reference eth-blue-svc
+[PASS] vrf-red has ZERO static/leaked routes
+[PASS] vrf-blue has connected route 198.51.100.0/24 on eth-blue
+[PASS] vrf-blue has connected route 192.0.2.0/24 on eth-blue-svc
+[PASS] vrf-blue has active leaked route 203.0.113.0/24 via eth-red-svc (vrf vrf-red)
+[PASS] vrf-blue does NOT reference eth-red
+[PASS] vrf-blue does NOT contain 198.51.100.10/32
+[PASS] vrf-blue contains ONLY the single controlled leaked route (static=1, cross-vrf=1)
+
+================================================================================
+CHECK 3: Intra-Tenant Reachability
+================================================================================
+[PASS] RED host reaches RED gateway (red-host -> 198.51.100.1: 0% loss)
+[PASS] RED host reaches RED service (red-host -> 203.0.113.10: 0% loss)
+[PASS] BLUE host reaches BLUE gateway (blue-host -> 198.51.100.1: 0% loss)
+[PASS] BLUE host reaches BLUE service (blue-host -> 192.0.2.20: 0% loss)
+
+================================================================================
+CHECK 4: Tenant Isolation and Overlapping IPs
+================================================================================
+[PASS] RED host CANNOT reach BLUE-only service (red-host -> 192.0.2.20: 100% loss, exit=1)
+[PASS] BLUE host CANNOT reach RED host (blue-host -> 198.51.100.10: 100% loss, exit=1)
+[PASS] RED host CANNOT reach BLUE host (red-host -> 198.51.100.20: 100% loss, exit=1)
+[PASS] vrf-router eth-red (vrf-red) holds overlapping IP 198.51.100.1/24
+[PASS] vrf-router eth-blue (vrf-blue) holds overlapping IP 198.51.100.1/24
+[PASS] table 100 (vrf-red) owns 198.51.100.0/24 via eth-red
+[PASS] table 200 (vrf-blue) owns 198.51.100.0/24 via eth-blue
+
+================================================================================
+CHECK 5: Controlled Inter-VRF Route Leak
+================================================================================
+[PASS] BLUE host reaches leaked RED service (blue-host -> 203.0.113.10: 0% loss)
+[PASS] Isolation preserved: RED host still CANNOT reach BLUE-only service (red-host -> 192.0.2.20: 100% loss, exit=1)
+[PASS] Isolation preserved: BLUE host still CANNOT reach RED host (blue-host -> 198.51.100.10: 100% loss, exit=1)
+
+================================================================================
+CHECK 6: Clean Teardown and Reproducibility
+================================================================================
+Running: make clean
+make[1]: Entering directory '/home/muse/ag-lab/linux-vrf-frr-lab'
+docker compose down --volumes --remove-orphans
+ Container vrf-router Stopping 
+ Container blue-svc Stopping 
+ Container blue-host Stopping 
+ Container red-host Stopping 
+ Container red-svc Stopping 
+ Container blue-svc Stopped 
+ Container blue-svc Removing 
+ Container blue-host Stopped 
+ Container blue-host Removing 
+ Container red-host Stopped 
+ Container red-host Removing 
+ Container red-svc Stopped 
+ Container red-svc Removing 
+ Container blue-svc Removed 
+ Container blue-host Removed 
+ Container red-svc Removed 
+ Container red-host Removed 
+ Container vrf-router Stopped 
+ Container vrf-router Removing 
+ Container vrf-router Removed 
+ Network linux-vrf-frr-lab_net-blue-svc Removing 
+ Network linux-vrf-frr-lab_net-blue Removing 
+ Network linux-vrf-frr-lab_net-red Removing 
+ Network linux-vrf-frr-lab_net-red-svc Removing 
+ Network linux-vrf-frr-lab_net-red Removed 
+ Network linux-vrf-frr-lab_net-blue-svc Removed 
+ Network linux-vrf-frr-lab_net-blue Removed 
+ Network linux-vrf-frr-lab_net-red-svc Removed 
+make[1]: Leaving directory '/home/muse/ag-lab/linux-vrf-frr-lab'
+Running: make up
+make[1]: Entering directory '/home/muse/ag-lab/linux-vrf-frr-lab'
+docker compose build red-host
+ Image linux-vrf-frr-lab-host:alpine-3.21 Building 
+#1 [internal] load local bake definitions
+#1 reading from stdin 568B done
+#1 DONE 0.0s
+
+#2 [internal] load build definition from Dockerfile
+#2 transferring dockerfile: 233B done
+#2 DONE 0.0s
+
+#3 [internal] load metadata for docker.io/library/alpine:3.21
+#3 DONE 0.0s
+
+#4 [internal] load .dockerignore
+#4 transferring context: 2B done
+#4 DONE 0.0s
+
+#5 [internal] load build context
+#5 DONE 0.0s
+
+#6 [1/4] FROM docker.io/library/alpine:3.21@sha256:bc21487101ae47172509130ee1092cc273a831968d64b617776d1f69c81e42ab
+#6 resolve docker.io/library/alpine:3.21@sha256:bc21487101ae47172509130ee1092cc273a831968d64b617776d1f69c81e42ab
+#6 resolve docker.io/library/alpine:3.21@sha256:bc21487101ae47172509130ee1092cc273a831968d64b617776d1f69c81e42ab 0.0s done
+#6 DONE 0.1s
+
+#5 [internal] load build context
+#5 transferring context: 35B done
+#5 DONE 0.0s
+
+#7 [3/4] COPY entrypoint.sh /usr/local/bin/entrypoint.sh
+#7 CACHED
+
+#8 [2/4] RUN apk add --no-cache iproute2 iputils
+#8 CACHED
+
+#9 [4/4] RUN chmod +x /usr/local/bin/entrypoint.sh
+#9 CACHED
+
+#10 exporting to image
+#10 exporting layers done
+#10 exporting manifest sha256:b7af3f80510f1339fd7f46b81e8848e37a22be9de743c0c806f55ae4929a70b3 done
+#10 exporting config sha256:7c81258a90782dd2b5543a97e3a34fd48cdc316cefddd414ee91317881ba6495 done
+#10 exporting attestation manifest sha256:271a616f9fb9dee3e031684b67a483764961b634d3948f18e7c8dcb9192027ca
+#10 exporting attestation manifest sha256:271a616f9fb9dee3e031684b67a483764961b634d3948f18e7c8dcb9192027ca 0.0s done
+#10 exporting manifest list sha256:031c17fab02f48273bc0add387acf1b240be824f031edca2d2b6a351099d4261 0.0s done
+#10 naming to docker.io/library/linux-vrf-frr-lab-host:alpine-3.21 done
+#10 unpacking to docker.io/library/linux-vrf-frr-lab-host:alpine-3.21 0.0s done
+#10 DONE 0.2s
+
+#11 resolving provenance for metadata file
+#11 DONE 0.0s
+ Image linux-vrf-frr-lab-host:alpine-3.21 Built 
+docker compose up -d
+ Network linux-vrf-frr-lab_net-blue Creating 
+ Network linux-vrf-frr-lab_net-blue-svc Creating 
+ Network linux-vrf-frr-lab_net-red Creating 
+ Network linux-vrf-frr-lab_net-red-svc Creating 
+ Network linux-vrf-frr-lab_net-red Created 
+ Container red-host Creating 
+ Network linux-vrf-frr-lab_net-red-svc Created 
+ Container red-svc Creating 
+ Network linux-vrf-frr-lab_net-blue-svc Created 
+ Container blue-svc Creating 
+ Network linux-vrf-frr-lab_net-blue Created 
+ Container vrf-router Creating 
+ Container blue-host Creating 
+ Container red-host Created 
+ Container red-svc Created 
+ Container blue-svc Created 
+ Container blue-host Created 
+ Container vrf-router Created 
+ Container vrf-router Starting 
+ Container blue-svc Starting 
+ Container blue-host Starting 
+ Container red-host Starting 
+ Container red-svc Starting 
+ Container vrf-router Started 
+ Container blue-svc Started 
+ Container blue-host Started 
+ Container red-host Started 
+ Container red-svc Started 
+Waiting for vrf-router VRFs and FRR daemons to become ready...
+vrf-router is ready.
+make[1]: Leaving directory '/home/muse/ag-lab/linux-vrf-frr-lab'
+
+================================================================================
+[Repro] CHECK 2: Per-VRF Routing Tables
+================================================================================
+--- FRR: show ip route vrf vrf-red ---
+Codes: K - kernel route, C - connected, L - local, S - static,
+       R - RIP, O - OSPF, I - IS-IS, B - BGP, E - EIGRP, N - NHRP,
+       T - Table, v - VNC, V - VNC-Direct, A - Babel, F - PBR,
+       f - OpenFabric, t - Table-Direct,
+       > - selected route, * - FIB route, q - queued, r - rejected, b - backup
+       t - trapped, o - offload failure
+
+IPv4 unicast VRF vrf-red:
+C>* 198.51.100.0/24 is directly connected, eth-red, weight 1, 00:00:02
+L>* 198.51.100.1/32 is directly connected, eth-red, weight 1, 00:00:02
+C>* 203.0.113.0/24 is directly connected, eth-red-svc, weight 1, 00:00:02
+L>* 203.0.113.1/32 is directly connected, eth-red-svc, weight 1, 00:00:02
+
+--- FRR: show ip route vrf vrf-blue ---
+Codes: K - kernel route, C - connected, L - local, S - static,
+       R - RIP, O - OSPF, I - IS-IS, B - BGP, E - EIGRP, N - NHRP,
+       T - Table, v - VNC, V - VNC-Direct, A - Babel, F - PBR,
+       f - OpenFabric, t - Table-Direct,
+       > - selected route, * - FIB route, q - queued, r - rejected, b - backup
+       t - trapped, o - offload failure
+
+IPv4 unicast VRF vrf-blue:
+C>* 192.0.2.0/24 is directly connected, eth-blue-svc, weight 1, 00:00:03
+L>* 192.0.2.1/32 is directly connected, eth-blue-svc, weight 1, 00:00:03
+C>* 198.51.100.0/24 is directly connected, eth-blue, weight 1, 00:00:03
+L>* 198.51.100.1/32 is directly connected, eth-blue, weight 1, 00:00:03
+S>* 203.0.113.0/24 [1/0] via 203.0.113.10, eth-red-svc (vrf vrf-red) onlink, weight 1, 00:00:03
+
+[PASS] [Repro] vrf-red has connected route 198.51.100.0/24 on eth-red
+[PASS] [Repro] vrf-red has connected route 203.0.113.0/24 on eth-red-svc
+[PASS] [Repro] vrf-red does NOT contain BLUE service subnet 192.0.2.0/24
+[PASS] [Repro] vrf-red does NOT reference eth-blue
+[PASS] [Repro] vrf-red does NOT reference eth-blue-svc
+[PASS] [Repro] vrf-red has ZERO static/leaked routes
+[PASS] [Repro] vrf-blue has connected route 198.51.100.0/24 on eth-blue
+[PASS] [Repro] vrf-blue has connected route 192.0.2.0/24 on eth-blue-svc
+[PASS] [Repro] vrf-blue has active leaked route 203.0.113.0/24 via eth-red-svc (vrf vrf-red)
+[PASS] [Repro] vrf-blue does NOT reference eth-red
+[PASS] [Repro] vrf-blue does NOT contain 198.51.100.10/32
+[PASS] [Repro] vrf-blue contains ONLY the single controlled leaked route (static=1, cross-vrf=1)
+
+================================================================================
+[Repro] CHECK 3: Intra-Tenant Reachability
+================================================================================
+[PASS] [Repro] RED host reaches RED gateway (red-host -> 198.51.100.1: 0% loss)
+[PASS] [Repro] RED host reaches RED service (red-host -> 203.0.113.10: 0% loss)
+[PASS] [Repro] BLUE host reaches BLUE gateway (blue-host -> 198.51.100.1: 0% loss)
+[PASS] [Repro] BLUE host reaches BLUE service (blue-host -> 192.0.2.20: 0% loss)
+
+================================================================================
+[Repro] CHECK 4: Tenant Isolation and Overlapping IPs
+================================================================================
+[PASS] [Repro] RED host CANNOT reach BLUE-only service (red-host -> 192.0.2.20: 100% loss, exit=1)
+[PASS] [Repro] BLUE host CANNOT reach RED host (blue-host -> 198.51.100.10: 100% loss, exit=1)
+[PASS] [Repro] RED host CANNOT reach BLUE host (red-host -> 198.51.100.20: 100% loss, exit=1)
+[PASS] [Repro] vrf-router eth-red (vrf-red) holds overlapping IP 198.51.100.1/24
+[PASS] [Repro] vrf-router eth-blue (vrf-blue) holds overlapping IP 198.51.100.1/24
+[PASS] [Repro] table 100 (vrf-red) owns 198.51.100.0/24 via eth-red
+[PASS] [Repro] table 200 (vrf-blue) owns 198.51.100.0/24 via eth-blue
+
+================================================================================
+[Repro] CHECK 5: Controlled Inter-VRF Route Leak
+================================================================================
+[PASS] [Repro] BLUE host reaches leaked RED service (blue-host -> 203.0.113.10: 0% loss)
+[PASS] [Repro] Isolation preserved: RED host still CANNOT reach BLUE-only service (red-host -> 192.0.2.20: 100% loss, exit=1)
+[PASS] [Repro] Isolation preserved: BLUE host still CANNOT reach RED host (blue-host -> 198.51.100.10: 100% loss, exit=1)
+[PASS] Clean teardown and full rebuild reproduced all checks
+
+================================================================================
+SUMMARY
+================================================================================
+ALL 6 CHECKS PASSED (78 assertions passed, 0 failed).

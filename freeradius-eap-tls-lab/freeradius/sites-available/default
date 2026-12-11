@@ -1,0 +1,94 @@
+# =============================================================================
+# FreeRADIUS EAP-TLS Lab — Default Virtual Server (EAP-TLS ONLY)
+# =============================================================================
+# Accepts RADIUS Access-Request packets on UDP 1812 and authenticates ONLY
+# via EAP-TLS. Any non-EAP request is rejected in authorize.
+# =============================================================================
+
+server default {
+    listen {
+        type   = auth
+        ipaddr = *
+        port   = 1812
+        limit {
+            max_connections = 16
+            lifetime        = 0
+            idle_timeout    = 900
+        }
+    }
+
+    listen {
+        type   = acct
+        ipaddr = *
+        port   = 1813
+        limit {
+        }
+    }
+
+    authorize {
+        filter_username
+        preprocess
+        # Reject any non-EAP authentication attempt (no PAP/CHAP/MSCHAP fallback)
+        if (!&EAP-Message) {
+            reject
+        }
+        eap {
+            ok = return
+            updated = return
+        }
+    }
+
+    authenticate {
+        Auth-Type eap {
+            eap
+        }
+    }
+
+    preacct {
+        preprocess
+        acct_unique
+    }
+
+    accounting {
+        ok
+    }
+
+    session {
+    }
+
+    post-auth {
+        if (session-state:User-Name && reply:User-Name && request:User-Name && (reply:User-Name == request:User-Name)) {
+            update reply {
+                &User-Name !* ANY
+            }
+        }
+        update {
+            &reply: += &session-state:
+        }
+        remove_reply_message_if_eap
+
+        Post-Auth-Type REJECT {
+            attr_filter.access_reject
+            eap
+            remove_reply_message_if_eap
+        }
+
+        Post-Auth-Type Challenge {
+        }
+
+        Post-Auth-Type Client-Lost {
+        }
+
+        if (EAP-Key-Name && &reply:EAP-Session-Id) {
+            update reply {
+                &EAP-Key-Name := &reply:EAP-Session-Id
+            }
+        }
+    }
+
+    pre-proxy {
+    }
+
+    post-proxy {
+    }
+}

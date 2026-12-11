@@ -1,0 +1,341 @@
+HAProxy + Keepalived VIP Failover Lab — Automated Verification Suite
+Project: haproxy-keepalived-vip-lab | VIP: 10.88.10.100 | Timestamp: 2026-11-30T23:56:58Z
+
+======================================================================
+  Check 1: Stack converges (HAProxy backends UP + zero host ports)
+======================================================================
+  Waiting up to 30s for all 5 services, single VIP owner, and HAProxy backends UP...
+  Converged in 7s:
+  - VIP-holding LB (lb1) HAProxy stats: web1=UP, web2=UP
+  - Standby LB (lb2) HAProxy stats: web1=UP, web2=UP
+  Verifying zero published host ports across all project containers:
+  - haproxy-keepalived-vip-lab-client-1: 0 published host ports
+  - haproxy-keepalived-vip-lab-lb1-1: 0 published host ports
+  - haproxy-keepalived-vip-lab-lb2-1: 0 published host ports
+  - haproxy-keepalived-vip-lab-web1-1: 0 published host ports
+  - haproxy-keepalived-vip-lab-web2-1: 0 published host ports
+[PASS] Check 1: web1=UP, web2=UP on lb1 (7s); 0 host ports
+
+======================================================================
+  Check 2: VIP ownership (single holder, no split-brain, HTTP 200 via VIP)
+======================================================================
+  lb1 VIP check: inet 10.88.10.100/24 scope global secondary proto 0x12 eth0
+  lb2 VIP check: (no VIP 10.88.10.100)
+  Active VIP holder: lb1 (standby: lb2)
+  Client VIP probe: HTTP 200 | X-LB-Node=lb1 | backend=web1
+[PASS] Check 2: VIP on lb1 only; HTTP 200 (backend=web1, X-LB-Node=lb1)
+
+======================================================================
+  Check 3: Load balancing (10 sequential VIP requests across web1 & web2)
+======================================================================
+  Request 1/10: HTTP 200 | X-LB-Node=lb1 | backend=web2
+  Request 2/10: HTTP 200 | X-LB-Node=lb1 | backend=web1
+  Request 3/10: HTTP 200 | X-LB-Node=lb1 | backend=web2
+  Request 4/10: HTTP 200 | X-LB-Node=lb1 | backend=web1
+  Request 5/10: HTTP 200 | X-LB-Node=lb1 | backend=web2
+  Request 6/10: HTTP 200 | X-LB-Node=lb1 | backend=web1
+  Request 7/10: HTTP 200 | X-LB-Node=lb1 | backend=web2
+  Request 8/10: HTTP 200 | X-LB-Node=lb1 | backend=web1
+  Request 9/10: HTTP 200 | X-LB-Node=lb1 | backend=web2
+  Request 10/10: HTTP 200 | X-LB-Node=lb1 | backend=web1
+  Backend counts: web1=5, web2=5
+[PASS] Check 3: 10/10 HTTP 200 (web1=5, web2=5)
+
+======================================================================
+  Check 4: Failover (kill lb1, assert lb2 takes VIP within 15s)
+======================================================================
+  Killing VIP-holding container 'lb1'...
+ Container haproxy-keepalived-vip-lab-lb1-1 Killing 
+ Container haproxy-keepalived-vip-lab-lb1-1 Killed 
+  VIP 10.88.10.100 detected on lb2 at +8535 ms (8.535 s)
+  lb2 VIP state: inet 10.88.10.100/24 scope global secondary proto 0x12 eth0
+  First post-failover response: HTTP 200 | X-LB-Node=lb2 | backend=web1
+  Measured failover time: 8804 ms (8.804 s) [limit: 15s]
+[PASS] Check 4: lb1 -> lb2 in 8804 ms (8.804 s)
+
+======================================================================
+  Check 5: Service continuity (10 requests via lb2, zero manual steps)
+======================================================================
+  Request 1/10: HTTP 200 | X-LB-Node=lb2 | backend=web2
+  Request 2/10: HTTP 200 | X-LB-Node=lb2 | backend=web1
+  Request 3/10: HTTP 200 | X-LB-Node=lb2 | backend=web2
+  Request 4/10: HTTP 200 | X-LB-Node=lb2 | backend=web1
+  Request 5/10: HTTP 200 | X-LB-Node=lb2 | backend=web2
+  Request 6/10: HTTP 200 | X-LB-Node=lb2 | backend=web1
+  Request 7/10: HTTP 200 | X-LB-Node=lb2 | backend=web2
+  Request 8/10: HTTP 200 | X-LB-Node=lb2 | backend=web1
+  Request 9/10: HTTP 200 | X-LB-Node=lb2 | backend=web2
+  Request 10/10: HTTP 200 | X-LB-Node=lb2 | backend=web1
+  Post-failover backend counts: web1=5, web2=5 (all served by lb2)
+[PASS] Check 5: 10/10 HTTP 200 via lb2 (web1=5, web2=5)
+
+======================================================================
+  Check 6: Failback behavior (restart lb1, assert VRRP preemption to lb1)
+======================================================================
+  Restarting killed container 'lb1'...
+ Container haproxy-keepalived-vip-lab-lb1-1 Starting 
+ Container haproxy-keepalived-vip-lab-lb1-1 Started 
+  lb1 VIP check: inet 10.88.10.100/24 scope global secondary proto 0x12 eth0
+  lb2 VIP check: (no VIP 10.88.10.100)
+  Client VIP probe: HTTP 200 | X-LB-Node=lb1 | backend=web1
+  Measured failback time: 8336 ms (8.336 s) [limit: 15s]
+[PASS] Check 6: lb1 reclaimed VIP in 8336 ms (8.336 s); lb2 released; HTTP 200 via lb1
+
+======================================================================
+  Check 7: Clean teardown (make clean) and fresh reproducibility (make up + Checks 1-3)
+======================================================================
+  'make' not installed on host; running Makefile 'clean' recipe: docker compose down -v --remove-orphans
+ Container haproxy-keepalived-vip-lab-client-1 Stopping 
+ Container haproxy-keepalived-vip-lab-lb1-1 Stopping 
+ Container haproxy-keepalived-vip-lab-lb2-1 Stopping 
+ Container haproxy-keepalived-vip-lab-client-1 Stopped 
+ Container haproxy-keepalived-vip-lab-client-1 Removing 
+ Container haproxy-keepalived-vip-lab-client-1 Removed 
+ Container haproxy-keepalived-vip-lab-lb1-1 Stopped 
+ Container haproxy-keepalived-vip-lab-lb1-1 Removing 
+ Container haproxy-keepalived-vip-lab-lb2-1 Stopped 
+ Container haproxy-keepalived-vip-lab-lb2-1 Removing 
+ Container haproxy-keepalived-vip-lab-lb1-1 Removed 
+ Container haproxy-keepalived-vip-lab-lb2-1 Removed 
+ Container haproxy-keepalived-vip-lab-web1-1 Stopping 
+ Container haproxy-keepalived-vip-lab-web2-1 Stopping 
+ Container haproxy-keepalived-vip-lab-web1-1 Stopped 
+ Container haproxy-keepalived-vip-lab-web1-1 Removing 
+ Container haproxy-keepalived-vip-lab-web2-1 Stopped 
+ Container haproxy-keepalived-vip-lab-web2-1 Removing 
+ Container haproxy-keepalived-vip-lab-web1-1 Removed 
+ Container haproxy-keepalived-vip-lab-web2-1 Removed 
+ Network haproxy-keepalived-vip-lab_backend_net Removing 
+ Network haproxy-keepalived-vip-lab_front_net Removing 
+ Network haproxy-keepalived-vip-lab_backend_net Removed 
+ Network haproxy-keepalived-vip-lab_front_net Removed 
+  Verified: 0 containers remain for project haproxy-keepalived-vip-lab.
+  'make' not installed on host; running Makefile 'up' recipe: docker compose up -d --build
+ Image haproxy-keepalived-vip-lab-lb:local Building 
+ Image haproxy-keepalived-vip-lab-lb:local Building 
+ Image haproxy-keepalived-vip-lab-client:local Building 
+#1 [internal] load local bake definitions
+#1 reading from stdin 1.58kB done
+#1 DONE 0.0s
+
+#2 [lb1 internal] load build definition from Dockerfile
+#2 transferring dockerfile:
+#2 transferring dockerfile: 380B done
+#2 DONE 1.2s
+
+#3 [lb2 internal] load metadata for docker.io/library/haproxy:3.0-alpine
+#3 ...
+
+#4 [client internal] load build definition from Dockerfile
+#4 transferring dockerfile: 131B done
+#4 DONE 1.7s
+
+#3 [lb1 internal] load metadata for docker.io/library/haproxy:3.0-alpine
+#3 DONE 2.6s
+
+#5 [lb2 internal] load .dockerignore
+#5 transferring context:
+#5 transferring context: 2B done
+#5 DONE 0.9s
+
+#6 [client internal] load metadata for docker.io/library/alpine:3.21
+#6 ...
+
+#7 [lb1 internal] load build context
+#7 DONE 0.0s
+
+#6 [client internal] load metadata for docker.io/library/alpine:3.21
+#6 DONE 3.3s
+
+#8 [lb1 1/5] FROM docker.io/library/haproxy:3.0-alpine@sha256:7430e63d3052198b18a40665b59a5826bc428e8bceb0c561d82258149ef855ee
+#8 resolve docker.io/library/haproxy:3.0-alpine@sha256:7430e63d3052198b18a40665b59a5826bc428e8bceb0c561d82258149ef855ee
+#8 ...
+
+#9 [client internal] load .dockerignore
+#9 transferring context: 2B done
+#9 DONE 1.8s
+
+#8 [lb1 1/5] FROM docker.io/library/haproxy:3.0-alpine@sha256:7430e63d3052198b18a40665b59a5826bc428e8bceb0c561d82258149ef855ee
+#8 resolve docker.io/library/haproxy:3.0-alpine@sha256:7430e63d3052198b18a40665b59a5826bc428e8bceb0c561d82258149ef855ee 2.6s done
+#8 resolve docker.io/library/haproxy:3.0-alpine@sha256:7430e63d3052198b18a40665b59a5826bc428e8bceb0c561d82258149ef855ee 2.6s done
+#8 DONE 3.3s
+
+#7 [lb1 internal] load build context
+#7 transferring context: 71B done
+#7 DONE 1.3s
+
+#10 [client 1/2] FROM docker.io/library/alpine:3.21@sha256:bc21487101ae47172509130ee1092cc273a831968d64b617776d1f69c81e42ab
+#10 resolve docker.io/library/alpine:3.21@sha256:bc21487101ae47172509130ee1092cc273a831968d64b617776d1f69c81e42ab
+#10 resolve docker.io/library/alpine:3.21@sha256:bc21487101ae47172509130ee1092cc273a831968d64b617776d1f69c81e42ab 2.2s done
+#10 DONE 2.4s
+
+#11 [client 2/2] RUN apk add --no-cache     curl     iproute2
+#11 CACHED
+
+#12 [client] exporting to image
+#12 exporting layers
+#12 ...
+
+#13 [lb1 2/5] RUN apk add --no-cache     keepalived     iproute2     socat     procps
+#13 CACHED
+
+#14 [lb1 3/5] COPY entrypoint.sh /usr/local/bin/entrypoint.sh
+#14 CACHED
+
+#15 [lb1 4/5] COPY check-haproxy.sh /usr/local/bin/check-haproxy.sh
+#15 CACHED
+
+#16 [lb1 5/5] RUN chmod 0755 /usr/local/bin/entrypoint.sh /usr/local/bin/check-haproxy.sh
+#16 CACHED
+
+#12 [client] exporting to image
+#12 exporting layers done
+#12 exporting manifest sha256:7fa8dbd47fbd0d65d69d1a650391c19d02c3f7cd45e6d59a3edef03ce44a45e9
+#12 exporting manifest sha256:7fa8dbd47fbd0d65d69d1a650391c19d02c3f7cd45e6d59a3edef03ce44a45e9 0.3s done
+#12 exporting config sha256:8bc1316516fd88655307aa35b358e99ba4234b763116939d8562959f2f6c609b
+#12 exporting config sha256:8bc1316516fd88655307aa35b358e99ba4234b763116939d8562959f2f6c609b 0.5s done
+#12 exporting attestation manifest sha256:eeddbddfe6174806969bd7ff325e9727cec7efd8a0c30a457e1c9bf9515fe28c
+#12 ...
+
+#17 [lb2] exporting to image
+#17 exporting layers 0.0s done
+#17 exporting manifest sha256:291d6a12552e4f4151cc1aefaa2c4ebd6e6b45a80b3763ef0e7cc2ef1d7c1d12 0.6s done
+#17 exporting config sha256:c75ef78191fd37c13fc7f980ac8e88dc299025598164f770713027cac89b54c0 0.4s done
+#17 exporting attestation manifest sha256:ecece29ed7b37db101d411cc9ac3ac106efe6a527998fe289034a3f032763aab
+#17 ...
+
+#12 [client] exporting to image
+#12 exporting attestation manifest sha256:eeddbddfe6174806969bd7ff325e9727cec7efd8a0c30a457e1c9bf9515fe28c 3.8s done
+#12 exporting manifest list sha256:2d300e18700fe086126c6d6398ed9781ec5030d36740cb5f9f77bec3fd5c70b6
+#12 ...
+
+#18 [lb1] exporting to image
+#18 exporting layers 0.0s done
+#18 exporting manifest sha256:42a6f2fff466146c552a3ab1168da3366bdc34212d1515c4291e2abde7d26768 1.6s done
+#18 exporting config sha256:a511f12c406a7daebee18245f6d4019e796337db09ca6d9fc0d8ebed794ef2c3 2.5s done
+#18 exporting attestation manifest sha256:6548229a216ebc8710270693e57e6a7415815dd93bd6a0747a6d57560fdee9c6
+#18 ...
+
+#17 [lb2] exporting to image
+#17 exporting attestation manifest sha256:ecece29ed7b37db101d411cc9ac3ac106efe6a527998fe289034a3f032763aab 4.4s done
+#17 exporting manifest list sha256:4700521d4c2d98664cb133083082f9d2f28e315393f2c8a842b594909fc00ef6
+#17 exporting manifest list sha256:4700521d4c2d98664cb133083082f9d2f28e315393f2c8a842b594909fc00ef6 2.1s done
+#17 naming to docker.io/library/haproxy-keepalived-vip-lab-lb:local
+#17 naming to docker.io/library/haproxy-keepalived-vip-lab-lb:local 0.4s done
+#17 unpacking to docker.io/library/haproxy-keepalived-vip-lab-lb:local
+#17 unpacking to docker.io/library/haproxy-keepalived-vip-lab-lb:local 3.0s done
+#17 ...
+
+#12 [client] exporting to image
+#12 exporting manifest list sha256:2d300e18700fe086126c6d6398ed9781ec5030d36740cb5f9f77bec3fd5c70b6 3.1s done
+#12 naming to docker.io/library/haproxy-keepalived-vip-lab-client:local 0.5s done
+#12 unpacking to docker.io/library/haproxy-keepalived-vip-lab-client:local 2.6s done
+#12 DONE 15.3s
+
+#18 [lb1] exporting to image
+#18 exporting attestation manifest sha256:6548229a216ebc8710270693e57e6a7415815dd93bd6a0747a6d57560fdee9c6 4.1s done
+#18 exporting manifest list sha256:8273dee79526594c7df1d219b53a86c11be785e3d9efa848b1358178eb9d8a4c 3.1s done
+#18 naming to docker.io/library/haproxy-keepalived-vip-lab-lb:local 0.7s done
+#18 ...
+
+#17 [lb2] exporting to image
+#17 DONE 15.9s
+
+#18 [lb1] exporting to image
+#18 unpacking to docker.io/library/haproxy-keepalived-vip-lab-lb:local 3.6s done
+#18 DONE 21.1s
+
+#19 [client] resolving provenance for metadata file
+#19 DONE 3.9s
+
+#20 [lb2] resolving provenance for metadata file
+#20 DONE 3.9s
+
+#21 [lb1] resolving provenance for metadata file
+#21 DONE 0.9s
+ Image haproxy-keepalived-vip-lab-client:local Built 
+ Image haproxy-keepalived-vip-lab-lb:local Built 
+ Image haproxy-keepalived-vip-lab-lb:local Built 
+ Network haproxy-keepalived-vip-lab_backend_net Creating 
+ Network haproxy-keepalived-vip-lab_front_net Creating 
+ Network haproxy-keepalived-vip-lab_backend_net Created 
+ Container haproxy-keepalived-vip-lab-web2-1 Creating 
+ Container haproxy-keepalived-vip-lab-web1-1 Creating 
+ Network haproxy-keepalived-vip-lab_front_net Created 
+ Container haproxy-keepalived-vip-lab-client-1 Creating 
+ Container haproxy-keepalived-vip-lab-web2-1 Created 
+ Container haproxy-keepalived-vip-lab-web1-1 Created 
+ Container haproxy-keepalived-vip-lab-client-1 Created 
+ Container haproxy-keepalived-vip-lab-lb2-1 Creating 
+ Container haproxy-keepalived-vip-lab-lb1-1 Creating 
+ Container haproxy-keepalived-vip-lab-lb2-1 Created 
+ Container haproxy-keepalived-vip-lab-lb1-1 Created 
+ Container haproxy-keepalived-vip-lab-web1-1 Starting 
+ Container haproxy-keepalived-vip-lab-client-1 Starting 
+ Container haproxy-keepalived-vip-lab-web2-1 Starting 
+ Container haproxy-keepalived-vip-lab-web1-1 Started 
+ Container haproxy-keepalived-vip-lab-client-1 Started 
+ Container haproxy-keepalived-vip-lab-web2-1 Started 
+ Container haproxy-keepalived-vip-lab-lb2-1 Starting 
+ Container haproxy-keepalived-vip-lab-lb1-1 Starting 
+ Container haproxy-keepalived-vip-lab-lb2-1 Started 
+ Container haproxy-keepalived-vip-lab-lb1-1 Started 
+  Re-running Checks 1, 2, and 3 fresh...
+
+======================================================================
+  Check 7 -> Re-run Check 1: Stack converges (HAProxy backends UP + zero host ports)
+======================================================================
+  Waiting up to 30s for all 5 services, single VIP owner, and HAProxy backends UP...
+  Converged in 7s:
+  - VIP-holding LB (lb1) HAProxy stats: web1=UP, web2=UP
+  - Standby LB (lb2) HAProxy stats: web1=UP, web2=UP
+  Verifying zero published host ports across all project containers:
+  - haproxy-keepalived-vip-lab-client-1: 0 published host ports
+  - haproxy-keepalived-vip-lab-lb1-1: 0 published host ports
+  - haproxy-keepalived-vip-lab-lb2-1: 0 published host ports
+  - haproxy-keepalived-vip-lab-web1-1: 0 published host ports
+  - haproxy-keepalived-vip-lab-web2-1: 0 published host ports
+[PASS] Check 7 -> Re-run Check 1: web1=UP, web2=UP on lb1 (7s); 0 host ports
+
+======================================================================
+  Check 7 -> Re-run Check 2: VIP ownership (single holder, no split-brain, HTTP 200 via VIP)
+======================================================================
+  lb1 VIP check: inet 10.88.10.100/24 scope global secondary proto 0x12 eth0
+  lb2 VIP check: (no VIP 10.88.10.100)
+  Active VIP holder: lb1 (standby: lb2)
+  Client VIP probe: HTTP 200 | X-LB-Node=lb1 | backend=web1
+[PASS] Check 7 -> Re-run Check 2: VIP on lb1 only; HTTP 200 (backend=web1, X-LB-Node=lb1)
+
+======================================================================
+  Check 7 -> Re-run Check 3: Load balancing (10 sequential VIP requests across web1 & web2)
+======================================================================
+  Request 1/10: HTTP 200 | X-LB-Node=lb1 | backend=web2
+  Request 2/10: HTTP 200 | X-LB-Node=lb1 | backend=web1
+  Request 3/10: HTTP 200 | X-LB-Node=lb1 | backend=web2
+  Request 4/10: HTTP 200 | X-LB-Node=lb1 | backend=web1
+  Request 5/10: HTTP 200 | X-LB-Node=lb1 | backend=web2
+  Request 6/10: HTTP 200 | X-LB-Node=lb1 | backend=web1
+  Request 7/10: HTTP 200 | X-LB-Node=lb1 | backend=web2
+  Request 8/10: HTTP 200 | X-LB-Node=lb1 | backend=web1
+  Request 9/10: HTTP 200 | X-LB-Node=lb1 | backend=web2
+  Request 10/10: HTTP 200 | X-LB-Node=lb1 | backend=web1
+  Backend counts: web1=5, web2=5
+[PASS] Check 7 -> Re-run Check 3: 10/10 HTTP 200 (web1=5, web2=5)
+
+[PASS] Check 7: 0 containers after clean teardown; fresh up + Checks 1-3 all passed
+
+======================================================================
+  TEST SUMMARY
+======================================================================
+  CHECK                        | STATUS | DETAILS
+  -----------------------------+--------+---------------------------------------------
+  1. Stack converges           | PASS   | web1=UP, web2=UP on lb1 (7s); 0 host ports
+  2. VIP ownership             | PASS   | VIP on lb1 only; HTTP 200 (backend=web1, X-LB-Node=lb1)
+  3. Load balancing            | PASS   | 10/10 HTTP 200 (web1=5, web2=5)
+  4. Failover                  | PASS   | lb1 -> lb2 in 8804 ms (8.804 s)
+  5. Service continuity        | PASS   | 10/10 HTTP 200 via lb2 (web1=5, web2=5)
+  6. Failback behavior         | PASS   | lb1 reclaimed VIP in 8336 ms (8.336 s); lb2 released; HTTP 200 via lb1
+  7. Clean teardown & repro    | PASS   | 0 containers after clean teardown; fresh up + Checks 1-3 all passed
+======================================================================
+  ALL 7 CHECKS PASSED
+======================================================================

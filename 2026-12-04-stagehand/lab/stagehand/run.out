@@ -1,0 +1,20 @@
+### PHASE login
+[shot] login_page
+observe -> username selector: xpath=/html[1]/body[1]/div[2]/div[1]/form[1]/input[1]
+observe -> password selector: xpath=/html[1]/body[1]/div[2]/div[1]/form[1]/input[2]
+[shot] login_user
+[shot] login_filled
+act -> click Log in
+[shot] dashboard
+url: http://127.0.0.1:8099/dashboard
+### PHASE interfaces
+[shot] interfaces
+extracted 6 interfaces
+[shot] interfaces2
+### PHASE arp
+[shot] arp
+extracted 6 ARP entries
+[shot] arp2
+### PHASE export
+wrote interfaces.csv (6 rows) and arp.csv (6 rows)
+RUN_OK

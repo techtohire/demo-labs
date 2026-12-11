@@ -1,0 +1,118 @@
+
+[agent] suzieq: device summarize
+        -> 1 row(s)
+
+[agent] suzieq: bgp assert
+        -> 39 row(s)
+        {"hostname":"exit02","peer":"swp2","peerHostname":"","state":"NotEstd","result":"fail","assertReason":"Waiting for Peer IPv6 LLA:"}
+        {"hostname":"edge01","peer":"eth1.2","peerHostname":"exit01","state":"Established","result":"pass","assertReason":"-"}
+        {"hostname":"edge01","peer":"eth1.3","peerHostname":"exit01","state":"Established","result":"pass","assertReason":"-"}
+        {"hostname":"edge01","peer":"eth1.4","peerHostname":"exit01","state":"Established","result":"pass","assertReason":"-"}
+        {"hostname":"edge01","peer":"eth2.2","peerHostname":"exit02","state":"Established","result":"pass","assertReason":"-"}
+        {"hostname":"edge01","peer":"eth2.3","peerHostname":"exit02","state":"Established","result":"pass","assertReason":"-"}
+        {"hostname":"edge01","peer":"eth2.4","peerHostname":"exit02","state":"Established","result":"pass","assertReason":"-"}
+        {"hostname":"exit01","peer":"swp1","peerHostname":"spine01","state":"Established","result":"pass","assertReason":"-"}
+
+[agent] suzieq: ospf assert
+        -> 32 row(s)
+        {"hostname":"exit01","ifname":"lo","adjState":"passive","result":"pass","assertReason":[]}
+        {"hostname":"exit02","ifname":"lo","adjState":"passive","result":"pass","assertReason":[]}
+        {"hostname":"leaf01","ifname":"lo","adjState":"passive","result":"pass","assertReason":[]}
+        {"hostname":"leaf02","ifname":"lo","adjState":"passive","result":"pass","assertReason":[]}
+        {"hostname":"leaf03","ifname":"lo","adjState":"passive","result":"pass","assertReason":[]}
+        {"hostname":"spine01","ifname":"lo","adjState":"passive","result":"pass","assertReason":[]}
+        {"hostname":"spine02","ifname":"lo","adjState":"passive","result":"pass","assertReason":[]}
+        {"hostname":"leaf04","ifname":"lo","adjState":"passive","result":"pass","assertReason":[]}
+
+[agent] suzieq: interface assert
+        -> 40 row(s) (showing 40 of 116 rows)
+        {"hostname":"edge01","ifname":"eth2.4","peerHostname":"exit02","state":"up","result":"pass","assertReason":"-"}
+        {"hostname":"edge01","ifname":"eth2.2","peerHostname":"exit02","state":"up","result":"pass","assertReason":"-"}
+        {"hostname":"edge01","ifname":"eth2.3","peerHostname":"exit02","state":"up","result":"pass","assertReason":"-"}
+        {"hostname":"edge01","ifname":"eth1.2","peerHostname":"exit01","state":"up","result":"pass","assertReason":"-"}
+        {"hostname":"edge01","ifname":"eth1.4","peerHostname":"exit01","state":"up","result":"pass","assertReason":"-"}
+        {"hostname":"edge01","ifname":"eth1.3","peerHostname":"exit01","state":"up","result":"pass","assertReason":"-"}
+        {"hostname":"exit01","ifname":"vlan4001","peerHostname":"","state":"up","result":"pass","assertReason":"-"}
+        {"hostname":"exit02","ifname":"vlan4001","peerHostname":"","state":"up","result":"pass","assertReason":"-"}
+
+[agent] suzieq: path show src=198.51.100.10 dest=198.51.100.10
+        -> 40 row(s)
+        {"pathid":1,"hopCount":0,"hostname":"server101","iif":"bond0","oif":"bond0","nexthopIp":"198.51.100.10","protocol":"","hopError":"","mtuMatch":true}
+        {"pathid":1,"hopCount":1,"hostname":"leaf01","iif":"bond01","oif":"swp1","nexthopIp":"198.51.100.22","protocol":"bgp","hopError":"","mtuMatch":true}
+        {"pathid":1,"hopCount":2,"hostname":"spine01","iif":"swp1","oif":"swp3","nexthopIp":"198.51.100.13","protocol":"ospf","hopError":"","mtuMatch":true}
+        {"pathid":1,"hopCount":3,"hostname":"leaf03","iif":"swp1","oif":"bond02","nexthopIp":"198.51.100.10","protocol":"kernel","hopError":"","mtuMatch":true}
+        {"pathid":1,"hopCount":4,"hostname":"server104","iif":"bond0","oif":"bond0","nexthopIp":"","protocol":"","hopError":"","mtuMatch":true}
+        {"pathid":2,"hopCount":0,"hostname":"server101","iif":"bond0","oif":"bond0","nexthopIp":"198.51.100.10","protocol":"","hopError":"","mtuMatch":true}
+        {"pathid":2,"hopCount":1,"hostname":"leaf02","iif":"bond01","oif":"swp1","nexthopIp":"198.51.100.22","protocol":"bgp","hopError":"","mtuMatch":true}
+        {"pathid":2,"hopCount":2,"hostname":"spine01","iif":"swp2","oif":"swp3","nexthopIp":"198.51.100.13","protocol":"ospf","hopError":"","mtuMatch":true}
+
+===== AGENT FINDINGS =====
+
+### Findings: OSPF-iBGP Fabric Routing Health Audit
+
+#### 1. Device Inventory & State
+- All 14 devices are up and reachable (no down or unpolled devices).
+
+#### 2. OSPF Adjacency Health
+- All OSPF adjacencies are UP and in FULL state where expected.
+- No OSPF adjacency failures detected.
+
+#### 3. BGP Adjacency Health
+- Multiple BGP adjacency failures:
+  - All BGP sessions between spines and leaves (leaf01-04 <-> spine01/02) are "Established" but FAIL with reason: "Not all Afi/Safis enabled".
+  - One BGP session on exit02 (peer swp2) is "NotEstd" with reason: "Waiting for Peer IPv6 LLA".
+- All other BGP sessions (edge, exit, internet) are established and healthy.
+
+#### 4. Interface Health
+- All network device interfaces are UP.
+- Some server interfaces (bond0, eth0) show "No Peer Found" but are not relevant to fabric routing.
+
+#### 5. Path Trace: 198.51.100.10 → 198.51.100.10
+- Multiple ECMP paths exist, all successfully traverse:
+  - server101 → leaf01/leaf02 → spine01/spine02 → leaf03/leaf04 → server104
+- No hop errors, all MTUs match, and all paths complete successfully.
+
+---
+
+### Root Cause
+
+**BGP AFI/SAFI Mismatch on Spine-Leaf Peering**
+
+- All BGP sessions between spines and leaves are "Established" but fail health checks due to "Not all Afi/Safis enabled".
+- This means the BGP sessions are up at the TCP level, but not all required address families (AFI/SAFI) are enabled/configured identically on both sides, so routing information may not be exchanged as expected.
+
+#### Evidence
+
+- BGP assert output: e.g., `"hostname": "leaf01", "peer": "swp1", "peerHostname": "spine01", "state": "Established", "result": "fail", "assertReason": "Not all Afi/Safis enabled"`
+- This is consistent across all spine-leaf BGP adjacencies.
+
+#### Blast Radius
+
+- Despite the BGP AFI/SAFI mismatch, OSPF is fully operational and all ECMP paths between hosts are functional.
+- No immediate end-to-end connectivity loss between hosts (path trace is successful).
+- However, BGP-based route exchange between spines and leaves may be incomplete, which could impact route propagation for non-OSPF routes, external routes, or future changes.
+
+---
+
+### Recommended Fix
+
+- Review and synchronize BGP AFI/SAFI configuration on all spine and leaf devices.
+  - Ensure both IPv4 and IPv6 unicast (and any other required address families) are enabled on both ends of each BGP session.
+  - Example: On both spine and leaf, under the BGP neighbor configuration, add:
+    ```
+    address-family ipv4 unicast
+    address-family ipv6 unicast
+    ```
+- After correcting AFI/SAFI settings, verify BGP health again to ensure all sessions pass health checks.
+
+---
+
+#### Summary Table
+
+| Issue                  | Root Cause                | Evidence                                   | Blast Radius         | Recommended Fix                |
+|------------------------|--------------------------|---------------------------------------------|---------------------|-------------------------------|
+| BGP spine-leaf failure | AFI/SAFI mismatch        | "Not all Afi/Safis enabled" on all sessions| Route propagation risk | Sync AFI/SAFI on both sides   |
+
+---
+
+**No action taken (read-only). Please update BGP AFI/SAFI configuration to resolve the root cause.**

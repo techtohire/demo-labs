@@ -1,0 +1,31 @@
+Welcome to the GoFlow2 and Grafana flow telemetry lab.
+
+The goal of this lab is simple: prove that real network traffic crossing routed infrastructure can be exported as live flow records, collected by GoFlow2, turned into metrics, and queried straight through a Grafana dashboard — all inside an isolated container network with no published host ports.
+
+Let's walk through the topology first.
+
+On the data plane, we have two hosts, client1 and client2, separated by two routers, r1 and r2. Both routers run FRRouting with zebra and OSPF in area zero, so client1 at eye pee address 10.200.1.10 reaches client2 at eye pee address 10.200.2.10 across the transit link between r1 and r2.
+
+To export flow records from that routed path, router r1 runs softflowd. Instead of hardcoding an interface name, r1 detects whichever interface holds its transit eye pee address, 10.200.12.1, and attaches softflowd there. That way, softflowd watches the routed traffic moving between r1 and r2 without accidentally capturing its own exported telemetry packets on the management network.
+
+In a production network, routers export sampled flows at rates like one in a thousand or one in ten thousand using sFlow or IPFIX. Here, because this is a small lab where we want every test transfer to show up within seconds, softflowd is configured with one-in-one sampling and aggressive two-to-five second flush timers. It packages each observed conversation into an IPFIX version ten flow record and sends it over UDP port 4739 to our GoFlow2 collector on the management network.
+
+Now let's follow that flow record through the observability pipeline.
+
+GoFlow2 listens on both UDP port 4739 for NetFlow and IPFIX and UDP port 6343 for sFlow. As records arrive, GoFlow2 decodes them and writes newline-delimited JSON flow records into a shared file at /var/lib/goflow/flows.jsonl, while also exposing its own collector health metrics on port 8080.
+
+Next, a lightweight Python service called flow-metrics tails that JSON file read-only. For every decoded flow record, it updates Prometheus counters for bytes, packets, and total flow records, tagged with source address, destination address, protocol, destination port, and sampler address.
+
+Prometheus scrapes both flow-metrics and GoFlow2 every two seconds, and Grafana connects to Prometheus through a provisioned datasource to power the live GoFlow2 Lab dashboard.
+
+Everything in this lab comes down to two centerpiece proofs.
+
+First, do real flows actually arrive? After OSPF converges so client1 can reach client2, our traffic generator sends ten ICMP pings and a 384-kilobyte TCP transfer from 10.200.1.10 to 10.200.2.10 on destination port 8081. Within a few seconds, softflowd flushes the completed flow as IPFIX to GoFlow2, and we inspect flows.jsonl directly to confirm a real JSON flow record appears with matching source and destination eye pee addresses, destination port 8081, nonzero packets, and a byte count matching the transfer.
+
+Second, does Grafana render that real flow data? From an in-network toolbox container, we query Grafana's HTTP API directly. We verify the provisioned Prometheus datasource is healthy, confirm the provisioned dashboard references our flow byte metrics, and execute a real panel query through Grafana's query endpoint. The JSON response comes back with a live series matching 10.200.1.10 to 10.200.2.10 on port 8081 and the same real byte total.
+
+To prove the numbers are truly live and not stale fixtures, we run a freshness check: a brand-new 320-kilobyte TCP transfer to a separate destination port, 9091. Within seconds, new flow records for port 9091 land in flows.jsonl and a fresh Grafana query shows the port 9091 byte counter jump accordingly.
+
+Finally, a clean teardown and rebuild destroys all containers, networks, and volumes, brings the entire stack back up from scratch, and proves the collector, exporter, flow arrival, and Grafana query checks all pass again reproducibly.
+
+Of course, this lab has honest limits. One-in-one sampling and a JSON-file-to-Prometheus bridge are great for learning and fast verification, but production deployments sample aggressively and stream GoFlow2 into Kafka and a dedicated flow store like ClickHouse. Even so, the core path you see here — OSPF routing, IPFIX flow export, GoFlow2 collection, and live dashboard querying — is the real foundation of network flow telemetry.

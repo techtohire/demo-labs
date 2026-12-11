@@ -1,0 +1,20 @@
+---
+# Read-only command whitelist for Netmiko MCP Server (default-deny)
+allowed_commands:
+  - "show version"
+  - "show ip interface brief"
+  - "show ip ospf neighbor"
+  - "show ip ospf interface*"
+  - "show ip route*"
+  - "show interfaces *"
+  - "show logging*"
+
+denied_commands:
+  # Deny overrides allow even if broad globs are later added
+  - "show r*"
+  - "show st*"
+  - "configure*"
+  - "reload*"
+  - "clear*"
+  - "debug*"
+  - "no *"

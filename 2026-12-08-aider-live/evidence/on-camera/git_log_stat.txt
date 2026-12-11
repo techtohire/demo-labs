@@ -1,0 +1,99 @@
+commit b3b855ae6f70b3b1c55d9b323467740ee12278aa
+Author: Demo User <demo@example.invalid>
+Date:   Tue Dec 8 13:27:28 2026 -0800
+
+    fix: correct route parsing, ip address handling, sort drift, and add CLI main function
+    
+    Co-authored-by: aider (ollama_chat/qwen3:8b) <aider@aider.chat>
+
+ drift_checker.py | 41 +++++++++++++++++++++++++++++++++--------
+ 1 file changed, 33 insertions(+), 8 deletions(-)
+
+commit 74afe258f13aa4cbc4a5f8eb5464bdb52e2214bd
+Author: Demo User <demo@example.invalid>
+Date:   Tue Dec 8 13:12:33 2026 -0800
+
+    test: Add tests for drift checker with expected drift and clean config
+    
+    Co-authored-by: aider (ollama_chat/qwen3:8b) <aider@aider.chat>
+
+ test_drift_checker.py | 23 +++++++++++++++++++++++
+ 1 file changed, 23 insertions(+)
+
+commit 1ee9820bf96c9af0842a181fb326219838036284
+Author: Demo User <demo@example.invalid>
+Date:   Tue Dec 8 13:11:54 2026 -0800
+
+    feat: Add test_drift_checker.py for drift detection functionality
+
+ test_drift_checker.py | 0
+ 1 file changed, 0 insertions(+), 0 deletions(-)
+
+commit ff97d1889a8544016bd8256fe6bb45e0731c1a4c
+Author: Demo User <demo@example.invalid>
+Date:   Tue Dec 8 13:04:20 2026 -0800
+
+    fix: complete unterminated string literal in logging_hosts assignment
+    
+    Co-authored-by: aider (ollama_chat/qwen3:8b) <aider@aider.chat>
+
+ drift_checker.py | 38 +++++++++++++++++++++++++++++++++++++-
+ 1 file changed, 37 insertions(+), 1 deletion(-)
+
+commit ad73c3d8165de788270c12f790d84fdd1a0def67
+Author: Demo User <demo@example.invalid>
+Date:   Tue Dec 8 12:55:30 2026 -0800
+
+    fix: Fix interface drift reporting and static route comparison logic
+    
+    Co-authored-by: aider (ollama_chat/qwen3:8b) <aider@aider.chat>
+
+ drift_checker.py | 75 +++++++++++++++++---------------------------------------
+ 1 file changed, 22 insertions(+), 53 deletions(-)
+
+commit a6936d66910e61718972228002eb176bafbcb01b
+Author: Demo User <demo@example.invalid>
+Date:   Tue Dec 8 12:42:40 2026 -0800
+
+    feat: Add static route comparison and CLI interface for config drift detection
+    
+    Co-authored-by: aider (ollama_chat/qwen3:8b) <aider@aider.chat>
+
+ drift_checker.py | 88 +++++++++++++++++++++++++++++++++++++++++++++++++-------
+ 1 file changed, 77 insertions(+), 11 deletions(-)
+
+commit 22c6ff7d31fd7500b4ece160277d68e1108d381a
+Author: Demo User <demo@example.invalid>
+Date:   Tue Dec 8 12:19:17 2026 -0800
+
+    feat: implement config drift detection between intended and running router configs
+    
+    Co-authored-by: aider (ollama_chat/qwen3:8b) <aider@aider.chat>
+
+ drift_checker.py | 658 +++++--------------------------------------------------
+ 1 file changed, 59 insertions(+), 599 deletions(-)
+
+commit ebc3159b3be4f78f6dd0a01a221895b9e7e81ffd
+Author: Demo User <demo@example.invalid>
+Date:   Tue Dec 8 12:06:17 2026 -0800
+
+    feat: create drift_checker.py to compare Cisco IOS router configs and detect drift
+    
+    Co-authored-by: aider (ollama_chat/qwen3:8b) <aider@aider.chat>
+
+ drift_checker.py | 602 +++++++++++++++++++++++++++++++++++++++++++++++++++++++
+ 1 file changed, 602 insertions(+)
+
+commit 2a5c1cd4e44a9aee1191ec1095d705b66d206238
+Author: Demo User <demo@example.invalid>
+Date:   Tue Dec 8 11:42:40 2026 -0800
+
+    Initial commit: synthetic router config fixtures
+
+ .gitignore                        |  4 ++++
+ fixtures/README.md                | 33 +++++++++++++++++++++++++++++++++
+ fixtures/rtr-core-02.intended.cfg | 24 ++++++++++++++++++++++++
+ fixtures/rtr-core-02.running.cfg  | 24 ++++++++++++++++++++++++
+ fixtures/rtr-edge-01.intended.cfg | 31 +++++++++++++++++++++++++++++++
+ fixtures/rtr-edge-01.running.cfg  | 29 +++++++++++++++++++++++++++++
+ 6 files changed, 145 insertions(+)

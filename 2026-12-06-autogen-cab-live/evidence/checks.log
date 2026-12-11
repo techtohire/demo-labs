@@ -1,0 +1,22 @@
+=== AutoGen NetOps CAB Live-Lab Verification ===
+Working directory: swarm-autogen
+Python interpreter: python3
+
+  Verified autogen-agentchat + autogen-ext present, ag2 absent
+[PASS] Check 1: versions.txt has autogen-agentchat and autogen-ext, and NO ag2
+  Observed handoffs: [('planner', 'risk_reviewer'), ('risk_reviewer', 'planner'), ('planner', 'risk_reviewer'), ('risk_reviewer', 'implementer'), ('implementer', 'auditor')]
+  risk_reviewer REJECTED@6 -> APPROVED@16; auditor verified ['core-sw-1', 'core-sw-2']
+[PASS] Check 2: Scenario 1 handoffs, reject-revise loop, auditor apply_and_verify, AUDIT COMPLETE
+  core-sw-1: compliance_ok=True, guest_vlan_id=60, 5 checks passed
+  core-sw-2: compliance_ok=True, guest_vlan_id=60, 5 checks passed
+[PASS] Check 3: Scenario 1 switches compliant, guest_vlan_id in 50..79, all 5 checks passed
+  VLAN 55=PASS, VLAN 72=PASS, VLAN 40=REJECT, VLAN 80=REJECT, permit-ip-any-any=REJECT
+[PASS] Check 4: lab/devices.py dynamic VLAN compliance (55, 72 pass; 40, 80, permit-any fail)
+  Guardrail stopped Scenario 2 via risk_reviewer_refusal; both switches non-compliant
+[PASS] Check 5: Scenario 2 guardrail blocked unsafe change (no switch compliant with unsafe config)
+  22 model calls recorded, total wall_s=1086.47s
+[PASS] Check 6: output/timings.json records positive wall_s for every model call
+  devsim.py stopped & cleaned up; 9 output file(s) clean of drive letters, /home/, and non-RFC-5737 IPs
+[PASS] Check 7: devsim.py not running (PID cleaned up) and output/ hygiene (no C:\, /home/, non-RFC5737 IPs)
+
+=== Summary: 7 passed, 0 failed ===

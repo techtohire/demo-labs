@@ -1,0 +1,15 @@
+services:
+  portainer:
+    image: portainer/portainer-ce:lts
+    container_name: portainer
+    restart: always
+    ports:
+      # Hardened localhost-only HTTPS UI binding (ports 8000 and 9000 intentionally omitted)
+      - "127.0.0.1:9443:9443"
+    volumes:
+      # Grants root-equivalent control over the local Docker daemon — keep isolated in a lab VM
+      - /var/run/docker.sock:/var/run/docker.sock
+      - portainer_data:/data
+
+volumes:
+  portainer_data:

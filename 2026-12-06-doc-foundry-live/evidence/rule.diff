@@ -1,0 +1,36 @@
+--- ~/swarm-doc/out/initial_brittle_rule.yml	2026-12-07 04:24:27.131665187 -0800
++++ ~/swarm-doc/out/hardened_rule.yml	2026-12-07 04:24:27.134362012 -0800
+@@ -1,24 +1,15 @@
+-title: Certutil Remote File Download (T1105)
+-id: certutil-urlcache-download-v1
+-status: experimental
+-description: Detects certutil.exe invoked with remote download flags (-urlcache or -verifyctl). Intentionally brittle because it anchors only on the Image path.
+-references:
+-  - https://attack.mitre.org/techniques/T1105/
+ logsource:
+-  category: process_creation
+-  product: windows
++  category: file
++
++title: Certutil Download Activity via Renamed Binary (T1105)
+ level: high
+ detection:
+-  selection_img:
+-    Image|endswith: '\certutil.exe'
+-  selection_flags:
++  selection_a:
++    OriginalFileName|startswith: 'CertUtil.exe'
++  selection_b:
+     CommandLine|contains:
+       - '-urlcache'
++      - '-split'
+       - '-verifyctl'
+-  condition: selection_img and selection_flags
+-falsepositives:
+-  - Rare administrative CRL or certificate retrieval
+-tags:
+-  - attack.command_and_control
+-  - attack.t1105
+-
++      - '-f'
++  condition: selection_a and selection_b

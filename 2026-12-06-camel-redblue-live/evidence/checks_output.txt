@@ -1,0 +1,19 @@
+=== CAMEL Red-vs-Blue Tabletop Verification Checks ===
+PASS: lab/network.json exists
+PASS: out/rounds.json exists
+PASS: out/gap_report.md exists and is non-empty
+PASS: out/versions.txt exists and is non-empty
+PASS: out/tabletop_run.log exists and is non-empty
+PASS: lab/network.json is valid JSON
+PASS: lab/network.json uses ONLY RFC 5737 IPs (11 unique IPs checked)
+PASS: out/rounds.json is valid JSON
+PASS: rounds_completed is 4 (in 4..5) and matches len(rounds)=4
+PASS: all rounds have valid MITRE ATT&CK technique IDs in RED and UMPIRE (T1204, T1053, T1210, T1071)
+PASS: all rounds have valid verdicts (BLIND, BLIND, BLIND, BLIND)
+PASS: all rounds have positive numeric elapsed_s for red, blue, and umpire
+PASS: all 4 rounds use distinct MITRE ATT&CK techniques
+PASS: RED output is conceptual-only (no code fences, shell commands, or exploit tools)
+PASS: gap_report.elapsed_s is positive (139.13s)
+PASS: out/gap_report.md references blind/partial technique(s): T1053, T1071, T1204, T1210
+PASS: out/versions.txt records Python, camel-ai, and Ollama versions
+=== Summary: 17 passed, 0 failed ===

@@ -1,0 +1,19 @@
+=== 1. Official Container Images & Status ===
+NAMES            IMAGE                       STATUS
+guac-lab-web     guacamole/guacamole:1.6.0   Up 7 minutes
+guac-lab-guacd   guacamole/guacd:1.6.0       Up 7 minutes (healthy)
+PASS: Official images confirmed (guacamole/guacd:1.6.0, guacamole/guacamole:1.6.0).
+
+=== 2. Loopback-Only Socket Verification (8080 & 4822) ===
+LISTEN 0      5          127.0.0.1:4822       0.0.0.0:*    users:(("guacd",pid=6957,fd=4))                                               
+LISTEN 0      100        127.0.0.1:8080       0.0.0.0:*    users:(("java",pid=7003,fd=45))                                               
+PASS: Both 8080 (web UI) and 4822 (guacd) are bound strictly to 127.0.0.1.
+
+=== 3. Local HTTP Check ===
+GET http://127.0.0.1:8080/guacamole/ -> HTTP 200
+PASS: Local Guacamole web endpoint returned HTTP 200.
+
+=== 4. Secret File Permissions Check ===
+600 /home/labadmin/guacamole-lab/config/user-mapping.xml
+600 /home/labadmin/guacamole-lab/secrets/lab-credentials.env
+PASS: All loopback, image, HTTP, and permission checks passed.

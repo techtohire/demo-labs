@@ -1,0 +1,73 @@
+{
+  "schema_version": "1.0",
+  "scope": "local-127.0.0.1-lab-only",
+  "note": "Fictional NetOps inventory using RFC 5737 documentation IPs and .lab.test hostnames for local SQLite seeding.",
+  "devices": [
+    {
+      "id": 1,
+      "hostname": "core-rtr-01.lab.test",
+      "mgmt_ip": "192.0.2.10",
+      "role": "core-router",
+      "site": "campus-east",
+      "vlan": 10,
+      "interface": "Loopback0",
+      "os_version": "NetOS 12.4",
+      "status": "up"
+    },
+    {
+      "id": 2,
+      "hostname": "dist-sw-01.lab.test",
+      "mgmt_ip": "192.0.2.21",
+      "role": "distribution-switch",
+      "site": "campus-east",
+      "vlan": 20,
+      "interface": "Vlan20",
+      "os_version": "SwitchOS 9.2",
+      "status": "up"
+    },
+    {
+      "id": 3,
+      "hostname": "dist-sw-02.lab.test",
+      "mgmt_ip": "192.0.2.22",
+      "role": "distribution-switch",
+      "site": "campus-west",
+      "vlan": 20,
+      "interface": "Vlan20",
+      "os_version": "SwitchOS 9.2",
+      "status": "up"
+    },
+    {
+      "id": 4,
+      "hostname": "edge-fw-01.lab.test",
+      "mgmt_ip": "198.51.100.1",
+      "role": "edge-firewall",
+      "site": "campus-east",
+      "vlan": 30,
+      "interface": "Ethernet1/1",
+      "os_version": "WallOS 7.1",
+      "status": "up"
+    },
+    {
+      "id": 5,
+      "hostname": "access-sw-01.lab.test",
+      "mgmt_ip": "203.0.113.15",
+      "role": "access-switch",
+      "site": "branch-north",
+      "vlan": 40,
+      "interface": "GigabitEthernet0/1",
+      "os_version": "SwitchOS 9.1",
+      "status": "maintenance"
+    },
+    {
+      "id": 6,
+      "hostname": "wan-rtr-02.lab.test",
+      "mgmt_ip": "203.0.113.2",
+      "role": "wan-router",
+      "site": "branch-north",
+      "vlan": 10,
+      "interface": "GigabitEthernet0/0",
+      "os_version": "NetOS 12.3",
+      "status": "up"
+    }
+  ]
+}

@@ -1,0 +1,42 @@
+<!--
+  Official Apache Guacamole user-mapping.xml (REDACTED SAMPLE)
+  Official documentation: https://guacamole.apache.org/doc/gug/configuring-guacamole.html
+
+  IMPORTANT OFFICIAL CAVEAT:
+  Apache Guacamole documentation states that user-mapping.xml is a simple
+  built-in authentication method intended only for verifying an installation
+  and small isolated tests. Do NOT use user-mapping.xml in production; use
+  database authentication (PostgreSQL/MySQL) or LDAP/SSO instead.
+
+  install.sh generates a live mode-600 config/user-mapping.xml (excluded by
+  .gitignore) with fresh lab-only credentials and loopback-only targets.
+-->
+<user-mapping>
+    <authorize username="REDACTED_LAB_USER"
+               password="REDACTED_MD5_HASH"
+               encoding="md5">
+
+        <!-- Safe local loopback SSH target inside the same isolated VM -->
+        <connection name="Local Lab Shell (127.0.0.1 SSH)">
+            <protocol>ssh</protocol>
+            <param name="hostname">127.0.0.1</param>
+            <param name="port">22</param>
+            <param name="username">guaclab</param>
+            <param name="password">REDACTED_LOCAL_SSH_SECRET</param>
+            <param name="color-scheme">black-white</param>
+            <param name="font-size">14</param>
+        </connection>
+
+        <!-- Second safe local loopback SSH target so the Home connection list displays -->
+        <connection name="Local Lab Diagnostics (127.0.0.1 SSH)">
+            <protocol>ssh</protocol>
+            <param name="hostname">127.0.0.1</param>
+            <param name="port">22</param>
+            <param name="username">guaclab</param>
+            <param name="password">REDACTED_LOCAL_SSH_SECRET</param>
+            <param name="color-scheme">black-white</param>
+            <param name="font-size">14</param>
+        </connection>
+
+    </authorize>
+</user-mapping>

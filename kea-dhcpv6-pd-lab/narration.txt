@@ -1,0 +1,44 @@
+Welcome to the Kea DHCPv6 Prefix Delegation lab.
+
+In this lab, we run a self-contained ISC Kea DHCPv6 server alongside two client containers on an isolated eye pee v6 Docker bridge network. Everything stays local to that bridge with zero published host ports and no privileged containers. Our goal is to prove real, end-to-end DHCPv6 prefix delegation, DUID-based static reservations, downstream interface configuration, and lease persistence across server restarts and renewals.
+
+First, let's talk about what happens on the wire during a DHCPv6 exchange. When a client comes up on the link, it does not yet have a global eye pee v6 address or a delegated prefix. It starts a four-message handshake over link-local eye pee v6:
+
+First, the client sends a Solicit message to discover DHCPv6 servers on the link.
+Second, Kea replies with an Advertise message offering an address and a prefix.
+Third, the client sends a Request message confirming the offer it wants to accept.
+Fourth, Kea commits the leases to disk and returns a Reply message finalizing the assignment.
+
+What makes DHCPv6 especially interesting compared to legacy address assignment is the distinction between IA_NA and IA_PD.
+
+IA_NA stands for Identity Association for Non-temporary Addresses. That gives the client a single eye pee v6 host address on its upstream interface, eth0, just so the router or host itself can talk on the access link.
+
+IA_PD stands for Identity Association for Prefix Delegation. Instead of handing out a single address, Kea delegates an entire routable eye pee v6 block—in this lab, a slash 56 prefix—to the client. A customer router, or CPE, takes that delegated slash 56, carves out slash 64 subnets from it, and assigns them to downstream local networks.
+
+In our lab, we use the official ISC Kea 2.6.2 container pinned to an exact version tag, and two thin client containers running ISC dhclient in v6 mode with both the dash N flag for IA_NA and the dash P flag for IA_PD. That lets each client request both its link address and its delegated prefix in a single Solicit, Advertise, Request, and Reply exchange.
+
+Let's look at the addressing plan. Everything uses RFC 3849 documentation space under 2001:db8::/32.
+The shared access link is 2001:db8:1:1::/64. Kea sits at a static address, 2001:db8:1:1::10.
+For dynamic clients, Kea serves IA_NA host addresses from 2001:db8:1:1::100 through 2001:db8:1:1::1ff.
+For prefix delegation, our documented block is 2001:db8:10::/48, split cleanly in half at a slash 49 boundary. The lower half, 2001:db8:10::/49, is the dynamic IA_PD pool, handing out slash 56 prefixes from 2001:db8:10::/56 up to 2001:db8:10:7f00::/56. The upper half, 2001:db8:10:8000::/49, is kept completely outside the dynamic pool for static reservations.
+
+Client 1 is our dynamic client. On startup, its entrypoint flushes any Docker auto-assigned global eye pee v6 address on eth0, brings up a downstream dummy interface named lan0 to represent a customer LAN, and runs dhclient. Client 1 receives a dynamic IA_NA address from 2001:db8:1:1::100 through 1ff on eth0, and a dynamic slash 56 prefix from 2001:db8:10::/49. Our dhclient hook script then takes that delegated prefix, derives the first slash 64 subnet, and assigns the host address ending in colon colon 1 slash 64 directly onto lan0.
+
+To prove that the delegated prefix is genuinely usable and not just text in a lease file, we add a route on Client 2 pointing Client 1's delegated slash 56 via Client 1's IA_NA address on eth0, and then ping Client 1's downstream lan0 address from Client 2. When those echo replies come back, we have proven end-to-end forwarding into the delegated prefix.
+
+Next is Client 2, which proves DUID-based static reservations. DHCPv6 identifies clients using a DUID, or DHCP Unique Identifier. Client 2 is configured with a fixed throwaway DUID-LL of 00:03:00:01:02:00:00:00:00:02. Kea matches that exact DUID and always hands Client 2 the reserved IA_NA address 2001:db8:1:1::50 on eth0, plus the reserved IA_PD prefix 2001:db8:10:8000::/56, which Client 2 configures as 2001:db8:10:8000::1/64 on its own lan0 interface.
+
+Notice why both reserved values live outside the dynamic pools. Because 2001:db8:1:1::50 is outside the dynamic IA_NA range and 2001:db8:10:8000::/56 is in the reserved upper slash 49, Kea can never hand them out to an unknown dynamic client. That also lets us enable reservations-out-of-pool in Kea, avoiding pool collisions and keeping dynamic allocation lookups fast and clean.
+
+Kea persists every active IA_NA and IA_PD lease to a memfile CSV database at /var/lib/kea/kea-leases6.csv stored on the kea_leases Docker volume—using lease type 0 for IA_NA host leases and lease type 2 for IA_PD delegated prefixes—with shortened lab timers of 60 seconds renew, 120 seconds rebind, 300 seconds preferred, and 600 seconds valid so we can test lease lifecycles quickly. When we restart the Kea container while keeping the lease volume intact and trigger a renewal on Client 1, Kea reloads its server identifier and existing leases from disk, the lease expiration timestamp advances, and Client 1 retains the exact same IA_NA address and delegated slash 56 prefix without disruption.
+
+Finally, the automated test suite runs six hard checks when you execute make test:
+
+Check 1 verifies server health, configuration validity with kea-dhcp6 dash t, active DHCPv6 listening, zero published host ports, and zero privileged containers.
+Check 2 verifies that dynamic Client 1 completes the DHCPv6 exchange and configures an IA_NA address on eth0 strictly inside 2001:db8:1:1::100 through 1ff.
+Check 3 is the centerpiece: it verifies that Client 1 receives a dynamic slash 56 IA_PD prefix from 2001:db8:10::/49, confirms that exact prefix in Kea's lease CSV file, verifies the derived address on Client 1's lan0 interface, and confirms that Client 2 can ping that downstream lan0 address over the routed path.
+Check 4 verifies Client 2's DUID reservation, asserting exact matches for 2001:db8:1:1::50 on eth0 and 2001:db8:10:8000::/56 in Kea's leases and on lan0, while asserting neither overlaps the dynamic pools.
+Check 5 verifies lease persistence and renewal by checking both IA_NA and IA_PD rows in Kea's lease file, restarting the Kea server container, renewing Client 1's lease, and confirming both clients keep their exact addresses and delegated prefixes.
+Check 6 verifies clean teardown and full reproducibility by running make clean and make up to wipe the lease volume and rebuild from scratch, then re-running checks 2, 3, and 4 cleanly.
+
+To stay honest about the scope of this lab: it runs a single Kea node in containers rather than a production high-availability pair; there are no DHCPv6 relay agents or physical CPE routers in the path; the downstream route for Client 1's delegated prefix is installed explicitly during testing rather than redistributed by a routing protocol; leases are stored in Kea's memfile CSV instead of a production SQL database; and lifetimes are shortened for lab speed. Even with those boundaries, it gives you a fast, repeatable environment to inspect real ISC Kea DHCPv6 prefix delegation from the wire to the downstream interface.

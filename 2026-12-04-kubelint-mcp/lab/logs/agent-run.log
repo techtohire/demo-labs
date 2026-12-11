@@ -1,0 +1,90 @@
+MCP tools: ['check_references', 'explain_resource', 'k8s_overview', 'lint_manifests', 'rbac_review', 'render_helm', 'suggest_fixes', 'values_review']
+
+>>> k8s_overview {'path': 'manifests/'}
+Error executing tool k8s_overview: Not found: 'manifests/'. Relative paths are resolved against ./lab/work.
+
+>>> lint_manifests {'path': 'manifests/'}
+Error executing tool lint_manifests: Not found: 'manifests/'. Relative paths are resolved against ./lab/work.
+
+>>> k8s_overview {'path': '.'}
+.: 4 object(s) in 1 file(s).
+
+By kind: Deployment x1, Namespace x1, Service x1, ServiceAccount x1
+
+By namespace:
+  (cluster-scoped) (1): Namespace/edge
+  edge (3): Deployment/admin-portal, ServiceAccount/admin-portal, Service/admin-portal
+
+Workloads:
+  Deployment/admin-portal (ns edge) replicas=2: portal [nginx:1.27.3] ports 8443/TCP
+
+Images used:
+  nginx:1.27.3  (x1)
+
+Services:
+  Service/admin-portal (ns edge) LoadBalancer ports 8443->8443/TCP -> Deployment/admin-portal
+
+Host-network workloads: Deployment/admin-portal
+
+>>> lint_manifests {'path': '.'}
+Manifests . (4 object(s) in 1 file(s)): 6 finding(s) (2 error, 1 warning, 3 info)
+
+[K8S1030] info admin-portal.yaml:9 (Deployment/admin-portal): namespace 'edge' runs workloads but no NetworkPolicy in these files applies, so every pod can talk to every other pod
+    fix: Add a default-deny NetworkPolicy (podSelector: {}, policyTypes: [Ingress, Egress]) and allow only the traffic you need.
+[K8S1019] info admin-portal.yaml:16 (Deployment/admin-portal): Deployment/admin-portal has 2 replicas but no PodDisruptionBudget in these files selects it, so a node drain can evict all of them at once
+    fix: Add a policy/v1 PodDisruptionBudget with spec.minAvailable (or maxUnavailable) and the same selector labels.
+[K8S1012] error admin-portal.yaml:27 (Deployment/admin-portal): pod shares the node's network namespace (it can reach node-local services and sniff traffic)
+    fix: Remove hostNetwork: true; expose the port through a Service instead.
+[K8S1004] info admin-portal.yaml:33 (Deployment/admin-portal): image 'nginx:1.27.3' is pinned by tag only; tags can be re-pushed
+    fix: Append the digest: image: nginx:1.27.3@sha256:<digest> (`docker buildx imagetools inspect nginx:1.27.3`).
+[K8S1005] error admin-portal.yaml:51 (Deployment/admin-portal): container 'portal' is privileged: it has every capability and full access to host devices
+    fix: Remove privileged: true, or grant only the specific capabilities needed (capabilities.add).
+[K8S1028] warning admin-portal.yaml:70 (Service/admin-portal): Service 'admin-portal' creates a cloud load balancer reachable from the internet with no source restriction
+    fix: Add spec.loadBalancerSourceRanges, use an internal-LB annotation for your cloud, or front it with an Ingress.
+
+Suppress one finding with a `# kubelint-ignore: <RULE-ID>` comment on the line above it (above a container item or a field to cover everything under it).
+
+>>> apply_edit {'path': 'admin-portal.yaml', 'old_string': 'hostNetwork: true', 'new_string': 'hostNetwork: false'}
+edited admin-portal.yaml (1 replacement)
+
+>>> apply_edit {'path': 'admin-portal.yaml', 'old_string': 'privileged: true', 'new_string': 'privileged: false'}
+edited admin-portal.yaml (1 replacement)
+
+>>> apply_edit {'path': 'admin-portal.yaml', 'old_string': 'type: LoadBalancer', 'new_string': 'type: LoadBalancer\n  loadBalancerSourceRanges:\n    - 192.0.2.0/24'}
+edited admin-portal.yaml (1 replacement)
+
+>>> create_file {'path': 'networkpolicy.yaml', 'content': 'apiVersion: networking.k8s.io/v1\nkind: NetworkPolicy\nmetadata:\n  name:...'}
+created networkpolicy.yaml (503 bytes)
+
+>>> lint_manifests {'path': '.'}
+Manifests . (6 object(s) in 2 file(s)): 2 finding(s) (0 error, 0 warning, 2 info)
+
+[K8S1019] info admin-portal.yaml:16 (Deployment/admin-portal): Deployment/admin-portal has 2 replicas but no PodDisruptionBudget in these files selects it, so a node drain can evict all of them at once
+    fix: Add a policy/v1 PodDisruptionBudget with spec.minAvailable (or maxUnavailable) and the same selector labels.
+[K8S1004] info admin-portal.yaml:33 (Deployment/admin-portal): image 'nginx:1.27.3' is pinned by tag only; tags can be re-pushed
+    fix: Append the digest: image: nginx:1.27.3@sha256:<digest> (`docker buildx imagetools inspect nginx:1.27.3`).
+
+Suppress one finding with a `# kubelint-ignore: <RULE-ID>` comment on the line above it (above a container item or a field to cover everything under it).
+
+>>> lint_manifests {'path': '.'}
+Manifests . (6 object(s) in 2 file(s)): 2 finding(s) (0 error, 0 warning, 2 info)
+
+[K8S1019] info admin-portal.yaml:16 (Deployment/admin-portal): Deployment/admin-portal has 2 replicas but no PodDisruptionBudget in these files selects it, so a node drain can evict all of them at once
+    fix: Add a policy/v1 PodDisruptionBudget with spec.minAvailable (or maxUnavailable) and the same selector labels.
+[K8S1004] info admin-portal.yaml:33 (Deployment/admin-portal): image 'nginx:1.27.3' is pinned by tag only; tags can be re-pushed
+    fix: Append the digest: image: nginx:1.27.3@sha256:<digest> (`docker buildx imagetools inspect nginx:1.27.3`).
+
+Suppress one finding with a `# kubelint-ignore: <RULE-ID>` comment on the line above it (above a container item or a field to cover everything under it).
+
+[agent] All ERROR and WARNING findings have been resolved:
+
+- hostNetwork: true was set to false, preventing pods from accessing node-local services and reducing lateral movement risk.
+- privileged: true was set to false, removing full host device/capability access from the container.
+- The LoadBalancer Service now restricts access to the RFC5737 admin range 192.0.2.0/24, blocking unwanted internet exposure.
+- A default-deny NetworkPolicy was added for the 'edge' namespace, and only admin ingress to port 8443 from the admin range is allowed.
+
+Only INFO-level findings remain (image tag pinning, missing PodDisruptionBudget), which are not critical.
+
+Summary: All critical and warning-level security issues are fixed. The manifests now enforce strong network and privilege boundaries for the admin-portal workload.
+
+=== agent finished ===

@@ -1,0 +1,91 @@
+{
+  "schema_version": "1.0",
+  "device": "edge-fw-01.lab.local",
+  "table": "inbound_nat_port_forwards",
+  "rules": [
+    {
+      "id": "nat-https-443",
+      "name": "Web Portal HTTPS",
+      "interface": "wan0",
+      "protocol": "TCP",
+      "source_cidr": "any",
+      "external_ip": "192.0.2.10",
+      "external_port": 443,
+      "internal_ip": "10.20.30.20",
+      "internal_host": "web-app-01.lab.local",
+      "internal_port": 443,
+      "enabled": true,
+      "description": "Public HTTPS ingress to customer web portal"
+    },
+    {
+      "id": "nat-wg-51820",
+      "name": "WireGuard VPN",
+      "interface": "wan0",
+      "protocol": "UDP",
+      "source_cidr": "any",
+      "external_ip": "192.0.2.10",
+      "external_port": 51820,
+      "internal_ip": "10.20.30.10",
+      "internal_host": "vpn-gw-01.lab.local",
+      "internal_port": 51820,
+      "enabled": true,
+      "description": "WireGuard site-to-site and remote access tunnel"
+    },
+    {
+      "id": "nat-rdp-3389",
+      "name": "Legacy RDP Jump Host",
+      "interface": "wan0",
+      "protocol": "TCP",
+      "source_cidr": "any",
+      "external_ip": "192.0.2.10",
+      "external_port": 3389,
+      "internal_ip": "10.20.30.15",
+      "internal_host": "jump-win-01.lab.local",
+      "internal_port": 3389,
+      "enabled": true,
+      "description": "Legacy Remote Desktop to Jump Host"
+    },
+    {
+      "id": "nat-sftp-2222",
+      "name": "Partner SFTP Drop",
+      "interface": "wan0",
+      "protocol": "TCP",
+      "source_cidr": "198.51.100.0/24",
+      "external_ip": "192.0.2.10",
+      "external_port": 2222,
+      "internal_ip": "10.20.30.25",
+      "internal_host": "sftp-01.lab.local",
+      "internal_port": 22,
+      "enabled": true,
+      "description": "Allowlisted partner SFTP file exchange"
+    },
+    {
+      "id": "nat-ntp-123",
+      "name": "External NTP Sync",
+      "interface": "wan0",
+      "protocol": "UDP",
+      "source_cidr": "203.0.113.0/24",
+      "external_ip": "192.0.2.10",
+      "external_port": 123,
+      "internal_ip": "10.20.30.30",
+      "internal_host": "ntp-01.lab.local",
+      "internal_port": 123,
+      "enabled": false,
+      "description": "Legacy external NTP peer synchronization"
+    },
+    {
+      "id": "nat-syslog-514",
+      "name": "Branch Syslog Ingest",
+      "interface": "wan0",
+      "protocol": "UDP",
+      "source_cidr": "198.51.100.20/32",
+      "external_ip": "192.0.2.10",
+      "external_port": 514,
+      "internal_ip": "10.20.30.40",
+      "internal_host": "syslog-01.lab.local",
+      "internal_port": 514,
+      "enabled": false,
+      "description": "Remote branch syslog collector feed"
+    }
+  ]
+}

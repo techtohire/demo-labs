@@ -1,0 +1,195 @@
+{
+  "upstream_commit": "a38d6d62a563ff88646ccc102f682120ea10e72b",
+  "prowler_version": "5.55.0",
+  "cloud_account_required": false,
+  "scenario_1_vulnerable": {
+    "total_checks": 92,
+    "fail_count": 19,
+    "pass_count": 73,
+    "fail_by_severity": {
+      "Medium": 4,
+      "High": 10,
+      "Low": 5
+    },
+    "failed_findings": [
+      {
+        "check_id": "AWS-0077",
+        "title": "RDS Cluster and RDS instance should have backup retention longer than default 1 day",
+        "severity": "Medium",
+        "resource": "main.tf",
+        "remediation": "Explicitly set the retention period to greater than the default"
+      },
+      {
+        "check_id": "AWS-0080",
+        "title": "RDS encryption has not been enabled at a DB Instance level.",
+        "severity": "High",
+        "resource": "main.tf",
+        "remediation": "Enable encryption for RDS instances"
+      },
+      {
+        "check_id": "AWS-0086",
+        "title": "S3 Access block should block public ACL",
+        "severity": "High",
+        "resource": "main.tf",
+        "remediation": "Enable blocking any PUT calls with a public ACL specified"
+      },
+      {
+        "check_id": "AWS-0087",
+        "title": "S3 Access block should block public policy",
+        "severity": "High",
+        "resource": "main.tf",
+        "remediation": "Prevent policies that allow public access being PUT"
+      },
+      {
+        "check_id": "AWS-0089",
+        "title": "S3 Bucket Logging",
+        "severity": "Low",
+        "resource": "main.tf",
+        "remediation": "Add a logging block to the resource to enable access logging"
+      },
+      {
+        "check_id": "AWS-0090",
+        "title": "S3 Data should be versioned",
+        "severity": "Medium",
+        "resource": "main.tf",
+        "remediation": "Enable versioning to protect against accidental/malicious removal or modification"
+      },
+      {
+        "check_id": "AWS-0091",
+        "title": "S3 Access Block should Ignore Public ACL",
+        "severity": "High",
+        "resource": "main.tf",
+        "remediation": "Enable ignoring the application of public ACLs in PUT calls"
+      },
+      {
+        "check_id": "AWS-0092",
+        "title": "S3 Buckets not publicly accessible through ACL.",
+        "severity": "High",
+        "resource": "main.tf",
+        "remediation": "Don't use canned ACLs or switch to private acl"
+      },
+      {
+        "check_id": "AWS-0093",
+        "title": "S3 Access block should restrict public bucket to limit access",
+        "severity": "High",
+        "resource": "main.tf",
+        "remediation": "Limit the access to public buckets to only the owner or AWS Services (eg; CloudFront)"
+      },
+      {
+        "check_id": "AWS-0094",
+        "title": "S3 buckets should each define an aws_s3_bucket_public_access_block",
+        "severity": "Low",
+        "resource": "main.tf",
+        "remediation": "Define a aws_s3_bucket_public_access_block for the given bucket to control public access policies"
+      },
+      {
+        "check_id": "AWS-0107",
+        "title": "Security groups should not allow unrestricted ingress to SSH or RDP from any IP address.",
+        "severity": "High",
+        "resource": "main.tf",
+        "remediation": "Set a more restrictive CIDR range"
+      },
+      {
+        "check_id": "AWS-0107",
+        "title": "Security groups should not allow unrestricted ingress to SSH or RDP from any IP address.",
+        "severity": "High",
+        "resource": "main.tf",
+        "remediation": "Set a more restrictive CIDR range"
+      },
+      {
+        "check_id": "AWS-0124",
+        "title": "Missing description for security group rule.",
+        "severity": "Low",
+        "resource": "main.tf",
+        "remediation": "Add descriptions for all security groups rules"
+      },
+      {
+        "check_id": "AWS-0124",
+        "title": "Missing description for security group rule.",
+        "severity": "Low",
+        "resource": "main.tf",
+        "remediation": "Add descriptions for all security groups rules"
+      },
+      {
+        "check_id": "AWS-0132",
+        "title": "S3 encryption should use Customer Managed Keys",
+        "severity": "High",
+        "resource": "main.tf",
+        "remediation": "Use SSE-KMS with a customer managed key (CMK)"
+      },
+      {
+        "check_id": "AWS-0133",
+        "title": "Enable Performance Insights to detect potential problems",
+        "severity": "Low",
+        "resource": "main.tf",
+        "remediation": "Enable performance insights"
+      },
+      {
+        "check_id": "AWS-0176",
+        "title": "RDS IAM Database Authentication Disabled",
+        "severity": "Medium",
+        "resource": "main.tf",
+        "remediation": "Modify the PostgreSQL and MySQL type RDS instances to enable IAM database authentication."
+      },
+      {
+        "check_id": "AWS-0177",
+        "title": "RDS Deletion Protection Disabled",
+        "severity": "Medium",
+        "resource": "main.tf",
+        "remediation": "Modify the RDS instances to enable deletion protection."
+      },
+      {
+        "check_id": "AWS-0180",
+        "title": "RDS Publicly Accessible",
+        "severity": "High",
+        "resource": "main.tf",
+        "remediation": "Remove the public endpoint from the RDS instance."
+      }
+    ]
+  },
+  "scenario_2_hardened": {
+    "total_checks": 90,
+    "fail_count": 4,
+    "pass_count": 86,
+    "fail_by_severity": {
+      "Low": 2,
+      "High": 1,
+      "Medium": 1
+    },
+    "failed_findings": [
+      {
+        "check_id": "AWS-0089",
+        "title": "S3 Bucket Logging",
+        "severity": "Low",
+        "resource": "main.tf",
+        "remediation": "Add a logging block to the resource to enable access logging"
+      },
+      {
+        "check_id": "AWS-0132",
+        "title": "S3 encryption should use Customer Managed Keys",
+        "severity": "High",
+        "resource": "main.tf",
+        "remediation": "Use SSE-KMS with a customer managed key (CMK)"
+      },
+      {
+        "check_id": "AWS-0133",
+        "title": "Enable Performance Insights to detect potential problems",
+        "severity": "Low",
+        "resource": "main.tf",
+        "remediation": "Enable performance insights"
+      },
+      {
+        "check_id": "AWS-0176",
+        "title": "RDS IAM Database Authentication Disabled",
+        "severity": "Medium",
+        "resource": "main.tf",
+        "remediation": "Modify the PostgreSQL and MySQL type RDS instances to enable IAM database authentication."
+      }
+    ]
+  },
+  "scenario_3_llm_cspm_brief": "**Executive Triage Brief:**\n\n**1. Highest-Severity Misconfigurations Detected:**\n\nThe most critical misconfigurations in the vulnerable Terraform stack are:\n\n- **AWS-0080 (High):** RDS encryption not enabled at the DB Instance level. This exposes sensitive data at rest to potential breaches.\n- **AWS-0086 (High):** S3 Access block not configured to block public ACLs, allowing unintended public access.\n- **AWS-0087 (High):** S3 Access block not configured to block public policies, increasing the risk of data exposure.\n- **AWS-0091 (High):** S3 Access block not configured to ignore public ACLs, allowing insecure access control.\n- **AWS-0092 (High):** S3 Buckets not configured to prevent public access via ACLs, leading to potential data exposure.\n- **AWS-0107 (High):** Security groups allow unrestricted ingress to SSH/RDP from any IP address, increasing exposure to brute-force attacks.\n\nThese findings represent the most critical security risks and require immediate remediation.\n\n---\n\n**2. Posture Improvement After Hardening:**\n\nBefore hardening:\n- **Fail count:** 19\n- **Fail by severity:** High (10), Medium (4), Low (5)\n\nAfter hardening:\n- **Fail count:** 4\n- **Fail by severity:** High (1), Medium (1), Low (2)\n\n**Improvement Summary:**\n- **High-severity failures reduced from 10 to 1** (90% improvement)\n- **Medium-severity failures reduced from 4 to 1** (75% improvement)\n- **Low-severity failures reduced from 5 to 2** (60% improvement)\n- **Overall fail count reduced from 19 to 4** (79% improvement)\n\nThis represents a significant improvement in the security posture of the Terraform IaC stack.\n\n---\n\n**3. Recommendations for Integrating Prowler IaC OCSF Output into CI/CD Pull-Request Gates:**\n\nTo integrate Prowler IaC OCSF findings into pull-request CI gates, follow these steps:\n\n- **Automate Prowler Scan in CI/CD Pipeline:** Run Prowler 5.55.0 with OCSF output format as part of the CI/CD pipeline for every pull request.\n- **Parse OCSF Output:** Use a script or tool (e.g., `jq`, `Python`, or `Go`) to parse the OCSF JSON output and extract the `fail_count` and `fail_by_severity` metrics.\n- **Enforce Thresholds:** Define thresholds for acceptable failure counts (e.g., 0 High-severity failures, 1 or fewer Medium, and 2 or fewer Low). If the scan exceeds these thresholds, block the pull request.\n- **Provide Clear Feedback:** Include the scan results in the pull request review, highlighting the number of failures and their severity, along with remediation guidance.\n- **Integrate with Linters and Security Tools:** Combine Prowler findings with other IaC linters (e.g., Terraform Lint, Terraboard) to enforce a unified security policy.\n- **Use GitHub Actions or GitLab CI:** Leverage CI/CD platforms to run the Prowler scan and enforce gates based on the scan results.\n\nBy integrating Prowler IaC findings into pull-request gates, you ensure that only secure, compliant infrastructure code is merged, reducing the risk of misconfigurations in production.",
+  "edge_case_aws_no_creds": {
+    "exit_code": 1,
+    "output": "2026-12-05 14:21:46,553 [File: aws_provider.py:1471] \t[Module: aws_provider]\t CRITICAL: NoCredentialsError[1432]: Unable to locate credentials\n\n2026-12-05 14:21:46,553 [File: provider.py:725] \t[Module: provider]\t CRITICAL: NoCredentialsError[383]: Unable to locate credentials"
+  }
+}

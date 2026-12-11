@@ -1,0 +1,34 @@
+{
+  "schema_version": "1.0",
+  "hostname": "edge-fw-01.lab.local",
+  "model": "NetOps EdgeGW-400 (Synthetic Lab)",
+  "firmware_version": "24.04-lab-1",
+  "environment": "isolated-local-lab",
+  "lab_notice": "Synthetic router/firewall admin console bound to 127.0.0.1 for local lab testing only.",
+  "interfaces": [
+    {
+      "name": "wan0",
+      "role": "WAN",
+      "ipv4": "192.0.2.10/24",
+      "gateway": "192.0.2.1",
+      "status": "up"
+    },
+    {
+      "name": "lan0",
+      "role": "LAN",
+      "ipv4": "10.20.30.1/24",
+      "gateway": null,
+      "status": "up"
+    }
+  ],
+  "management": {
+    "bind_host": "127.0.0.1",
+    "default_port": 8088,
+    "admin_username": "netops-admin"
+  },
+  "zones": [
+    "WAN",
+    "LAN",
+    "DMZ"
+  ]
+}

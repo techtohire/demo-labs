@@ -1,0 +1,138 @@
+services:
+  r1:
+    image: quay.io/frrouting/frr:10.4.0
+    container_name: ospf-lab-r1
+    hostname: r1
+    command: ["/bin/sh", "/usr/local/bin/start-frr.sh"]
+    cap_add:
+      - NET_ADMIN
+      - NET_RAW
+      - SYS_ADMIN
+    sysctls:
+      - net.ipv4.ip_forward=1
+      - net.ipv4.conf.all.rp_filter=0
+      - net.ipv4.conf.default.rp_filter=0
+    volumes:
+      - ./configs/daemons:/etc/frr/daemons:ro
+      - ./configs/vtysh.conf:/etc/frr/vtysh.conf:ro
+      - ./configs/start-frr.sh:/usr/local/bin/start-frr.sh:ro
+      - ./configs/r1/frr.conf:/etc/frr/frr.conf.tmpl:ro
+    networks:
+      net_0_area0_lan:
+        ipv4_address: 10.0.0.11
+        priority: 300
+      net_1_r1_r3_alt:
+        ipv4_address: 10.0.2.11
+        priority: 200
+
+  r2:
+    image: quay.io/frrouting/frr:10.4.0
+    container_name: ospf-lab-r2
+    hostname: r2
+    cap_add:
+      - NET_ADMIN
+      - NET_RAW
+      - SYS_ADMIN
+    sysctls:
+      - net.ipv4.ip_forward=1
+      - net.ipv4.conf.all.rp_filter=0
+      - net.ipv4.conf.default.rp_filter=0
+    volumes:
+      - ./configs/daemons:/etc/frr/daemons:ro
+      - ./configs/vtysh.conf:/etc/frr/vtysh.conf:ro
+      - ./configs/r2/frr.conf:/etc/frr/frr.conf:ro
+    networks:
+      net_0_area0_lan:
+        ipv4_address: 10.0.0.12
+        priority: 300
+
+  r3:
+    image: quay.io/frrouting/frr:10.4.0
+    container_name: ospf-lab-r3
+    hostname: r3
+    command: ["/bin/sh", "/usr/local/bin/start-frr.sh"]
+    cap_add:
+      - NET_ADMIN
+      - NET_RAW
+      - SYS_ADMIN
+    sysctls:
+      - net.ipv4.ip_forward=1
+      - net.ipv4.conf.all.rp_filter=0
+      - net.ipv4.conf.default.rp_filter=0
+    volumes:
+      - ./configs/daemons:/etc/frr/daemons:ro
+      - ./configs/vtysh.conf:/etc/frr/vtysh.conf:ro
+      - ./configs/start-frr.sh:/usr/local/bin/start-frr.sh:ro
+      - ./configs/r3/frr.conf:/etc/frr/frr.conf.tmpl:ro
+    networks:
+      net_0_area0_lan:
+        ipv4_address: 10.0.0.13
+        priority: 300
+      net_1_r1_r3_alt:
+        ipv4_address: 10.0.2.13
+        priority: 200
+      net_2_area1:
+        ipv4_address: 10.0.1.13
+        priority: 100
+
+  r4:
+    image: quay.io/frrouting/frr:10.4.0
+    container_name: ospf-lab-r4
+    hostname: r4
+    cap_add:
+      - NET_ADMIN
+      - NET_RAW
+      - SYS_ADMIN
+    sysctls:
+      - net.ipv4.ip_forward=1
+      - net.ipv4.conf.all.rp_filter=0
+      - net.ipv4.conf.default.rp_filter=0
+    volumes:
+      - ./configs/daemons:/etc/frr/daemons:ro
+      - ./configs/vtysh.conf:/etc/frr/vtysh.conf:ro
+      - ./configs/r4/frr.conf:/etc/frr/frr.conf:ro
+    networks:
+      net_0_area0_lan:
+        ipv4_address: 10.0.0.14
+        priority: 300
+
+  r5:
+    image: quay.io/frrouting/frr:10.4.0
+    container_name: ospf-lab-r5
+    hostname: r5
+    cap_add:
+      - NET_ADMIN
+      - NET_RAW
+      - SYS_ADMIN
+    sysctls:
+      - net.ipv4.ip_forward=1
+      - net.ipv4.conf.all.rp_filter=0
+      - net.ipv4.conf.default.rp_filter=0
+    volumes:
+      - ./configs/daemons:/etc/frr/daemons:ro
+      - ./configs/vtysh.conf:/etc/frr/vtysh.conf:ro
+      - ./configs/r5/frr.conf:/etc/frr/frr.conf:ro
+    networks:
+      net_2_area1:
+        ipv4_address: 10.0.1.15
+        priority: 100
+
+networks:
+  net_0_area0_lan:
+    driver: bridge
+    internal: true
+    ipam:
+      config:
+        - subnet: 10.0.0.0/24
+  net_1_r1_r3_alt:
+    driver: bridge
+    internal: true
+    ipam:
+      config:
+        - subnet: 10.0.2.0/24
+  net_2_area1:
+    driver: bridge
+    internal: true
+    ipam:
+      config:
+        - subnet: 10.0.1.0/24

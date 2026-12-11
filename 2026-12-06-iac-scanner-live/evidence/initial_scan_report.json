@@ -1,0 +1,72 @@
+{
+  "iac_type": "terraform",
+  "entry_path": "~/swarm-iac/testdata/main.tf",
+  "findings": [
+    {
+      "severity": "critical",
+      "title": "Open SSH access to all IPs (0.0.0.0/0)",
+      "description": "The security group allows SSH access from any IP address, which is a significant security risk.",
+      "location": "main.tf:12",
+      "source": "llm",
+      "rule_id": "iac-001",
+      "cwe": "CWE-732",
+      "framework": "CIS AWS 1.20",
+      "remediation": "Restrict SSH access to specific IP ranges or use a bastion host."
+    },
+    {
+      "severity": "high",
+      "title": "Public S3 bucket with public-read ACL",
+      "description": "The S3 bucket has a public-read ACL, which allows anyone to read the contents of the bucket.",
+      "location": "main.tf:24",
+      "source": "llm",
+      "rule_id": "iac-002",
+      "cwe": "CWE-732",
+      "framework": "CIS AWS 1.20",
+      "remediation": "Use a more restrictive ACL, such as private or bucket-owner-read."
+    },
+    {
+      "severity": "high",
+      "title": "Public access block disabled on S3 bucket",
+      "description": "The public access block is disabled, which allows public access to the bucket and its contents.",
+      "location": "main.tf:28",
+      "source": "llm",
+      "rule_id": "iac-003",
+      "cwe": "CWE-732",
+      "framework": "CIS AWS 1.20",
+      "remediation": "Enable public access block to prevent unintended public access."
+    },
+    {
+      "severity": "high",
+      "title": "Unencrypted EBS volume",
+      "description": "The EBS volume is not encrypted, which poses a risk of data exposure if the volume is accessed by unauthorized parties.",
+      "location": "main.tf:44",
+      "source": "llm",
+      "rule_id": "iac-004",
+      "cwe": "CWE-732",
+      "framework": "CIS AWS 1.20",
+      "remediation": "Encrypt the EBS volume to protect data at rest."
+    },
+    {
+      "severity": "critical",
+      "title": "Wildcard IAM policy with full permissions",
+      "description": "The IAM policy allows all actions on all resources, which is a severe security risk and can lead to privilege escalation.",
+      "location": "main.tf:56",
+      "source": "llm",
+      "rule_id": "iac-005",
+      "cwe": "CWE-732",
+      "framework": "CIS AWS 1.20",
+      "remediation": "Define specific permissions and restrict the actions and resources the policy applies to."
+    }
+  ],
+  "findings_raw": "[{\"severity\":\"critical\",\"title\":\"Open SSH access to all IPs (0.0.0.0/0)\",\"description\":\"The security group allows SSH access from any IP address, which is a significant security risk.\",\"location\":\"main.tf:12\",\"source\":\"llm\",\"rule_id\":\"iac-001\",\"cwe\":\"CWE-732\",\"framework\":\"CIS AWS 1.20\",\"remediation\":\"Restrict SSH access to specific IP ranges or use a bastion host.\"},{\"severity\":\"high\",\"title\":\"Public S3 bucket with public-read ACL\",\"description\":\"The S3 bucket has a public-read ACL, which allows anyone to read the contents of the bucket.\",\"location\":\"main.tf:24\",\"source\":\"llm\",\"rule_id\":\"iac-002\",\"cwe\":\"CWE-732\",\"framework\":\"CIS AWS 1.20\",\"remediation\":\"Use a more restrictive ACL, such as private or bucket-owner-read.\"},{\"severity\":\"high\",\"title\":\"Public access block disabled on S3 bucket\",\"description\":\"The public access block is disabled, which allows public access to the bucket and its contents.\",\"location\":\"main.tf:28\",\"source\":\"llm\",\"rule_id\":\"iac-003\",\"cwe\":\"CWE-732\",\"framework\":\"CIS AWS 1.20\",\"remediation\":\"Enable public access block to prevent unintended public access.\"},{\"severity\":\"high\",\"title\":\"Unencrypted EBS volume\",\"description\":\"The EBS volume is not encrypted, which poses a risk of data exposure if the volume is accessed by unauthorized parties.\",\"location\":\"main.tf:44\",\"source\":\"llm\",\"rule_id\":\"iac-004\",\"cwe\":\"CWE-732\",\"framework\":\"CIS AWS 1.20\",\"remediation\":\"Encrypt the EBS volume to protect data at rest.\"},{\"severity\":\"critical\",\"title\":\"Wildcard IAM policy with full permissions\",\"description\":\"The IAM policy allows all actions on all resources, which is a severe security risk and can lead to privilege escalation.\",\"location\":\"main.tf:56\",\"source\":\"llm\",\"rule_id\":\"iac-005\",\"cwe\":\"CWE-732\",\"framework\":\"CIS AWS 1.20\",\"remediation\":\"Define specific permissions and restrict the actions and resources the policy applies to.\"}]",
+  "metadata": {
+    "files": [
+      "~/swarm-iac/testdata/main.tf"
+    ]
+  },
+  "iac_scanner_version": "0.5.0",
+  "prompt_version": "2026-04-18.v1",
+  "provider": "ollama",
+  "analysis_model": "qwen3:8b",
+  "fix_model": "qwen3:8b"
+}

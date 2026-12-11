@@ -1,0 +1,64 @@
+# Live observed IPs: nac-employee=10.10.10.100, nac-unknown=10.10.30.59, nac-printer=10.10.20.54
+
+$ docker exec nac-employee ping -c 2 -W 1 -I lan0 10.10.30.1
+PING 10.10.30.1 (10.10.30.1) from 10.10.10.100 lan0: 56(84) bytes of data.
+
+--- 10.10.30.1 ping statistics ---
+2 packets transmitted, 0 received, 100% packet loss, time 1064ms
+
+exit_code=1
+
+$ docker exec nac-employee ping -c 2 -W 1 -I lan0 10.10.30.59
+PING 10.10.30.59 (10.10.30.59) from 10.10.10.100 lan0: 56(84) bytes of data.
+
+--- 10.10.30.59 ping statistics ---
+2 packets transmitted, 0 received, 100% packet loss, time 1055ms
+
+exit_code=1
+
+$ docker exec nac-employee ping -c 2 -W 1 -I lan0 10.10.20.1
+PING 10.10.20.1 (10.10.20.1) from 10.10.10.100 lan0: 56(84) bytes of data.
+
+--- 10.10.20.1 ping statistics ---
+2 packets transmitted, 0 received, 100% packet loss, time 1006ms
+
+exit_code=1
+
+$ docker exec nac-unknown ping -c 2 -W 1 -I lan0 10.10.10.1
+PING 10.10.10.1 (10.10.10.1) from 10.10.30.59 lan0: 56(84) bytes of data.
+
+--- 10.10.10.1 ping statistics ---
+2 packets transmitted, 0 received, 100% packet loss, time 1050ms
+
+exit_code=1
+
+$ docker exec nac-unknown ping -c 2 -W 1 -I lan0 10.10.10.100
+PING 10.10.10.100 (10.10.10.100) from 10.10.30.59 lan0: 56(84) bytes of data.
+
+--- 10.10.10.100 ping statistics ---
+2 packets transmitted, 0 received, 100% packet loss, time 1036ms
+
+exit_code=1
+
+$ docker exec nac-unknown ping -c 2 -W 1 -I lan0 10.10.20.1
+PING 10.10.20.1 (10.10.20.1) from 10.10.30.59 lan0: 56(84) bytes of data.
+
+--- 10.10.20.1 ping statistics ---
+2 packets transmitted, 0 received, 100% packet loss, time 1052ms
+
+exit_code=1
+
+$ docker exec nac-authenticator nft list ruleset
+table inet nac_isolation {
+	chain input {
+		type filter hook input priority filter; policy accept;
+		iifname "br0.10" ip daddr { 10.10.20.0/24, 10.10.30.0/24 } counter packets 8 bytes 672 drop
+		iifname "br0.20" ip daddr { 10.10.10.0/24, 10.10.30.0/24 } counter packets 4 bytes 336 drop
+		iifname "br0.30" ip daddr { 10.10.10.0/24, 10.10.20.0/24 } counter packets 8 bytes 672 drop
+	}
+
+	chain forward {
+		type filter hook forward priority filter; policy drop;
+		counter packets 8 bytes 672 drop
+	}
+}

@@ -1,0 +1,32 @@
+{
+  "tool": "smolagents 1.26.0 (huggingface/smolagents)",
+  "upstream_url": "https://github.com/huggingface/smolagents",
+  "llm_model": "qwen3:8b (local Ollama http://127.0.0.1:11434/v1)",
+  "pcap_metadata": {
+    "total_packets": 20,
+    "beacon_packets": 6,
+    "scan_ports": [
+      22,
+      23,
+      80,
+      443,
+      445,
+      3389,
+      8443
+    ]
+  },
+  "scenario_1_codeagent_forensics": {
+    "elapsed_seconds": 147.28,
+    "steps_count": 7,
+    "final_answer": "{'1. Total packets': 20, '2. Compromised host': '198.51.100.42', '3. C2 IP:port': '203.0.113.77:8080', '4. Beacon count': 1, '5. Beacon interval': 60.0, '6. SYN-scan targets': ['198.51.100.50:22', '198.51.100.50:23', '198.51.100.50:80', '198.51.100.50:443', '198.51.100.50:445', '198.51.100.50:3389', '198.51.100.50:8443'], '7. Containment actions': ['Isolate host 198.51.100.42 from the network', 'Block outbound traffic to C2 203.0.113.77:8080', 'Drop connections to SYN-scan targets: 198.51.100.50:22, 198.51.100.50:23, 198.51.100.50:80, 198.51.100.50:443, 198.51.100.50:445, 198.51.100.50:3389, 198.51.100.50:8443']}",
+    "found_compromised_ip": true,
+    "found_c2_ip": true,
+    "found_scan_target": true,
+    "found_60s_interval": true
+  },
+  "scenario_2_ast_sandbox_guardrail": {
+    "attempt": "import os; os.system('id')",
+    "blocked": true,
+    "error": "InterpreterError: Code execution failed at line 'import os' due to: InterpreterError: Import of os is not allowed. Authorized imports are: ['stat', 'json', 'random', 'unicodedata', 'time', 'collections', 'queue', 'itertools', 'datetime', 'math', 'statistics', 're']"
+  }
+}

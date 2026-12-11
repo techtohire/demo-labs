@@ -1,0 +1,220 @@
+services:
+  goflow-init:
+    image: alpine:3.21
+    restart: "no"
+    network_mode: none
+    command:
+      - sh
+      - -c
+      - >-
+        mkdir -p /var/lib/goflow &&
+        touch /var/lib/goflow/flows.jsonl &&
+        chown -R 100:65533 /var/lib/goflow &&
+        chmod 0755 /var/lib/goflow &&
+        chmod 0644 /var/lib/goflow/flows.jsonl
+    volumes:
+      - goflow_data:/var/lib/goflow
+
+  goflow2:
+    image: netsampler/goflow2:v2.2.7
+    hostname: goflow2
+    restart: unless-stopped
+    depends_on:
+      goflow-init:
+        condition: service_completed_successfully
+    command:
+      - -listen
+      - netflow://:4739,sflow://:6343
+      - -format
+      - json
+      - -transport
+      - file
+      - -transport.file
+      - /var/lib/goflow/flows.jsonl
+      - -addr
+      - :8080
+    volumes:
+      - goflow_data:/var/lib/goflow
+    healthcheck:
+      test: ["CMD", "wget", "-qO-", "http://127.0.0.1:8080/metrics"]
+      interval: 2s
+      timeout: 2s
+      retries: 15
+      start_period: 2s
+    networks:
+      mgmt_net:
+        ipv4_address: 10.200.10.10
+
+  r1:
+    build: ./router
+    hostname: r1
+    restart: unless-stopped
+    cap_add:
+      - NET_ADMIN
+      - NET_RAW
+      - SYS_ADMIN
+    sysctls:
+      net.ipv4.ip_forward: 1
+    environment:
+      TRANSIT_IP: "10.200.12.1"
+    depends_on:
+      goflow2:
+        condition: service_healthy
+    volumes:
+      - ./router/r1/frr.conf:/etc/frr/frr.conf.tmpl:ro
+      - ./router/r1/softflowd.conf:/etc/softflowd/softflowd.conf:ro
+    networks:
+      client1_net:
+        ipv4_address: 10.200.1.1
+      transit_net:
+        ipv4_address: 10.200.12.1
+      mgmt_net:
+        ipv4_address: 10.200.10.11
+
+  r2:
+    build: ./router
+    hostname: r2
+    restart: unless-stopped
+    cap_add:
+      - NET_ADMIN
+      - NET_RAW
+      - SYS_ADMIN
+    sysctls:
+      net.ipv4.ip_forward: 1
+    environment:
+      TRANSIT_IP: "10.200.12.2"
+    volumes:
+      - ./router/r2/frr.conf:/etc/frr/frr.conf.tmpl:ro
+    networks:
+      transit_net:
+        ipv4_address: 10.200.12.2
+      client2_net:
+        ipv4_address: 10.200.2.1
+
+  client1:
+    build: ./client
+    hostname: client1
+    restart: unless-stopped
+    cap_add:
+      - NET_ADMIN
+    environment:
+      DEFAULT_GW: "10.200.1.1"
+    depends_on:
+      - r1
+    networks:
+      client1_net:
+        ipv4_address: 10.200.1.10
+
+  client2:
+    build: ./client
+    hostname: client2
+    restart: unless-stopped
+    cap_add:
+      - NET_ADMIN
+    environment:
+      DEFAULT_GW: "10.200.2.1"
+      TCP_SINK_PORTS: "8081,9091"
+    depends_on:
+      - r2
+    networks:
+      client2_net:
+        ipv4_address: 10.200.2.10
+
+  flow-metrics:
+    build: ./metrics-bridge
+    hostname: flow-metrics
+    restart: unless-stopped
+    depends_on:
+      goflow2:
+        condition: service_healthy
+    volumes:
+      - goflow_data:/var/lib/goflow:ro
+    networks:
+      mgmt_net:
+        ipv4_address: 10.200.10.20
+
+  prometheus:
+    image: prom/prometheus:v2.55.1
+    hostname: prometheus
+    restart: unless-stopped
+    command:
+      - --config.file=/etc/prometheus/prometheus.yml
+      - --storage.tsdb.path=/prometheus
+      - --web.enable-lifecycle
+    depends_on:
+      - flow-metrics
+      - goflow2
+    volumes:
+      - ./prometheus/prometheus.yml:/etc/prometheus/prometheus.yml:ro
+      - prometheus_data:/prometheus
+    networks:
+      mgmt_net:
+        ipv4_address: 10.200.10.30
+
+  grafana:
+    image: grafana/grafana:11.5.2
+    hostname: grafana
+    restart: unless-stopped
+    depends_on:
+      - prometheus
+    environment:
+      GF_SECURITY_ADMIN_USER: admin
+      GF_SECURITY_ADMIN_PASSWORD: goflow-lab-admin-2026
+      GF_USERS_ALLOW_SIGN_UP: "false"
+      GF_AUTH_ANONYMOUS_ENABLED: "false"
+      GF_DATABASE_PATH: /tmp/grafana.db
+      GF_DATABASE_WAL: "true"
+    tmpfs:
+      - /tmp:rw,noexec,nosuid,size=64m
+    volumes:
+      - ./grafana/provisioning:/etc/grafana/provisioning:ro
+      - ./grafana/dashboards:/var/lib/grafana/dashboards:ro
+      - grafana_data:/var/lib/grafana
+    networks:
+      mgmt_net:
+        ipv4_address: 10.200.10.40
+
+  toolbox:
+    build: ./toolbox
+    hostname: toolbox
+    restart: unless-stopped
+    volumes:
+      - goflow_data:/var/lib/goflow:ro
+    networks:
+      mgmt_net:
+        ipv4_address: 10.200.10.50
+
+networks:
+  client1_net:
+    driver: bridge
+    internal: true
+    ipam:
+      config:
+        - subnet: 10.200.1.0/24
+          gateway: 10.200.1.254
+  transit_net:
+    driver: bridge
+    internal: true
+    ipam:
+      config:
+        - subnet: 10.200.12.0/24
+          gateway: 10.200.12.254
+  client2_net:
+    driver: bridge
+    internal: true
+    ipam:
+      config:
+        - subnet: 10.200.2.0/24
+          gateway: 10.200.2.254
+  mgmt_net:
+    driver: bridge
+    internal: true
+    ipam:
+      config:
+        - subnet: 10.200.10.0/24
+          gateway: 10.200.10.254
+
+volumes:
+  goflow_data:
+  prometheus_data:
+  grafana_data:

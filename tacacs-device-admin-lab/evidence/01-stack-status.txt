@@ -1,0 +1,74 @@
+=== Command: docker compose ps ===
+NAME            IMAGE                                   COMMAND                  SERVICE         CREATED         STATUS                   PORTS
+device          tacacs-device-admin-lab-device          "/usr/local/bin/entr…"   device          3 minutes ago   Up 3 minutes (healthy)   22/tcp
+tacacs-server   tacacs-device-admin-lab-tacacs-server   "/usr/local/bin/entr…"   tacacs-server   3 minutes ago   Up 3 minutes (healthy)   49/tcp
+
+=== Command: docker inspect (published host ports verification) ===
+/tacacs-server: HostConfig.PortBindings={} NetworkSettings.Ports={"49/tcp":null}
+/device: HostConfig.PortBindings={} NetworkSettings.Ports={"22/tcp":null}
+
+=== Command: docker network inspect tacacs-device-admin-lab_tacacs_lab_net ===
+[
+    {
+        "Name": "tacacs-device-admin-lab_tacacs_lab_net",
+        "Id": "78cfa55bf9ee0546b1046d8188ee2f139bd3e9ee02a0d47552a78c3dfd63b6cc",
+        "Created": "2026-11-29T22:33:32.249098028-08:00",
+        "Scope": "local",
+        "Driver": "bridge",
+        "EnableIPv4": true,
+        "EnableIPv6": false,
+        "IPAM": {
+            "Driver": "default",
+            "Options": null,
+            "Config": [
+                {
+                    "Subnet": "10.200.49.0/24",
+                    "Gateway": "10.200.49.1"
+                }
+            ]
+        },
+        "Internal": false,
+        "Attachable": false,
+        "Ingress": false,
+        "ConfigFrom": {
+            "Network": ""
+        },
+        "ConfigOnly": false,
+        "Options": {},
+        "Labels": {
+            "com.docker.compose.config-hash": "7388924c9958d9c7ef56208a91a313fc690a1992efdc9af3ee01defc803b799a",
+            "com.docker.compose.network": "tacacs_lab_net",
+            "com.docker.compose.project": "tacacs-device-admin-lab",
+            "com.docker.compose.version": "5.8.1"
+        },
+        "Containers": {
+            "cdd3df8f56950f63d84666f7c6dc9e5ab7bbd586250b61bbed1e367a3ab4922b": {
+                "Name": "device",
+                "EndpointID": "8a23f2b2d61013e9a7f8d475af4223d3a5193f2c0f1b27245fc722f28270df68",
+                "MacAddress": "56:74:f6:51:bb:a9",
+                "IPv4Address": "10.200.49.20/24",
+                "IPv6Address": ""
+            },
+            "da1ab8583f6971d8a982a83905dce86b25e4de6f093bbdf745225c0acd2860c8": {
+                "Name": "tacacs-server",
+                "EndpointID": "9f505f9372d32833eedb488678ea651b80b9c83c7df09e696bfa5e699fcb0928",
+                "MacAddress": "a2:ed:be:de:bc:45",
+                "IPv4Address": "10.200.49.10/24",
+                "IPv6Address": ""
+            }
+        },
+        "Status": {
+            "IPAM": {
+                "Subnets": {
+                    "10.200.49.0/24": {
+                        "IPsInUse": 5,
+                        "DynamicIPsAvailable": 251
+                    }
+                }
+            }
+        }
+    }
+]
+
+=== Command: docker exec tacacs-server /usr/local/sbin/tac_plus-ng -v ===
+tac_plus-ng version f9fce87b0b996b2eab9abc16b5aece383256cf17/PCRE2/OpenSSL 3.0.22 25 Aug 2026

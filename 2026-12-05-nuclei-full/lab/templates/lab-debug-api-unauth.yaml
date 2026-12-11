@@ -1,0 +1,23 @@
+id: lab-debug-api-unauth
+
+info:
+  name: Unauthenticated Debug Metrics API Exposure
+  author: lab-security-demo
+  severity: high
+  description: Detects unauthenticated access to /api/v1/debug/metrics exposing internal host inventory.
+  tags: exposure,api,debug,lab
+
+http:
+  - method: GET
+    path:
+      - "{{BaseURL}}/api/v1/debug/metrics"
+    matchers-condition: and
+    matchers:
+      - type: status
+        status:
+          - 200
+      - type: word
+        words:
+          - "\"debug_mode\":true"
+          - "managed_routers"
+        condition: and

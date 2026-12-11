@@ -1,0 +1,52 @@
+========================================================================
+NetOps OBSERVABILITY AGENT (gpt-4.1 via grafana/mcp-grafana)
+Synthetic lab: Grafana OSS + Prometheus on 127.0.0.1; made-up metrics (RFC5737).
+MCP tools exposed: list_datasources, query_prometheus, create_annotation, get_annotations, search_dashboards, get_dashboard_by_uid, update_dashboard
+========================================================================
+
+[tool-call] list_datasources({"type": "prometheus"})
+[result] {"datasources":[{"id":1,"uid":"prom-lab","name":"Prometheus","type":"prometheus","isDefault":true}],"total":1,"hasMore":false}
+
+[tool-call] query_prometheus({"datasourceUid": "prom-lab", "endTime": "now", "expr": "topk(1, interface_utilization_ratio)"})
+[result] stepSeconds must be provided when queryType is 'range'
+
+[tool-call] query_prometheus({"datasourceUid": "prom-lab", "endTime": "now", "expr": "interface_utilization_ratio", "queryType": "instant"})
+[result] {"data":[{"metric":{"__name__":"interface_utilization_ratio","interface":"GigabitEthernet0/0","role":"access","router":"edge-rtr1"},"value":[1796455832.596,"0.1967"]},{"metric":{"__name__":"interface_utilization_ratio","interface":"GigabitEthernet0/1","role":"uplink","router":"edge-rtr1"},"value":[1796455832.596,"0.9674"]},{"metric":{"__name__":"interface_utilization_ratio","interface":"GigabitEthernet0/1","role":"uplink","router":"edge-rtr2"},"value":[1796455832.596,"0.3852"]}]}
+
+[tool-call] query_prometheus({"datasourceUid": "prom-lab", "endTime": "now", "startTime": "now-1h", "expr": "interface_utilization_ratio{router=\"edge-rtr1\",interface=\"GigabitEthernet0/1\"}", "queryType": "range", "stepSeconds": 60})
+[result] {"data":[{"metric":{"__name__":"interface_utilization_ratio","interface":"GigabitEthernet0/1","role":"uplink","router":"edge-rtr1"},"values":[[1796452234.668,"0.4162"],[1796452294.668,"0.4137"],[1796452354.668,"0.4691"],[1796452414.668,"0.4197"],[1796452474.668,"0.446"],[1796452534.668,"0.41"],[1796452594.668,"0.4422"],[1796452654.668,"0.4468"],[1796452714.668,"0.4625"],[1796452774.668,"0.4189"],[1796452834.668,"0.4673"],[1796452894.668,"0.4384"],[1796452954.668,"0.4609"],[1796453014.668,"0.4388"],[1796453074.668,"0.4152"],[1796453134.668,"0.455"],[1796453194.668,"0.4594"],[1796453254.668,"0.4788"],[1796453314.668,"0.4865"],[1796453374.668,"0.4902"],[1796453434.668,"0.5256"],[1796453494.668,... [+1025 chars]
+
+[tool-call] query_prometheus({"datasourceUid": "prom-lab", "endTime": "now", "startTime": "now-1h", "expr": "rate(interface_output_discards_total{router=\"edge-rtr1\",interface=\"GigabitEthernet0/1\"}[5m])", "queryType": "range", "stepSeconds": 60})
+[result] {"data":[{"metric":{"interface":"GigabitEthernet0/1","role":"uplink","router":"edge-rtr1"},"values":[[1796452234.681,"0.0125"],[1796452294.681,"0.0125"],[1796452354.681,"0.0125"],[1796452414.681,"0.008333333333333333"],[1796452474.681,"0.004166666666666667"],[1796452534.681,"0.004166666666666667"],[1796452594.681,"0"],[1796452654.681,"0"],[1796452714.681,"0.004166666666666667"],[1796452774.681,"0.004166666666666667"],[1796452834.681,"0.004166666666666667"],[1796452894.681,"0.004166666666666667"],[1796452954.681,"0.004166666666666667"],[1796453014.681,"0.004166666666666667"],[1796453074.681,"0.004166666666666667"],[1796453134.681,"0.004166666666666667"],[1796453194.681,"0"],[1796453254.681,"0... [+1180 chars]
+
+[tool-call] create_annotation({"text": "Onset of congestion: Utilization on edge-rtr1 GigabitEthernet0/1 exceeded 90% and output discards rose sharply, indicating congestion.", "tags": ["uplink-health"], "time": 1796455234681})
+[result] {"Payload":{"id":1,"message":"Annotation added"}}
+
+[tool-call] update_dashboard({"dashboard": "<dashboard JSON: title='Uplink health' panels=2>", "overwrite": true})
+[result] {"id":1,"status":"success","title":null,"uid":"uplink-health","url":"/d/uplink-health/uplink-health","version":1}
+
+[agent] 1. Prometheus datasource UID: prom-lab.
+
+2. The noisiest (most congested) interface is edge-rtr1 GigabitEthernet0/1, with utilization at 96.7% (near saturation).
+
+3. Correlation:
+   - Over the last hour, utilization on edge-rtr1 Gi0/1 steadily increased, crossing 90% at timestamp 1796455234 (epoch seconds), and peaking at 96.7%.
+   - Output discards/sec for this interface rose sharply at the same time, from near zero to over 5 discards/sec, confirming congestion.
+   - The onset of congestion (utilization >90% and discards rising) began at approximately epoch ms 1796455234681.
+
+4. Annotation created at the onset time, tagged 'uplink-health', describing the congestion event.
+
+5. Dashboard 'Uplink health' created (uid: uplink-health, URL: /d/uplink-health/uplink-health) with:
+   - Utilization % timeseries for edge-rtr1 Gi0/1
+   - Discards/sec timeseries for edge-rtr1 Gi0/1
+   - Built-in annotations enabled
+
+Summary:
+- Interface: edge-rtr1 GigabitEthernet0/1 (uplink)
+- Evidence: Utilization rose above 90% and discards/sec increased sharply at ~1796455234681 ms epoch, indicating congestion onset.
+- Dashboard: /d/uplink-health/uplink-health
+
+Investigation complete.
+
+========================================================================
+[agent] DONE.

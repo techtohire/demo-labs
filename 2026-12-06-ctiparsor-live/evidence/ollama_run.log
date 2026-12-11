@@ -1,0 +1,106 @@
+WARNING: All log messages before absl::InitializeLog() is called are written to STDERR
+E0000 00:00:1796631375.970616       7 re2.cc:242] Error parsing '(?<=[.!?])\s+|\n+|;\s+': invalid perl operator: (?<=
+[2026-12-07 08:16:17,341] [INFO    ] [none] pipeline.stage3_llm: LLM_PROVIDER=ollama — endpoint: http://127.0.0.1:11434 — model: qwen3:8b
+E0000 00:00:1796631377.356243       7 re2.cc:242] Error parsing '(?<=[.!?])\s+|\n{2,}': invalid perl operator: (?<=
+Base : aucune (DATABASE_URL non défini) — ni politique de relations, ni listes d'analyste, ni cache CVE
+
+==================================================
+  Rapport : fictional_advisory.md
+  Sortie  : /out/ollama_bundle.json
+==================================================
+
+[0;93m2026-12-07 08:16:18.082622004 [W:onnxruntime:Default, device_discovery.cc:146 GetPciBusId] Skipping pci_bus_id for PCI path at "/sys/devices/LNXSYSTM:00/LNXSYBUS:00/ACPI0004:00/MSFT1000:00/5620e0c7-8062-4dce-aeb7-520c7ef76171" because filename "5620e0c7-8062-4dce-aeb7-520c7ef76171" did not match expected pattern of [0-9a-f]+:[0-9a-f]+:[0-9a-f]+[.][0-9a-f]+[m
+E0000 00:00:1796631381.227496       7 re2.cc:242] Error parsing '(?i)\b(?:[a-zA-Z0-9](?:[a-zA-Z0-9\-]{0,61}[a-zA-Z0-9])?\.){1,30}(?=[a-zA-Z]{2})(?!(?:apk|app|bash|ba...': invalid repetition size: {1,30}
+E0000 00:00:1796631381.229875       7 re2.cc:242] Error parsing '(?i)(?<![\w./\\-])([A-Za-z0-9_][\w.-]*\.(?:exe|dll|sys|drv|scr|cpl|ocx|bin|elf|so|ko|ps1|psm1|psd1|b...': invalid perl operator: (?<!
+E0000 00:00:1796631381.230480       7 re2.cc:242] Error parsing '(?<!\w)/(?:bin|boot|dev|etc|home|lib(?:64)?|opt|proc|root|run|sbin|srv|sys|tmp|usr|var)(?:/[^\s\x00-...': invalid perl operator: (?<!
+[2026-12-07 08:16:21,233] [INFO    ] [none] pipeline.orchestrator: [Stage 1f] skipped: no PDF
+[2026-12-07 08:16:21,235] [INFO    ] [none] pipeline.orchestrator: [Stage 1] 2,833 chars — 1 chunks (max_chars=3000)
+[1/5] Ingestion : 2833 caractères → 1 chunks
+E0000 00:00:1796631381.258398       7 re2.cc:242] Error parsing '(?<=[.!?])\s+|\n{1,}|;\s+': invalid perl operator: (?<=
+Loading weights:   0%|          | 0/103 [00:00<?, ?it/s]Loading weights: 100%|██████████| 103/103 [00:00<00:00, 1357.74it/s]
+[2026-12-07 08:16:28,624] [INFO    ] [none] pipeline.stage2c_ttp_semantic: Loaded embedding model: all-MiniLM-L6-v2
+[2026-12-07 08:16:31,670] [INFO    ] [none] pipeline.orchestrator: [Stage 2d] skipped: disabled: CYNER_ENABLED is not true
+/opt/venv/lib/python3.14/site-packages/torch/jit/_script.py:1485: FutureWarning: `torch.jit.script` is not supported in Python 3.14+ and may break. Please switch to `torch.compile` or `torch.export`.
+  warnings.warn(
+[2026-12-07 08:16:32,138] [INFO    ] [none] gliner.model: Loading the following GLiNER type: <class 'gliner.model.UniEncoderSpanGLiNER'>...
+[2026-12-07 08:16:41,056] [INFO    ] [none] pipeline.stage2e_gliner: GLiNER model loaded: urchade/gliner_large-v2.1
+[2026-12-07 08:16:43,956] [INFO    ] [none] pipeline.orchestrator: [Stage 2] Extracted 16 entities (gazetteer=0, semantic_ttp=0, cyner=0, gliner=2, alias_list=0)
+[2/5] Extraction : 16 entités (gazetteer 0, TTP sémantiques 0, CyNER 0, GLiNER 2, alias 0)
+[2026-12-07 08:16:43,958] [INFO    ] [none] pipeline.orchestrator: [Stage 3] 1 chunks → LLM (0 skipped, 0 technique selection only, 0 from checkpoint, parallelism=1)
+[2026-12-07 08:16:43,958] [INFO    ] [none] pipeline.orchestrator: [Stage 3] chunk 1/1 — 2831 chars [elapsed 0s]
+[2026-12-07 08:23:35,569] [INFO    ] [none] httpx: HTTP Request: POST http://127.0.0.1:11434/v1/chat/completions "HTTP/1.1 200 OK"
+[2026-12-07 08:23:35,577] [WARNING ] [none] pipeline.stage3_llm: Ollama answer stopped at the output-token ceiling (1024 tokens)
+[2026-12-07 08:23:35,579] [WARNING ] [none] pipeline.stage3_llm: LLM response was truncated — salvaged partial results from complete array items
+[2026-12-07 08:24:01,453] [INFO    ] [none] httpx: HTTP Request: POST http://127.0.0.1:11434/v1/chat/completions "HTTP/1.1 200 OK"
+[2026-12-07 08:24:01,454] [INFO    ] [none] pipeline.stage3d_verify: Verification: 2/2 relationships verified, 0 refuted, 0 held for review
+[2026-12-07 08:27:35,880] [INFO    ] [none] httpx: HTTP Request: POST http://127.0.0.1:11434/v1/chat/completions "HTTP/1.1 200 OK"
+[2026-12-07 08:27:35,883] [INFO    ] [none] pipeline.orchestrator: [Stage 3] chunk 1/1 ✓ 651.9s — 1 malware, 2 actors, 2 rels
+[3/5] LLM : chunk 1/1
+[2026-12-07 08:27:35,885] [INFO    ] [none] pipeline.orchestrator: [Stage 3] done — 1 LLM calls, 0 skipped, total elapsed 652s
+[2026-12-07 08:27:35,886] [INFO    ] [none] pipeline.orchestrator: [Stage 3] totals: 1 malware, 2 actors, 0 tools, 2 relationships
+[2026-12-07 08:27:35,886] [INFO    ] [none] pipeline.orchestrator: [Stage 3e] skipped: disabled
+[2026-12-07 08:27:35,886] [INFO    ] [none] pipeline.orchestrator: [Stage 3doc] skipped: disabled
+[2026-12-07 08:27:35,888] [INFO    ] [none] pipeline.orchestrator: [Stage 3r] skipped: no baseline
+      Politique de relations : aucune (--policy none)
+[2026-12-07 08:27:35,890] [INFO    ] [none] pipeline.orchestrator: [Stage 2f] skipped: disabled
+[2026-12-07 08:27:36,030] [INFO    ] [none] pipeline.stage4b_graph_completion: [Stage 4b] graph completion: merged=0, reference=+0, transitive=+0, long_distance=+0, skipped_not_suggested=0, refused=0
+[2026-12-07 08:27:36,056] [INFO    ] [none] pipeline.orchestrator: [Stage 4] STIX mapping complete — 49 objects
+[2026-12-07 08:27:36,059] [INFO    ] [none] pipeline.orchestrator: [Stage 4] 3 IoCs shipped as observables without an Indicator: named without being accused (reference links, popular domains, non-routable addresses)
+[2026-12-07 08:27:36,059] [INFO    ] [none] pipeline.orchestrator: [Stage 4] IoC coverage OK — all 13 regex/defang IoCs have a STIX observable, and an Indicator unless benign
+[2026-12-07 08:27:36,059] [INFO    ] [none] pipeline.orchestrator: [Stage 4c] skipped: not enabled by the relationship policy
+[4/5] STIX 2.1 : 49 objets — IoC avec Indicator : 10/13
+[2026-12-07 08:27:36,435] [INFO    ] [none] pipeline.stage5_validation: [Stage 5] 64 best-practice warning(s), e.g. identity--df314057-d669-5e4d-aa9c-5257582a7ecd: {103} Given ID value identity--df314057-d669-5e4d-aa9c-5257582a7ecd is not a valid UUIDv4 ID.
+[2026-12-07 08:27:36,435] [INFO    ] [none] pipeline.stage5_validation: File written: /out/ollama_bundle.json
+[2026-12-07 08:27:36,436] [INFO    ] [none] pipeline.orchestrator: [Stage 5] Validation complete — validated, 64 warning(s)
+[5/5] Validation : OK
+      cve                  1
+      domain               2
+      email                1
+      file                 3
+      identity             1
+      ipv4                 3
+      location             1
+      md5                  1
+      sha256               2
+      url                  1
+      LLM — Threat actors : 2 — Malwares : 1 — TTPs : 6 — Relations : 2
+[2026-12-07 08:27:36,437] [INFO    ] [none] pipeline.stage5_validation: --- STIX Bundle Summary ---
+[2026-12-07 08:27:36,437] [INFO    ] [none] pipeline.stage5_validation:   artifact                       1
+[2026-12-07 08:27:36,438] [INFO    ] [none] pipeline.stage5_validation:   attack-pattern                 6
+[2026-12-07 08:27:36,438] [INFO    ] [none] pipeline.stage5_validation:   domain-name                    2
+[2026-12-07 08:27:36,438] [INFO    ] [none] pipeline.stage5_validation:   email-addr                     1
+[2026-12-07 08:27:36,438] [INFO    ] [none] pipeline.stage5_validation:   file                           6
+[2026-12-07 08:27:36,438] [INFO    ] [none] pipeline.stage5_validation:   identity                       2
+[2026-12-07 08:27:36,438] [INFO    ] [none] pipeline.stage5_validation:   indicator                      10
+[2026-12-07 08:27:36,439] [INFO    ] [none] pipeline.stage5_validation:   ipv4-addr                      3
+[2026-12-07 08:27:36,439] [INFO    ] [none] pipeline.stage5_validation:   malware                        1
+[2026-12-07 08:27:36,439] [INFO    ] [none] pipeline.stage5_validation:   marking-definition             1
+[2026-12-07 08:27:36,439] [INFO    ] [none] pipeline.stage5_validation:   relationship                   11
+[2026-12-07 08:27:36,439] [INFO    ] [none] pipeline.stage5_validation:   report                         1
+[2026-12-07 08:27:36,439] [INFO    ] [none] pipeline.stage5_validation:   threat-actor                   2
+[2026-12-07 08:27:36,439] [INFO    ] [none] pipeline.stage5_validation:   url                            1
+[2026-12-07 08:27:36,439] [INFO    ] [none] pipeline.stage5_validation:   vulnerability                  1
+[2026-12-07 08:27:36,439] [INFO    ] [none] pipeline.stage5_validation:   TOTAL                          49
+[2026-12-07 08:27:36,439] [INFO    ] [none] pipeline.stage5_validation: -----------------------------
+
+  Étapes :
+    1f   figures                    skipped  no PDF
+    1    ingestion                  ran      chars=2833, chunks=1
+    2    regex IoCs                 ran      precision filters on (ADR-0088) — entities=14
+    2b   gazetteer                  ran      ordinary-word policy: shadow (b2ab83cf9d78+a64a02640d29) — entities=0
+    2c   semantic TTPs              ran      candidates only (select mode) — candidates=40
+    2d   CyNER                      skipped  disabled: CYNER_ENABLED is not true
+    2e   GLiNER                     ran      entities=2, chunks=2, chunks_unanswered=0
+    2g   alias lists                ran      entities=0
+    3    LLM enrichment             ran      llm_calls=1, selection_only_chunks=0, provider_calls=3, provider_failures=0, provider_at_ceiling=1, extraction_ok=1, extraction_empty=0, extraction_invalid=0, extraction_provider_failed=0, skipped_chunks=0, from_checkpoint=0, malware=1, actors=2, tools=0, relationships=2
+    3d   relationship verification  ran      ok=1, unparsed=0, failed=0, held=0
+    3f   TTP verification           ran      ok=1, unparsed=0, failed=0, rejected=5, truncated=0, at_ceiling=0
+    3e   cross-model consensus      skipped  disabled
+    3doc document-level relations   skipped  disabled
+    3r   baseline reconciliation    skipped  no baseline
+    2f   CVE enrichment             skipped  disabled
+    4    STIX mapping               ran      objects=49, iocs=13, with_indicator=10
+    4b   graph completion           ran      aliases_merged=0, reference_added=0, transitive_added=0
+    4c   long-distance inference    skipped  not enabled by the relationship policy
+    5    validation                 ran      valid=1, unverified=0, warnings=64
+  [OK] fictional_advisory.md

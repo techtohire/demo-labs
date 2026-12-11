@@ -1,0 +1,45 @@
+test_branch_rtr_02_findings (test_audit.TestCiscoIosAuditor.test_branch_rtr_02_findings) ... FAIL
+test_core_sw_01_compliant (test_audit.TestCiscoIosAuditor.test_core_sw_01_compliant) ... ok
+test_directory_totals (test_audit.TestCiscoIosAuditor.test_directory_totals) ... FAIL
+test_edge_rtr_01_findings (test_audit.TestCiscoIosAuditor.test_edge_rtr_01_findings) ... FAIL
+test_snmpv2c_rule_details (test_audit.TestCiscoIosAuditor.test_snmpv2c_rule_details) ... FAIL
+test_snmpv3_is_allowed (test_audit.TestCiscoIosAuditor.test_snmpv3_is_allowed) ... ok
+
+======================================================================
+FAIL: test_branch_rtr_02_findings (test_audit.TestCiscoIosAuditor.test_branch_rtr_02_findings)
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "<HOME>/swarm-qodex/demo-run/auditor/test_audit.py", line 37, in test_branch_rtr_02_findings
+    self.assertEqual(
+AssertionError: Items in the second set but not the first:
+'no-snmpv2c-community'
+
+======================================================================
+FAIL: test_directory_totals (test_audit.TestCiscoIosAuditor.test_directory_totals)
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "<HOME>/swarm-qodex/demo-run/auditor/test_audit.py", line 52, in test_directory_totals
+    self.assertEqual(total, 9)
+AssertionError: 7 != 9
+
+======================================================================
+FAIL: test_edge_rtr_01_findings (test_audit.TestCiscoIosAuditor.test_edge_rtr_01_findings)
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "<HOME>/swarm-qodex/demo-run/auditor/test_audit.py", line 22, in test_edge_rtr_01_findings
+    self.assertEqual(
+AssertionError: Items in the second set but not the first:
+'no-snmpv2c-community'
+
+======================================================================
+FAIL: test_snmpv2c_rule_details (test_audit.TestCiscoIosAuditor.test_snmpv2c_rule_details)
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "<HOME>/swarm-qodex/demo-run/auditor/test_audit.py", line 69, in test_snmpv2c_rule_details
+    self.assertEqual(len(findings), 1)
+AssertionError: 0 != 1
+
+----------------------------------------------------------------------
+Ran 6 tests in 0.002s
+
+FAILED (failures=4)

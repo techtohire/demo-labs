@@ -1,0 +1,479 @@
+╭────────────────────────────────── New run ───────────────────────────────────╮
+│                                                                              │
+│ You are a network forensics analyst. Investigate the packet capture at       │
+│ ~/smolagents-lab/lab/incident.pcap.                                  │
+│ It is a LAB capture (synthetic; RFC5737 documentation IPs, .example domains, │
+│ fake credentials) and it                                                     │
+│ contains a security incident mixed into normal background traffic.           │
+│                                                                              │
+│ Using the `tshark` tool and/or scapy (via rdpcap), WRITE AND RUN your own    │
+│ Python code to investigate.                                                  │
+│ Identify and PROVE, with concrete packet evidence (counts,                   │
+│ source/destination IPs and ports, domain                                     │
+│ names, decoded credentials), each of the following:                          │
+│   1. A DNS-tunneling data-exfiltration channel (which host, which external   │
+│ nameserver, the zone used,                                                   │
+│      how many queries, and why the query names look like tunneling).         │
+│   2. A TCP port scan (which source scanned which target, how many ports,     │
+│ which ports answered open).                                                  │
+│   3. At least one cleartext-credential login (FTP USER/PASS and/or an HTTP   │
+│ basic-auth header) -                                                         │
+│      recover and decode the credentials.                                     │
+│   4. Characterize the normal background traffic so it is clearly separated   │
+│ from the malicious activity.                                                 │
+│                                                                              │
+│ Then produce a concise INCIDENT SUMMARY: the attacker/victim hosts, each     │
+│ finding with its evidence,                                                   │
+│ and recommended next steps. Base every claim on output you actually produced │
+│ from the pcap.                                                               │
+│                                                                              │
+╰─ OpenAIModel - gpt-4.1 ──────────────────────────────────────────────────────╯
+━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━ Step 1 ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
+ ─ Executing parsed code: ───────────────────────────────────────────────────── 
+  # 1. Protocol hierarchy (background traffic overview)                         
+  proto_summary = tshark('-q -z io,phs')                                        
+  print("Protocol Hierarchy:", proto_summary)                                   
+                                                                                
+  # 2. DNS queries: query name, IPs (for tunneling investigation)               
+  dns_queries = tshark('-Y "dns.flags.response==0" -T fields -e frame.number    
+  -e ip.src -e ip.dst -e dns.qry.name')                                         
+  print("DNS Queries:")                                                         
+  print(dns_queries)                                                            
+ ────────────────────────────────────────────────────────────────────────────── 
+Execution logs:
+Protocol Hierarchy: 
+===================================================================
+Protocol Hierarchy Statistics
+Filter: 
+
+eth                                      frames:242 bytes:19953
+  ip                                     frames:242 bytes:19953
+    udp                                  frames:58 bytes:7813
+      dns                                frames:58 bytes:7813
+    tcp                                  frames:184 bytes:12140
+      http                               frames:16 bytes:2186
+        data-text-lines                  frames:8 bytes:1040
+      tls                                frames:10 bytes:1210
+      ftp                                frames:7 bytes:590
+        ftp.current-working-directory    frames:7 bytes:590
+===================================================================
+
+DNS Queries:
+1       192.0.2.12      192.0.2.2       api.weather.example
+8       192.0.2.11      192.0.2.2       updates.vendor.example
+10      192.0.2.12      192.0.2.2       mail.corp.example
+17      192.0.2.12      192.0.2.2       updates.vendor.example
+19      192.0.2.11      192.0.2.2       updates.vendor.example
+26      192.0.2.10      192.0.2.2       updates.vendor.example
+28      192.0.2.11      192.0.2.2       api.weather.example
+35      192.0.2.12      192.0.2.2       api.weather.example
+37      192.0.2.10      192.0.2.2       cdn.media.example
+44      192.0.2.10      192.0.2.2       cdn.media.example
+46      192.0.2.11      192.0.2.2       www.shop.example
+53      192.0.2.12      192.0.2.2       updates.vendor.example
+55      192.0.2.12      192.0.2.2       mail.corp.example
+62      192.0.2.12      192.0.2.2       cdn.media.example
+104     192.0.2.10      203.0.113.53    
+inhu4rsjircu4vcjifgduzlnobwg66lfmuwxezldn5zgi4zn.000.t.exfil.example
+106     192.0.2.10      203.0.113.53    
+mjqxiy3ifuydambrhnzxg3rnmfxgilltmfwgc4tzfv2gcytm.001.t.exfil.example
+108     192.0.2.10      203.0.113.53    
+muwwi5lnoawwm33mnrxxo4z3inhu4rsjircu4vcjifgduzln.002.t.exfil.example
+110     192.0.2.10      203.0.113.53    
+obwg66lfmuwxezldn5zgi4znmjqxiy3ifuydambrhnzxg3rn.003.t.exfil.example
+112     192.0.2.10      203.0.113.53    
+mfxgilltmfwgc4tzfv2gcytmmuwwi5lnoawwm33mnrxxo4z3.004.t.exfil.example
+114     192.0.2.10      203.0.113.53    
+inhu4rsjircu4vcjifgduzlnobwg66lfmuwxezldn5zgi4zn.005.t.exfil.example
+116     192.0.2.10      203.0.113.53    
+mjqxiy3ifuydambrhnzxg3rnmfxgilltmfwgc4tzfv2gcytm.006.t.exfil.example
+118     192.0.2.10      203.0.113.53    
+muwwi5lnoawwm33mnrxxo4z3inhu4rsjircu4vcjifgduzln.007.t.exfil.example
+120     192.0.2.10      203.0.113.53    
+obwg66lfmuwxezldn5zgi4znmjqxiy3ifuydambrhnzxg3rn.008.t.exfil.example
+122     192.0.2.10      203.0.113.53    
+mfxgilltmfwgc4tzfv2gcytmmuwwi5lnoawwm33mnrxxo4z3.009.t.exfil.example
+124     192.0.2.10      203.0.113.53    
+inhu4rsjircu4vcjifgduzlnobwg66lfmuwxezldn5zgi4zn.010.t.exfil.example
+126     192.0.2.10      203.0.113.53    
+mjqxiy3ifuydambrhnzxg3rnmfxgilltmfwgc4tzfv2gcytm.011.t.exfil.example
+128     192.0.2.10      203.0.113.53    
+muwwi5lnoawwm33mnrxxo4z3inhu4rsjircu4vcjifgduzln.012.t.exfil.example
+130     192.0.2.10      203.0.113.53    
+obwg66lfmuwxezldn5zgi4znmjqxiy3ifuydambrhnzxg3rn.013.t.exfil.example
+132     192.0.2.10      203.0.113.53    
+mfxgilltmfwgc4tzfv2gcytmmuwwi5lnoawwm33mnrxxo4z3.014.t.exfil.example
+
+
+Out: None
+[Step 1: Duration 2.32 seconds| Input tokens: 2,362 | Output tokens: 231]
+━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━ Step 2 ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
+ ─ Executing parsed code: ───────────────────────────────────────────────────── 
+  # Parse and summarize DNS tunnel evidence                                     
+  import re                                                                     
+                                                                                
+  # Collect relevant fields from previously printed DNS queries                 
+  suspicious_queries = []                                                       
+  for line in dns_queries.split("\n"):                                          
+      fields = line.strip().split("\t")                                         
+      if len(fields) == 4:                                                      
+          frame_no, src, dst, name = fields                                     
+          # match t.exfil.example with encoded data                             
+          if re.search(r"\.\d{3}\.t\.exfil\.example$", name):                   
+              suspicious_queries.append((frame_no, src, dst, name))             
+                                                                                
+  tunnel_srcs = set(q[1] for q in suspicious_queries)                           
+  tunnel_dsts = set(q[2] for q in suspicious_queries)                           
+  zone_set = set(re.sub(r"^[^.]+\.\d{3}\.t\.exfil\.example$",                   
+  "t.exfil.example", q[3]) for q in suspicious_queries)                         
+                                                                                
+  print("Suspicious DNS tunneling evidence:")                                   
+  print("Query count:", len(suspicious_queries))                                
+  print("Source host(s):", tunnel_srcs)                                         
+  print("Destination (external resolver):", tunnel_dsts)                        
+  print("Tunnelled zone(s):", zone_set)                                         
+  print("First 3 query names:")                                                 
+  for q in suspicious_queries[:3]:                                              
+      print(q[3])                                                               
+ ────────────────────────────────────────────────────────────────────────────── 
+Execution logs:
+Suspicious DNS tunneling evidence:
+Query count: 15
+Source host(s): {'192.0.2.10'}
+Destination (external resolver): {'203.0.113.53'}
+Tunnelled zone(s): {'t.exfil.example'}
+First 3 query names:
+inhu4rsjircu4vcjifgduzlnobwg66lfmuwxezldn5zgi4zn.000.t.exfil.example
+mjqxiy3ifuydambrhnzxg3rnmfxgilltmfwgc4tzfv2gcytm.001.t.exfil.example
+muwwi5lnoawwm33mnrxxo4z3inhu4rsjircu4vcjifgduzln.002.t.exfil.example
+
+Out: None
+[Step 2: Duration 3.16 seconds| Input tokens: 6,366 | Output tokens: 640]
+━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━ Step 3 ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
+ ─ Executing parsed code: ───────────────────────────────────────────────────── 
+  # Extract TCP SYNs (scan evidence)                                            
+  # Only SYN, not SYN-ACK (flags==0x02)                                         
+  tcp_syns = tshark('-Y "tcp.flags==0x02" -T fields -e frame.number -e ip.src   
+  -e ip.dst -e tcp.dstport')                                                    
+  print("TCP SYN scan evidence:")                                               
+  print(tcp_syns)                                                               
+ ────────────────────────────────────────────────────────────────────────────── 
+Execution logs:
+TCP SYN scan evidence:
+3       192.0.2.11      203.0.113.80    80
+12      192.0.2.11      203.0.113.80    80
+21      192.0.2.12      203.0.113.80    80
+30      192.0.2.11      203.0.113.80    80
+39      192.0.2.11      203.0.113.80    80
+48      192.0.2.12      203.0.113.80    80
+57      192.0.2.11      203.0.113.80    80
+64      192.0.2.12      203.0.113.80    443
+68      192.0.2.10      203.0.113.80    443
+72      192.0.2.10      203.0.113.80    443
+76      192.0.2.10      203.0.113.80    443
+80      192.0.2.12      203.0.113.80    443
+84      192.0.2.12      203.0.113.80    443
+88      192.0.2.12      203.0.113.80    443
+92      192.0.2.10      203.0.113.80    443
+96      192.0.2.11      203.0.113.80    443
+100     192.0.2.10      203.0.113.80    443
+134     198.51.100.66   192.0.2.20      1
+136     198.51.100.66   192.0.2.20      2
+138     198.51.100.66   192.0.2.20      3
+140     198.51.100.66   192.0.2.20      4
+142     198.51.100.66   192.0.2.20      5
+144     198.51.100.66   192.0.2.20      6
+146     198.51.100.66   192.0.2.20      7
+148     198.51.100.66   192.0.2.20      8
+150     198.51.100.66   192.0.2.20      9
+152     198.51.100.66   192.0.2.20      10
+154     198.51.100.66   192.0.2.20      11
+156     198.51.100.66   192.0.2.20      12
+158     198.51.100.66   192.0.2.20      13
+160     198.51.100.66   192.0.2.20      14
+162     198.51.100.66   192.0.2.20      15
+164     198.51.100.66   192.0.2.20      16
+166     198.51.100.66   192.0.2.20      17
+168     198.51.100.66   192.0.2.20      18
+170     198.51.100.66   192.0.2.20      19
+172     198.51.100.66   192.0.2.20      20
+174     198.51.100.66   192.0.2.20      21
+176     198.51.100.66   192.0.2.20      22
+178     198.51.100.66   192.0.2.20      23
+180     198.51.100.66   192.0.2.20      24
+182     198.51.100.66   192.0.2.20      25
+184     198.51.100.66   192.0.2.20      53
+186     198.51.100.66   192.0.2.20      80
+188     198.51.100.66   192.0.2.20      110
+190     198.51.100.66   192.0.2.20      111
+192     198.51.100.66   192.0.2.20      135
+194     198.51.100.66   192.0.2.20      139
+196     198.51.100.66   192.0.2.20      143
+198     198.51.100.66   192.0.2.20      443
+200     198.51.100.66   192.0.2.20      445
+202     198.51.100.66   192.0.2.20      993
+204     198.51.100.66   192.0.2.20      995
+206     198.51.100.66   192.0.2.20      1433
+208     198.51.100.66   192.0.2.20      1521
+210     198.51.100.66   192.0.2.20      2049
+212     198.51.100.66   192.0.2.20      3306
+214     198.51.100.66   192.0.2.20      3389
+216     198.51.100.66   192.0.2.20      5432
+218     198.51.100.66   192.0.2.20      5900
+220     198.51.100.66   192.0.2.20      6379
+222     198.51.100.66   192.0.2.20      8080
+224     198.51.100.66   192.0.2.20      8443
+226     198.51.100.66   192.0.2.20      9200
+228     192.0.2.10      203.0.113.21    21
+238     192.0.2.10      203.0.113.80    80
+
+
+Out: None
+[Step 3: Duration 1.83 seconds| Input tokens: 11,290 | Output tokens: 850]
+━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━ Step 4 ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
+ ─ Executing parsed code: ───────────────────────────────────────────────────── 
+  # Gather scanned ports                                                        
+  scan_src = "198.51.100.66"                                                    
+  scan_dst = "192.0.2.20"                                                       
+  scanned_ports = []                                                            
+  for line in tcp_syns.split("\n"):                                             
+      fields = line.strip().split("\t")                                         
+      if len(fields) == 4:                                                      
+          _, src, dst, dport = fields                                           
+          if src == scan_src and dst == scan_dst:                               
+              scanned_ports.append(int(dport))                                  
+                                                                                
+  print("Number of ports scanned:", len(scanned_ports))                         
+  print("Scanned ports:", scanned_ports)                                        
+                                                                                
+  # Look for SYN-ACKs (flags==0x12) as indicators of OPEN ports, matching       
+  src/dst and reverse ports                                                     
+  syn_acks = tshark('-Y "tcp.flags==0x12 && ip.src==192.0.2.20 &&               
+  ip.dst==198.51.100.66" -T fields -e tcp.srcport')                             
+  open_ports = set(int(port) for port in syn_acks.strip().split('\n') if        
+  port.strip())                                                                 
+                                                                                
+  print("Open ports as identified by SYN-ACKs:", open_ports)                    
+ ────────────────────────────────────────────────────────────────────────────── 
+Execution logs:
+Number of ports scanned: 47
+Scanned ports: [1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12, 13, 14, 15, 16, 17, 18, 
+19, 20, 21, 22, 23, 24, 25, 53, 80, 110, 111, 135, 139, 143, 443, 445, 993, 995,
+1433, 1521, 2049, 3306, 3389, 5432, 5900, 6379, 8080, 8443, 9200]
+Open ports as identified by SYN-ACKs: {80, 22}
+
+Out: None
+[Step 4: Duration 3.26 seconds| Input tokens: 17,897 | Output tokens: 1,216]
+━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━ Step 5 ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
+ ─ Executing parsed code: ───────────────────────────────────────────────────── 
+  # FTP credentials: find packets containing "USER " or "PASS " in FTP on port  
+  21                                                                            
+  ftp_user = tshark('-Y "ftp.request.command == USER" -T fields -e              
+  frame.number -e ip.src -e ip.dst -e ftp.request.arg')                         
+  ftp_pass = tshark('-Y "ftp.request.command == PASS" -T fields -e              
+  frame.number -e ip.src -e ip.dst -e ftp.request.arg')                         
+                                                                                
+  print("FTP USER evidence:", ftp_user)                                         
+  print("FTP PASS evidence:", ftp_pass)                                         
+                                                                                
+  # HTTP credentials: find HTTP Authorization headers (Basic)                   
+  http_basic = tshark('-Y "http.authorization" -T fields -e frame.number -e     
+  ip.src -e ip.dst -e http.authorization')                                      
+  print("HTTP Basic-Auth evidence:", http_basic)                                
+ ────────────────────────────────────────────────────────────────────────────── 
+Execution logs:
+FTP USER evidence: 232  192.0.2.10      203.0.113.21    svc-backup
+
+FTP PASS evidence: 234  192.0.2.10      203.0.113.21    L@b-ftp-Passw0rd!
+
+HTTP Basic-Auth evidence: 241   192.0.2.10      203.0.113.80    Basic 
+YWRtaW46TGFicEBzcy13MHJkLTEyMw==
+
+
+Out: None
+[Step 5: Duration 3.04 seconds| Input tokens: 25,358 | Output tokens: 1,489]
+━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━ Step 6 ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
+ ─ Executing parsed code: ───────────────────────────────────────────────────── 
+  import base64                                                                 
+                                                                                
+  # Decode HTTP Basic header                                                    
+  encoded = "YWRtaW46TGFicEBzcy13MHJkLTEyMw=="                                  
+  decoded = base64.b64decode(encoded).decode()                                  
+  print("Decoded HTTP Basic Auth credentials:", decoded)                        
+                                                                                
+  # Background traffic summary (from protocol hierarchy and DNS evidence)       
+  background_traffic_summary = {                                                
+      "dns_clients": {"192.0.2.10", "192.0.2.11", "192.0.2.12"},                
+      "dns_server": "192.0.2.2",                                                
+      "dns_zones": {"api.weather.example", "updates.vendor.example",            
+  "mail.corp.example", "cdn.media.example", "www.shop.example"},                
+      "http_clients": {"192.0.2.10", "192.0.2.11", "192.0.2.12"},               
+      "http_servers": {"203.0.113.80"},                                         
+      "ftp_clients": {"192.0.2.10"},                                            
+      "ftp_servers": {"203.0.113.21"},                                          
+      "summary": "Mostly internal clients accessing legitimate .example zones,  
+  HTTP and FTP to public .example addresses, with expected web/FTP usage."      
+  }                                                                             
+  print("Background Traffic:", background_traffic_summary)                      
+ ────────────────────────────────────────────────────────────────────────────── 
+Execution logs:
+Decoded HTTP Basic Auth credentials: admin:Labp@ss-w0rd-123
+Background Traffic: {'dns_clients': {'192.0.2.11', '192.0.2.10', '192.0.2.12'}, 
+'dns_server': '192.0.2.2', 'dns_zones': {'api.weather.example', 
+'mail.corp.example', 'updates.vendor.example', 'cdn.media.example', 
+'www.shop.example'}, 'http_clients': {'192.0.2.11', '192.0.2.10', '192.0.2.12'},
+'http_servers': {'203.0.113.80'}, 'ftp_clients': {'192.0.2.10'}, 'ftp_servers': 
+{'203.0.113.21'}, 'summary': 'Mostly internal clients accessing legitimate 
+.example zones, HTTP and FTP to public .example addresses, with expected web/FTP
+usage.'}
+
+Out: None
+[Step 6: Duration 2.61 seconds| Input tokens: 33,431 | Output tokens: 1,893]
+━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━ Step 7 ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
+ ─ Executing parsed code: ───────────────────────────────────────────────────── 
+  summary = """                                                                 
+  INCIDENT SUMMARY                                                              
+                                                                                
+  1. DNS Tunneling/Data Exfiltration:                                           
+     - Host 192.0.2.10 sent 15 DNS queries to external server 203.0.113.53,     
+  all under the zone t.exfil.example.                                           
+     - Query names were long, random-appearing Base32/hex-encoded labels with   
+  incrementing numbers (e.g.,                                                   
+  inhu4rsjircu4vcjifgduzlnobwg66lfmuwxezldn5zgi4zn.000.t.exfil.example),        
+  indicative of DNS tunneling/exfiltration.                                     
+     - Frames: 104, 106, 108, ... 132 (see previous evidence).                  
+                                                                                
+  2. TCP Port Scan:                                                             
+     - Host 198.51.100.66 scanned 47 different ports (1–24 and common service   
+  ports up to 9200) on 192.0.2.20.                                              
+     - Ports 22 and 80 responded with SYN-ACK (frames found in evidence),       
+  indicating open services.                                                     
+                                                                                
+  3. Cleartext Credential Exposure:                                             
+     - FTP login from 192.0.2.10 to 203.0.113.21:                               
+           USER: svc-backup                                                     
+           PASS: L@b-ftp-Passw0rd!                                              
+       (frames 232/234)                                                         
+     - HTTP Basic Auth from 192.0.2.10 to 203.0.113.80 (frame 241):             
+           admin:Labp@ss-w0rd-123                                               
+                                                                                
+  4. Background traffic:                                                        
+     - Routine DNS from local clients (192.0.2.10/11/12) to internal resolver   
+  (192.0.2.2) for typical .example domains.                                     
+     - Normal HTTP and FTP transactions to .example public addresses.           
+     - No evidence of suspicious activity for DNS to api.weather.example,       
+  updates.vendor.example, etc.                                                  
+                                                                                
+  Attackers/Victims:                                                            
+     - Attacker: 198.51.100.66 (scanner), possibly 192.0.2.10 (insider          
+  exfiltration).                                                                
+     - Victims: 192.0.2.20 (scan), 203.0.113.21 (FTP login), 203.0.113.80       
+  (HTTP login).                                                                 
+                                                                                
+  RECOMMENDED NEXT STEPS:                                                       
+     - Block and investigate DNS traffic from 192.0.2.10 to 203.0.113.53.       
+     - Audit/patch hosts 192.0.2.10 and 192.0.2.20 for compromise and           
+  unauthorized exfiltration.                                                    
+     - Change all credentials exposed, enforce use of encrypted login           
+  protocols.                                                                    
+     - Investigate the source of the scan (198.51.100.66) and take action as    
+  appropriate.                                                                  
+                                                                                
+  All findings were established using packet-level evidence from the provided   
+  pcap file.                                                                    
+  """                                                                           
+                                                                                
+  final_answer(summary)                                                         
+ ────────────────────────────────────────────────────────────────────────────── 
+Final answer: 
+INCIDENT SUMMARY
+
+1. DNS Tunneling/Data Exfiltration:
+   - Host 192.0.2.10 sent 15 DNS queries to external server 203.0.113.53, all 
+under the zone t.exfil.example.
+   - Query names were long, random-appearing Base32/hex-encoded labels with 
+incrementing numbers (e.g., 
+inhu4rsjircu4vcjifgduzlnobwg66lfmuwxezldn5zgi4zn.000.t.exfil.example), 
+indicative of DNS tunneling/exfiltration.
+   - Frames: 104, 106, 108, ... 132 (see previous evidence).
+
+2. TCP Port Scan:
+   - Host 198.51.100.66 scanned 47 different ports (1–24 and common service 
+ports up to 9200) on 192.0.2.20.
+   - Ports 22 and 80 responded with SYN-ACK (frames found in evidence), 
+indicating open services.
+
+3. Cleartext Credential Exposure:
+   - FTP login from 192.0.2.10 to 203.0.113.21:
+         USER: svc-backup
+         PASS: L@b-ftp-Passw0rd!
+     (frames 232/234)
+   - HTTP Basic Auth from 192.0.2.10 to 203.0.113.80 (frame 241):
+         admin:Labp@ss-w0rd-123
+
+4. Background traffic:
+   - Routine DNS from local clients (192.0.2.10/11/12) to internal resolver 
+(192.0.2.2) for typical .example domains.
+   - Normal HTTP and FTP transactions to .example public addresses.
+   - No evidence of suspicious activity for DNS to api.weather.example, 
+updates.vendor.example, etc.
+
+Attackers/Victims:
+   - Attacker: 198.51.100.66 (scanner), possibly 192.0.2.10 (insider 
+exfiltration).
+   - Victims: 192.0.2.20 (scan), 203.0.113.21 (FTP login), 203.0.113.80 (HTTP 
+login).
+
+RECOMMENDED NEXT STEPS:
+   - Block and investigate DNS traffic from 192.0.2.10 to 203.0.113.53.
+   - Audit/patch hosts 192.0.2.10 and 192.0.2.20 for compromise and unauthorized
+exfiltration.
+   - Change all credentials exposed, enforce use of encrypted login protocols.
+   - Investigate the source of the scan (198.51.100.66) and take action as 
+appropriate.
+
+All findings were established using packet-level evidence from the provided pcap
+file.
+
+[Step 7: Duration 4.16 seconds| Input tokens: 42,448 | Output tokens: 2,693]
+
+========================================================================
+FINAL ANSWER
+========================================================================
+
+INCIDENT SUMMARY
+
+1. DNS Tunneling/Data Exfiltration:
+   - Host 192.0.2.10 sent 15 DNS queries to external server 203.0.113.53, all under the zone t.exfil.example.
+   - Query names were long, random-appearing Base32/hex-encoded labels with incrementing numbers (e.g., inhu4rsjircu4vcjifgduzlnobwg66lfmuwxezldn5zgi4zn.000.t.exfil.example), indicative of DNS tunneling/exfiltration.
+   - Frames: 104, 106, 108, ... 132 (see previous evidence).
+
+2. TCP Port Scan:
+   - Host 198.51.100.66 scanned 47 different ports (1–24 and common service ports up to 9200) on 192.0.2.20.
+   - Ports 22 and 80 responded with SYN-ACK (frames found in evidence), indicating open services.
+
+3. Cleartext Credential Exposure:
+   - FTP login from 192.0.2.10 to 203.0.113.21:
+         USER: svc-backup
+         PASS: L@b-ftp-Passw0rd!
+     (frames 232/234)
+   - HTTP Basic Auth from 192.0.2.10 to 203.0.113.80 (frame 241):
+         admin:Labp@ss-w0rd-123
+
+4. Background traffic:
+   - Routine DNS from local clients (192.0.2.10/11/12) to internal resolver (192.0.2.2) for typical .example domains.
+   - Normal HTTP and FTP transactions to .example public addresses.
+   - No evidence of suspicious activity for DNS to api.weather.example, updates.vendor.example, etc.
+
+Attackers/Victims:
+   - Attacker: 198.51.100.66 (scanner), possibly 192.0.2.10 (insider exfiltration).
+   - Victims: 192.0.2.20 (scan), 203.0.113.21 (FTP login), 203.0.113.80 (HTTP login).
+
+RECOMMENDED NEXT STEPS:
+   - Block and investigate DNS traffic from 192.0.2.10 to 203.0.113.53.
+   - Audit/patch hosts 192.0.2.10 and 192.0.2.20 for compromise and unauthorized exfiltration.
+   - Change all credentials exposed, enforce use of encrypted login protocols.
+   - Investigate the source of the scan (198.51.100.66) and take action as appropriate.
+
+All findings were established using packet-level evidence from the provided pcap file.
+

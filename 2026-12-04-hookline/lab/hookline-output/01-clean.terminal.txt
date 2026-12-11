@@ -1,0 +1,55 @@
+╭─ Hookline verdict ───────────────────────────────────────────────────────────╮
+│  LIKELY SAFE   score 0/100                                                   │
+│ Score 0/100 from 0 scoring indicators. Suspicious from 35, malicious from    │
+│ 70.                                                                          │
+╰──────────────────────────────────────────────────────────────────────────────╯
+Message                                                                         
+┌─────────────┬────────────────────────────────────────────────────────────────┐
+│ File        │ 01-clean.eml                                                   │
+│ Subject     │ Scheduled storage maintenance this weekend                     │
+│ From        │ "Northwind IT Service Desk"                                    │
+│             │ <servicedesk@northwind-traders.example>                        │
+│ Return-Path │ servicedesk@northwind-traders.example                          │
+│ To          │ all-staff@northwind-traders.example                            │
+│ Date        │ 2026-12-01T09:14:00-08:00                                      │
+│ Message-ID  │ 20261201171400.a1b2c3@northwind-traders.example                │
+│ SHA-256     │ bccb6680b3d67f324df115d2617f2bfb14a16d86ac851f8917fcd81a706687 │
+│             │ 2e                                                             │
+└─────────────┴────────────────────────────────────────────────────────────────┘
+Indicators (1)                                                                  
+┏━━━━━━━━━━┳━━━━━━━━━━━━┳━━━━━━━━━━━━┳━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━┓
+┃ Severity ┃ Type       ┃ Value      ┃ Evidence                                ┃
+┡━━━━━━━━━━╇━━━━━━━━━━━━╇━━━━━━━━━━━━╇━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━┩
+│ info     │ sending_ip │ 192.0.2.10 │ Received header 1 of 1:                 │
+│          │            │            │ mx1.northwind-traders.example           │
+│          │            │            │ [192.0.2.10] handed the message to      │
+│          │            │            │ mail.northwind-traders.example. This is │
+│          │            │            │ the only external address in the chain. │
+└──────────┴────────────┴────────────┴─────────────────────────────────────────┘
+╭─ Threat intelligence ────────────────────────────────────────────────────────╮
+│ Not used. Threat intelligence is turned off.                                 │
+╰──────────────────────────────────────────────────────────────────────────────╯
+╭─ AI assessment ──────────────────────────────────────────────────────────────╮
+│ Likelihood 0/100   Attack type benign                                        │
+│ This email is sent from a legitimate organizational address and informs      │
+│ employees of scheduled IT maintenance. There are no signs of social          │
+│ engineering, urgency, requests for sensitive information, or suspicious      │
+│ links; the only link provided is to an internal intranet site. No            │
+│ deterministic findings or indicators of compromise are present. The language │
+│ is professional and routine for IT advisories.                               │
+│ - Close the case, as no malicious indicators are present.                    │
+│ - Inform the user this is a legitimate IT notification.                      │
+│ 3 item(s) of personal data were redacted before sending.                     │
+│ The model can add to the score but never lower it.                           │
+╰────────────────────────── anthropic / claude-proxy ──────────────────────────╯
+╭─ Recommended actions ────────────────────────────────────────────────────────╮
+│ - No action needed; if the message was quarantined it can be released.       │
+│ - If the recipient is still unsure, confirm with the sender through a known  │
+│ channel.                                                                     │
+╰──────────────────────────────────────────────────────────────────────────────╯
+IOCs (1, defanged)     
+┏━━━━━━┳━━━━━━━━━━━━━━┓
+┃ Type ┃ Value        ┃
+┡━━━━━━╇━━━━━━━━━━━━━━┩
+│ IP   │ 192.0.2[.]10 │
+└──────┴──────────────┘

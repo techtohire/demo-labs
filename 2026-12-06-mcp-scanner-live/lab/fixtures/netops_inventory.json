@@ -1,0 +1,112 @@
+{
+  "lab_notice": "Synthetic RFC 5737 lab inventory fixture only. No real devices or networks.",
+  "devices": [
+    {
+      "hostname": "core-sw-01.lab.internal",
+      "mgmt_ip": "192.0.2.10",
+      "role": "core-switch",
+      "site": "lab-dc-east",
+      "os_version": "NetOS 10.3(4)",
+      "status": "up",
+      "interfaces": [
+        {
+          "name": "Eth1/1",
+          "status": "up",
+          "speed": "25Gbps",
+          "vlan": 100,
+          "description": "Uplink to edge-rtr-01"
+        },
+        {
+          "name": "Eth1/2",
+          "status": "up",
+          "speed": "10Gbps",
+          "vlan": 200,
+          "description": "Downlink to dist-sw-02"
+        },
+        {
+          "name": "Eth1/3",
+          "status": "down",
+          "speed": "10Gbps",
+          "vlan": 999,
+          "description": "Unused spare port"
+        }
+      ],
+      "config_snippet": "hostname core-sw-01\nvlan 100,200\ninterface mgmt0\n ip address 192.0.2.10/24\n no shutdown"
+    },
+    {
+      "hostname": "edge-rtr-01.lab.internal",
+      "mgmt_ip": "198.51.100.1",
+      "role": "edge-router",
+      "site": "lab-dc-east",
+      "os_version": "RouteOS 17.9.4",
+      "status": "up",
+      "interfaces": [
+        {
+          "name": "Gig0/0/0",
+          "status": "up",
+          "speed": "10Gbps",
+          "vlan": 100,
+          "description": "Transit to lab-wan-sim"
+        },
+        {
+          "name": "Gig0/0/1",
+          "status": "up",
+          "speed": "25Gbps",
+          "vlan": 100,
+          "description": "Core handoff to core-sw-01"
+        }
+      ],
+      "config_snippet": "hostname edge-rtr-01\ninterface Loopback0\n ip address 198.51.100.1/32\nrouter bgp 64512\n bgp router-id 198.51.100.1"
+    },
+    {
+      "hostname": "dist-sw-02.lab.internal",
+      "mgmt_ip": "203.0.113.20",
+      "role": "distribution-switch",
+      "site": "lab-dc-east",
+      "os_version": "NetOS 10.3(4)",
+      "status": "up",
+      "interfaces": [
+        {
+          "name": "Eth1/1",
+          "status": "up",
+          "speed": "10Gbps",
+          "vlan": 200,
+          "description": "Uplink to core-sw-01"
+        },
+        {
+          "name": "Eth1/2",
+          "status": "up",
+          "speed": "1Gbps",
+          "vlan": 210,
+          "description": "Downlink to access-sw-03"
+        }
+      ],
+      "config_snippet": "hostname dist-sw-02\nvlan 200,210\ninterface Vlan200\n ip address 203.0.113.20/24\n no shutdown"
+    },
+    {
+      "hostname": "access-sw-03.lab.internal",
+      "mgmt_ip": "192.0.2.30",
+      "role": "access-switch",
+      "site": "lab-campus-b",
+      "os_version": "NetOS 17.6.5",
+      "status": "degraded",
+      "interfaces": [
+        {
+          "name": "Gi1/0/1",
+          "status": "up",
+          "speed": "1Gbps",
+          "vlan": 210,
+          "description": "Uplink to dist-sw-02"
+        },
+        {
+          "name": "Gi1/0/2",
+          "status": "down",
+          "speed": "1Gbps",
+          "vlan": 210,
+          "description": "Lab workstation port (link flap)"
+        }
+      ],
+      "config_snippet": "hostname access-sw-03\nvlan 210\ninterface Vlan210\n ip address 192.0.2.30/24\n no shutdown"
+    }
+  ]
+}

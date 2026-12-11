@@ -1,0 +1,98 @@
+=== docker compose ps ===
+NAME                IMAGE                                 COMMAND                  SERVICE          CREATED          STATUS              PORTS
+nf-goflow2          netsampler/goflow2:v2.2.3             "./goflow2 -listen=n…"   goflow2          9 minutes ago    Up 8 minutes        
+nf-grafana          grafana/grafana:11.3.0                "/run.sh"                grafana          11 minutes ago   Up About a minute   172.25.2.62:3030->3000/tcp
+nf-lab-client       netflow-anomaly-demo-lab-client       "bash -c 'ip route r…"   lab-client       8 minutes ago    Up 7 minutes        
+nf-lab-fileserver   netflow-anomaly-demo-lab-fileserver   "bash -c 'ip route r…"   lab-fileserver   12 minutes ago   Up 10 minutes       
+nf-lab-router       netflow-anomaly-demo-lab-router       "/usr/local/bin/rout…"   lab-router       12 minutes ago   Up 6 minutes        
+nf-lab-scanner      netflow-anomaly-demo-lab-scanner      "bash -c 'ip route r…"   lab-scanner      8 minutes ago    Up 7 minutes        
+nf-lab-web          netflow-anomaly-demo-lab-web          "bash -c 'ip route r…"   lab-web          12 minutes ago   Up 10 minutes       
+nf-loki             grafana/loki:3.1.1                    "/usr/bin/loki -conf…"   loki             12 minutes ago   Up 12 minutes       3100/tcp
+nf-promtail         grafana/promtail:3.1.1                "/usr/bin/promtail -…"   promtail         12 minutes ago   Up 11 minutes
+
+=== 00-baseline.sh ===
+[baseline] Sending 12 normal HTTP GET requests to 10.198.51.10:80...
+req 1: HTTP 200 920B
+req 2: HTTP 200 920B
+req 3: HTTP 200 920B
+req 4: HTTP 200 920B
+req 5: HTTP 200 920B
+req 6: HTTP 200 920B
+req 7: HTTP 200 920B
+req 8: HTTP 200 920B
+req 9: HTTP 200 920B
+req 10: HTTP 200 920B
+req 11: HTTP 200 920B
+req 12: HTTP 200 920B
+[baseline] Complete.
+
+=== softflowctl statistics ===
+ctl connect("/var/run/softflowd.ctl") error: Connection refused
+
+=== goflow2 flows.json ===
+{"type":"IPFIX","time_received_ns":1795900930615825662,"sequence_num":47,"sampling_rate":1,"sampler_address":"203.0.113.1","time_flow_start_ns":1795900930000000000,"time_flow_end_ns":1795900930000000000,"bytes":1379,"packets":6,"src_addr":"10.198.51.10","dst_addr":"192.0.2.10","etype":"IPv4","proto":"TCP","src_port":80,"dst_port":39316,"in_if":0,"out_if":0,"src_mac":"00:00:00:00:00:00","dst_mac":"00:00:00:00:00:00","src_vlan":0,"dst_vlan":0,"vlan_id":0,"ip_tos":0,"forwarding_status":0,"ip_ttl":0,"ip_flags":0,"tcp_flags":27,"icmp_type":0,"icmp_code":0,"ipv6_flow_label":0,"fragment_id":0,"fragment_offset":0,"src_as":0,"dst_as":0,"next_hop":"","next_hop_as":0,"src_net":"0.0.0.0/0","dst_net":"0.0.0.0/0","bgp_next_hop":"","bgp_communities":[],"as_path":[],"mpls_ttl":[],"mpls_label":[],"mpls_ip":[],"observation_domain_id":0,"observation_point_id":0,"layer_stack":[],"layer_size":[],"ipv6_routing_header_addresses":[],"ipv6_routing_header_seg_left":0}
+{"type":"IPFIX","time_received_ns":1795900930615825662,"sequence_num":47,"sampling_rate":1,"sampler_address":"203.0.113.1","time_flow_start_ns":1795900930000000000,"time_flow_end_ns":1795900930000000000,"bytes":395,"packets":6,"src_addr":"192.0.2.10","dst_addr":"10.198.51.10","etype":"IPv4","proto":"TCP","src_port":39316,"dst_port":80,"in_if":0,"out_if":0,"src_mac":"00:00:00:00:00:00","dst_mac":"00:00:00:00:00:00","src_vlan":0,"dst_vlan":0,"vlan_id":0,"ip_tos":0,"forwarding_status":0,"ip_ttl":0,"ip_flags":0,"tcp_flags":27,"icmp_type":0,"icmp_code":0,"ipv6_flow_label":0,"fragment_id":0,"fragment_offset":0,"src_as":0,"dst_as":0,"next_hop":"","next_hop_as":0,"src_net":"0.0.0.0/0","dst_net":"0.0.0.0/0","bgp_next_hop":"","bgp_communities":[],"as_path":[],"mpls_ttl":[],"mpls_label":[],"mpls_ip":[],"observation_domain_id":0,"observation_point_id":0,"layer_stack":[],"layer_size":[],"ipv6_routing_header_addresses":[],"ipv6_routing_header_seg_left":0}
+{"type":"IPFIX","time_received_ns":1795900930615825662,"sequence_num":47,"sampling_rate":1,"sampler_address":"203.0.113.1","time_flow_start_ns":1795900930000000000,"time_flow_end_ns":1795900930000000000,"bytes":1379,"packets":6,"src_addr":"10.198.51.10","dst_addr":"192.0.2.10","etype":"IPv4","proto":"TCP","src_port":80,"dst_port":39328,"in_if":0,"out_if":0,"src_mac":"00:00:00:00:00:00","dst_mac":"00:00:00:00:00:00","src_vlan":0,"dst_vlan":0,"vlan_id":0,"ip_tos":0,"forwarding_status":0,"ip_ttl":0,"ip_flags":0,"tcp_flags":27,"icmp_type":0,"icmp_code":0,"ipv6_flow_label":0,"fragment_id":0,"fragment_offset":0,"src_as":0,"dst_as":0,"next_hop":"","next_hop_as":0,"src_net":"0.0.0.0/0","dst_net":"0.0.0.0/0","bgp_next_hop":"","bgp_communities":[],"as_path":[],"mpls_ttl":[],"mpls_label":[],"mpls_ip":[],"observation_domain_id":0,"observation_point_id":0,"layer_stack":[],"layer_size":[],"ipv6_routing_header_addresses":[],"ipv6_routing_header_seg_left":0}
+{"type":"IPFIX","time_received_ns":1795900930615825662,"sequence_num":47,"sampling_rate":1,"sampler_address":"203.0.113.1","time_flow_start_ns":1795900930000000000,"time_flow_end_ns":1795900930000000000,"bytes":447,"packets":7,"src_addr":"192.0.2.10","dst_addr":"10.198.51.10","etype":"IPv4","proto":"TCP","src_port":39328,"dst_port":80,"in_if":0,"out_if":0,"src_mac":"00:00:00:00:00:00","dst_mac":"00:00:00:00:00:00","src_vlan":0,"dst_vlan":0,"vlan_id":0,"ip_tos":0,"forwarding_status":0,"ip_ttl":0,"ip_flags":0,"tcp_flags":27,"icmp_type":0,"icmp_code":0,"ipv6_flow_label":0,"fragment_id":0,"fragment_offset":0,"src_as":0,"dst_as":0,"next_hop":"","next_hop_as":0,"src_net":"0.0.0.0/0","dst_net":"0.0.0.0/0","bgp_next_hop":"","bgp_communities":[],"as_path":[],"mpls_ttl":[],"mpls_label":[],"mpls_ip":[],"observation_domain_id":0,"observation_point_id":0,"layer_stack":[],"layer_size":[],"ipv6_routing_header_addresses":[],"ipv6_routing_header_seg_left":0}
+{"type":"IPFIX","time_received_ns":1795900930615825662,"sequence_num":47,"sampling_rate":1,"sampler_address":"203.0.113.1","time_flow_start_ns":1795900930000000000,"time_flow_end_ns":1795900930000000000,"bytes":1379,"packets":6,"src_addr":"10.198.51.10","dst_addr":"192.0.2.10","etype":"IPv4","proto":"TCP","src_port":80,"dst_port":39336,"in_if":0,"out_if":0,"src_mac":"00:00:00:00:00:00","dst_mac":"00:00:00:00:00:00","src_vlan":0,"dst_vlan":0,"vlan_id":0,"ip_tos":0,"forwarding_status":0,"ip_ttl":0,"ip_flags":0,"tcp_flags":27,"icmp_type":0,"icmp_code":0,"ipv6_flow_label":0,"fragment_id":0,"fragment_offset":0,"src_as":0,"dst_as":0,"next_hop":"","next_hop_as":0,"src_net":"0.0.0.0/0","dst_net":"0.0.0.0/0","bgp_next_hop":"","bgp_communities":[],"as_path":[],"mpls_ttl":[],"mpls_label":[],"mpls_ip":[],"observation_domain_id":0,"observation_point_id":0,"layer_stack":[],"layer_size":[],"ipv6_routing_header_addresses":[],"ipv6_routing_header_seg_left":0}
+{"type":"IPFIX","time_received_ns":1795900930615825662,"sequence_num":47,"sampling_rate":1,"sampler_address":"203.0.113.1","time_flow_start_ns":1795900930000000000,"time_flow_end_ns":1795900930000000000,"bytes":395,"packets":6,"src_addr":"192.0.2.10","dst_addr":"10.198.51.10","etype":"IPv4","proto":"TCP","src_port":39336,"dst_port":80,"in_if":0,"out_if":0,"src_mac":"00:00:00:00:00:00","dst_mac":"00:00:00:00:00:00","src_vlan":0,"dst_vlan":0,"vlan_id":0,"ip_tos":0,"forwarding_status":0,"ip_ttl":0,"ip_flags":0,"tcp_flags":27,"icmp_type":0,"icmp_code":0,"ipv6_flow_label":0,"fragment_id":0,"fragment_offset":0,"src_as":0,"dst_as":0,"next_hop":"","next_hop_as":0,"src_net":"0.0.0.0/0","dst_net":"0.0.0.0/0","bgp_next_hop":"","bgp_communities":[],"as_path":[],"mpls_ttl":[],"mpls_label":[],"mpls_ip":[],"observation_domain_id":0,"observation_point_id":0,"layer_stack":[],"layer_size":[],"ipv6_routing_header_addresses":[],"ipv6_routing_header_seg_left":0}
+{"type":"IPFIX","time_received_ns":1795900930615825662,"sequence_num":47,"sampling_rate":1,"sampler_address":"203.0.113.1","time_flow_start_ns":1795900930000000000,"time_flow_end_ns":1795900930000000000,"bytes":1379,"packets":6,"src_addr":"10.198.51.10","dst_addr":"192.0.2.10","etype":"IPv4","proto":"TCP","src_port":80,"dst_port":34534,"in_if":0,"out_if":0,"src_mac":"00:00:00:00:00:00","dst_mac":"00:00:00:00:00:00","src_vlan":0,"dst_vlan":0,"vlan_id":0,"ip_tos":0,"forwarding_status":0,"ip_ttl":0,"ip_flags":0,"tcp_flags":27,"icmp_type":0,"icmp_code":0,"ipv6_flow_label":0,"fragment_id":0,"fragment_offset":0,"src_as":0,"dst_as":0,"next_hop":"","next_hop_as":0,"src_net":"0.0.0.0/0","dst_net":"0.0.0.0/0","bgp_next_hop":"","bgp_communities":[],"as_path":[],"mpls_ttl":[],"mpls_label":[],"mpls_ip":[],"observation_domain_id":0,"observation_point_id":0,"layer_stack":[],"layer_size":[],"ipv6_routing_header_addresses":[],"ipv6_routing_header_seg_left":0}
+{"type":"IPFIX","time_received_ns":1795900930615825662,"sequence_num":47,"sampling_rate":1,"sampler_address":"203.0.113.1","time_flow_start_ns":1795900930000000000,"time_flow_end_ns":1795900930000000000,"bytes":395,"packets":6,"src_addr":"192.0.2.10","dst_addr":"10.198.51.10","etype":"IPv4","proto":"TCP","src_port":34534,"dst_port":80,"in_if":0,"out_if":0,"src_mac":"00:00:00:00:00:00","dst_mac":"00:00:00:00:00:00","src_vlan":0,"dst_vlan":0,"vlan_id":0,"ip_tos":0,"forwarding_status":0,"ip_ttl":0,"ip_flags":0,"tcp_flags":27,"icmp_type":0,"icmp_code":0,"ipv6_flow_label":0,"fragment_id":0,"fragment_offset":0,"src_as":0,"dst_as":0,"next_hop":"","next_hop_as":0,"src_net":"0.0.0.0/0","dst_net":"0.0.0.0/0","bgp_next_hop":"","bgp_communities":[],"as_path":[],"mpls_ttl":[],"mpls_label":[],"mpls_ip":[],"observation_domain_id":0,"observation_point_id":0,"layer_stack":[],"layer_size":[],"ipv6_routing_header_addresses":[],"ipv6_routing_header_seg_left":0}
+{"type":"IPFIX","time_received_ns":1795900930615825662,"sequence_num":47,"sampling_rate":1,"sampler_address":"203.0.113.1","time_flow_start_ns":1795900930000000000,"time_flow_end_ns":1795900930000000000,"bytes":1379,"packets":6,"src_addr":"10.198.51.10","dst_addr":"192.0.2.10","etype":"IPv4","proto":"TCP","src_port":80,"dst_port":34550,"in_if":0,"out_if":0,"src_mac":"00:00:00:00:00:00","dst_mac":"00:00:00:00:00:00","src_vlan":0,"dst_vlan":0,"vlan_id":0,"ip_tos":0,"forwarding_status":0,"ip_ttl":0,"ip_flags":0,"tcp_flags":27,"icmp_type":0,"icmp_code":0,"ipv6_flow_label":0,"fragment_id":0,"fragment_offset":0,"src_as":0,"dst_as":0,"next_hop":"","next_hop_as":0,"src_net":"0.0.0.0/0","dst_net":"0.0.0.0/0","bgp_next_hop":"","bgp_communities":[],"as_path":[],"mpls_ttl":[],"mpls_label":[],"mpls_ip":[],"observation_domain_id":0,"observation_point_id":0,"layer_stack":[],"layer_size":[],"ipv6_routing_header_addresses":[],"ipv6_routing_header_seg_left":0}
+{"type":"IPFIX","time_received_ns":1795900930615825662,"sequence_num":47,"sampling_rate":1,"sampler_address":"203.0.113.1","time_flow_start_ns":1795900930000000000,"time_flow_end_ns":1795900930000000000,"bytes":395,"packets":6,"src_addr":"192.0.2.10","dst_addr":"10.198.51.10","etype":"IPv4","proto":"TCP","src_port":34550,"dst_port":80,"in_if":0,"out_if":0,"src_mac":"00:00:00:00:00:00","dst_mac":"00:00:00:00:00:00","src_vlan":0,"dst_vlan":0,"vlan_id":0,"ip_tos":0,"forwarding_status":0,"ip_ttl":0,"ip_flags":0,"tcp_flags":27,"icmp_type":0,"icmp_code":0,"ipv6_flow_label":0,"fragment_id":0,"fragment_offset":0,"src_as":0,"dst_as":0,"next_hop":"","next_hop_as":0,"src_net":"0.0.0.0/0","dst_net":"0.0.0.0/0","bgp_next_hop":"","bgp_communities":[],"as_path":[],"mpls_ttl":[],"mpls_label":[],"mpls_ip":[],"observation_domain_id":0,"observation_point_id":0,"layer_stack":[],"layer_size":[],"ipv6_routing_header_addresses":[],"ipv6_routing_header_seg_left":0}
+{"type":"IPFIX","time_received_ns":1795900930615825662,"sequence_num":47,"sampling_rate":1,"sampler_address":"203.0.113.1","time_flow_start_ns":1795900930000000000,"time_flow_end_ns":1795900930000000000,"bytes":1379,"packets":6,"src_addr":"10.198.51.10","dst_addr":"192.0.2.10","etype":"IPv4","proto":"TCP","src_port":80,"dst_port":34562,"in_if":0,"out_if":0,"src_mac":"00:00:00:00:00:00","dst_mac":"00:00:00:00:00:00","src_vlan":0,"dst_vlan":0,"vlan_id":0,"ip_tos":0,"forwarding_status":0,"ip_ttl":0,"ip_flags":0,"tcp_flags":27,"icmp_type":0,"icmp_code":0,"ipv6_flow_label":0,"fragment_id":0,"fragment_offset":0,"src_as":0,"dst_as":0,"next_hop":"","next_hop_as":0,"src_net":"0.0.0.0/0","dst_net":"0.0.0.0/0","bgp_next_hop":"","bgp_communities":[],"as_path":[],"mpls_ttl":[],"mpls_label":[],"mpls_ip":[],"observation_domain_id":0,"observation_point_id":0,"layer_stack":[],"layer_size":[],"ipv6_routing_header_addresses":[],"ipv6_routing_header_seg_left":0}
+{"type":"IPFIX","time_received_ns":1795900930615825662,"sequence_num":47,"sampling_rate":1,"sampler_address":"203.0.113.1","time_flow_start_ns":1795900930000000000,"time_flow_end_ns":1795900930000000000,"bytes":395,"packets":6,"src_addr":"192.0.2.10","dst_addr":"10.198.51.10","etype":"IPv4","proto":"TCP","src_port":34562,"dst_port":80,"in_if":0,"out_if":0,"src_mac":"00:00:00:00:00:00","dst_mac":"00:00:00:00:00:00","src_vlan":0,"dst_vlan":0,"vlan_id":0,"ip_tos":0,"forwarding_status":0,"ip_ttl":0,"ip_flags":0,"tcp_flags":27,"icmp_type":0,"icmp_code":0,"ipv6_flow_label":0,"fragment_id":0,"fragment_offset":0,"src_as":0,"dst_as":0,"next_hop":"","next_hop_as":0,"src_net":"0.0.0.0/0","dst_net":"0.0.0.0/0","bgp_next_hop":"","bgp_communities":[],"as_path":[],"mpls_ttl":[],"mpls_label":[],"mpls_ip":[],"observation_domain_id":0,"observation_point_id":0,"layer_stack":[],"layer_size":[],"ipv6_routing_header_addresses":[],"ipv6_routing_header_seg_left":0}
+
+=== alert states ===
+{
+  "Port Scan Detected (Unique Destination Ports)": {
+    "state": "inactive",
+    "health": "ok",
+    "alerts": [
+      {
+        "state": "Normal (NoData)",
+        "value": "",
+        "labels": {
+          "alertname": "Port Scan Detected (Unique Destination Ports)",
+          "datasource_uid": "loki-flows",
+          "grafana_folder": "NetFlow Alerts",
+          "pattern": "port_scan",
+          "ref_id": "A",
+          "severity": "high"
+        }
+      }
+    ]
+  },
+  "Traffic Spike Detected (High Byte Rate)": {
+    "state": "inactive",
+    "health": "ok",
+    "alerts": [
+      {
+        "state": "Normal (Error)",
+        "value": "",
+        "labels": {
+          "alertname": "Traffic Spike Detected (High Byte Rate)",
+          "grafana_folder": "NetFlow Alerts",
+          "pattern": "traffic_spike",
+          "severity": "medium"
+        }
+      }
+    ]
+  },
+  "Unusual Large Outbound Transfer Detected": {
+    "state": "inactive",
+    "health": "ok",
+    "alerts": [
+      {
+        "state": "Normal (Error)",
+        "value": "",
+        "labels": {
+          "alertname": "Unusual Large Outbound Transfer Detected",
+          "grafana_folder": "NetFlow Alerts",
+          "pattern": "large_transfer",
+          "severity": "critical"
+        }
+      }
+    ]
+  }
+}

@@ -1,0 +1,23 @@
+title: Certutil Remote File Download (T1105)
+id: certutil-urlcache-download-v1
+status: experimental
+description: Detects certutil.exe invoked with remote download flags (-urlcache or -verifyctl). Intentionally brittle because it anchors only on the Image path.
+references:
+  - https://attack.mitre.org/techniques/T1105/
+logsource:
+  category: process_creation
+  product: windows
+level: high
+detection:
+  selection_img:
+    Image|endswith: '\certutil.exe'
+  selection_flags:
+    CommandLine|contains:
+      - '-urlcache'
+      - '-verifyctl'
+  condition: selection_img and selection_flags
+falsepositives:
+  - Rare administrative CRL or certificate retrieval
+tags:
+  - attack.command_and_control
+  - attack.t1105

@@ -1,0 +1,65 @@
+#!/bin/sh
+set -eu
+
+LEASE_FILE="/tmp/lease.env"
+action="${1:-}"
+iface="${interface:-eth0}"
+
+case "$action" in
+  deconfig)
+    ip link set dev "$iface" up
+    ip -4 addr flush dev "$iface" 2>/dev/null || true
+    rm -f "$LEASE_FILE"
+    ;;
+  bound|renew)
+    prefix="${mask:-24}"
+    if [ "$action" = "bound" ]; then
+      ip -4 addr flush dev "$iface" 2>/dev/null || true
+      ip -4 addr add "${ip}/${prefix}" dev "$iface"
+    else
+      ip -4 addr replace "${ip}/${prefix}" dev "$iface"
+    fi
+
+    first_router=""
+    if [ -n "${router:-}" ]; then
+      for r in $router; do
+        first_router="$r"
+        break
+      done
+      if [ -n "$first_router" ]; then
+        ip -4 route replace default via "$first_router" dev "$iface"
+      fi
+    fi
+
+    # Overwrite /etc/resolv.conf in-place because Docker bind-mounts it.
+    {
+      if [ -n "${domain:-}" ]; then
+        printf 'search %s\n' "$domain"
+      fi
+      for ns in ${dns:-}; do
+        printf 'nameserver %s\n' "$ns"
+      done
+    } > /etc/resolv.conf
+
+    first_dns=""
+    for ns in ${dns:-}; do
+      first_dns="$ns"
+      break
+    done
+
+    host_name="$(hostname)"
+    mac_addr="$(cat "/sys/class/net/${iface}/address" 2>/dev/null || true)"
+
+    cat > "$LEASE_FILE" <<EOF
+LEASE_IP=${ip}
+LEASE_DNS=${first_dns}
+LEASE_ROUTER=${first_router}
+LEASE_DOMAIN=${domain:-}
+LEASE_HOSTNAME=${host_name}
+LEASE_MAC=${mac_addr}
+EOF
+    ;;
+  nak|leasefail)
+    echo "lab-dhcp: udhcpc event: ${action} (${message:-no details})" >&2
+    ;;
+esac

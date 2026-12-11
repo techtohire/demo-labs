@@ -1,0 +1,99 @@
+=== frr-r1 (before Ansible) ===
+$ docker exec frr-r1 ip -4 -br addr
+lo               UNKNOWN        127.0.0.1/8 
+eth0@if76        UP             172.31.12.11/24 
+
+$ docker exec frr-r1 vtysh -c "show running-config"
+Building configuration...
+
+Current configuration:
+!
+frr version 10.4_git
+frr defaults traditional
+hostname 3b3a01f6a922
+service integrated-vtysh-config
+!
+end
+
+$ docker exec frr-r1 vtysh -c "show ip ospf neighbor"
+% OSPF is not enabled in vrf default
+
+$ docker exec frr-r1 vtysh -c "show ip route"
+Codes: K - kernel route, C - connected, L - local, S - static,
+       R - RIP, O - OSPF, I - IS-IS, B - BGP, E - EIGRP, N - NHRP,
+       T - Table, v - VNC, V - VNC-Direct, A - Babel, F - PBR,
+       f - OpenFabric, t - Table-Direct,
+       > - selected route, * - FIB route, q - queued, r - rejected, b - backup
+       t - trapped, o - offload failure
+
+IPv4 unicast VRF default:
+C>* 172.31.12.0/24 is directly connected, eth0, weight 1, 00:00:35
+L>* 172.31.12.11/32 is directly connected, eth0, weight 1, 00:00:35
+
+=== frr-r2 (before Ansible) ===
+$ docker exec frr-r2 ip -4 -br addr
+lo               UNKNOWN        127.0.0.1/8 
+eth0@if77        UP             172.31.12.12/24 
+eth1@if78        UP             172.31.23.22/24 
+
+$ docker exec frr-r2 vtysh -c "show running-config"
+Building configuration...
+
+Current configuration:
+!
+frr version 10.4_git
+frr defaults traditional
+hostname acc7d44abc1e
+service integrated-vtysh-config
+!
+end
+
+$ docker exec frr-r2 vtysh -c "show ip ospf neighbor"
+% OSPF is not enabled in vrf default
+
+$ docker exec frr-r2 vtysh -c "show ip route"
+Codes: K - kernel route, C - connected, L - local, S - static,
+       R - RIP, O - OSPF, I - IS-IS, B - BGP, E - EIGRP, N - NHRP,
+       T - Table, v - VNC, V - VNC-Direct, A - Babel, F - PBR,
+       f - OpenFabric, t - Table-Direct,
+       > - selected route, * - FIB route, q - queued, r - rejected, b - backup
+       t - trapped, o - offload failure
+
+IPv4 unicast VRF default:
+C>* 172.31.12.0/24 is directly connected, eth0, weight 1, 00:00:27
+L>* 172.31.12.12/32 is directly connected, eth0, weight 1, 00:00:27
+C>* 172.31.23.0/24 is directly connected, eth1, weight 1, 00:00:27
+L>* 172.31.23.22/32 is directly connected, eth1, weight 1, 00:00:27
+
+=== frr-r3 (before Ansible) ===
+$ docker exec frr-r3 ip -4 -br addr
+lo               UNKNOWN        127.0.0.1/8 
+eth0@if75        UP             172.31.23.23/24 
+
+$ docker exec frr-r3 vtysh -c "show running-config"
+Building configuration...
+
+Current configuration:
+!
+frr version 10.4_git
+frr defaults traditional
+hostname 1c8a1c5b70c8
+service integrated-vtysh-config
+!
+end
+
+$ docker exec frr-r3 vtysh -c "show ip ospf neighbor"
+% OSPF is not enabled in vrf default
+
+$ docker exec frr-r3 vtysh -c "show ip route"
+Codes: K - kernel route, C - connected, L - local, S - static,
+       R - RIP, O - OSPF, I - IS-IS, B - BGP, E - EIGRP, N - NHRP,
+       T - Table, v - VNC, V - VNC-Direct, A - Babel, F - PBR,
+       f - OpenFabric, t - Table-Direct,
+       > - selected route, * - FIB route, q - queued, r - rejected, b - backup
+       t - trapped, o - offload failure
+
+IPv4 unicast VRF default:
+C>* 172.31.23.0/24 is directly connected, eth0, weight 1, 00:00:47
+L>* 172.31.23.23/32 is directly connected, eth0, weight 1, 00:00:47
+

@@ -1,0 +1,61 @@
+{
+  "upstream_repo": "https://github.com/semgrep/semgrep",
+  "upstream_commit": "f769b01",
+  "semgrep_version": "1.188.0",
+  "transport": "stdio (semgrep mcp -t stdio)",
+  "mcp_tools": [
+    "semgrep_rule_schema",
+    "get_supported_languages",
+    "semgrep_findings",
+    "semgrep_scan_with_custom_rule",
+    "semgrep_scan",
+    "get_abstract_syntax_tree",
+    "semgrep_scan_supply_chain"
+  ],
+  "scenario1_vulnerable_custom_rule": {
+    "elapsed_seconds": 0.39,
+    "is_error": false,
+    "findings_count": 3,
+    "findings": [
+      {
+        "check_id": "netops-no-sqli-fstring",
+        "line": 12,
+        "severity": "ERROR",
+        "message": "NetOps policy violation: string-interpolated SQL query enables SQL injection; use parameterized ? placeholders."
+      },
+      {
+        "check_id": "netops-no-shell-true",
+        "line": 18,
+        "severity": "ERROR",
+        "message": "NetOps policy violation: subprocess.run with shell=True enables OS command injection; pass an argument list with shell=False."
+      },
+      {
+        "check_id": "netops-no-unsafe-yaml",
+        "line": 23,
+        "severity": "ERROR",
+        "message": "NetOps policy violation: yaml.UnsafeLoader allows arbitrary object deserialization; use yaml.safe_load()."
+      }
+    ],
+    "raw_preview": "{\n  \"version\": \"1.188.0\",\n  \"results\": [\n    {\n      \"check_id\": \"netops-no-sqli-fstring\",\n      \"path\": \"netops_app.py\",\n      \"start\": {\n        \"line\": 12,\n        \"col\": 5,\n        \"offset\": 300\n      },\n      \"end\": {\n        \"line\": 13,\n        \"col\": 23,\n        \"offset\": 407\n      },\n      \"extra\": {\n        \"message\": \"NetOps policy violation: string-interpolated SQL query enables SQL injection; use parameterized ? placeholders.\",\n        \"metadata\": {},\n        \"severity\": \"ERROR\",\n        \"fingerprint\": \"requires login\",\n        \"lines\": \"requires login\",\n        \"validation_state\": \"NO_VALIDATOR\",\n        \"engine_kind\": \"OSS\"\n      }\n    },\n    {\n      \"check_id\": \"netops-no-shell-true\",\n      \"path\": \"netops_app.py\",\n      \"start\": {\n        \"line\": 18,\n        \"col\": 12,\n        \"offset\": 484\n      },\n      \"end\": {\n        \"line\": 18,\n        \"col\": 93,\n        \"offset\": 565\n      },\n      \"extra\": {\n        \"message\": \"NetOps policy violation: subprocess.run with shell=True enables OS command injection; pass an argument list with shell=False.\",\n        \"metadata\": {},\n        \"severity\": \"ERROR\",\n        \"fingerprint\": \"requires login\",\n        \"lines\": \"requires login\",\n        \"validation_state\": \"NO_VALIDATOR\",\n        \"engine_kind\": \"OSS\"\n      }\n    },\n    {\n      \"check_id\": \"netops-no-unsafe-yaml\",\n      \"path\": \"netops_app.py\",\n      \"start\": {\n        \"line\": 23,\n        \"col\": 12,\n        \"offset\": 636\n      },\n      \"end\": {\n        \"line\": 23,\n        \"col\": 57,\n        \"offset\": 681\n      },\n      \"extra\": {\n        \"message\": \"NetOps policy violation: yaml.UnsafeLoader allows arbitrary object deserialization; use yaml.safe_load().\",\n        \"metadata\": {},\n        \"severity\": \"ERROR\",\n        \"fingerprint\": \"requires login\",\n        \"lines\": \"requires login\",\n        \"validation_state\": \"NO_VALIDATOR\",\n        \"engine_kind\": \"OSS\"\n      }\n    }\n  ],\n  \"errors\": [],\n  \"paths\": {\n    \"scanned\": [\n      \"netops_app.py\"\n    ]\n  },\n  \"skipped_rules\": [],\n  \"mcp_scan_results\": {}\n}"
+  },
+  "scenario2_ast_and_ollama_triage": {
+    "elapsed_seconds": 7.35,
+    "supported_languages_count": 0,
+    "ast_preview": "{\"Pr\":[{\"ExprStmt\":[{\"Call\":[{\"DotAccess\":[{\"N\":{\"Id\":[[\"cur\",\"()\"],{\"id_info_id\":1,\"id_flags\":{\"ref@\":0},\"id_resolved_alternative\":{\"ref@\":[]},\"id_resolved\":{\"ref@\":null},\"id_type\":{\"ref@\":null},\"id_svalue\":{\"ref@\":\"Unknown\"}}]}},\"()\",{\"FN\":{\"Id\":[[\"execute\",\"()\"],{\"id_info_id\":2,\"id_flags\":{\"ref@\":0},\"id_resolved_alternative\":{\"ref@\":[]},\"id_resolved\":{\"ref@\":null},\"id_type\":{\"ref@\":{\"some\":{\"t_",
+    "ollama_model": "qwen3:8b (127.0.0.1:11434)",
+    "triage_brief_chars": 1376,
+    "triage_brief": "Here's a concise summary and Python fix for each of the Semgrep findings from `netops_app.py`:\n\n---\n\n### 1. **Finding**: `netops-no-sqli-fstring` (Line 12)  \n**Issue**: Using f-strings in SQL queries allows SQL injection.  \n**Fix**: Replace f-strings with parameterized queries using `?` placeholders.\n\n```python\n# Before (vulnerable)\nquery = f\"SELECT * FROM users WHERE username = '{username}'\"\n\n# After (safe)\nquery = \"SELECT * FROM users WHERE username = ?\"\n# Use with a database library that supports parameterized queries (e.g., SQLite, psycopg2)\ncursor.execute(query, (username,))\n```\n\n---\n\n### 2. **Finding**: `netops-no-shell-true` (Line 18)  \n**Issue**: Using `shell=True` in `subprocess.run` allows OS command injection.  \n**Fix**: Use an argument list with `shell=False` (recommended for security).\n\n```python\n# Before (vulnerable)\nsubprocess.run(f\"ls -l {path}\", shell=True)\n\n# After (safe)\nsubprocess.run([\"ls\", \"-l\", path], check=True)\n```\n\n---\n\n### 3. **Finding**: `netops-no-unsafe-yaml` (Line 23)  \n**Issue**: Using `yaml.UnsafeLoader` allows arbitrary object deserialization.  \n**Fix**: Use `yaml.safe_load()` instead.\n\n```python\n# Before (vulnerable)\ndata = yaml.load(input_data, Loader=yaml.UnsafeLoader)\n\n# After (safe)\ndata = yaml.safe_load(input_data)\n```\n\n---\n\nThese fixes align with secure coding practices and mitigate the identified vulnerabilities."
+  },
+  "scenario3_hardened_rescan": {
+    "elapsed_seconds": 0.36,
+    "is_error": false,
+    "findings_count": 0,
+    "findings": []
+  },
+  "scenario4_invalid_rule_guardrail": {
+    "elapsed_seconds": 0.35,
+    "is_error": true,
+    "response_preview": "Error executing tool semgrep_scan_with_custom_rule: Error running semgrep: (7) [00.10][WARNING]: !!! You're using one or more options starting with '--x-'. These options are not part of the semgrep API. They will change or will be removed without notice !!! \n\n\u250c\u2500\u2500\u2500\u2500 \u001b[32m\u25cb\u25cb\u25cb\u001b[39m \u2500\u2500\u2500\u2500\u2510\n\u2502 Semgrep CLI \u2502\n\u2514\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2518\n\n\u2714 Semgrep OSS\n  \u2714 Basic security coverage for first-party code vulnerabilities.\n\n\u2718 Semgrep Code (SAST)\n  \u2718 Find and fix vulnerabilities in the code you write with advanced scanning and expert security rules.\n\n\u2718 Semgrep Secrets\n  \u2718 Detect and validate potential secrets in your code.\n\n\n  Loading rules from local config...\n"
+  },
+  "total_elapsed_seconds": 13.2
+}

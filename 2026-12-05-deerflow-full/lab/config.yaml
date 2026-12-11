@@ -1,0 +1,28 @@
+config_version: 69
+
+logging:
+  enhance:
+    enabled: false
+    format: text
+
+token_usage:
+  enabled: true
+
+models:
+  - name: local-llama31
+    display_name: Local Ollama llama3.1:8b
+    use: langchain_openai:ChatOpenAI
+    model: llama3.1:8b
+    api_base: http://127.0.0.1:11434/v1
+    api_key: ollama
+    temperature: 0.2
+    max_tokens: 1024
+    supports_thinking: false
+    supports_vision: false
+
+sandbox:
+  use: deerflow.sandbox.local:LocalSandboxProvider
+  prewarm: false
+
+memory:
+  enabled: true

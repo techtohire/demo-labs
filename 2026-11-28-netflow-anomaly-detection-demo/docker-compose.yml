@@ -1,0 +1,203 @@
+name: netflow-anomaly-demo
+
+services:
+  lab-router:
+    build:
+      context: .
+      dockerfile: Dockerfile.router
+    container_name: nf-lab-router
+    hostname: lab-router
+    cap_add:
+      - NET_ADMIN
+      - NET_RAW
+    sysctls:
+      - net.ipv4.ip_forward=1
+    environment:
+      - FLOW_COLLECTOR=203.0.113.10:2055
+      - FLOW_VERSION=10
+    networks:
+      client-net:
+        ipv4_address: 192.0.2.1
+      server-net:
+        ipv4_address: 10.198.51.1
+      mgmt-net:
+        ipv4_address: 203.0.113.1
+    depends_on:
+      - goflow2
+    restart: unless-stopped
+
+  goflow2:
+    image: netsampler/goflow2:v2.2.3
+    container_name: nf-goflow2
+    hostname: goflow2
+    user: "0:0"
+    command:
+      - "-listen=netflow://:2055"
+      - "-format=json"
+      - "-transport=file"
+      - "-transport.file=/var/log/goflow2/flows.json"
+      - "-addr=:8080"
+    volumes:
+      - goflow-logs:/var/log/goflow2
+    networks:
+      mgmt-net:
+        ipv4_address: 203.0.113.10
+    restart: unless-stopped
+
+  loki:
+    image: grafana/loki:3.1.1
+    container_name: nf-loki
+    hostname: loki
+    command: ["-config.file=/etc/loki/local-config.yaml"]
+    volumes:
+      - ./config/loki-config.yml:/etc/loki/local-config.yaml:ro
+      - loki-data:/loki
+    networks:
+      mgmt-net:
+        ipv4_address: 203.0.113.12
+    restart: unless-stopped
+
+  promtail:
+    image: grafana/promtail:3.1.1
+    container_name: nf-promtail
+    hostname: promtail
+    command: ["-config.file=/etc/promtail/config.yml"]
+    volumes:
+      - ./config/promtail-config.yml:/etc/promtail/config.yml:ro
+      - goflow-logs:/var/log/goflow2:ro
+    networks:
+      mgmt-net:
+        ipv4_address: 203.0.113.11
+    depends_on:
+      - loki
+      - goflow2
+    restart: unless-stopped
+
+  grafana:
+    image: grafana/grafana:11.3.0
+    container_name: nf-grafana
+    hostname: grafana
+    environment:
+      - GF_SECURITY_ADMIN_USER=${GF_ADMIN_USER:-admin}
+      - GF_SECURITY_ADMIN_PASSWORD=${GF_ADMIN_PASSWORD:-labdemo123}
+      - GF_USERS_DEFAULT_THEME=light
+      - GF_AUTH_ANONYMOUS_ENABLED=true
+      - GF_AUTH_ANONYMOUS_ORG_ROLE=Admin
+      - GF_UNIFIED_ALERTING_ENABLED=true
+      - GF_ALERTING_ENABLED=false
+      - GF_DASHBOARDS_DEFAULT_HOME_DASHBOARD_PATH=/etc/grafana/provisioning/dashboards/netflow-anomaly-dashboard.json
+    ports:
+      - "${GRAFANA_BIND_IP:-127.0.0.1}:${GRAFANA_PORT:-3030}:3000"
+    volumes:
+      - ./config/grafana/provisioning:/etc/grafana/provisioning:ro
+      - grafana-data:/var/lib/grafana
+    networks:
+      mgmt-net:
+        ipv4_address: 203.0.113.13
+    depends_on:
+      - loki
+    restart: unless-stopped
+
+  lab-client:
+    build:
+      context: .
+      dockerfile: Dockerfile.tools
+    container_name: nf-lab-client
+    hostname: lab-client
+    cap_add:
+      - NET_ADMIN
+    command: >
+      bash -c "ip route replace 10.198.51.0/24 via 192.0.2.1 && sleep infinity"
+    volumes:
+      - ./scripts:/opt/lab/scripts:ro
+    networks:
+      client-net:
+        ipv4_address: 192.0.2.10
+    depends_on:
+      - lab-router
+    restart: unless-stopped
+
+  lab-scanner:
+    build:
+      context: .
+      dockerfile: Dockerfile.tools
+    container_name: nf-lab-scanner
+    hostname: lab-scanner
+    cap_add:
+      - NET_ADMIN
+      - NET_RAW
+    command: >
+      bash -c "ip route replace 10.198.51.0/24 via 192.0.2.1 && sleep infinity"
+    volumes:
+      - ./scripts:/opt/lab/scripts:ro
+    networks:
+      client-net:
+        ipv4_address: 192.0.2.20
+    depends_on:
+      - lab-router
+    restart: unless-stopped
+
+  lab-web:
+    build:
+      context: .
+      dockerfile: Dockerfile.tools
+    container_name: nf-lab-web
+    hostname: lab-web
+    cap_add:
+      - NET_ADMIN
+    command: >
+      bash -c "ip route replace 192.0.2.0/24 via 10.198.51.1 &&
+      iperf3 -s -D -p 5201 &&
+      python3 /opt/lab/scripts/server-apps.py 80 443 8080 2222"
+    networks:
+      server-net:
+        ipv4_address: 10.198.51.10
+    depends_on:
+      - lab-router
+    restart: unless-stopped
+
+  lab-fileserver:
+    build:
+      context: .
+      dockerfile: Dockerfile.tools
+    container_name: nf-lab-fileserver
+    hostname: lab-fileserver
+    cap_add:
+      - NET_ADMIN
+    command: >
+      bash -c "ip route replace 192.0.2.0/24 via 10.198.51.1 &&
+      iperf3 -s -D -p 5201 &&
+      python3 /opt/lab/scripts/server-apps.py 8000"
+    networks:
+      server-net:
+        ipv4_address: 10.198.51.20
+    depends_on:
+      - lab-router
+    restart: unless-stopped
+
+volumes:
+  goflow-logs:
+  loki-data:
+  grafana-data:
+
+networks:
+  client-net:
+    driver: bridge
+    internal: true
+    ipam:
+      config:
+        - subnet: 192.0.2.0/24
+          gateway: 192.0.2.254
+  server-net:
+    driver: bridge
+    internal: true
+    ipam:
+      config:
+        - subnet: 10.198.51.0/24
+          gateway: 10.198.51.254
+  mgmt-net:
+    driver: bridge
+    ipam:
+      config:
+        - subnet: 203.0.113.0/24
+          gateway: 203.0.113.254

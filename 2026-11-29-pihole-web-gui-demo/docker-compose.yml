@@ -1,0 +1,71 @@
+# Disposable Pi-hole v6 Docker Lab (Network Technician Demo)
+# Official Docker docs: https://docs.pi-hole.net/docker/
+# Official Docker repo: https://github.com/pi-hole/docker-pi-hole
+#
+# Safety defaults:
+# - Admin GUI and DNS are bound ONLY to 127.0.0.1 (loopback) and a private Docker bridge network.
+# - DHCP is explicitly disabled (FTLCONF_dhcp_active=false). NEVER enable DHCP on a network
+#   that already has another DHCP server.
+
+name: pihole-gui-demo
+
+services:
+  pihole:
+    container_name: pihole-gui-demo
+    hostname: pihole-gui-demo-vm
+    image: pihole/pihole:latest
+    ports:
+      # Localhost-only bindings so the lab is never exposed to the LAN or public Internet
+      - "127.0.0.1:15353:53/tcp"
+      - "127.0.0.1:15353:53/udp"
+      - "127.0.0.1:8053:80/tcp"
+    environment:
+      TZ: "${TZ:-UTC}"
+      # Pi-hole v6 FTLCONF_* environment variables map directly to pihole.toml
+      FTLCONF_webserver_api_password: "${PIHOLE_PASSWORD:?Set PIHOLE_PASSWORD in .env}"
+      FTLCONF_dns_listeningMode: "all"
+      FTLCONF_dhcp_active: "false"
+      FTLCONF_webserver_interface_theme: "default-light"
+    volumes:
+      # Named Docker volume avoids SQLite locking issues on bind-mounted Windows/WSL paths
+      - pihole_etc:/etc/pihole
+    networks:
+      pihole-lab-net:
+        ipv4_address: 10.53.29.10
+    restart: unless-stopped
+
+  workstation-01:
+    container_name: pihole-demo-ws01
+    image: alpine:3.21
+    command: ["sleep", "infinity"]
+    dns:
+      - 10.53.29.10
+    networks:
+      pihole-lab-net:
+        ipv4_address: 10.53.29.20
+    depends_on:
+      pihole:
+        condition: service_healthy
+
+  server-01:
+    container_name: pihole-demo-srv01
+    image: alpine:3.21
+    command: ["sleep", "infinity"]
+    dns:
+      - 10.53.29.10
+    networks:
+      pihole-lab-net:
+        ipv4_address: 10.53.29.21
+    depends_on:
+      pihole:
+        condition: service_healthy
+
+volumes:
+  pihole_etc:
+
+networks:
+  pihole-lab-net:
+    driver: bridge
+    ipam:
+      config:
+        - subnet: 10.53.29.0/24

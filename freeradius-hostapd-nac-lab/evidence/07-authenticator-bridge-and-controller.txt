@@ -1,0 +1,207 @@
+$ docker exec nac-authenticator bridge vlan show
+port              vlan-id  
+br0               10
+                  20
+                  30
+                  999 PVID Egress Untagged
+swp1              10 PVID Egress Untagged
+swp2              30 PVID Egress Untagged
+swp3              20 PVID Egress Untagged
+swp4              999 PVID Egress Untagged
+hv1_10            1 PVID Egress Untagged
+hv1_20            1 PVID Egress Untagged
+hv1_30            1 PVID Egress Untagged
+hv2_10            1 PVID Egress Untagged
+hv2_20            1 PVID Egress Untagged
+hv2_30            1 PVID Egress Untagged
+hv3_10            1 PVID Egress Untagged
+hv3_20            1 PVID Egress Untagged
+hv3_30            1 PVID Egress Untagged
+hv4_10            1 PVID Egress Untagged
+hv4_20            1 PVID Egress Untagged
+hv4_30            1 PVID Egress Untagged
+brh1_30           1 PVID Egress Untagged
+brh1_20           1 PVID Egress Untagged
+brh1_10           1 PVID Egress Untagged
+brh4_30           1 PVID Egress Untagged
+brh3_30           1 PVID Egress Untagged
+brh4_20           1 PVID Egress Untagged
+brh2_30           1 PVID Egress Untagged
+brh4_10           1 PVID Egress Untagged
+brh3_20           1 PVID Egress Untagged
+brh2_20           1 PVID Egress Untagged
+brh3_10           1 PVID Egress Untagged
+brh2_10           1 PVID Egress Untagged
+
+$ docker exec nac-authenticator bridge fdb show br br0
+33:33:00:00:00:01 dev br0 self permanent
+01:00:5e:00:00:6a dev br0 self permanent
+33:33:00:00:00:6a dev br0 self permanent
+01:00:5e:00:00:01 dev br0 self permanent
+33:33:ff:c1:96:b5 dev br0 self permanent
+01:80:c2:00:00:21 dev br0 self permanent
+32:18:9f:16:05:68 dev br0 vlan 30 master br0 permanent
+32:18:9f:16:05:68 dev br0 vlan 20 master br0 permanent
+32:18:9f:16:05:68 dev br0 vlan 10 master br0 permanent
+32:18:9f:16:05:68 dev br0 vlan 999 master br0 permanent
+02:10:00:00:00:01 dev swp1 vlan 10 master br0 static
+32:18:9f:16:05:68 dev swp1 master br0 permanent
+00:00:00:00:00:00 dev swp1 dst 172.28.0.31 via eth0 self permanent
+02:30:00:00:00:01 dev swp2 vlan 30 master br0 static
+32:f2:61:54:eb:f9 dev swp2 vlan 30 master br0 permanent
+32:f2:61:54:eb:f9 dev swp2 master br0 permanent
+00:00:00:00:00:00 dev swp2 dst 172.28.0.32 via eth0 self permanent
+02:20:00:00:00:01 dev swp3 vlan 20 master br0 static
+72:79:94:65:55:18 dev swp3 vlan 20 master br0 permanent
+72:79:94:65:55:18 dev swp3 master br0 permanent
+00:00:00:00:00:00 dev swp3 dst 172.28.0.33 via eth0 self permanent
+02:99:00:00:00:01 dev swp4 vlan 999 locked master br0 
+ea:66:71:50:50:c6 dev swp4 vlan 999 master br0 permanent
+ea:66:71:50:50:c6 dev swp4 master br0 permanent
+00:00:00:00:00:00 dev swp4 dst 172.28.0.34 via eth0 self permanent
+
+$ docker exec nac-authenticator bridge -d link show
+7: swp1: <BROADCAST,MULTICAST,UP,LOWER_UP> mtu 1450 master br0 state forwarding priority 32 cost 2 
+    hairpin off guard off root_block off fastleave off learning on flood on mcast_flood on bcast_flood on mcast_router 1 mcast_to_unicast off neigh_suppress off neigh_vlan_suppress off vlan_tunnel off isolated off locked on mab on mcast_n_groups 0 mcast_max_groups 0 
+8: swp2: <BROADCAST,MULTICAST,UP,LOWER_UP> mtu 1450 master br0 state forwarding priority 32 cost 2 
+    hairpin off guard off root_block off fastleave off learning on flood on mcast_flood on bcast_flood on mcast_router 1 mcast_to_unicast off neigh_suppress off neigh_vlan_suppress off vlan_tunnel off isolated off locked on mab on mcast_n_groups 0 mcast_max_groups 0 
+9: swp3: <BROADCAST,MULTICAST,UP,LOWER_UP> mtu 1450 master br0 state forwarding priority 32 cost 2 
+    hairpin off guard off root_block off fastleave off learning on flood on mcast_flood on bcast_flood on mcast_router 1 mcast_to_unicast off neigh_suppress off neigh_vlan_suppress off vlan_tunnel off isolated off locked on mab on mcast_n_groups 0 mcast_max_groups 0 
+10: swp4: <BROADCAST,MULTICAST,UP,LOWER_UP> mtu 1450 master br0 state forwarding priority 32 cost 2 
+    hairpin off guard off root_block off fastleave off learning on flood on mcast_flood on bcast_flood on mcast_router 1 mcast_to_unicast off neigh_suppress off neigh_vlan_suppress off vlan_tunnel off isolated off locked on mab on mcast_n_groups 0 mcast_max_groups 0 
+11: hv1_10: <BROADCAST,NOARP,UP,LOWER_UP> mtu 1500 master brh1_10 state forwarding priority 32 cost 100 
+    hairpin off guard off root_block off fastleave off learning on flood on mcast_flood on bcast_flood on mcast_router 1 mcast_to_unicast off neigh_suppress off neigh_vlan_suppress off vlan_tunnel off isolated off locked off mab off mcast_n_groups 0 mcast_max_groups 0 
+12: hv1_20: <BROADCAST,NOARP,UP,LOWER_UP> mtu 1500 master brh1_20 state forwarding priority 32 cost 100 
+    hairpin off guard off root_block off fastleave off learning on flood on mcast_flood on bcast_flood on mcast_router 1 mcast_to_unicast off neigh_suppress off neigh_vlan_suppress off vlan_tunnel off isolated off locked off mab off mcast_n_groups 0 mcast_max_groups 0 
+13: hv1_30: <BROADCAST,NOARP,UP,LOWER_UP> mtu 1500 master brh1_30 state forwarding priority 32 cost 100 
+    hairpin off guard off root_block off fastleave off learning on flood on mcast_flood on bcast_flood on mcast_router 1 mcast_to_unicast off neigh_suppress off neigh_vlan_suppress off vlan_tunnel off isolated off locked off mab off mcast_n_groups 0 mcast_max_groups 0 
+14: hv2_10: <BROADCAST,NOARP,UP,LOWER_UP> mtu 1500 master brh2_10 state forwarding priority 32 cost 100 
+    hairpin off guard off root_block off fastleave off learning on flood on mcast_flood on bcast_flood on mcast_router 1 mcast_to_unicast off neigh_suppress off neigh_vlan_suppress off vlan_tunnel off isolated off locked off mab off mcast_n_groups 0 mcast_max_groups 0 
+15: hv2_20: <BROADCAST,NOARP,UP,LOWER_UP> mtu 1500 master brh2_20 state forwarding priority 32 cost 100 
+    hairpin off guard off root_block off fastleave off learning on flood on mcast_flood on bcast_flood on mcast_router 1 mcast_to_unicast off neigh_suppress off neigh_vlan_suppress off vlan_tunnel off isolated off locked off mab off mcast_n_groups 0 mcast_max_groups 0 
+16: hv2_30: <BROADCAST,NOARP,UP,LOWER_UP> mtu 1500 master brh2_30 state forwarding priority 32 cost 100 
+    hairpin off guard off root_block off fastleave off learning on flood on mcast_flood on bcast_flood on mcast_router 1 mcast_to_unicast off neigh_suppress off neigh_vlan_suppress off vlan_tunnel off isolated off locked off mab off mcast_n_groups 0 mcast_max_groups 0 
+17: hv3_10: <BROADCAST,NOARP,UP,LOWER_UP> mtu 1500 master brh3_10 state forwarding priority 32 cost 100 
+    hairpin off guard off root_block off fastleave off learning on flood on mcast_flood on bcast_flood on mcast_router 1 mcast_to_unicast off neigh_suppress off neigh_vlan_suppress off vlan_tunnel off isolated off locked off mab off mcast_n_groups 0 mcast_max_groups 0 
+18: hv3_20: <BROADCAST,NOARP,UP,LOWER_UP> mtu 1500 master brh3_20 state forwarding priority 32 cost 100 
+    hairpin off guard off root_block off fastleave off learning on flood on mcast_flood on bcast_flood on mcast_router 1 mcast_to_unicast off neigh_suppress off neigh_vlan_suppress off vlan_tunnel off isolated off locked off mab off mcast_n_groups 0 mcast_max_groups 0 
+19: hv3_30: <BROADCAST,NOARP,UP,LOWER_UP> mtu 1500 master brh3_30 state forwarding priority 32 cost 100 
+    hairpin off guard off root_block off fastleave off learning on flood on mcast_flood on bcast_flood on mcast_router 1 mcast_to_unicast off neigh_suppress off neigh_vlan_suppress off vlan_tunnel off isolated off locked off mab off mcast_n_groups 0 mcast_max_groups 0 
+20: hv4_10: <BROADCAST,NOARP,UP,LOWER_UP> mtu 1500 master brh4_10 state forwarding priority 32 cost 100 
+    hairpin off guard off root_block off fastleave off learning on flood on mcast_flood on bcast_flood on mcast_router 1 mcast_to_unicast off neigh_suppress off neigh_vlan_suppress off vlan_tunnel off isolated off locked off mab off mcast_n_groups 0 mcast_max_groups 0 
+21: hv4_20: <BROADCAST,NOARP,UP,LOWER_UP> mtu 1500 master brh4_20 state forwarding priority 32 cost 100 
+    hairpin off guard off root_block off fastleave off learning on flood on mcast_flood on bcast_flood on mcast_router 1 mcast_to_unicast off neigh_suppress off neigh_vlan_suppress off vlan_tunnel off isolated off locked off mab off mcast_n_groups 0 mcast_max_groups 0 
+22: hv4_30: <BROADCAST,NOARP,UP,LOWER_UP> mtu 1500 master brh4_30 state forwarding priority 32 cost 100 
+    hairpin off guard off root_block off fastleave off learning on flood on mcast_flood on bcast_flood on mcast_router 1 mcast_to_unicast off neigh_suppress off neigh_vlan_suppress off vlan_tunnel off isolated off locked off mab off mcast_n_groups 0 mcast_max_groups 0 
+
+$ docker exec nac-authenticator cat /var/run/nac-state.json
+{
+  "swp1": {
+    "mac": "02:10:00:00:00:01",
+    "message": "802.1X PEAP Access-Accept via hostapd (ctrl) -> VLAN 10",
+    "mode": "802.1X",
+    "timestamp": "2026-11-30T03:22:50Z",
+    "vlan": 10
+  },
+  "swp2": {
+    "mac": "02:30:00:00:00:01",
+    "message": "Unknown Device MAB -> Restricted VLAN 30",
+    "mode": "MAB",
+    "timestamp": "2026-11-30T03:22:50Z",
+    "vlan": 30
+  },
+  "swp3": {
+    "mac": "02:20:00:00:00:01",
+    "message": "Known Printer MAB -> VLAN 20",
+    "mode": "MAB",
+    "timestamp": "2026-11-30T03:22:58Z",
+    "vlan": 20
+  },
+  "swp4": {
+    "mac": "02:99:00:00:00:01",
+    "message": "802.1X EAP failure / Access-Reject (log) \u2014 port locked on VLAN 999 (MAB suppressed)",
+    "mode": "LOCKED",
+    "timestamp": "2026-11-30T03:25:57Z",
+    "vlan": 999
+  }
+}
+
+$ docker exec nac-authenticator cat /var/log/nac-controller.log
+[nac-controller] 2026-11-30T03:22:44Z INFO Starting NAC controller (RADIUS=172.28.0.10:1812, MAB_GRACE_SECONDS=4.0)
+[nac-controller] 2026-11-30T03:22:44Z INFO Attached to hostapd control socket /var/run/hostapd/swp1
+[nac-controller] 2026-11-30T03:22:44Z INFO Attached to hostapd control socket /var/run/hostapd/swp3
+[nac-controller] 2026-11-30T03:22:44Z INFO Attached to hostapd control socket /var/run/hostapd/swp4
+[nac-controller] 2026-11-30T03:22:44Z INFO Attached to hostapd control socket /var/run/hostapd/swp2
+[nac-controller] 2026-11-30T03:22:44Z INFO Started 'bridge monitor fdb' (pid=129)
+[nac-controller] 2026-11-30T03:22:44Z INFO NAC controller ready; state persisted to /var/run/nac-state.json
+[nac-controller] 2026-11-30T03:22:46Z INFO Locked FDB detected on swp2 for 02:30:00:00:00:01; scheduling MAB check in 4.0s
+[nac-controller] 2026-11-30T03:22:48Z INFO Locked FDB detected on swp1 for 02:10:00:00:00:01; scheduling MAB check in 4.0s
+[nac-controller] 2026-11-30T03:22:50Z INFO Sending RADIUS MAB Access-Request for 02:30:00:00:00:01 on swp2 -> 172.28.0.10:1812
+[nac-controller] 2026-11-30T03:22:50Z INFO UNLOCK swp2 -> mode=MAB mac=02:30:00:00:00:01 vlan=30 (Unknown Device MAB -> Restricted VLAN 30)
+[nac-controller] 2026-11-30T03:22:50Z INFO 802.1X EAP started on swp1 (mac=02:10:00:00:00:01, source=ctrl) — MAB suppressed
+[nac-controller] 2026-11-30T03:22:50Z INFO UNLOCK swp1 -> mode=802.1X mac=02:10:00:00:00:01 vlan=10 (802.1X PEAP Access-Accept via hostapd (ctrl) -> VLAN 10)
+[nac-controller] 2026-11-30T03:22:50Z INFO 802.1X EAP started on swp1 (mac=02:10:00:00:00:01, source=log) — MAB suppressed
+[nac-controller] 2026-11-30T03:22:51Z INFO Locked FDB detected on swp4 for 02:99:00:00:00:01; scheduling MAB check in 4.0s
+[nac-controller] 2026-11-30T03:22:53Z INFO 802.1X EAP started on swp4 (mac=02:99:00:00:00:01, source=ctrl) — MAB suppressed
+[nac-controller] 2026-11-30T03:22:53Z INFO 802.1X EAP started on swp4 (mac=02:99:00:00:00:01, source=log) — MAB suppressed
+[nac-controller] 2026-11-30T03:22:54Z INFO LOCK swp4 -> mode=LOCKED mac=02:99:00:00:00:01 vlan=999 (802.1X EAP failure / Access-Reject (ctrl) — port locked on VLAN 999 (MAB suppressed))
+[nac-controller] 2026-11-30T03:22:54Z INFO LOCK swp4 -> mode=LOCKED mac=02:99:00:00:00:01 vlan=999 (802.1X EAP failure / Access-Reject (log) — port locked on VLAN 999 (MAB suppressed))
+[nac-controller] 2026-11-30T03:22:54Z INFO Locked FDB detected on swp3 for 02:20:00:00:00:01; scheduling MAB check in 4.0s
+[nac-controller] 2026-11-30T03:22:58Z INFO Sending RADIUS MAB Access-Request for 02:20:00:00:00:01 on swp3 -> 172.28.0.10:1812
+[nac-controller] 2026-11-30T03:22:58Z INFO UNLOCK swp3 -> mode=MAB mac=02:20:00:00:00:01 vlan=20 (Known Printer MAB -> VLAN 20)
+[nac-controller] 2026-11-30T03:23:54Z INFO 802.1X EAP started on swp4 (mac=02:99:00:00:00:01, source=ctrl) — MAB suppressed
+[nac-controller] 2026-11-30T03:23:54Z INFO 802.1X EAP started on swp4 (mac=02:99:00:00:00:01, source=log) — MAB suppressed
+[nac-controller] 2026-11-30T03:23:55Z INFO LOCK swp4 -> mode=LOCKED mac=02:99:00:00:00:01 vlan=999 (802.1X EAP failure / Access-Reject (ctrl) — port locked on VLAN 999 (MAB suppressed))
+[nac-controller] 2026-11-30T03:23:55Z INFO LOCK swp4 -> mode=LOCKED mac=02:99:00:00:00:01 vlan=999 (802.1X EAP failure / Access-Reject (log) — port locked on VLAN 999 (MAB suppressed))
+[nac-controller] 2026-11-30T03:24:55Z INFO 802.1X EAP started on swp4 (mac=02:99:00:00:00:01, source=ctrl) — MAB suppressed
+[nac-controller] 2026-11-30T03:24:55Z INFO 802.1X EAP started on swp4 (mac=02:99:00:00:00:01, source=log) — MAB suppressed
+[nac-controller] 2026-11-30T03:24:56Z INFO LOCK swp4 -> mode=LOCKED mac=02:99:00:00:00:01 vlan=999 (802.1X EAP failure / Access-Reject (ctrl) — port locked on VLAN 999 (MAB suppressed))
+[nac-controller] 2026-11-30T03:24:56Z INFO LOCK swp4 -> mode=LOCKED mac=02:99:00:00:00:01 vlan=999 (802.1X EAP failure / Access-Reject (log) — port locked on VLAN 999 (MAB suppressed))
+[nac-controller] 2026-11-30T03:25:56Z INFO 802.1X EAP started on swp4 (mac=02:99:00:00:00:01, source=ctrl) — MAB suppressed
+[nac-controller] 2026-11-30T03:25:56Z INFO 802.1X EAP started on swp4 (mac=02:99:00:00:00:01, source=log) — MAB suppressed
+[nac-controller] 2026-11-30T03:25:57Z INFO LOCK swp4 -> mode=LOCKED mac=02:99:00:00:00:01 vlan=999 (802.1X EAP failure / Access-Reject (ctrl) — port locked on VLAN 999 (MAB suppressed))
+[nac-controller] 2026-11-30T03:25:57Z INFO LOCK swp4 -> mode=LOCKED mac=02:99:00:00:00:01 vlan=999 (802.1X EAP failure / Access-Reject (log) — port locked on VLAN 999 (MAB suppressed))
+
+$ docker exec nac-authenticator sh -c 'grep -E "Access-Accept|Tunnel-Private-Group-Id|EAP-SUCCESS|CTRL-EVENT-EAP|authorizing port|AP-STA-CONNECTED|VLAN ID|authentication completed" /var/log/hostapd-swp1.log | tail -n 30'
+1796008970.751081: 1796008970.751081: swp1: STA 02:10:00:00:00:01 IEEE 802.1X: unauthorizing port
+1796008970.751108: swp1: CTRL-EVENT-EAP-STARTED 02:10:00:00:00:01
+1796008970.751221: swp1: CTRL-EVENT-EAP-PROPOSED-METHOD vendor=0 method=1
+1796008970.797584: RADIUS message: code=2 (Access-Accept) identifier=9 length=183
+1796008970.797626:    Attribute 81 (Tunnel-Private-Group-Id) length=4
+1796008970.797771: 1796008970.797771: swp1: STA 02:10:00:00:00:01 RADIUS: VLAN ID 10
+1796008970.797832: 1796008970.797833: swp1: STA 02:10:00:00:00:01 IEEE 802.1X: old identity 'alice' updated with User-Name from Access-Accept 'alice'
+1796008970.797865: swp1: CTRL-EVENT-EAP-SUCCESS2 02:10:00:00:00:01
+1796008970.798238: swp1: AP-STA-CONNECTED 02:10:00:00:00:01
+1796008970.798271: 1796008970.798271: swp1: STA 02:10:00:00:00:01 IEEE 802.1X: authorizing port
+
+$ docker exec nac-authenticator sh -c 'grep -E "Access-Reject|EAP Failure|CTRL-EVENT-EAP|unauthorizing port|authentication failed|Force disconnection" /var/log/hostapd-swp4.log | tail -n 30'
+1796008974.133378: 1796008974.133379: swp4: STA 02:99:00:00:00:01 IEEE 802.1X: unauthorizing port
+1796008974.133399: 1796008974.133401: swp4: STA 02:99:00:00:00:01 IEEE 802.1X: authentication failed - EAP type: 25 (PEAP)
+1796008974.133465: swp4: IEEE 802.1X: Force disconnection of 02:99:00:00:00:01 after EAP-Failure in 10 ms
+1796009034.140500: 1796009034.140502: swp4: STA 02:99:00:00:00:01 IEEE 802.1X: unauthorizing port
+1796009034.140553: swp4: CTRL-EVENT-EAP-STARTED 02:99:00:00:00:01
+1796009034.140724: swp4: CTRL-EVENT-EAP-PROPOSED-METHOD vendor=0 method=1
+1796009035.186076: RADIUS message: code=3 (Access-Reject) identifier=17 length=44
+1796009035.186244: 1796009035.186245: swp4: STA 02:99:00:00:00:01 IEEE 802.1X: decapsulated EAP packet (code=4 id=30 len=4) from RADIUS server: EAP Failure
+1796009035.186348: swp4: CTRL-EVENT-EAP-FAILURE2 02:99:00:00:00:01
+1796009035.186610: 1796009035.186611: swp4: STA 02:99:00:00:00:01 IEEE 802.1X: unauthorizing port
+1796009035.186630: 1796009035.186631: swp4: STA 02:99:00:00:00:01 IEEE 802.1X: authentication failed - EAP type: 25 (PEAP)
+1796009035.186699: swp4: IEEE 802.1X: Force disconnection of 02:99:00:00:00:01 after EAP-Failure in 10 ms
+1796009095.195376: 1796009095.195378: swp4: STA 02:99:00:00:00:01 IEEE 802.1X: unauthorizing port
+1796009095.195425: swp4: CTRL-EVENT-EAP-STARTED 02:99:00:00:00:01
+1796009095.195646: swp4: CTRL-EVENT-EAP-PROPOSED-METHOD vendor=0 method=1
+1796009096.243084: RADIUS message: code=3 (Access-Reject) identifier=26 length=44
+1796009096.243241: 1796009096.243243: swp4: STA 02:99:00:00:00:01 IEEE 802.1X: decapsulated EAP packet (code=4 id=111 len=4) from RADIUS server: EAP Failure
+1796009096.243282: swp4: CTRL-EVENT-EAP-FAILURE2 02:99:00:00:00:01
+1796009096.243669: 1796009096.243670: swp4: STA 02:99:00:00:00:01 IEEE 802.1X: unauthorizing port
+1796009096.243691: 1796009096.243692: swp4: STA 02:99:00:00:00:01 IEEE 802.1X: authentication failed - EAP type: 25 (PEAP)
+1796009096.243757: swp4: IEEE 802.1X: Force disconnection of 02:99:00:00:00:01 after EAP-Failure in 10 ms
+1796009156.249767: 1796009156.249768: swp4: STA 02:99:00:00:00:01 IEEE 802.1X: unauthorizing port
+1796009156.249788: swp4: CTRL-EVENT-EAP-STARTED 02:99:00:00:00:01
+1796009156.249839: swp4: CTRL-EVENT-EAP-PROPOSED-METHOD vendor=0 method=1
+1796009157.277925: RADIUS message: code=3 (Access-Reject) identifier=35 length=44
+1796009157.278005: 1796009157.278006: swp4: STA 02:99:00:00:00:01 IEEE 802.1X: decapsulated EAP packet (code=4 id=43 len=4) from RADIUS server: EAP Failure
+1796009157.278023: swp4: CTRL-EVENT-EAP-FAILURE2 02:99:00:00:00:01
+1796009157.278175: 1796009157.278175: swp4: STA 02:99:00:00:00:01 IEEE 802.1X: unauthorizing port
+1796009157.278184: 1796009157.278184: swp4: STA 02:99:00:00:00:01 IEEE 802.1X: authentication failed - EAP type: 25 (PEAP)
+1796009157.278210: swp4: IEEE 802.1X: Force disconnection of 02:99:00:00:00:01 after EAP-Failure in 10 ms

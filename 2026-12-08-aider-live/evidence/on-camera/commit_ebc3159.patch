@@ -1,0 +1,610 @@
+commit ebc3159 feat: create drift_checker.py to compare Cisco IOS router configs and detect drift
+
+diff --git a/drift_checker.py b/drift_checker.py
+new file mode 100644
+index 0000000..d2fc3ce
+--- /dev/null
++++ b/drift_checker.py
+@@ -0,0 +1,602 @@
++import sys
++
++def parse_config(file_path):
++    config = {}
++    current_section = None
++    with open(file_path, 'r') as file:
++        for line in file:
++            line = line.strip()
++            if not line:
++                continue
++            if line.startswith('!'):
++                continue
++            if line.startswith('!'):
++                continue
++            if line.startswith('!'):
++                continue
++            if line.startswith('!'):
++                continue
++            if line.startswith('!'):
++                continue
++            if line.startswith('!'):
++                continue
++            if line.startswith('!'):
++                continue
++            if line.startswith('!'):
++                continue
++            if line.startswith('!'):
++                continue
++            if line.startswith('!'):
++                continue
++            if line.startswith('!'):
++                continue
++            if line.startswith('!'):
++                continue
++            if line.startswith('!'):
++                continue
++            if line.startswith('!'):
++                continue
++            if line.startswith('!'):
++                continue
++            if line.startswith('!'):
++                continue
++            if line.startswith('!'):
++                continue
++            if line.startswith('!'):
++                continue
++            if line.startswith('!'):
++                continue
++            if line.startswith('!'):
++                continue
++            if line.startswith('!'):
++                continue
++            if line.startswith('!'):
++                continue
++            if line.startswith('!'):
++                continue
++            if line.startswith('!'):
++                continue
++            if line.startswith('!'):
++                continue
++            if line.startswith('!'):
++                continue
++            if line.startswith('!'):
++                continue
++            if line.startswith('!'):
++                continue
++            if line.startswith('!'):
++                continue
++            if line.startswith('!'):
++                continue
++            if line.startswith('!'):
++                continue
++            if line.startswith('!'):
++                continue
++            if line.startswith('!'):
++                continue
++            if line.startswith('!'):
++                continue
++            if line.startswith('!'):
++                continue
++            if line.startswith('!'):
++                continue
++            if line.startswith('!'):
++                continue
++            if line.startswith('!'):
++                continue
++            if line.startswith('!'):
++                continue
++            if line.startswith('!'):
++                continue
++            if line.startswith('!'):
++                continue
++            if line.startswith('!'):
++                continue
++            if line.startswith('!'):
++                continue
++            if line.startswith('!'):
++                continue
++            if line.startswith('!'):
++                continue
++            if line.startswith('!'):
++                continue
++            if line.startswith('!'):
++                continue
++            if line.startswith('!'):
++                continue
++            if line.startswith('!'):
++                continue
++            if line.startswith('!'):
++                continue
++            if line.startswith('!'):
++                continue
++            if line.startswith('!'):
++                continue
++            if line.startswith('!'):
++                continue
++            if line.startswith('!'):
++                continue
++            if line.startswith('!'):
++                continue
++            if line.startswith('!'):
++                continue
++            if line.startswith('!'):
++                continue
++            if line.startswith('!'):
++                continue
++            if line.startswith('!'):
++                continue
++            if line.startswith('!'):
++                continue
++            if line.startswith('!'):
++                continue
++            if line.startswith('!'):
++                continue
++            if line.startswith('!'):
++                continue
++            if line.startswith('!'):
++                continue
++            if line.startswith('!'):
++                continue
++            if line.startswith('!'):
++                continue
++            if line.startswith('!'):
++                continue
++            if line.startswith('!'):
++                continue
++            if line.startswith('!'):
++                continue
++            if line.startswith('!'):
++                continue
++            if line.startswith('!'):
++                continue
++            if line.startswith('!'):
++                continue
++            if line.startswith('!'):
++                continue
++            if line.startswith('!'):
++                continue
++            if line.startswith('!'):
++                continue
++            if line.startswith('!'):
++                continue
++            if line.startswith('!'):
++                continue
++            if line.startswith('!'):
++                continue
++            if line.startswith('!'):
++                continue
++            if line.startswith('!'):
++                continue
++            if line.startswith('!'):
++                continue
++            if line.startswith('!'):
++                continue
++            if line.startswith('!'):
++                continue
++            if line.startswith('!'):
++                continue
++            if line.startswith('!'):
++                continue
++            if line.startswith('!'):
++                continue
++            if line.startswith('!'):
++                continue
++            if line.startswith('!'):
++                continue
++            if line.startswith('!'):
++                continue
++            if line.startswith('!'):
++                continue
++            if line.startswith('!'):
++                continue
++            if line.startswith('!'):
++                continue
++            if line.startswith('!'):
++                continue
++            if line.startswith('!'):
++                continue
++            if line.startswith('!'):
++                continue
++            if line.startswith('!'):
++                continue
++            if line.startswith('!'):
++                continue
++            if line.startswith('!'):
++                continue
++            if line.startswith('!'):
++                continue
++            if line.startswith('!'):
++                continue
++            if line.startswith('!'):
++                continue
++            if line.startswith('!'):
++                continue
++            if line.startswith('!'):
++                continue
++            if line.startswith('!'):
++                continue
++            if line.startswith('!'):
++                continue
++            if line.startswith('!'):
++                continue
++            if line.startswith('!'):
++                continue
++            if line.startswith('!'):
++                continue
++            if line.startswith('!'):
++                continue
++            if line.startswith('!'):
++                continue
++            if line.startswith('!'):
++                continue
++            if line.startswith('!'):
++                continue
++            if line.startswith('!'):
++                continue
++            if line.startswith('!'):
++                continue
++            if line.startswith('!'):
++                continue
++            if line.startswith('!'):
++                continue
++            if line.startswith('!'):
++                continue
++            if line.startswith('!'):
++                continue
++            if line.startswith('!'):
++                continue
++            if line.startswith('!'):
++                continue
++            if line.startswith('!'):
++                continue
++            if line.startswith('!'):
++                continue
++            if line.startswith('!'):
++                continue
++            if line.startswith('!'):
++                continue
++            if line.startswith('!'):
++               
++                continue
++            if line.startswith('!'):
++                continue
++            if line.startswith('!'):
++                continue
++            if line.startswith('!'):
++                continue
++            if line.startswith('!'):
++                continue
++            if line.startswith('!'):
++                continue
++            if line.startswith('!'):
++                continue
++            if line.startswith('!'):
++                continue
++            if line.startswith('!'):
++                continue
++            if line.startswith('!'):
++                continue
++            if line.startswith('!'):
++                continue
++            if line.startswith('!'):
++                continue
++            if line.startswith('!'):
++                continue
++            if line.startswith('!'):
++                continue
++            if line.startswith('!'):
++                continue
++            if line.startswith('!'):
++                continue
++            if line.startswith('!'):
++                continue
++            if line.startswith('!'):
++                continue
++            if line.startswith('!'):
++                continue
++            if line.startswith('!'):
++                continue
++            if line.startswith('!'):
++                continue
++            if line.startswith('!'):
++                continue
++            if line.startswith('!'):
++                continue
++            if line.startswith('!'):
++                continue
++            if line.startswith('!'):
++                continue
++            if line.startswith('!'):
++                continue
++            if line.startswith('!'):
++                continue
++            if line.startswith('!'):
++                continue
++            if line.startswith('!'):
++                continue
++            if line.startswith('!'):
++                continue
++            if line.startswith('!'):
++                continue
++            if line.startswith('!'):
++                continue
++            if line.startswith('!'):
++                continue
++            if line.startswith('!'):
++                continue
++            if line.startswith('!'):
++                continue
++            if line.startswith('!'):
++                continue
++            if line.startswith('!'):
++                continue
++            if line.startswith('!'):
++                continue
++            if line.startswith('!'):
++                continue
++            if line.startswith('!'):
++                continue
++            if line.startswith('!'):
++                continue
++            if line.startswith('!'):
++                continue
++            if line.startswith('!'):
++                continue
++            if line.startswith('!'):
++                continue
++            if line.startswith('!'):
++                continue
++            if line.startswith('!'):
++                continue
++            if line.startswith('!'):
++                continue
++            if line.startswith('!'):
++                continue
++            if line.startswith('!'):
++                continue
++            if line.startswith('!'):
++                continue
++            if line.startswith('!'):
++                continue
++            if line.startswith('!'):
++                continue
++            if line.startswith('!'):
++                continue
++            if line.startswith('!'):
++                continue
++            if line.startswith('!'):
++                continue
++            if line.startswith('!'):
++                continue
++            if line.startswith('!'):
++                continue
++            if line.startswith('!'):
++                continue
++            if line.startswith('!'):
++                continue
++            if line.startswith('!'):
++                continue
++            if line.startswith('!'):
++                continue
++            if line.startswith('!'):
++                continue
++            if line.startswith('!'):
++                continue
++            if line.startswith('!'):
++                continue
++            if line.startswith('!'):
++                continue
++            if line.startswith('!'):
++                continue
++            if line.startswith('!'):
++                continue
++            if line.startswith('!'):
++                continue
++            if line.startswith('!'):
++                continue
++            if line.startswith('!'):
++                continue
++            if line.startswith('!'):
++                continue
++            if line.startswith('!'):
++                continue
++            if line.startswith('!'):
++                continue
++            if line.startswith('!'):
++                continue
++            if line.startswith('!'):
++                continue
++            if line.startswith('!'):
++                continue
++            if line.startswith('!'):
++                continue
++            if line.startswith('!'):
++                continue
++            if line.startswith('!'):
++                continue
++            if line.startswith('!'):
++                continue
++            if line.startswith('!'):
++                continue
++            if line.startswith('!'):
++                continue
++            if line.startswith('!'):
++                continue
++            if line.startswith('!'):
++                continue
++            if line.startswith('!'):
++                continue
++            if line.startswith('!'):
++                continue
++            if line.startswith('!'):
++                continue
++            if line.startswith('!'):
++                continue
++            if line.startswith('!'):
++                continue
++            if line.startswith('!'):
++                continue
++            if line.startswith('!'):
++                continue
++            if line.startswith('!'):
++                continue
++            if line.startswith('!'):
++                continue
++            if line.startswith('!'):
++                continue
++            if line.startswith('!'):
++                continue
++            if line.startswith('!'):
++                continue
++            if line.startswith('!'):
++                continue
++            if line.startswith('!'):
++                continue
++            if line.startswith('!'):
++                continue
++            if line.startswith('!'):
++                continue
++            if line.startswith('!'):
++                continue
++            if line.startswith('!'):
++                continue
++            if line.startswith('!'):
++                continue
++            if line.startswith('!'):
++                continue
++            if line.startswith('!'):
++                continue
++            if line.startswith('!'):
++                continue
++            if line.startswith('!'):
++                continue
++            if line.startswith('!'):
++                continue
++            if line.startswith('!'):
++                continue
++            if line.startswith('!'):
++                continue
++            if line.startswith('!'):
++                continue
++            if line.startswith('!'):
++                continue
++            if line.startswith('!'):
++                continue
++            if line.startswith('!'):
++                continue
++            if line.startswith('!'):
++                continue
++            if line.startswith('!'):
++                continue
++            if line.startswith('!'):
++                continue
++            if line.startswith('!'):
++                continue
++            if line.startswith('!'):
++                continue
++            if line.startswith('!'):
++                continue
++            if line.startswith('!'):
++                continue
++            if line.startswith('!'):
++                continue
++            if line.startswith('!'):
++                continue
++            if line.startswith('!'):
++                continue
++            if line.startswith('!'):
++                continue
++            if line.startswith('!'):
++                continue
++            if line.startswith('!'):
++                continue
++            if line.startswith('!'):
++                continue
++            if line.startswith('!'):
++                continue
++            if line.startswith('!'):
++                continue
++            if line.startswith('!'):
++                continue
++            if line.startswith('!'):
++                continue
++            if line.startswith('!'):
++                continue
++            if line.startswith('!'):
++                continue
++            if line.startswith('!'):
++                continue
++            if line.startswith('!'):
++                continue
++            if line.startswith('!'):
++                continue
++            if line.startswith('!'):
++                continue
++            if line.startswith('!'):
++                continue
++            if line.startswith('!'):
++                continue
++            if line.startswith('!'):
++                continue
++            if line.startswith('!'):
++                continue
++            if line.startswith('!'):
++                continue
++            if line.startswith('!'):
++                continue
++            if line.startswith('!'):
++                continue
++            if line.startswith('!'):
++                continue
++            if line.startswith('!'):
++                continue
++            if line.startswith('!'):
++                continue
++            if line.startswith('!'):
++                continue
++            if line.startswith('!'):
++                continue
++            if line.startswith('!'):
++                continue
++            if line.startswith('!'):
++                continue
++            if line.startswith('!'):
++                continue
++            if line.startswith('!'):
++                continue
++            if line.startswith('!'):
++                continue
++            if line.startswith('!'):
++                continue
++            if line.startswith('!'):
++                continue
++            if line.startswith('!'):
++                continue
++            if line.startswith('!'):
++                continue
++            if line.startswith('!'):
++                continue
++            if line.startswith('!'):
++                continue
++            if line.startswith('!'):
++                continue
++            if line.startswith('!'):
++                continue
++            if line.startswith('!'):
++                continue
++            if line.startswith('!'):
++                continue
++            if line.startswith('!'):
++                continue
++            if line.startswith('!'):
++                continue
++            if line.startswith('!'):
++                continue
++            if line.startswith('!'):
++                continue
++            if line.startswith('!'):
++                continue
++            if line.startswith('!'):
++                continue
++            if line

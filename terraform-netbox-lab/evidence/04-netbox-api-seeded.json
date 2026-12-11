@@ -1,0 +1,653 @@
+{
+  "sites": {
+    "count": 1,
+    "next": null,
+    "previous": null,
+    "results": [
+      {
+        "id": 1,
+        "url": "http://127.0.0.1:8085/api/dcim/sites/1/",
+        "display_url": "http://127.0.0.1:8085/dcim/sites/1/",
+        "display": "Branch-Lab-01",
+        "name": "Branch-Lab-01",
+        "slug": "branch-lab-01",
+        "status": {
+          "value": "active",
+          "label": "Active"
+        },
+        "region": null,
+        "group": null,
+        "tenant": null,
+        "facility": "",
+        "time_zone": null,
+        "description": "Simulated branch site for NetBox + Terraform lab",
+        "physical_address": "",
+        "shipping_address": "",
+        "latitude": null,
+        "longitude": null,
+        "comments": "",
+        "asns": [],
+        "tags": [],
+        "custom_fields": {},
+        "created": "2026-11-29T23:57:51.439203Z",
+        "last_updated": "2026-11-29T23:57:51.439221Z",
+        "circuit_count": 0,
+        "device_count": 1,
+        "prefix_count": 2,
+        "rack_count": 0,
+        "virtualmachine_count": 0,
+        "vlan_count": 2
+      }
+    ]
+  },
+  "vlans": {
+    "count": 2,
+    "next": null,
+    "previous": null,
+    "results": [
+      {
+        "id": 2,
+        "url": "http://127.0.0.1:8085/api/ipam/vlans/2/",
+        "display_url": "http://127.0.0.1:8085/ipam/vlans/2/",
+        "display": "branch-mgmt (10)",
+        "site": {
+          "id": 1,
+          "url": "http://127.0.0.1:8085/api/dcim/sites/1/",
+          "display": "Branch-Lab-01",
+          "name": "Branch-Lab-01",
+          "slug": "branch-lab-01",
+          "description": "Simulated branch site for NetBox + Terraform lab"
+        },
+        "group": null,
+        "vid": 10,
+        "name": "branch-mgmt",
+        "tenant": null,
+        "status": {
+          "value": "active",
+          "label": "Active"
+        },
+        "role": null,
+        "description": "Branch management VLAN",
+        "qinq_role": null,
+        "qinq_svlan": null,
+        "comments": "",
+        "l2vpn_termination": null,
+        "tags": [],
+        "custom_fields": {},
+        "created": "2026-11-29T23:57:58.902859Z",
+        "last_updated": "2026-11-29T23:57:58.902879Z",
+        "prefix_count": 1
+      },
+      {
+        "id": 1,
+        "url": "http://127.0.0.1:8085/api/ipam/vlans/1/",
+        "display_url": "http://127.0.0.1:8085/ipam/vlans/1/",
+        "display": "branch-users (20)",
+        "site": {
+          "id": 1,
+          "url": "http://127.0.0.1:8085/api/dcim/sites/1/",
+          "display": "Branch-Lab-01",
+          "name": "Branch-Lab-01",
+          "slug": "branch-lab-01",
+          "description": "Simulated branch site for NetBox + Terraform lab"
+        },
+        "group": null,
+        "vid": 20,
+        "name": "branch-users",
+        "tenant": null,
+        "status": {
+          "value": "active",
+          "label": "Active"
+        },
+        "role": null,
+        "description": "Branch user access VLAN",
+        "qinq_role": null,
+        "qinq_svlan": null,
+        "comments": "",
+        "l2vpn_termination": null,
+        "tags": [],
+        "custom_fields": {},
+        "created": "2026-11-29T23:57:58.883184Z",
+        "last_updated": "2026-11-30T00:12:28.342576Z",
+        "prefix_count": 1
+      }
+    ]
+  },
+  "prefixes": {
+    "count": 2,
+    "next": null,
+    "previous": null,
+    "results": [
+      {
+        "id": 2,
+        "url": "http://127.0.0.1:8085/api/ipam/prefixes/2/",
+        "display_url": "http://127.0.0.1:8085/ipam/prefixes/2/",
+        "display": "192.0.2.0/24",
+        "family": {
+          "value": 4,
+          "label": "IPv4"
+        },
+        "prefix": "192.0.2.0/24",
+        "vrf": null,
+        "scope_type": "dcim.site",
+        "scope_id": 1,
+        "scope": {
+          "id": 1,
+          "url": "http://127.0.0.1:8085/api/dcim/sites/1/",
+          "display": "Branch-Lab-01",
+          "name": "Branch-Lab-01",
+          "slug": "branch-lab-01",
+          "description": "Simulated branch site for NetBox + Terraform lab"
+        },
+        "tenant": null,
+        "vlan": {
+          "id": 2,
+          "url": "http://127.0.0.1:8085/api/ipam/vlans/2/",
+          "display": "branch-mgmt (10)",
+          "vid": 10,
+          "name": "branch-mgmt",
+          "description": "Branch management VLAN"
+        },
+        "status": {
+          "value": "active",
+          "label": "Active"
+        },
+        "role": null,
+        "is_pool": false,
+        "mark_utilized": false,
+        "description": "Branch management subnet",
+        "comments": "",
+        "tags": [],
+        "custom_fields": {},
+        "created": "2026-11-29T23:58:07.952992Z",
+        "last_updated": "2026-11-29T23:58:07.953019Z",
+        "children": 0,
+        "_depth": 0
+      },
+      {
+        "id": 1,
+        "url": "http://127.0.0.1:8085/api/ipam/prefixes/1/",
+        "display_url": "http://127.0.0.1:8085/ipam/prefixes/1/",
+        "display": "198.51.100.0/24",
+        "family": {
+          "value": 4,
+          "label": "IPv4"
+        },
+        "prefix": "198.51.100.0/24",
+        "vrf": null,
+        "scope_type": "dcim.site",
+        "scope_id": 1,
+        "scope": {
+          "id": 1,
+          "url": "http://127.0.0.1:8085/api/dcim/sites/1/",
+          "display": "Branch-Lab-01",
+          "name": "Branch-Lab-01",
+          "slug": "branch-lab-01",
+          "description": "Simulated branch site for NetBox + Terraform lab"
+        },
+        "tenant": null,
+        "vlan": {
+          "id": 1,
+          "url": "http://127.0.0.1:8085/api/ipam/vlans/1/",
+          "display": "branch-users (20)",
+          "vid": 20,
+          "name": "branch-users",
+          "description": "Branch user access VLAN"
+        },
+        "status": {
+          "value": "active",
+          "label": "Active"
+        },
+        "role": null,
+        "is_pool": false,
+        "mark_utilized": false,
+        "description": "Branch user subnet",
+        "comments": "",
+        "tags": [],
+        "custom_fields": {},
+        "created": "2026-11-29T23:58:01.750224Z",
+        "last_updated": "2026-11-29T23:58:01.750242Z",
+        "children": 0,
+        "_depth": 0
+      }
+    ]
+  },
+  "ip_addresses": {
+    "count": 5,
+    "next": null,
+    "previous": null,
+    "results": [
+      {
+        "id": 2,
+        "url": "http://127.0.0.1:8085/api/ipam/ip-addresses/2/",
+        "display_url": "http://127.0.0.1:8085/ipam/ip-addresses/2/",
+        "display": "192.0.2.1/24",
+        "family": {
+          "value": 4,
+          "label": "IPv4"
+        },
+        "address": "192.0.2.1/24",
+        "vrf": null,
+        "tenant": null,
+        "status": {
+          "value": "active",
+          "label": "Active"
+        },
+        "role": null,
+        "assigned_object_type": "dcim.interface",
+        "assigned_object_id": 2,
+        "assigned_object": {
+          "id": 2,
+          "url": "http://127.0.0.1:8085/api/dcim/interfaces/2/",
+          "display": "GigabitEthernet0/0",
+          "device": {
+            "id": 1,
+            "url": "http://127.0.0.1:8085/api/dcim/devices/1/",
+            "display": "br01-rtr-01",
+            "name": "br01-rtr-01",
+            "description": ""
+          },
+          "name": "GigabitEthernet0/0",
+          "description": "Management interface - VLAN 10",
+          "cable": null,
+          "_occupied": false
+        },
+        "nat_inside": null,
+        "nat_outside": [],
+        "dns_name": "br01-rtr-01.mgmt.lab.invalid",
+        "description": "Router management gateway",
+        "comments": "",
+        "tags": [],
+        "custom_fields": {},
+        "created": "2026-11-29T23:58:13.609253Z",
+        "last_updated": "2026-11-29T23:58:13.609273Z"
+      },
+      {
+        "id": 5,
+        "url": "http://127.0.0.1:8085/api/ipam/ip-addresses/5/",
+        "display_url": "http://127.0.0.1:8085/ipam/ip-addresses/5/",
+        "display": "192.0.2.10/24",
+        "family": {
+          "value": 4,
+          "label": "IPv4"
+        },
+        "address": "192.0.2.10/24",
+        "vrf": null,
+        "tenant": null,
+        "status": {
+          "value": "active",
+          "label": "Active"
+        },
+        "role": null,
+        "assigned_object_type": null,
+        "assigned_object_id": null,
+        "assigned_object": null,
+        "nat_inside": null,
+        "nat_outside": [],
+        "dns_name": "br01-sw-01.mgmt.lab.invalid",
+        "description": "Branch access switch management",
+        "comments": "",
+        "tags": [],
+        "custom_fields": {},
+        "created": "2026-11-29T23:58:15.542832Z",
+        "last_updated": "2026-11-29T23:58:15.542850Z"
+      },
+      {
+        "id": 4,
+        "url": "http://127.0.0.1:8085/api/ipam/ip-addresses/4/",
+        "display_url": "http://127.0.0.1:8085/ipam/ip-addresses/4/",
+        "display": "192.0.2.20/24",
+        "family": {
+          "value": 4,
+          "label": "IPv4"
+        },
+        "address": "192.0.2.20/24",
+        "vrf": null,
+        "tenant": null,
+        "status": {
+          "value": "active",
+          "label": "Active"
+        },
+        "role": null,
+        "assigned_object_type": null,
+        "assigned_object_id": null,
+        "assigned_object": null,
+        "nat_inside": null,
+        "nat_outside": [],
+        "dns_name": "br01-ap-01.mgmt.lab.invalid",
+        "description": "Branch wireless AP management",
+        "comments": "",
+        "tags": [],
+        "custom_fields": {},
+        "created": "2026-11-29T23:58:14.959621Z",
+        "last_updated": "2026-11-29T23:58:14.959655Z"
+      },
+      {
+        "id": 1,
+        "url": "http://127.0.0.1:8085/api/ipam/ip-addresses/1/",
+        "display_url": "http://127.0.0.1:8085/ipam/ip-addresses/1/",
+        "display": "198.51.100.1/24",
+        "family": {
+          "value": 4,
+          "label": "IPv4"
+        },
+        "address": "198.51.100.1/24",
+        "vrf": null,
+        "tenant": null,
+        "status": {
+          "value": "active",
+          "label": "Active"
+        },
+        "role": null,
+        "assigned_object_type": "dcim.interface",
+        "assigned_object_id": 1,
+        "assigned_object": {
+          "id": 1,
+          "url": "http://127.0.0.1:8085/api/dcim/interfaces/1/",
+          "display": "GigabitEthernet0/1",
+          "device": {
+            "id": 1,
+            "url": "http://127.0.0.1:8085/api/dcim/devices/1/",
+            "display": "br01-rtr-01",
+            "name": "br01-rtr-01",
+            "description": ""
+          },
+          "name": "GigabitEthernet0/1",
+          "description": "User LAN gateway - VLAN 20",
+          "cable": null,
+          "_occupied": false
+        },
+        "nat_inside": null,
+        "nat_outside": [],
+        "dns_name": "gw.users.lab.invalid",
+        "description": "Branch user VLAN gateway",
+        "comments": "",
+        "tags": [],
+        "custom_fields": {},
+        "created": "2026-11-29T23:58:13.135637Z",
+        "last_updated": "2026-11-29T23:58:13.135656Z"
+      },
+      {
+        "id": 3,
+        "url": "http://127.0.0.1:8085/api/ipam/ip-addresses/3/",
+        "display_url": "http://127.0.0.1:8085/ipam/ip-addresses/3/",
+        "display": "198.51.100.10/24",
+        "family": {
+          "value": 4,
+          "label": "IPv4"
+        },
+        "address": "198.51.100.10/24",
+        "vrf": null,
+        "tenant": null,
+        "status": {
+          "value": "active",
+          "label": "Active"
+        },
+        "role": null,
+        "assigned_object_type": null,
+        "assigned_object_id": null,
+        "assigned_object": null,
+        "nat_inside": null,
+        "nat_outside": [],
+        "dns_name": "br01-printer-01.users.lab.invalid",
+        "description": "Branch lab printer",
+        "comments": "",
+        "tags": [],
+        "custom_fields": {},
+        "created": "2026-11-29T23:58:14.420062Z",
+        "last_updated": "2026-11-29T23:58:14.420080Z"
+      }
+    ]
+  },
+  "devices": {
+    "count": 1,
+    "next": null,
+    "previous": null,
+    "results": [
+      {
+        "id": 1,
+        "url": "http://127.0.0.1:8085/api/dcim/devices/1/",
+        "display_url": "http://127.0.0.1:8085/dcim/devices/1/",
+        "display": "br01-rtr-01",
+        "name": "br01-rtr-01",
+        "device_type": {
+          "id": 1,
+          "url": "http://127.0.0.1:8085/api/dcim/device-types/1/",
+          "display": "LabRouter-1000",
+          "manufacturer": {
+            "id": 1,
+            "url": "http://127.0.0.1:8085/api/dcim/manufacturers/1/",
+            "display": "LabNet",
+            "name": "LabNet",
+            "slug": "labnet",
+            "description": ""
+          },
+          "model": "LabRouter-1000",
+          "slug": "labrouter-1000",
+          "description": ""
+        },
+        "role": {
+          "id": 1,
+          "url": "http://127.0.0.1:8085/api/dcim/device-roles/1/",
+          "display": "branch-router",
+          "name": "branch-router",
+          "slug": "branch-router",
+          "description": "",
+          "device_count": 0,
+          "virtualmachine_count": 0,
+          "_depth": 0
+        },
+        "tenant": null,
+        "platform": null,
+        "serial": "",
+        "asset_tag": null,
+        "site": {
+          "id": 1,
+          "url": "http://127.0.0.1:8085/api/dcim/sites/1/",
+          "display": "Branch-Lab-01",
+          "name": "Branch-Lab-01",
+          "slug": "branch-lab-01",
+          "description": "Simulated branch site for NetBox + Terraform lab"
+        },
+        "location": null,
+        "rack": null,
+        "position": null,
+        "face": null,
+        "latitude": null,
+        "longitude": null,
+        "parent_device": null,
+        "status": {
+          "value": "active",
+          "label": "Active"
+        },
+        "airflow": null,
+        "primary_ip": {
+          "id": 2,
+          "url": "http://127.0.0.1:8085/api/ipam/ip-addresses/2/",
+          "display": "192.0.2.1/24",
+          "family": {
+            "value": 4,
+            "label": "IPv4"
+          },
+          "address": "192.0.2.1/24",
+          "description": "Router management gateway"
+        },
+        "primary_ip4": {
+          "id": 2,
+          "url": "http://127.0.0.1:8085/api/ipam/ip-addresses/2/",
+          "display": "192.0.2.1/24",
+          "family": {
+            "value": 4,
+            "label": "IPv4"
+          },
+          "address": "192.0.2.1/24",
+          "description": "Router management gateway"
+        },
+        "primary_ip6": null,
+        "oob_ip": null,
+        "cluster": null,
+        "virtual_chassis": null,
+        "vc_position": null,
+        "vc_priority": null,
+        "description": "",
+        "comments": "",
+        "config_template": null,
+        "config_context": {},
+        "local_context_data": null,
+        "tags": [],
+        "custom_fields": {},
+        "created": "2026-11-29T23:58:06.901811Z",
+        "last_updated": "2026-11-29T23:58:19.708037Z",
+        "console_port_count": 0,
+        "console_server_port_count": 0,
+        "power_port_count": 0,
+        "power_outlet_count": 0,
+        "interface_count": 2,
+        "front_port_count": 0,
+        "rear_port_count": 0,
+        "device_bay_count": 0,
+        "module_bay_count": 0,
+        "inventory_item_count": 0
+      }
+    ]
+  },
+  "interfaces": {
+    "count": 2,
+    "next": null,
+    "previous": null,
+    "results": [
+      {
+        "id": 2,
+        "url": "http://127.0.0.1:8085/api/dcim/interfaces/2/",
+        "display_url": "http://127.0.0.1:8085/dcim/interfaces/2/",
+        "display": "GigabitEthernet0/0",
+        "device": {
+          "id": 1,
+          "url": "http://127.0.0.1:8085/api/dcim/devices/1/",
+          "display": "br01-rtr-01",
+          "name": "br01-rtr-01",
+          "description": ""
+        },
+        "vdcs": [],
+        "module": null,
+        "name": "GigabitEthernet0/0",
+        "label": "",
+        "type": {
+          "value": "1000base-t",
+          "label": "1000BASE-T (1GE)"
+        },
+        "enabled": true,
+        "parent": null,
+        "bridge": null,
+        "bridge_interfaces": [],
+        "lag": null,
+        "mtu": null,
+        "mac_address": null,
+        "primary_mac_address": null,
+        "mac_addresses": [],
+        "speed": null,
+        "duplex": null,
+        "wwn": null,
+        "mgmt_only": false,
+        "description": "Management interface - VLAN 10",
+        "mode": null,
+        "rf_role": null,
+        "rf_channel": null,
+        "poe_mode": null,
+        "poe_type": null,
+        "rf_channel_frequency": null,
+        "rf_channel_width": null,
+        "tx_power": null,
+        "untagged_vlan": null,
+        "tagged_vlans": [],
+        "qinq_svlan": null,
+        "vlan_translation_policy": null,
+        "mark_connected": false,
+        "cable": null,
+        "cable_end": null,
+        "wireless_link": null,
+        "link_peers": [],
+        "link_peers_type": null,
+        "wireless_lans": [],
+        "vrf": null,
+        "l2vpn_termination": null,
+        "connected_endpoints": null,
+        "connected_endpoints_type": null,
+        "connected_endpoints_reachable": null,
+        "tags": [],
+        "custom_fields": {},
+        "created": "2026-11-29T23:58:10.435464Z",
+        "last_updated": "2026-11-29T23:58:10.435510Z",
+        "count_ipaddresses": 1,
+        "count_fhrp_groups": 0,
+        "_occupied": false
+      },
+      {
+        "id": 1,
+        "url": "http://127.0.0.1:8085/api/dcim/interfaces/1/",
+        "display_url": "http://127.0.0.1:8085/dcim/interfaces/1/",
+        "display": "GigabitEthernet0/1",
+        "device": {
+          "id": 1,
+          "url": "http://127.0.0.1:8085/api/dcim/devices/1/",
+          "display": "br01-rtr-01",
+          "name": "br01-rtr-01",
+          "description": ""
+        },
+        "vdcs": [],
+        "module": null,
+        "name": "GigabitEthernet0/1",
+        "label": "",
+        "type": {
+          "value": "1000base-t",
+          "label": "1000BASE-T (1GE)"
+        },
+        "enabled": true,
+        "parent": null,
+        "bridge": null,
+        "bridge_interfaces": [],
+        "lag": null,
+        "mtu": null,
+        "mac_address": null,
+        "primary_mac_address": null,
+        "mac_addresses": [],
+        "speed": null,
+        "duplex": null,
+        "wwn": null,
+        "mgmt_only": false,
+        "description": "User LAN gateway - VLAN 20",
+        "mode": null,
+        "rf_role": null,
+        "rf_channel": null,
+        "poe_mode": null,
+        "poe_type": null,
+        "rf_channel_frequency": null,
+        "rf_channel_width": null,
+        "tx_power": null,
+        "untagged_vlan": null,
+        "tagged_vlans": [],
+        "qinq_svlan": null,
+        "vlan_translation_policy": null,
+        "mark_connected": false,
+        "cable": null,
+        "cable_end": null,
+        "wireless_link": null,
+        "link_peers": [],
+        "link_peers_type": null,
+        "wireless_lans": [],
+        "vrf": null,
+        "l2vpn_termination": null,
+        "connected_endpoints": null,
+        "connected_endpoints_type": null,
+        "connected_endpoints_reachable": null,
+        "tags": [],
+        "custom_fields": {},
+        "created": "2026-11-29T23:58:10.414384Z",
+        "last_updated": "2026-11-29T23:58:10.414406Z",
+        "count_ipaddresses": 1,
+        "count_fhrp_groups": 0,
+        "_occupied": false
+      }
+    ]
+  }
+}

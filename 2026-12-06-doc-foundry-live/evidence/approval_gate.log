@@ -1,0 +1,17 @@
+=== 1. BRITTLE vs HARDENED RULE ON SYNTHETIC EVENTS ===
+Brittle  (certutil-urlcache-download-v1): positives=3/3 negatives_fp=0/4 renamed_caught=0/2
+Hardened (Certutil Download Activity via Renamed Binary (T1105)): positives=3/3 negatives_fp=0/4 renamed_caught=2/2
+
+=== 2. KARTIKEYA DEPLOYMENT APPROVAL GATE ===
+Bundle hash   : sha256:2548dbf4e5d0237b61a1aebd47b7f75c528703df9f10e7c350ba3c105f4088b7
+Gate decision : tier=HUMAN_REQUIRED score=0.1255 requires_human=True
+[PASS] Unapproved deploy REFUSED: deploy REFUSED: gate tier HUMAN_REQUIRED requires a valid human approval token bound to hash sha256:2548dbf4e5d0237b… (approver='agent'). The authoring agent cannot mint this token.
+[PASS] Mismatched-hash approval REFUSED: deploy REFUSED: gate tier HUMAN_REQUIRED requires a valid human approval token bound to hash sha256:2548dbf4e5d0237b… (approver='soc-lead'). The authoring agent cannot mint this token.
+[PASS] Bound human approval ACCEPTED (token=gate:90217bf9b6b...):
+{
+  "deployed_rule": "rule.yml",
+  "content_hash": "sha256:2548dbf4e5d0237b61a1aebd47b7f75c528703df9f10e7c350ba3c105f4088b7",
+  "approver": "soc-lead",
+  "gate_tier": "HUMAN_REQUIRED",
+  "note": "OFFLINE deploy-record; wire a real SIEM connector at this seam."
+}

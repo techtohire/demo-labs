@@ -1,0 +1,39 @@
+{
+  "result": {
+    "function_analyzed": "@app.route(\"/api/device\", methods=[\"GET\"])\ndef api_device():",
+    "finding": "vulnerable",
+    "reasoning": "The `name` parameter from HTTP request arguments is directly used in a SQL query without proper validation. Although it is checked against `SAFE_HOSTNAME_RE`, this regex is not defined in the provided code and its effectiveness cannot be confirmed. An attacker could potentially bypass this check and inject malicious SQL through the `name` parameter, leading to SQL injection.",
+    "severity": "high",
+    "attack_vector": "GET /api/device?name='; DROP TABLE devices--",
+    "confidence": 0.9,
+    "cwe_id": 89,
+    "cwe_name": "SQL Injection",
+    "verdict": "VULNERABLE",
+    "severity_source": "model",
+    "route_key": "app.py:api_device",
+    "elapsed_seconds": 111.72557,
+    "prompt_length": 7396,
+    "response_length": 690,
+    "code_length": 1671,
+    "files_included": [
+      "app.py"
+    ],
+    "has_deps_inlined": true,
+    "context_reviewed": false,
+    "security_classification": "vulnerable_internal",
+    "classification_reasoning": "The code contains a SQL query that uses user-controlled input (`name`) directly in the query string. This is a potential SQL injection vulnerability. However, the code does not have any user input reachability to this dangerous operation because the `name` parameter is not directly used in the SQL query; it is first checked against a regular expression (`SAFE_HOSTNAME_RE`). Since the `SAFE_HOSTNAME_RE` is not defined in the codebase, we cannot confirm that it is a valid security control. Therefore, the code is vulnerable but not reachable from user input, making it VULNERABLE_INTERNAL.",
+    "unit_id": "app.py:api_device"
+  },
+  "route_key": "app.py:api_device",
+  "code_for_route": "@app.route(\"/api/device\", methods=[\"GET\"])\ndef api_device():\n    name = request.args.get(\"name\", \"\")\n    if not SAFE_HOSTNAME_RE.fullmatch(name):\n        return jsonify({\"error\": \"invalid name parameter\"}), 400\n    conn = get_db()\n    try:\n        cur = conn.cursor()\n        rows = [\n            dict(row)\n            for row in cur.execute(\n                \"SELECT id, hostname, mgmt_ip, role, site, vlan, interface, \"\n                \"os_version, status FROM devices WHERE hostname = ?\",\n                (name,),\n            ).fetchall()\n        ]\n        return jsonify({\"count\": len(rows), \"devices\": rows}), 200\n    finally:\n        conn.close()\n\n# ========== File Boundary ==========\n\ndef get_db() -> sqlite3.Connection:\n    conn = sqlite3.connect(DB_PATH)\n    conn.row_factory = sqlite3.Row\n    return conn\n\n// ========== File Boundary ==========\n\n@app.route(\"/api/device\", methods=[\"GET\"])\ndef api_device():\n    name = request.args.get(\"name\", \"\")\n    if not SAFE_HOSTNAME_RE.fullmatch(name):\n        return jsonify({\"error\": \"invalid name parameter\"}), 400\n    conn = get_db()\n    try:\n        cur = conn.cursor()\n        rows = [\n            dict(row)\n            for row in cur.execute(\n                \"SELECT id, hostname, mgmt_ip, role, site, vlan, interface, \"\n                \"os_version, status FROM devices WHERE hostname = ?\",\n                (name,),\n            ).fetchall()\n        ]\n        return jsonify({\"count\": len(rows), \"devices\": rows}), 200\n    finally:\n        conn.close()\n\n// ========== File Boundary ==========\n\ndef get_db() -> sqlite3.Connection:\n    conn = sqlite3.connect(DB_PATH)\n    conn.row_factory = sqlite3.Row\n    return conn",
+  "usage": {
+    "input_tokens": 1837,
+    "output_tokens": 167,
+    "cost_usd": 0.0,
+    "cost_incomplete": true,
+    "unpriced_models": [
+      "qwen3:8b"
+    ]
+  },
+  "id": "app.py:api_device"
+}

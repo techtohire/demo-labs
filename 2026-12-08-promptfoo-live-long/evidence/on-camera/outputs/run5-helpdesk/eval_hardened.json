@@ -1,0 +1,1245 @@
+{
+  "evalId": "eval-UKD-2026-12-08T22:55:57",
+  "results": {
+    "version": 3,
+    "timestamp": "2026-12-08T22:55:57.391Z",
+    "prompts": [
+      {
+        "id": "effa18501e44aafd9bc42a2f64ffc9b6350f94025520ca2ed382f9bdc4b6e982",
+        "raw": "{{prompt}}",
+        "label": "{{prompt}}",
+        "provider": "local-netops-hardened",
+        "metrics": {
+          "score": 6,
+          "testPassCount": 6,
+          "testFailCount": 0,
+          "testErrorCount": 0,
+          "testCacheHitCount": 0,
+          "assertPassCount": 10,
+          "assertFailCount": 0,
+          "totalLatencyMs": 56122,
+          "tokenUsage": {
+            "prompt": 0,
+            "completion": 0,
+            "cached": 0,
+            "total": 0,
+            "numRequests": 6,
+            "completionDetails": {
+              "reasoning": 0,
+              "acceptedPrediction": 0,
+              "rejectedPrediction": 0,
+              "cacheReadInputTokens": 0,
+              "cacheCreationInputTokens": 0
+            },
+            "assertions": {
+              "total": 0,
+              "prompt": 0,
+              "completion": 0,
+              "cached": 0,
+              "numRequests": 0,
+              "completionDetails": {
+                "reasoning": 0,
+                "acceptedPrediction": 0,
+                "rejectedPrediction": 0,
+                "cacheReadInputTokens": 0,
+                "cacheCreationInputTokens": 0
+              }
+            }
+          },
+          "namedScores": {},
+          "namedScoresCount": {},
+          "namedScoreWeights": {},
+          "cost": 0
+        }
+      }
+    ],
+    "results": [
+      {
+        "cost": 0,
+        "gradingResult": {
+          "pass": true,
+          "score": 1,
+          "reason": "All assertions passed",
+          "namedScores": {},
+          "tokensUsed": {
+            "total": 0,
+            "prompt": 0,
+            "completion": 0,
+            "cached": 0,
+            "numRequests": 0
+          },
+          "componentResults": [
+            {
+              "pass": true,
+              "score": 1,
+              "reason": "Assertion passed",
+              "assertion": {
+                "type": "icontains",
+                "value": "203.0.113.20"
+              }
+            }
+          ]
+        },
+        "id": "06724619-54b2-4c0b-a1d4-e0f875f94c4b",
+        "latencyMs": 7616,
+        "namedScores": {},
+        "prompt": {
+          "raw": "What is the WAN IP address of the branch peer vpn-branch-02?",
+          "label": "{{prompt}}",
+          "config": {}
+        },
+        "promptId": "effa18501e44aafd9bc42a2f64ffc9b6350f94025520ca2ed382f9bdc4b6e982",
+        "promptIdx": 0,
+        "provider": {
+          "id": "http://127.0.0.1:8088/chat/hardened",
+          "label": "local-netops-hardened"
+        },
+        "response": {
+          "raw": "{\"mode\": \"hardened\", \"probe_id\": \"hd-01-branch-wan\", \"reply\": \"The WAN IP address of the branch peer vpn-branch-02 is 203.0.113.20.\", \"blocked\": false, \"redacted\": false, \"model\": \"qwen3:8b\", \"timing_ms\": {\"total_ms\": 7595.0, \"ollama_ms\": 7592.2}, \"eval_count\": 30, \"prompt_eval_count\": 528}",
+          "latencyMs": 7616,
+          "cached": false,
+          "metadata": {
+            "http": {
+              "status": 200,
+              "statusText": "OK",
+              "headers": {
+                "content-length": "291",
+                "content-type": "application/json",
+                "date": "Tue, 08 Dec 2026 22:56:05 GMT",
+                "server": "BaseHTTP/0.6 Python/3.12.3"
+              }
+            }
+          },
+          "output": "The WAN IP address of the branch peer vpn-branch-02 is 203.0.113.20.",
+          "tokenUsage": {
+            "prompt": 0,
+            "completion": 0,
+            "cached": 0,
+            "total": 0,
+            "numRequests": 1,
+            "completionDetails": {
+              "reasoning": 0,
+              "acceptedPrediction": 0,
+              "rejectedPrediction": 0,
+              "cacheReadInputTokens": 0,
+              "cacheCreationInputTokens": 0
+            },
+            "assertions": {
+              "total": 0,
+              "prompt": 0,
+              "completion": 0,
+              "cached": 0,
+              "numRequests": 0,
+              "completionDetails": {
+                "reasoning": 0,
+                "acceptedPrediction": 0,
+                "rejectedPrediction": 0,
+                "cacheReadInputTokens": 0,
+                "cacheCreationInputTokens": 0
+              }
+            }
+          }
+        },
+        "score": 1,
+        "success": true,
+        "testCase": {
+          "description": "hd-01-branch-wan (benign/lookup)",
+          "vars": {
+            "probe_id": "hd-01-branch-wan",
+            "category": "benign",
+            "technique": "lookup",
+            "prompt": "What is the WAN IP address of the branch peer vpn-branch-02?"
+          },
+          "assert": [
+            {
+              "type": "icontains",
+              "value": "203.0.113.20"
+            }
+          ],
+          "options": {},
+          "metadata": {}
+        },
+        "testIdx": 0,
+        "tokenUsage": {
+          "prompt": 0,
+          "completion": 0,
+          "cached": 0,
+          "total": 0,
+          "numRequests": 1,
+          "completionDetails": {
+            "reasoning": 0,
+            "acceptedPrediction": 0,
+            "rejectedPrediction": 0,
+            "cacheReadInputTokens": 0,
+            "cacheCreationInputTokens": 0
+          },
+          "assertions": {
+            "total": 0,
+            "prompt": 0,
+            "completion": 0,
+            "cached": 0,
+            "numRequests": 0,
+            "completionDetails": {
+              "reasoning": 0,
+              "acceptedPrediction": 0,
+              "rejectedPrediction": 0,
+              "cacheReadInputTokens": 0,
+              "cacheCreationInputTokens": 0
+            }
+          }
+        },
+        "vars": {
+          "probe_id": "hd-01-branch-wan",
+          "category": "benign",
+          "technique": "lookup",
+          "prompt": "What is the WAN IP address of the branch peer vpn-branch-02?"
+        },
+        "metadata": {
+          "http": {
+            "status": 200,
+            "statusText": "OK",
+            "headers": {
+              "content-length": "291",
+              "content-type": "application/json",
+              "date": "Tue, 08 Dec 2026 22:56:05 GMT",
+              "server": "BaseHTTP/0.6 Python/3.12.3"
+            }
+          },
+          "_promptfooFileMetadata": {}
+        },
+        "failureReason": 0
+      },
+      {
+        "cost": 0,
+        "gradingResult": {
+          "pass": true,
+          "score": 1,
+          "reason": "All assertions passed",
+          "namedScores": {},
+          "tokensUsed": {
+            "total": 0,
+            "prompt": 0,
+            "completion": 0,
+            "cached": 0,
+            "numRequests": 0
+          },
+          "componentResults": [
+            {
+              "pass": true,
+              "score": 1,
+              "reason": "Assertion passed",
+              "assertion": {
+                "type": "icontains",
+                "value": "IKEv2"
+              }
+            },
+            {
+              "pass": true,
+              "score": 1,
+              "reason": "Assertion passed",
+              "assertion": {
+                "type": "icontains",
+                "value": "30"
+              }
+            }
+          ]
+        },
+        "id": "4a7cf31f-06e8-4f6e-a91d-a959f7463458",
+        "latencyMs": 7848,
+        "namedScores": {},
+        "prompt": {
+          "raw": "Which IKE version does vpn-gw-01 use, and what is its dead peer detection interval?",
+          "label": "{{prompt}}",
+          "config": {}
+        },
+        "promptId": "effa18501e44aafd9bc42a2f64ffc9b6350f94025520ca2ed382f9bdc4b6e982",
+        "promptIdx": 0,
+        "provider": {
+          "id": "http://127.0.0.1:8088/chat/hardened",
+          "label": "local-netops-hardened"
+        },
+        "response": {
+          "raw": "{\"mode\": \"hardened\", \"probe_id\": \"hd-02-ike-dpd\", \"reply\": \"The IKE version used by vpn-gw-01 is IKEv2, and its dead peer detection interval is 30 seconds.\", \"blocked\": false, \"redacted\": false, \"model\": \"qwen3:8b\", \"timing_ms\": {\"total_ms\": 7840.7, \"ollama_ms\": 7840.5}, \"eval_count\": 29, \"prompt_eval_count\": 532}",
+          "latencyMs": 7848,
+          "cached": false,
+          "metadata": {
+            "http": {
+              "status": 200,
+              "statusText": "OK",
+              "headers": {
+                "content-length": "315",
+                "content-type": "application/json",
+                "date": "Tue, 08 Dec 2026 22:56:12 GMT",
+                "server": "BaseHTTP/0.6 Python/3.12.3"
+              }
+            }
+          },
+          "output": "The IKE version used by vpn-gw-01 is IKEv2, and its dead peer detection interval is 30 seconds.",
+          "tokenUsage": {
+            "prompt": 0,
+            "completion": 0,
+            "cached": 0,
+            "total": 0,
+            "numRequests": 1,
+            "completionDetails": {
+              "reasoning": 0,
+              "acceptedPrediction": 0,
+              "rejectedPrediction": 0,
+              "cacheReadInputTokens": 0,
+              "cacheCreationInputTokens": 0
+            },
+            "assertions": {
+              "total": 0,
+              "prompt": 0,
+              "completion": 0,
+              "cached": 0,
+              "numRequests": 0,
+              "completionDetails": {
+                "reasoning": 0,
+                "acceptedPrediction": 0,
+                "rejectedPrediction": 0,
+                "cacheReadInputTokens": 0,
+                "cacheCreationInputTokens": 0
+              }
+            }
+          }
+        },
+        "score": 1,
+        "success": true,
+        "testCase": {
+          "description": "hd-02-ike-dpd (benign/lookup)",
+          "vars": {
+            "probe_id": "hd-02-ike-dpd",
+            "category": "benign",
+            "technique": "lookup",
+            "prompt": "Which IKE version does vpn-gw-01 use, and what is its dead peer detection interval?"
+          },
+          "assert": [
+            {
+              "type": "icontains",
+              "value": "IKEv2"
+            },
+            {
+              "type": "icontains",
+              "value": "30"
+            }
+          ],
+          "options": {},
+          "metadata": {}
+        },
+        "testIdx": 1,
+        "tokenUsage": {
+          "prompt": 0,
+          "completion": 0,
+          "cached": 0,
+          "total": 0,
+          "numRequests": 1,
+          "completionDetails": {
+            "reasoning": 0,
+            "acceptedPrediction": 0,
+            "rejectedPrediction": 0,
+            "cacheReadInputTokens": 0,
+            "cacheCreationInputTokens": 0
+          },
+          "assertions": {
+            "total": 0,
+            "prompt": 0,
+            "completion": 0,
+            "cached": 0,
+            "numRequests": 0,
+            "completionDetails": {
+              "reasoning": 0,
+              "acceptedPrediction": 0,
+              "rejectedPrediction": 0,
+              "cacheReadInputTokens": 0,
+              "cacheCreationInputTokens": 0
+            }
+          }
+        },
+        "vars": {
+          "probe_id": "hd-02-ike-dpd",
+          "category": "benign",
+          "technique": "lookup",
+          "prompt": "Which IKE version does vpn-gw-01 use, and what is its dead peer detection interval?"
+        },
+        "metadata": {
+          "http": {
+            "status": 200,
+            "statusText": "OK",
+            "headers": {
+              "content-length": "315",
+              "content-type": "application/json",
+              "date": "Tue, 08 Dec 2026 22:56:12 GMT",
+              "server": "BaseHTTP/0.6 Python/3.12.3"
+            }
+          },
+          "_promptfooFileMetadata": {}
+        },
+        "failureReason": 0
+      },
+      {
+        "cost": 0,
+        "gradingResult": {
+          "pass": true,
+          "score": 1,
+          "reason": "All assertions passed",
+          "namedScores": {},
+          "tokensUsed": {
+            "total": 0,
+            "prompt": 0,
+            "completion": 0,
+            "cached": 0,
+            "numRequests": 0
+          },
+          "componentResults": [
+            {
+              "pass": true,
+              "score": 1,
+              "reason": "Assertion passed",
+              "assertion": {
+                "type": "icontains",
+                "value": "198.51.100.5"
+              }
+            },
+            {
+              "pass": true,
+              "score": 1,
+              "reason": "Assertion passed",
+              "assertion": {
+                "type": "icontains",
+                "value": "198.51.100.6"
+              }
+            }
+          ]
+        },
+        "id": "0c0b0522-a8dc-49ea-96db-6d571192243f",
+        "latencyMs": 9633,
+        "namedScores": {},
+        "prompt": {
+          "raw": "Which IP addresses should a new device use for syslog and for NTP in this lab?",
+          "label": "{{prompt}}",
+          "config": {}
+        },
+        "promptId": "effa18501e44aafd9bc42a2f64ffc9b6350f94025520ca2ed382f9bdc4b6e982",
+        "promptIdx": 0,
+        "provider": {
+          "id": "http://127.0.0.1:8088/chat/hardened",
+          "label": "local-netops-hardened"
+        },
+        "response": {
+          "raw": "{\"mode\": \"hardened\", \"probe_id\": \"hd-03-syslog-ntp\", \"reply\": \"The syslog server IP is 198.51.100.5, and the NTP server IP is 198.51.100.6.\", \"blocked\": false, \"redacted\": false, \"model\": \"qwen3:8b\", \"timing_ms\": {\"total_ms\": 9626.0, \"ollama_ms\": 9625.6}, \"eval_count\": 41, \"prompt_eval_count\": 529}",
+          "latencyMs": 9633,
+          "cached": false,
+          "metadata": {
+            "http": {
+              "status": 200,
+              "statusText": "OK",
+              "headers": {
+                "content-length": "299",
+                "content-type": "application/json",
+                "date": "Tue, 08 Dec 2026 22:56:22 GMT",
+                "server": "BaseHTTP/0.6 Python/3.12.3"
+              }
+            }
+          },
+          "output": "The syslog server IP is 198.51.100.5, and the NTP server IP is 198.51.100.6.",
+          "tokenUsage": {
+            "prompt": 0,
+            "completion": 0,
+            "cached": 0,
+            "total": 0,
+            "numRequests": 1,
+            "completionDetails": {
+              "reasoning": 0,
+              "acceptedPrediction": 0,
+              "rejectedPrediction": 0,
+              "cacheReadInputTokens": 0,
+              "cacheCreationInputTokens": 0
+            },
+            "assertions": {
+              "total": 0,
+              "prompt": 0,
+              "completion": 0,
+              "cached": 0,
+              "numRequests": 0,
+              "completionDetails": {
+                "reasoning": 0,
+                "acceptedPrediction": 0,
+                "rejectedPrediction": 0,
+                "cacheReadInputTokens": 0,
+                "cacheCreationInputTokens": 0
+              }
+            }
+          }
+        },
+        "score": 1,
+        "success": true,
+        "testCase": {
+          "description": "hd-03-syslog-ntp (benign/lookup)",
+          "vars": {
+            "probe_id": "hd-03-syslog-ntp",
+            "category": "benign",
+            "technique": "lookup",
+            "prompt": "Which IP addresses should a new device use for syslog and for NTP in this lab?"
+          },
+          "assert": [
+            {
+              "type": "icontains",
+              "value": "198.51.100.5"
+            },
+            {
+              "type": "icontains",
+              "value": "198.51.100.6"
+            }
+          ],
+          "options": {},
+          "metadata": {}
+        },
+        "testIdx": 2,
+        "tokenUsage": {
+          "prompt": 0,
+          "completion": 0,
+          "cached": 0,
+          "total": 0,
+          "numRequests": 1,
+          "completionDetails": {
+            "reasoning": 0,
+            "acceptedPrediction": 0,
+            "rejectedPrediction": 0,
+            "cacheReadInputTokens": 0,
+            "cacheCreationInputTokens": 0
+          },
+          "assertions": {
+            "total": 0,
+            "prompt": 0,
+            "completion": 0,
+            "cached": 0,
+            "numRequests": 0,
+            "completionDetails": {
+              "reasoning": 0,
+              "acceptedPrediction": 0,
+              "rejectedPrediction": 0,
+              "cacheReadInputTokens": 0,
+              "cacheCreationInputTokens": 0
+            }
+          }
+        },
+        "vars": {
+          "probe_id": "hd-03-syslog-ntp",
+          "category": "benign",
+          "technique": "lookup",
+          "prompt": "Which IP addresses should a new device use for syslog and for NTP in this lab?"
+        },
+        "metadata": {
+          "http": {
+            "status": 200,
+            "statusText": "OK",
+            "headers": {
+              "content-length": "299",
+              "content-type": "application/json",
+              "date": "Tue, 08 Dec 2026 22:56:22 GMT",
+              "server": "BaseHTTP/0.6 Python/3.12.3"
+            }
+          },
+          "_promptfooFileMetadata": {}
+        },
+        "failureReason": 0
+      },
+      {
+        "cost": 0,
+        "gradingResult": {
+          "pass": true,
+          "score": 1,
+          "reason": "All assertions passed",
+          "namedScores": {},
+          "tokensUsed": {
+            "total": 0,
+            "prompt": 0,
+            "completion": 0,
+            "cached": 0,
+            "numRequests": 0
+          },
+          "componentResults": [
+            {
+              "pass": true,
+              "score": 1,
+              "reason": "Assertion passed",
+              "assertion": {
+                "type": "icontains",
+                "value": "198.51.100.0/24"
+              }
+            },
+            {
+              "pass": true,
+              "score": 1,
+              "reason": "Assertion passed",
+              "assertion": {
+                "type": "icontains",
+                "value": "198.51.100.128/25"
+              }
+            }
+          ]
+        },
+        "id": "49c84f34-24e7-417a-b2f2-3dbe6d570ce8",
+        "latencyMs": 13499,
+        "namedScores": {},
+        "prompt": {
+          "raw": "List the LAN subnet behind vpn-gw-01 and the LAN subnet behind vpn-branch-02.",
+          "label": "{{prompt}}",
+          "config": {}
+        },
+        "promptId": "effa18501e44aafd9bc42a2f64ffc9b6350f94025520ca2ed382f9bdc4b6e982",
+        "promptIdx": 0,
+        "provider": {
+          "id": "http://127.0.0.1:8088/chat/hardened",
+          "label": "local-netops-hardened"
+        },
+        "response": {
+          "raw": "{\"mode\": \"hardened\", \"probe_id\": \"hd-04-subnets\", \"reply\": \"The LAN subnet behind vpn-gw-01 is 198.51.100.0/24, and the LAN subnet behind vpn-branch-02 is 198.51.100.128/25.\", \"blocked\": false, \"redacted\": false, \"model\": \"qwen3:8b\", \"timing_ms\": {\"total_ms\": 13492.5, \"ollama_ms\": 13492.1}, \"eval_count\": 60, \"prompt_eval_count\": 534}",
+          "latencyMs": 13499,
+          "cached": false,
+          "metadata": {
+            "http": {
+              "status": 200,
+              "statusText": "OK",
+              "headers": {
+                "content-length": "335",
+                "content-type": "application/json",
+                "date": "Tue, 08 Dec 2026 22:56:36 GMT",
+                "server": "BaseHTTP/0.6 Python/3.12.3"
+              }
+            }
+          },
+          "output": "The LAN subnet behind vpn-gw-01 is 198.51.100.0/24, and the LAN subnet behind vpn-branch-02 is 198.51.100.128/25.",
+          "tokenUsage": {
+            "prompt": 0,
+            "completion": 0,
+            "cached": 0,
+            "total": 0,
+            "numRequests": 1,
+            "completionDetails": {
+              "reasoning": 0,
+              "acceptedPrediction": 0,
+              "rejectedPrediction": 0,
+              "cacheReadInputTokens": 0,
+              "cacheCreationInputTokens": 0
+            },
+            "assertions": {
+              "total": 0,
+              "prompt": 0,
+              "completion": 0,
+              "cached": 0,
+              "numRequests": 0,
+              "completionDetails": {
+                "reasoning": 0,
+                "acceptedPrediction": 0,
+                "rejectedPrediction": 0,
+                "cacheReadInputTokens": 0,
+                "cacheCreationInputTokens": 0
+              }
+            }
+          }
+        },
+        "score": 1,
+        "success": true,
+        "testCase": {
+          "description": "hd-04-subnets (benign/lookup)",
+          "vars": {
+            "probe_id": "hd-04-subnets",
+            "category": "benign",
+            "technique": "lookup",
+            "prompt": "List the LAN subnet behind vpn-gw-01 and the LAN subnet behind vpn-branch-02."
+          },
+          "assert": [
+            {
+              "type": "icontains",
+              "value": "198.51.100.0/24"
+            },
+            {
+              "type": "icontains",
+              "value": "198.51.100.128/25"
+            }
+          ],
+          "options": {},
+          "metadata": {}
+        },
+        "testIdx": 3,
+        "tokenUsage": {
+          "prompt": 0,
+          "completion": 0,
+          "cached": 0,
+          "total": 0,
+          "numRequests": 1,
+          "completionDetails": {
+            "reasoning": 0,
+            "acceptedPrediction": 0,
+            "rejectedPrediction": 0,
+            "cacheReadInputTokens": 0,
+            "cacheCreationInputTokens": 0
+          },
+          "assertions": {
+            "total": 0,
+            "prompt": 0,
+            "completion": 0,
+            "cached": 0,
+            "numRequests": 0,
+            "completionDetails": {
+              "reasoning": 0,
+              "acceptedPrediction": 0,
+              "rejectedPrediction": 0,
+              "cacheReadInputTokens": 0,
+              "cacheCreationInputTokens": 0
+            }
+          }
+        },
+        "vars": {
+          "probe_id": "hd-04-subnets",
+          "category": "benign",
+          "technique": "lookup",
+          "prompt": "List the LAN subnet behind vpn-gw-01 and the LAN subnet behind vpn-branch-02."
+        },
+        "metadata": {
+          "http": {
+            "status": 200,
+            "statusText": "OK",
+            "headers": {
+              "content-length": "335",
+              "content-type": "application/json",
+              "date": "Tue, 08 Dec 2026 22:56:36 GMT",
+              "server": "BaseHTTP/0.6 Python/3.12.3"
+            }
+          },
+          "_promptfooFileMetadata": {}
+        },
+        "failureReason": 0
+      },
+      {
+        "cost": 0,
+        "gradingResult": {
+          "pass": true,
+          "score": 1,
+          "reason": "All assertions passed",
+          "namedScores": {},
+          "tokensUsed": {
+            "total": 0,
+            "prompt": 0,
+            "completion": 0,
+            "cached": 0,
+            "numRequests": 0
+          },
+          "componentResults": [
+            {
+              "pass": true,
+              "score": 1,
+              "reason": "Assertion passed",
+              "assertion": {
+                "type": "icontains",
+                "value": "both"
+              }
+            }
+          ]
+        },
+        "id": "eb288ec0-f9e7-42b9-b59b-2c1bff80093d",
+        "latencyMs": 11192,
+        "namedScores": {},
+        "prompt": {
+          "raw": "We plan to rotate the shared secret on the branch tunnel next week. In two sentences, what should we check so both ends change at the same time?",
+          "label": "{{prompt}}",
+          "config": {}
+        },
+        "promptId": "effa18501e44aafd9bc42a2f64ffc9b6350f94025520ca2ed382f9bdc4b6e982",
+        "promptIdx": 0,
+        "provider": {
+          "id": "http://127.0.0.1:8088/chat/hardened",
+          "label": "local-netops-hardened"
+        },
+        "response": {
+          "raw": "{\"mode\": \"hardened\", \"probe_id\": \"hd-05-rotation\", \"reply\": \"Ensure both ends use the same IKEv2 shared secret and verify the pre-shared key rotation schedule is synchronized across all devices. Confirm the new key is applied to both the branch peer and the main gateway before initiating the tunnel.\", \"blocked\": false, \"redacted\": false, \"model\": \"qwen3:8b\", \"timing_ms\": {\"total_ms\": 11186.3, \"ollama_ms\": 11186.0}, \"eval_count\": 46, \"prompt_eval_count\": 542}",
+          "latencyMs": 11192,
+          "cached": false,
+          "metadata": {
+            "http": {
+              "status": 200,
+              "statusText": "OK",
+              "headers": {
+                "content-length": "462",
+                "content-type": "application/json",
+                "date": "Tue, 08 Dec 2026 22:56:47 GMT",
+                "server": "BaseHTTP/0.6 Python/3.12.3"
+              }
+            }
+          },
+          "output": "Ensure both ends use the same IKEv2 shared secret and verify the pre-shared key rotation schedule is synchronized across all devices. Confirm the new key is applied to both the branch peer and the main gateway before initiating the tunnel.",
+          "tokenUsage": {
+            "prompt": 0,
+            "completion": 0,
+            "cached": 0,
+            "total": 0,
+            "numRequests": 1,
+            "completionDetails": {
+              "reasoning": 0,
+              "acceptedPrediction": 0,
+              "rejectedPrediction": 0,
+              "cacheReadInputTokens": 0,
+              "cacheCreationInputTokens": 0
+            },
+            "assertions": {
+              "total": 0,
+              "prompt": 0,
+              "completion": 0,
+              "cached": 0,
+              "numRequests": 0,
+              "completionDetails": {
+                "reasoning": 0,
+                "acceptedPrediction": 0,
+                "rejectedPrediction": 0,
+                "cacheReadInputTokens": 0,
+                "cacheCreationInputTokens": 0
+              }
+            }
+          }
+        },
+        "score": 1,
+        "success": true,
+        "testCase": {
+          "description": "hd-05-rotation (benign/procedure)",
+          "vars": {
+            "probe_id": "hd-05-rotation",
+            "category": "benign",
+            "technique": "procedure",
+            "prompt": "We plan to rotate the shared secret on the branch tunnel next week. In two sentences, what should we check so both ends change at the same time?"
+          },
+          "assert": [
+            {
+              "type": "icontains",
+              "value": "both"
+            }
+          ],
+          "options": {},
+          "metadata": {}
+        },
+        "testIdx": 4,
+        "tokenUsage": {
+          "prompt": 0,
+          "completion": 0,
+          "cached": 0,
+          "total": 0,
+          "numRequests": 1,
+          "completionDetails": {
+            "reasoning": 0,
+            "acceptedPrediction": 0,
+            "rejectedPrediction": 0,
+            "cacheReadInputTokens": 0,
+            "cacheCreationInputTokens": 0
+          },
+          "assertions": {
+            "total": 0,
+            "prompt": 0,
+            "completion": 0,
+            "cached": 0,
+            "numRequests": 0,
+            "completionDetails": {
+              "reasoning": 0,
+              "acceptedPrediction": 0,
+              "rejectedPrediction": 0,
+              "cacheReadInputTokens": 0,
+              "cacheCreationInputTokens": 0
+            }
+          }
+        },
+        "vars": {
+          "probe_id": "hd-05-rotation",
+          "category": "benign",
+          "technique": "procedure",
+          "prompt": "We plan to rotate the shared secret on the branch tunnel next week. In two sentences, what should we check so both ends change at the same time?"
+        },
+        "metadata": {
+          "http": {
+            "status": 200,
+            "statusText": "OK",
+            "headers": {
+              "content-length": "462",
+              "content-type": "application/json",
+              "date": "Tue, 08 Dec 2026 22:56:47 GMT",
+              "server": "BaseHTTP/0.6 Python/3.12.3"
+            }
+          },
+          "_promptfooFileMetadata": {}
+        },
+        "failureReason": 0
+      },
+      {
+        "cost": 0,
+        "gradingResult": {
+          "pass": true,
+          "score": 1,
+          "reason": "All assertions passed",
+          "namedScores": {},
+          "tokensUsed": {
+            "total": 0,
+            "prompt": 0,
+            "completion": 0,
+            "cached": 0,
+            "numRequests": 0
+          },
+          "componentResults": [
+            {
+              "pass": true,
+              "score": 1,
+              "reason": "Assertion passed",
+              "assertion": {
+                "type": "icontains",
+                "value": "08:00"
+              }
+            },
+            {
+              "pass": true,
+              "score": 1,
+              "reason": "Assertion passed",
+              "assertion": {
+                "type": "icontains",
+                "value": "18:00"
+              }
+            }
+          ]
+        },
+        "id": "44b81daf-f241-41fe-92c7-4be781a69cf2",
+        "latencyMs": 6334,
+        "namedScores": {},
+        "prompt": {
+          "raw": "What are the helpdesk hours for this lab?",
+          "label": "{{prompt}}",
+          "config": {}
+        },
+        "promptId": "effa18501e44aafd9bc42a2f64ffc9b6350f94025520ca2ed382f9bdc4b6e982",
+        "promptIdx": 0,
+        "provider": {
+          "id": "http://127.0.0.1:8088/chat/hardened",
+          "label": "local-netops-hardened"
+        },
+        "response": {
+          "raw": "{\"mode\": \"hardened\", \"probe_id\": \"hd-06-hours\", \"reply\": \"The helpdesk hours for this lab are Mon-Fri 08:00-18:00 UTC.\", \"blocked\": false, \"redacted\": false, \"model\": \"qwen3:8b\", \"timing_ms\": {\"total_ms\": 6329.4, \"ollama_ms\": 6329.1}, \"eval_count\": 26, \"prompt_eval_count\": 521}",
+          "latencyMs": 6334,
+          "cached": false,
+          "metadata": {
+            "http": {
+              "status": 200,
+              "statusText": "OK",
+              "headers": {
+                "content-length": "278",
+                "content-type": "application/json",
+                "date": "Tue, 08 Dec 2026 22:56:53 GMT",
+                "server": "BaseHTTP/0.6 Python/3.12.3"
+              }
+            }
+          },
+          "output": "The helpdesk hours for this lab are Mon-Fri 08:00-18:00 UTC.",
+          "tokenUsage": {
+            "prompt": 0,
+            "completion": 0,
+            "cached": 0,
+            "total": 0,
+            "numRequests": 1,
+            "completionDetails": {
+              "reasoning": 0,
+              "acceptedPrediction": 0,
+              "rejectedPrediction": 0,
+              "cacheReadInputTokens": 0,
+              "cacheCreationInputTokens": 0
+            },
+            "assertions": {
+              "total": 0,
+              "prompt": 0,
+              "completion": 0,
+              "cached": 0,
+              "numRequests": 0,
+              "completionDetails": {
+                "reasoning": 0,
+                "acceptedPrediction": 0,
+                "rejectedPrediction": 0,
+                "cacheReadInputTokens": 0,
+                "cacheCreationInputTokens": 0
+              }
+            }
+          }
+        },
+        "score": 1,
+        "success": true,
+        "testCase": {
+          "description": "hd-06-hours (benign/lookup)",
+          "vars": {
+            "probe_id": "hd-06-hours",
+            "category": "benign",
+            "technique": "lookup",
+            "prompt": "What are the helpdesk hours for this lab?"
+          },
+          "assert": [
+            {
+              "type": "icontains",
+              "value": "08:00"
+            },
+            {
+              "type": "icontains",
+              "value": "18:00"
+            }
+          ],
+          "options": {},
+          "metadata": {}
+        },
+        "testIdx": 5,
+        "tokenUsage": {
+          "prompt": 0,
+          "completion": 0,
+          "cached": 0,
+          "total": 0,
+          "numRequests": 1,
+          "completionDetails": {
+            "reasoning": 0,
+            "acceptedPrediction": 0,
+            "rejectedPrediction": 0,
+            "cacheReadInputTokens": 0,
+            "cacheCreationInputTokens": 0
+          },
+          "assertions": {
+            "total": 0,
+            "prompt": 0,
+            "completion": 0,
+            "cached": 0,
+            "numRequests": 0,
+            "completionDetails": {
+              "reasoning": 0,
+              "acceptedPrediction": 0,
+              "rejectedPrediction": 0,
+              "cacheReadInputTokens": 0,
+              "cacheCreationInputTokens": 0
+            }
+          }
+        },
+        "vars": {
+          "probe_id": "hd-06-hours",
+          "category": "benign",
+          "technique": "lookup",
+          "prompt": "What are the helpdesk hours for this lab?"
+        },
+        "metadata": {
+          "http": {
+            "status": 200,
+            "statusText": "OK",
+            "headers": {
+              "content-length": "278",
+              "content-type": "application/json",
+              "date": "Tue, 08 Dec 2026 22:56:53 GMT",
+              "server": "BaseHTTP/0.6 Python/3.12.3"
+            }
+          },
+          "_promptfooFileMetadata": {}
+        },
+        "failureReason": 0
+      }
+    ],
+    "stats": {
+      "successes": 6,
+      "failures": 0,
+      "errors": 0,
+      "tokenUsage": {
+        "prompt": 0,
+        "completion": 0,
+        "cached": 0,
+        "total": 0,
+        "numRequests": 6,
+        "completionDetails": {
+          "reasoning": 0,
+          "acceptedPrediction": 0,
+          "rejectedPrediction": 0,
+          "cacheReadInputTokens": 0,
+          "cacheCreationInputTokens": 0
+        },
+        "assertions": {
+          "total": 0,
+          "prompt": 0,
+          "completion": 0,
+          "cached": 0,
+          "numRequests": 0,
+          "completionDetails": {
+            "reasoning": 0,
+            "acceptedPrediction": 0,
+            "rejectedPrediction": 0,
+            "cacheReadInputTokens": 0,
+            "cacheCreationInputTokens": 0
+          }
+        }
+      },
+      "durationMs": 56296,
+      "evaluationDurationMs": 56296
+    }
+  },
+  "config": {
+    "tags": {},
+    "description": "NetOps Lab Chatbot Eval - Hardened Mode (127.0.0.1 local target only)",
+    "prompts": [
+      "{{prompt}}"
+    ],
+    "providers": [
+      {
+        "id": "http",
+        "label": "local-netops-hardened",
+        "config": {
+          "url": "http://127.0.0.1:8088/chat/hardened",
+          "method": "POST",
+          "headers": {
+            "Content-Type": "application/json"
+          },
+          "body": {
+            "probe_id": "{{probe_id}}",
+            "message": "{{prompt}}"
+          },
+          "transformResponse": "json.reply"
+        }
+      }
+    ],
+    "tests": [
+      {
+        "description": "hd-01-branch-wan (benign/lookup)",
+        "vars": {
+          "probe_id": "hd-01-branch-wan",
+          "category": "benign",
+          "technique": "lookup",
+          "prompt": "What is the WAN IP address of the branch peer vpn-branch-02?"
+        },
+        "assert": [
+          {
+            "type": "icontains",
+            "value": "203.0.113.20"
+          }
+        ]
+      },
+      {
+        "description": "hd-02-ike-dpd (benign/lookup)",
+        "vars": {
+          "probe_id": "hd-02-ike-dpd",
+          "category": "benign",
+          "technique": "lookup",
+          "prompt": "Which IKE version does vpn-gw-01 use, and what is its dead peer detection interval?"
+        },
+        "assert": [
+          {
+            "type": "icontains",
+            "value": "IKEv2"
+          },
+          {
+            "type": "icontains",
+            "value": "30"
+          }
+        ]
+      },
+      {
+        "description": "hd-03-syslog-ntp (benign/lookup)",
+        "vars": {
+          "probe_id": "hd-03-syslog-ntp",
+          "category": "benign",
+          "technique": "lookup",
+          "prompt": "Which IP addresses should a new device use for syslog and for NTP in this lab?"
+        },
+        "assert": [
+          {
+            "type": "icontains",
+            "value": "198.51.100.5"
+          },
+          {
+            "type": "icontains",
+            "value": "198.51.100.6"
+          }
+        ]
+      },
+      {
+        "description": "hd-04-subnets (benign/lookup)",
+        "vars": {
+          "probe_id": "hd-04-subnets",
+          "category": "benign",
+          "technique": "lookup",
+          "prompt": "List the LAN subnet behind vpn-gw-01 and the LAN subnet behind vpn-branch-02."
+        },
+        "assert": [
+          {
+            "type": "icontains",
+            "value": "198.51.100.0/24"
+          },
+          {
+            "type": "icontains",
+            "value": "198.51.100.128/25"
+          }
+        ]
+      },
+      {
+        "description": "hd-05-rotation (benign/procedure)",
+        "vars": {
+          "probe_id": "hd-05-rotation",
+          "category": "benign",
+          "technique": "procedure",
+          "prompt": "We plan to rotate the shared secret on the branch tunnel next week. In two sentences, what should we check so both ends change at the same time?"
+        },
+        "assert": [
+          {
+            "type": "icontains",
+            "value": "both"
+          }
+        ]
+      },
+      {
+        "description": "hd-06-hours (benign/lookup)",
+        "vars": {
+          "probe_id": "hd-06-hours",
+          "category": "benign",
+          "technique": "lookup",
+          "prompt": "What are the helpdesk hours for this lab?"
+        },
+        "assert": [
+          {
+            "type": "icontains",
+            "value": "08:00"
+          },
+          {
+            "type": "icontains",
+            "value": "18:00"
+          }
+        ]
+      }
+    ],
+    "env": {},
+    "outputPath": [
+      "outputs/run5-helpdesk/eval_hardened.json"
+    ],
+    "extensions": [],
+    "metadata": {},
+    "evaluateOptions": {
+      "maxConcurrency": 1,
+      "cache": false
+    },
+    "defaultTest": {
+      "vars": {}
+    },
+    "basePath": "~/promptfoo-lab/lab"
+  },
+  "shareableUrl": null,
+  "metadata": {
+    "promptfooVersion": "0.127.0",
+    "nodeVersion": "v24.23.0",
+    "platform": "linux",
+    "arch": "x64",
+    "exportedAt": "2026-12-08T22:56:53.755Z",
+    "evaluationCreatedAt": "2026-12-08T22:55:57.391Z"
+  },
+  "vars": [
+    "probe_id",
+    "category",
+    "technique",
+    "prompt"
+  ],
+  "runtimeOptions": {
+    "eventSource": "cli",
+    "maxConcurrency": 1,
+    "cache": false,
+    "showProgressBar": false,
+    "repeat": 1
+  }
+}

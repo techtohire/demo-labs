@@ -1,0 +1,109 @@
+╭─ Hookline verdict ───────────────────────────────────────────────────────────────────────────────────────╮
+│ [1;37;41m MALICIOUS [0m  score 100/100                                                                               │
+│ [2mScore 100/100 from 10 scoring indicators (raw total 230, capped). Suspicious from 35, malicious from 70.[0m │
+╰──────────────────────────────────────────────────────────────────────────────────────────────────────────╯
+[3mMessage                                                                                        [0m
+┌─────────────┬───────────────────────────────────────────────────────────────────────────────┐
+│[1m [0m[1mFile       [0m[1m [0m│ 01_homoglyph_phish.eml                                                        │
+│[1m [0m[1mSubject    [0m[1m [0m│ URGENT: Immediate SSO Password Reset Required - Account Suspension in 2 Hours │
+│[1m [0m[1mFrom       [0m[1m [0m│ "IT Security Helpdesk" <alerts@xn--exmple-4nf.example>                        │
+│[1m [0m[1mReply-To   [0m[1m [0m│ "Account Verification Desk" <recovery-desk@auth-verify.example>               │
+│[1m [0m[1mReturn-Path[0m[1m [0m│ bounce-9842@xn--exmple-4nf.example                                            │
+│[1m [0m[1mTo         [0m[1m [0m│ "Jordan Carter" <jordan.carter@example.com>                                   │
+│[1m [0m[1mDate       [0m[1m [0m│ 2026-04-06T14:22:11+00:00                                                     │
+│[1m [0m[1mMessage-ID [0m[1m [0m│ 20260406142211.98421.alerts@xn--exmple-4nf.example                            │
+│[1m [0m[1mSHA-256    [0m[1m [0m│ 73afa372ee089182c7dc3cb5905cbc8e61959184e85aeb0fbc904640d85b5fb5              │
+└─────────────┴───────────────────────────────────────────────────────────────────────────────┘
+[3mIndicators (11)                                                                                                                              [0m
+┏━━━━━━━━━━┳━━━━━━━━━━━━━━━━━━━━━━━┳━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━┳━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━┓
+┃[1m [0m[1mSeverity[0m[1m [0m┃[1m [0m[1mType                 [0m[1m [0m┃[1m [0m[1mValue                                   [0m[1m [0m┃[1m [0m[1mEvidence                                                   [0m[1m [0m┃
+┡━━━━━━━━━━╇━━━━━━━━━━━━━━━━━━━━━━━╇━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━╇━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━┩
+│ [1;31mcritical[0m │ homoglyph_domain      │ xn--exmple-4nf.example                   │ xn--exmple-4nf.example (in the From address, Return-Path,   │
+│          │                       │                                          │ links; as login.xn--exmple-4nf.example) is visually         │
+│          │                       │                                          │ identical to example.com: 'exаmple' uses letters from       │
+│          │                       │                                          │ another alphabet in place of Latin ones. Non-ASCII          │
+│          │                       │                                          │ characters: U+0430 CYRILLIC SMALL LETTER A.                 │
+│ [31mhigh    [0m │ dmarc_fail            │ dmarc=fail (xn--exmple-4nf.example)      │ mx-01.example.com recorded dmarc=fail                       │
+│          │                       │                                          │ (xn--exmple-4nf.example): neither SPF nor DKIM passed for   │
+│          │                       │                                          │ the domain shown in the From header.                        │
+│ [31mhigh    [0m │ link_text_mismatch    │ https://login.xn--exmple-4nf.example/sso │ The link text shows sso.example.com, but clicking it goes   │
+│          │                       │ /verify?user=jordan.carter@example.com&r │ to login.xn--exmple-4nf.example. Showing one address and    │
+│          │                       │ ef=40912                                 │ linking to another is a core phishing technique.            │
+│ [31mhigh    [0m │ credential_request    │ confirm your credentials; verify your    │ Found 3 credential request phrase(s): 'confirm your         │
+│          │                       │ identity; unauthorized sign-in attempt   │ credentials', 'verify your identity', 'unauthorized sign-in │
+│          │                       │                                          │ attempt'.                                                   │
+│ [33mmedium  [0m │ spf_fail              │ spf=fail (xn--exmple-4nf.example)        │ mx-01.example.com recorded spf=fail                         │
+│          │                       │                                          │ (xn--exmple-4nf.example): the sending server is not         │
+│          │                       │                                          │ authorised to send mail for this domain.                    │
+│ [33mmedium  [0m │ dkim_fail             │ dkim=fail (xn--exmple-4nf.example)       │ mx-01.example.com recorded dkim=fail                        │
+│          │                       │                                          │ (xn--exmple-4nf.example): the signature did not verify, so  │
+│          │                       │                                          │ the message was altered or not signed by that domain.       │
+│ [33mmedium  [0m │ reply_to_mismatch     │ recovery-desk@auth-verify.example        │ Replies go to recovery-desk@auth-verify.example, at         │
+│          │                       │                                          │ auth-verify.example, not to the sender's domain             │
+│          │                       │                                          │ xn--exmple-4nf.example (alerts@xn--exmple-4nf.example).     │
+│ [33mmedium  [0m │ punycode_domain       │ xn--exmple-4nf.example                   │ xn--exmple-4nf.example (in the From address, Return-Path,   │
+│          │                       │                                          │ links; as login.xn--exmple-4nf.example) is an               │
+│          │                       │                                          │ internationalised domain that displays as                   │
+│          │                       │                                          │ 'exаmple.example'. Lookalike letters from other alphabets   │
+│          │                       │                                          │ can make it pass for a familiar name. Non-ASCII characters: │
+│          │                       │                                          │ U+0430 CYRILLIC SMALL LETTER A.                             │
+│ [33mmedium  [0m │ credential_login_path │ https://login.xn--exmple-4nf.example/sso │ The link leads to a page whose address suggests a login or  │
+│          │                       │ /verify?user=jordan.carter@example.com&r │ account check (sso, verify) on                              │
+│          │                       │ ef=40912                                 │ login.xn--exmple-4nf.example, which is not one of the       │
+│          │                       │                                          │ protected domains.                                          │
+│ [33mmedium  [0m │ urgency_language      │ urgent; immediate; within 2 hours;       │ Found 4 pressure or secrecy phrase(s): 'urgent',            │
+│          │                       │ action required                          │ 'immediate', 'within 2 hours', 'action required'.           │
+│ [2minfo    [0m │ sending_ip            │ 198.51.100.42                            │ Received header 1 of 1: mail-gw-04.example.org              │
+│          │                       │                                          │ [198.51.100.42] handed the message to mx-01.example.com.    │
+│          │                       │                                          │ This is the only external address in the chain.             │
+└──────────┴───────────────────────┴──────────────────────────────────────────┴─────────────────────────────────────────────────────────────┘
+╭─ Threat intelligence ─────────────────────────────────────────────────────────────────────────────────────────────────────────────────────╮
+│ [2mNot used. Threat intelligence is turned off.[0m                                                                                              │
+╰───────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────╯
+╭─ AI assessment ───────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────╮
+│ [1mDisabled[0m                                                                                                                                  │
+│ [1;2mThe verdict is based on deterministic checks only.[0m                                                                                        │
+╰───────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────╯
+[3mScore breakdown                                       [0m
+┏━━━━━━━━┳━━━━━━━━━━━━━━━━━━━━━━━┳━━━━━━━━━━━━━━━━━━━┓
+┃[1m [0m[1mPoints[0m[1m [0m┃[1m [0m[1mFactor               [0m[1m [0m┃[1m [0m[1mNote             [0m[1m [0m┃
+┡━━━━━━━━╇━━━━━━━━━━━━━━━━━━━━━━━╇━━━━━━━━━━━━━━━━━━━┩
+│    +50 │ homoglyph_domain      │[2m [0m[2mcritical severity[0m[2m [0m│
+│    +30 │ dmarc_fail            │[2m [0m[2mhigh severity    [0m[2m [0m│
+│    +30 │ link_text_mismatch    │[2m [0m[2mhigh severity    [0m[2m [0m│
+│    +30 │ credential_request    │[2m [0m[2mhigh severity    [0m[2m [0m│
+│    +15 │ spf_fail              │[2m [0m[2mmedium severity  [0m[2m [0m│
+│    +15 │ dkim_fail             │[2m [0m[2mmedium severity  [0m[2m [0m│
+│    +15 │ reply_to_mismatch     │[2m [0m[2mmedium severity  [0m[2m [0m│
+│    +15 │ punycode_domain       │[2m [0m[2mmedium severity  [0m[2m [0m│
+│    +15 │ credential_login_path │[2m [0m[2mmedium severity  [0m[2m [0m│
+│    +15 │ urgency_language      │[2m [0m[2mmedium severity  [0m[2m [0m│
+└────────┴───────────────────────┴───────────────────┘
+╭─ Recommended actions ─────────────────────────────────────────────────────────────────────────────────────────────────────────────────────╮
+│ - Quarantine the message and remove other copies from all mailboxes (search by sender, subject and Message-ID).                           │
+│ - Block the sender and link domains: xn--exmple-4nf[.]example, auth-verify[.]example.                                                     │
+│ - Block the URLs and IP addresses listed as IOCs at the proxy and firewall.                                                               │
+│ - Ask recipients whether they clicked or entered credentials; for anyone who did, reset the password, revoke active sessions and review   │
+│ MFA registrations.                                                                                                                        │
+╰───────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────╯
+[3mMITRE ATT&CK                                                                                    [0m
+┏━━━━━━━━━━━┳━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━┳━━━━━━━━━━━━━━━━━┳━━━━━━━━━━━━━━━━━┓
+┃[1m [0m[1mTechnique[0m[1m [0m┃[1m [0m[1mName                                        [0m[1m [0m┃[1m [0m[1mTactic         [0m[1m [0m┃[1m [0m[1m       Evidence[0m[1m [0m┃
+┡━━━━━━━━━━━╇━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━╇━━━━━━━━━━━━━━━━━╇━━━━━━━━━━━━━━━━━┩
+│ T1566     │ Phishing                                     │ Initial Access  │ 10 indicator(s) │
+│ T1566.002 │ Phishing: Spearphishing Link                 │ Initial Access  │  2 indicator(s) │
+│ T1598.003 │ Phishing for Information: Spearphishing Link │ Reconnaissance  │  1 indicator(s) │
+│ T1656     │ Impersonation                                │ Defense Evasion │  1 indicator(s) │
+└───────────┴──────────────────────────────────────────────┴─────────────────┴─────────────────┘
+[3mIOCs (7, defanged)                                                                                     [0m
+┏━━━━━━━━┳━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━┓
+┃[1m [0m[1mType  [0m[1m [0m┃[1m [0m[1mValue                                                                                     [0m[1m [0m┃
+┡━━━━━━━━╇━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━┩
+│ URL    │ hxxps://login.xn--exmple-4nf[.]example/sso/verify?user=jordan.carter@example.com&ref=40912 │
+│ Domain │ xn--exmple-4nf[.]example                                                                   │
+│ Domain │ auth-verify[.]example                                                                      │
+│ IP     │ 198.51.100[.]42                                                                            │
+│ Email  │ alerts[@]xn--exmple-4nf[.]example                                                          │
+│ Email  │ recovery-desk[@]auth-verify[.]example                                                      │
+│ Email  │ bounce-9842[@]xn--exmple-4nf[.]example                                                     │
+└────────┴────────────────────────────────────────────────────────────────────────────────────────────┘

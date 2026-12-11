@@ -1,0 +1,409 @@
+x-pf-env: &pf-env
+  TZ: UTC
+  PF_UID: "2025"
+  PF_GID: "2025"
+  PFCONFIG_PROTO: tcp
+  PFCONFIG_TCP_HOST: pfconfig
+  PFCONFIG_TCP_PORT: "44444"
+  PFCONFIG_BACKEND: mysql
+  PFCONFIG_MYSQL_HOST: mariadb
+  PFCONFIG_MYSQL_PORT: "3306"
+  PFCONFIG_MYSQL_DB: pf
+  PFCONFIG_MYSQL_USER: pf
+  PFCONFIG_MYSQL_PASS: LabPfDbPass2026!
+  PFCONFIG_MYSQL_UNIX_SOCKET: ""
+  PF_MYSQL_HOST: mariadb
+  PF_MYSQL_PORT: "3306"
+  PF_MYSQL_DB: pf
+  PF_MYSQL_USER: pf
+  PF_MYSQL_PASS: LabPfDbPass2026!
+  PF_MYSQL_UNIX_SOCKET: ""
+  REDIS_CACHE_HOST: redis-cache
+  REDIS_CACHE_PORT: "6379"
+  REDIS_CACHE_HOST_PORT: redis-cache:6379
+  REDIS_QUEUE_HOST: redis-queue
+  REDIS_QUEUE_PORT: "6379"
+  REDIS_QUEUE_HOST_PORT: redis-queue:6379
+  PF_WEBSERVICES_USER: pfws
+  PF_WEBSERVICES_PASS: LabWsPass2026!
+  PF_WEBSERVICES_AAA_HOST: httpd.aaa
+  PF_WEBSERVICES_AAA_PORT: "7070"
+  PF_WEBSERVICES_AAA_PROTO: http
+  PF_WEBSERVICES_UNIFIEDAPI_HOST: api-frontend
+  PF_WEBSERVICES_UNIFIEDAPI_PORT: "9999"
+  PF_SERVICES_URL_HTTPD_PORTAL: http://httpd.portal:80
+  PF_SERVICES_URL_HTTPD_ADMIN_DISPATCHER: http://httpd.admin_dispatcher:8890
+  PF_SERVICES_URL_HTTPD_ADMIN_DISPATCHER_STATIC: http://httpd.admin_dispatcher:8891
+  PF_SERVICES_URL_PFPERL_API: http://pfperl-api:22224
+  PF_SERVICES_URL_API_FRONTEND: https://api-frontend:9999
+  API_FRONTEND_SERVICE_HOST: api-frontend
+  HAPROXY_ADMIN_SERVICE_HOST: haproxy-admin
+  HAPROXY_PORTAL_SERVICE_HOST: haproxy-portal
+  STATSD_ADDRESS: 127.0.0.1:8125
+  LOG_LEVEL: INFO
+  LOG_OUTPUT: stdout
+
+services:
+  # ---------------------------------------------------------------------------
+  # Data & Cache Tier (strictly private pf-net, zero host ports)
+  # ---------------------------------------------------------------------------
+  mariadb:
+    image: mariadb:10.11
+    container_name: pf-mariadb
+    restart: unless-stopped
+    environment:
+      MARIADB_ROOT_PASSWORD: LabRootDbPass2026!
+      MARIADB_DATABASE: pf
+      MARIADB_USER: pf
+      MARIADB_PASSWORD: LabPfDbPass2026!
+    command:
+      - --sql-mode=NO_ENGINE_SUBSTITUTION
+      - --character-set-server=utf8mb4
+      - --collation-server=utf8mb4_general_ci
+      - --max-connections=500
+      - --innodb-buffer-pool-size=256M
+      - --log-bin-trust-function-creators=1
+    volumes:
+      - mariadb-data:/var/lib/mysql
+    networks:
+      - pf-net
+    healthcheck:
+      test: ["CMD", "healthcheck.sh", "--connect", "--innodb_initialized"]
+      interval: 10s
+      timeout: 5s
+      retries: 15
+      start_period: 20s
+
+  redis-cache:
+    image: redis:7-alpine
+    container_name: pf-redis-cache
+    restart: unless-stopped
+    networks:
+      - pf-net
+    healthcheck:
+      test: ["CMD", "redis-cli", "ping"]
+      interval: 10s
+      timeout: 3s
+      retries: 10
+
+  redis-queue:
+    image: redis:7-alpine
+    container_name: pf-redis-queue
+    restart: unless-stopped
+    networks:
+      - pf-net
+    healthcheck:
+      test: ["CMD", "redis-cli", "ping"]
+      interval: 10s
+      timeout: 3s
+      retries: 10
+
+  # ---------------------------------------------------------------------------
+  # One-shot Init & Config Generation (seeds official v15.2.0 conf/raddb/schema)
+  # ---------------------------------------------------------------------------
+  pf-init:
+    build:
+      context: .
+      dockerfile: Dockerfile.init
+    image: packetfence-nac-lab-init:v15.2.0
+    container_name: pf-init
+    environment:
+      <<: *pf-env
+      MARIADB_ROOT_PASSWORD: LabRootDbPass2026!
+    command: ["/opt/pf-init/bootstrap.sh"]
+    volumes:
+      - ./config:/opt/lab-config:ro
+      - pf-conf:/usr/local/pf/conf
+      - pf-raddb:/usr/local/pf/raddb
+      - pf-var-conf:/usr/local/pf/var/conf
+      - pf-var-run:/usr/local/pf/var/run
+      - pf-logs:/usr/local/pf/logs
+      - pf-fingerbank-conf:/usr/local/fingerbank/conf
+      - pf-fingerbank-db:/usr/local/fingerbank/db
+    depends_on:
+      mariadb:
+        condition: service_healthy
+      redis-cache:
+        condition: service_healthy
+      redis-queue:
+        condition: service_healthy
+    networks:
+      - pf-net
+    restart: "no"
+
+  # ---------------------------------------------------------------------------
+  # Core Config Service (official ghcr.io/inverse-inc/packetfence/pfconfig:v15.2.0)
+  # ---------------------------------------------------------------------------
+  pfconfig:
+    image: ghcr.io/inverse-inc/packetfence/pfconfig:v15.2.0
+    container_name: pf-pfconfig
+    restart: unless-stopped
+    environment: *pf-env
+    volumes:
+      - pf-conf:/usr/local/pf/conf
+      - pf-var-run:/usr/local/pf/var/run
+      - pf-logs:/usr/local/pf/logs
+      - pf-fingerbank-conf:/usr/local/fingerbank/conf
+      - pf-fingerbank-db:/usr/local/fingerbank/db
+    depends_on:
+      pf-init:
+        condition: service_completed_successfully
+    networks:
+      - pf-net
+    healthcheck:
+      test: ["CMD-SHELL", "perl -MIO::Socket::INET -e 'exit(IO::Socket::INET->new(PeerAddr=>\"127.0.0.1\",PeerPort=>44444,Timeout=>2)?0:1)'"]
+      interval: 10s
+      timeout: 5s
+      retries: 15
+      start_period: 15s
+
+  pf-configgen:
+    build:
+      context: .
+      dockerfile: Dockerfile.init
+    image: packetfence-nac-lab-init:v15.2.0
+    container_name: pf-configgen
+    environment: *pf-env
+    command: ["/opt/pf-init/configgen.sh"]
+    volumes:
+      - pf-conf:/usr/local/pf/conf
+      - pf-raddb:/usr/local/pf/raddb
+      - pf-var-conf:/usr/local/pf/var/conf
+      - pf-var-run:/usr/local/pf/var/run
+      - pf-logs:/usr/local/pf/logs
+      - pf-fingerbank-conf:/usr/local/fingerbank/conf
+      - pf-fingerbank-db:/usr/local/fingerbank/db
+    depends_on:
+      pfconfig:
+        condition: service_healthy
+    networks:
+      - pf-net
+    restart: "no"
+
+  # ---------------------------------------------------------------------------
+  # Admin API & Web UI Tier (official v15.2.0 images; ONLY 127.0.0.1:1443 exposed)
+  # ---------------------------------------------------------------------------
+  pfperl-api:
+    image: ghcr.io/inverse-inc/packetfence/pfperl-api:v15.2.0
+    container_name: pf-pfperl-api
+    restart: unless-stopped
+    environment: *pf-env
+    entrypoint:
+      - /usr/local/pf/sbin/pfperl-api
+      - prefork
+      - -m
+      - production
+      - -l
+      - http://0.0.0.0:22224
+      - --pid-file
+      - /usr/local/pf/var/run/pfperl-api.pid
+    volumes:
+      - pf-conf:/usr/local/pf/conf
+      - pf-var-conf:/usr/local/pf/var/conf
+      - pf-var-run:/usr/local/pf/var/run
+      - pf-logs:/usr/local/pf/logs
+      - pf-raddb:/usr/local/pf/raddb
+      - pf-fingerbank-conf:/usr/local/fingerbank/conf
+      - pf-fingerbank-db:/usr/local/fingerbank/db
+    depends_on:
+      pf-configgen:
+        condition: service_completed_successfully
+    networks:
+      - pf-net
+    healthcheck:
+      test: ["CMD-SHELL", "perl -MIO::Socket::INET -e 'exit(IO::Socket::INET->new(PeerAddr=>\"127.0.0.1\",PeerPort=>22224,Timeout=>2)?0:1)'"]
+      interval: 10s
+      timeout: 5s
+      retries: 15
+      start_period: 20s
+
+  api-frontend:
+    image: ghcr.io/inverse-inc/packetfence/api-frontend:v15.2.0
+    container_name: pf-api-frontend
+    restart: unless-stopped
+    environment: *pf-env
+    volumes:
+      - pf-conf:/usr/local/pf/conf
+      - pf-var-conf:/usr/local/pf/var/conf
+      - pf-var-run:/usr/local/pf/var/run
+      - pf-logs:/usr/local/pf/logs
+      - pf-fingerbank-conf:/usr/local/fingerbank/conf
+      - pf-fingerbank-db:/usr/local/fingerbank/db
+    depends_on:
+      pfperl-api:
+        condition: service_healthy
+    networks:
+      - pf-net
+    healthcheck:
+      test: ["CMD-SHELL", "curl -sk https://127.0.0.1:9999/api/v1/login -o /dev/null"]
+      interval: 10s
+      timeout: 5s
+      retries: 15
+      start_period: 15s
+
+  httpd.admin_dispatcher:
+    image: ghcr.io/inverse-inc/packetfence/httpd.admin_dispatcher:v15.2.0
+    container_name: pf-httpd-admin-dispatcher
+    restart: unless-stopped
+    environment: *pf-env
+    volumes:
+      - pf-conf:/usr/local/pf/conf
+      - pf-var-conf:/usr/local/pf/var/conf
+      - pf-var-run:/usr/local/pf/var/run
+      - pf-logs:/usr/local/pf/logs
+    depends_on:
+      pf-configgen:
+        condition: service_completed_successfully
+    networks:
+      - pf-net
+    healthcheck:
+      test: ["CMD-SHELL", "curl -sf http://127.0.0.1:8891/admin/ -o /dev/null"]
+      interval: 10s
+      timeout: 5s
+      retries: 15
+      start_period: 15s
+
+  haproxy-admin:
+    image: ghcr.io/inverse-inc/packetfence/haproxy-admin:v15.2.0
+    container_name: pf-haproxy-admin
+    restart: unless-stopped
+    environment: *pf-env
+    ports:
+      - "127.0.0.1:1443:1443"
+    volumes:
+      - pf-conf:/usr/local/pf/conf:ro
+      - pf-var-conf:/usr/local/pf/var/conf:ro
+      - pf-var-run:/usr/local/pf/var/run
+    depends_on:
+      api-frontend:
+        condition: service_healthy
+      httpd.admin_dispatcher:
+        condition: service_healthy
+    networks:
+      - pf-net
+    healthcheck:
+      test: ["CMD-SHELL", "curl -skf https://127.0.0.1:1443/admin/ -o /dev/null"]
+      interval: 10s
+      timeout: 5s
+      retries: 15
+      start_period: 10s
+
+  # ---------------------------------------------------------------------------
+  # AAA & FreeRADIUS Tier (strictly private pf-net, zero host ports)
+  # ---------------------------------------------------------------------------
+  httpd.aaa:
+    image: ghcr.io/inverse-inc/packetfence/httpd.aaa:v15.2.0
+    container_name: pf-httpd-aaa
+    restart: unless-stopped
+    environment: *pf-env
+    volumes:
+      - pf-conf:/usr/local/pf/conf
+      - pf-var-conf:/usr/local/pf/var/conf
+      - pf-var-run:/usr/local/pf/var/run
+      - pf-logs:/usr/local/pf/logs
+      - pf-fingerbank-conf:/usr/local/fingerbank/conf
+      - pf-fingerbank-db:/usr/local/fingerbank/db
+    depends_on:
+      pf-configgen:
+        condition: service_completed_successfully
+    networks:
+      - pf-net
+    healthcheck:
+      test: ["CMD-SHELL", "perl -MIO::Socket::INET -e 'exit(IO::Socket::INET->new(PeerAddr=>\"127.0.0.1\",PeerPort=>7070,Timeout=>2)?0:1)'"]
+      interval: 10s
+      timeout: 5s
+      retries: 15
+      start_period: 25s
+
+  radiusd-auth:
+    image: ghcr.io/inverse-inc/packetfence/radiusd-auth:v15.2.0
+    container_name: pf-radiusd-auth
+    restart: unless-stopped
+    environment: *pf-env
+    volumes:
+      - pf-conf:/usr/local/pf/conf
+      - pf-raddb:/usr/local/pf/raddb
+      - pf-var-conf:/usr/local/pf/var/conf
+      - pf-var-run:/usr/local/pf/var/run
+      - pf-logs:/usr/local/pf/logs
+    depends_on:
+      httpd.aaa:
+        condition: service_healthy
+    networks:
+      - pf-net
+    healthcheck:
+      test: ["CMD-SHELL", "echo 'Message-Authenticator = 0x00' | radclient -q -r 1 -t 2 127.0.0.1:1812 status LabRadiusSecret2026 || pgrep -f 'freeradius' >/dev/null"]
+      interval: 10s
+      timeout: 5s
+      retries: 15
+      start_period: 15s
+
+  # ---------------------------------------------------------------------------
+  # Captive Portal Tier (ONLY 127.0.0.1:8080 & 127.0.0.1:8443 exposed)
+  # ---------------------------------------------------------------------------
+  httpd.portal:
+    image: ghcr.io/inverse-inc/packetfence/httpd.portal:v15.2.0
+    container_name: pf-httpd-portal
+    restart: unless-stopped
+    environment: *pf-env
+    volumes:
+      - pf-conf:/usr/local/pf/conf
+      - pf-var-conf:/usr/local/pf/var/conf
+      - pf-var-run:/usr/local/pf/var/run
+      - pf-logs:/usr/local/pf/logs
+      - pf-raddb:/usr/local/pf/raddb
+      - pf-fingerbank-conf:/usr/local/fingerbank/conf
+      - pf-fingerbank-db:/usr/local/fingerbank/db
+    depends_on:
+      pf-configgen:
+        condition: service_completed_successfully
+    networks:
+      - pf-net
+    healthcheck:
+      test: ["CMD-SHELL", "perl -MIO::Socket::INET -e 'exit(IO::Socket::INET->new(PeerAddr=>\"127.0.0.1\",PeerPort=>80,Timeout=>2)?0:1)'"]
+      interval: 10s
+      timeout: 5s
+      retries: 15
+      start_period: 30s
+
+  haproxy-portal:
+    image: ghcr.io/inverse-inc/packetfence/haproxy-portal:v15.2.0
+    container_name: pf-haproxy-portal
+    restart: unless-stopped
+    environment: *pf-env
+    ports:
+      - "127.0.0.1:8080:80"
+      - "127.0.0.1:8443:443"
+    volumes:
+      - pf-conf:/usr/local/pf/conf:ro
+      - pf-var-conf:/usr/local/pf/var/conf:ro
+      - pf-var-run:/usr/local/pf/var/run
+    depends_on:
+      httpd.portal:
+        condition: service_healthy
+    networks:
+      - pf-net
+    healthcheck:
+      test: ["CMD-SHELL", "curl -sf http://127.0.0.1:80/captive-portal -o /dev/null || curl -s -o /dev/null -w '%{http_code}' http://127.0.0.1:80/ | grep -qE '^[23]'"]
+      interval: 10s
+      timeout: 5s
+      retries: 15
+      start_period: 15s
+
+networks:
+  pf-net:
+    name: pf-net
+    driver: bridge
+    ipam:
+      config:
+        - subnet: 172.30.0.0/24
+
+volumes:
+  mariadb-data:
+  pf-conf:
+  pf-raddb:
+  pf-var-conf:
+  pf-var-run:
+  pf-logs:
+  pf-fingerbank-conf:
+  pf-fingerbank-db:

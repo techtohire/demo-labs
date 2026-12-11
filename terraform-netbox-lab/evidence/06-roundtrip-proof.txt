@@ -1,0 +1,316 @@
+====
+Step 6: Round-trip truth test (NetBox mutation -> Stage 2 re-render -> clean revert)
+========================================================================
+1) Mutating VLAN 20 (id=1) description directly in NetBox via PATCH...
++ curl -sf -X PATCH -H 'Authorization: Token <lab-token>' -H 'Content-Type: application/json' -d '{"description": "Branch user access VLAN - updated in NetBox"}' 'http://127.0.0.1:8085/api/ipam/vlans/1/'
+Updated VLAN 20 (branch-users) description -> 'Branch user access VLAN - updated in NetBox'
+2) Adding temporary RFC 5737 IP (198.51.100.50/24 / br01-sensor-01.users.lab.invalid) directly in NetBox via POST...
++ curl -sf -X POST -H 'Authorization: Token <lab-token>' -H 'Content-Type: application/json' -d '{"address": "198.51.100.50/24", "status": "active", "dns_name": "br01-sensor-01.users.lab.invalid", "description": "Temporary lab sensor added directly in NetBox"}' 'http://127.0.0.1:8085/api/ipam/ip-addresses/'
+Created temporary NetBox IP id=7 (198.51.100.50/24, br01-sensor-01.users.lab.invalid)
+3) Re-running Stage 2 (terraform/render) to pull updated truth from NetBox...
++ ./scripts/tf.sh terraform/render apply -auto-approve -input=false
+[0m[1mdata.netbox_ip_addresses.all: Reading...[0m[0m
+[0m[1mdata.netbox_site.branch: Reading...[0m[0m
+[0m[1mdata.netbox_ip_addresses.all: Read complete after 0s [id=terraform-20261130001214224800000001][0m
+[0m[1mdata.netbox_site.branch: Read complete after 0s [id=1][0m
+[0m[1mdata.netbox_vlans.branch: Reading...[0m[0m
+[0m[1mdata.netbox_prefixes.branch: Reading...[0m[0m
+[0m[1mdata.netbox_devices.router: Reading...[0m[0m
+[0m[1mdata.netbox_prefixes.branch: Read complete after 0s [id=terraform-20261130001214475600000002][0m
+[0m[1mdata.netbox_vlans.branch: Read complete after 0s [id=terraform-20261130001214485200000003][0m
+[0m[1mdata.netbox_devices.router: Read complete after 1s [id=terraform-20261130001215007100000004][0m
+[0m[1mdata.netbox_device_interfaces.router: Reading...[0m[0m
+[0m[1mdata.netbox_device_interfaces.router: Read complete after 0s [id=terraform-20261130001215200100000005][0m
+[0m[1mdata.netbox_ip_addresses.router_interface_ips["GigabitEthernet0/0"]: Reading...[0m[0m
+[0m[1mdata.netbox_ip_addresses.router_interface_ips["GigabitEthernet0/1"]: Reading...[0m[0m
+[0m[1mdata.netbox_ip_addresses.router_interface_ips["GigabitEthernet0/1"]: Read complete after 0s [id=terraform-20261130001215325700000006][0m
+[0m[1mdata.netbox_ip_addresses.router_interface_ips["GigabitEthernet0/0"]: Read complete after 0s [id=terraform-20261130001215345100000007][0m
+[0m[1mlocal_file.router_config: Refreshing state... [id=2878c01e980e155a6a86e354d03d7d17ce6678ef][0m
+
+Terraform used the selected providers to generate the following execution
+plan. Resource actions are indicated with the following symbols:
+[31m-[0m/[32m+[0m destroy and then create replacement[0m
+
+Terraform will perform the following actions:
+
+[1m  # local_file.router_config[0m must be [1m[31mreplaced[0m
+[0m[31m-[0m/[32m+[0m[0m resource "local_file" "router_config" {
+      [33m~[0m[0m content              = <<-EOT [31m# forces replacement[0m[0m
+            ! ============================================================================
+            ! Simulated Branch Router Configuration (Rendered from NetBox Source of Truth)
+            ! Site:         Branch-Lab-01 (branch-lab-01)
+            ! Description:  Simulated branch site for NetBox + Terraform lab
+            ! Device:       br01-rtr-01
+            ! Primary IPv4: 192.0.2.1
+            ! ============================================================================
+            !
+            hostname br01-rtr-01
+            !
+            ! --- Site VLANs (2) ---
+            vlan 10
+             name branch-mgmt
+             ! description: Branch management VLAN
+            !
+            vlan 20
+             name branch-users
+          [31m-[0m[0m  ! description: Branch user access VLAN
+          [32m+[0m[0m  ! description: Branch user access VLAN - updated in NetBox
+            !
+            ! --- Site Prefixes (2) ---
+            ! prefix 192.0.2.0/24 - Branch management subnet
+            ! prefix 198.51.100.0/24 - Branch user subnet
+            !
+            ! --- Router Interfaces (2) ---
+            interface GigabitEthernet0/0
+             description Management interface - VLAN 10
+             ip address 192.0.2.1/24
+             no shutdown
+            !
+            interface GigabitEthernet0/1
+             description User LAN gateway - VLAN 20
+             ip address 198.51.100.1/24
+             no shutdown
+            !
+          [31m-[0m[0m ! --- NetBox IP Address Inventory (5) ---
+          [32m+[0m[0m ! --- NetBox IP Address Inventory (6) ---
+            ip host br01-rtr-01.mgmt.lab.invalid 192.0.2.1
+            ! ipam 192.0.2.1/24 | dns=br01-rtr-01.mgmt.lab.invalid | desc=Router management gateway
+            ip host br01-sw-01.mgmt.lab.invalid 192.0.2.10
+            ! ipam 192.0.2.10/24 | dns=br01-sw-01.mgmt.lab.invalid | desc=Branch access switch management
+            ip host br01-ap-01.mgmt.lab.invalid 192.0.2.20
+            ! ipam 192.0.2.20/24 | dns=br01-ap-01.mgmt.lab.invalid | desc=Branch wireless AP management
+            ip host gw.users.lab.invalid 198.51.100.1
+            ! ipam 198.51.100.1/24 | dns=gw.users.lab.invalid | desc=Branch user VLAN gateway
+            ip host br01-printer-01.users.lab.invalid 198.51.100.10
+            ! ipam 198.51.100.10/24 | dns=br01-printer-01.users.lab.invalid | desc=Branch lab printer
+          [32m+[0m[0m ip host br01-sensor-01.users.lab.invalid 198.51.100.50
+          [32m+[0m[0m ! ipam 198.51.100.50/24 | dns=br01-sensor-01.users.lab.invalid | desc=Temporary lab sensor added directly in NetBox
+            !
+            end
+        EOT
+      [33m~[0m[0m content_base64sha256 = "6wjWKxU0o3/SuAIfqU8vE1HTHqnfmlel25/8u+q1e7Q=" -> (known after apply)
+      [33m~[0m[0m content_base64sha512 = "5N2uFEXQUflcAz2tX1oM9ERVKehwhw47EdYPnHt14Ns21WvQXLIzycdxWakXuWsImqcZ/j1BmGON68arYxG1pQ==" -> (known after apply)
+      [33m~[0m[0m content_md5          = "ed579bc444bd340303c2a00d2f9dfedc" -> (known after apply)
+      [33m~[0m[0m content_sha1         = "2878c01e980e155a6a86e354d03d7d17ce6678ef" -> (known after apply)
+      [33m~[0m[0m content_sha256       = "eb08d62b1534a37fd2b8021fa94f2f1351d31ea9df9a57a5db9ffcbbeab57bb4" -> (known after apply)
+      [33m~[0m[0m content_sha512       = "e4ddae1445d051f95c033dad5f5a0cf4445529e870870e3b11d60f9c7b75e0db36d56bd05cb233c9c77159a917b96b089aa719fe3d4198638debc6ab6311b5a5" -> (known after apply)
+      [33m~[0m[0m id                   = "2878c01e980e155a6a86e354d03d7d17ce6678ef" -> (known after apply)
+        [90m# (3 unchanged attributes hidden)[0m[0m
+    }
+
+[1mPlan:[0m 1 to add, 0 to change, 1 to destroy.
+[0m
+Changes to Outputs:
+  [33m~[0m[0m counts               = {
+      [33m~[0m[0m ip_addresses = 5 [33m->[0m[0m 6
+        [90m# (3 unchanged attributes hidden)[0m[0m
+    }
+[0m[1mlocal_file.router_config: Destroying... [id=2878c01e980e155a6a86e354d03d7d17ce6678ef][0m[0m
+[0m[1mlocal_file.router_config: Destruction complete after 0s[0m
+[0m[1mlocal_file.router_config: Creating...[0m[0m
+[0m[1mlocal_file.router_config: Creation complete after 0s [id=6629df0c360be26a7eff09a54738eee463a0f445][0m
+[0m[1m[32m
+Apply complete! Resources: 1 added, 0 changed, 1 destroyed.
+[0m[0m[1m[32m
+Outputs:
+
+[0mcounts = {
+  "interfaces" = 2
+  "ip_addresses" = 6
+  "prefixes" = 2
+  "vlans" = 2
+}
+rendered_config_path = "./../../rendered/br01-rtr-01.cfg"
+router_hostname = "br01-rtr-01"
+router_primary_ipv4 = "192.0.2.1"
+site = {
+  "description" = "Simulated branch site for NetBox + Terraform lab"
+  "id" = "1"
+  "name" = "Branch-Lab-01"
+  "slug" = "branch-lab-01"
+}
+4) Asserting NetBox changes propagated into rendered/br01-rtr-01.cfg...
++ grep -nF Branch\ user\ access\ VLAN\ -\ updated\ in\ NetBox /home/muse/ag-lab/terraform-netbox-lab/rendered/br01-rtr-01.cfg
+18: ! description: Branch user access VLAN - updated in NetBox
+[PASS] Found 'Branch user access VLAN - updated in NetBox' in /home/muse/ag-lab/terraform-netbox-lab/rendered/br01-rtr-01.cfg
++ grep -nF 198.51.100.50/24 /home/muse/ag-lab/terraform-netbox-lab/rendered/br01-rtr-01.cfg
+47:! ipam 198.51.100.50/24 | dns=br01-sensor-01.users.lab.invalid | desc=Temporary lab sensor added directly in NetBox
+[PASS] Found '198.51.100.50/24' in /home/muse/ag-lab/terraform-netbox-lab/rendered/br01-rtr-01.cfg
++ grep -nF br01-sensor-01.users.lab.invalid /home/muse/ag-lab/terraform-netbox-lab/rendered/br01-rtr-01.cfg
+46:ip host br01-sensor-01.users.lab.invalid 198.51.100.50
+47:! ipam 198.51.100.50/24 | dns=br01-sensor-01.users.lab.invalid | desc=Temporary lab sensor added directly in NetBox
+[PASS] Found 'br01-sensor-01.users.lab.invalid' in /home/muse/ag-lab/terraform-netbox-lab/rendered/br01-rtr-01.cfg
+5) Unified diff (baseline -> updated from NetBox):
+--- baseline/br01-rtr-01.cfg
++++ updated/br01-rtr-01.cfg
+@@ -15,7 +15,7 @@
+ !
+ vlan 20
+  name branch-users
+- ! description: Branch user access VLAN
++ ! description: Branch user access VLAN - updated in NetBox
+ !
+ ! --- Site Prefixes (2) ---
+ ! prefix 192.0.2.0/24 - Branch management subnet
+@@ -32,7 +32,7 @@
+  ip address 198.51.100.1/24
+  no shutdown
+ !
+-! --- NetBox IP Address Inventory (5) ---
++! --- NetBox IP Address Inventory (6) ---
+ ip host br01-rtr-01.mgmt.lab.invalid 192.0.2.1
+ ! ipam 192.0.2.1/24 | dns=br01-rtr-01.mgmt.lab.invalid | desc=Router management gateway
+ ip host br01-sw-01.mgmt.lab.invalid 192.0.2.10
+@@ -43,5 +43,7 @@
+ ! ipam 198.51.100.1/24 | dns=gw.users.lab.invalid | desc=Branch user VLAN gateway
+ ip host br01-printer-01.users.lab.invalid 198.51.100.10
+ ! ipam 198.51.100.10/24 | dns=br01-printer-01.users.lab.invalid | desc=Branch lab printer
++ip host br01-sensor-01.users.lab.invalid 198.51.100.50
++! ipam 198.51.100.50/24 | dns=br01-sensor-01.users.lab.invalid | desc=Temporary lab sensor added directly in NetBox
+ !
+ end
+[PASS] Observed live round-trip diff in rendered/br01-rtr-01.cfg
+6) Reverting temporary mutations directly in NetBox...
++ curl -sf -X DELETE -H 'Authorization: Token <lab-token>' 'http://127.0.0.1:8085/api/ipam/ip-addresses/7/'
++ curl -sf -X PATCH -H 'Authorization: Token <lab-token>' -H 'Content-Type: application/json' -d '{"description": "Branch user access VLAN"}' 'http://127.0.0.1:8085/api/ipam/vlans/1/'
+7) Re-running Stage 2 (terraform/render) to confirm baseline restoration...
++ ./scripts/tf.sh terraform/render apply -auto-approve -input=false
+[0m[1mdata.netbox_ip_addresses.all: Reading...[0m[0m
+[0m[1mdata.netbox_site.branch: Reading...[0m[0m
+[0m[1mdata.netbox_site.branch: Read complete after 0s [id=1][0m
+[0m[1mdata.netbox_prefixes.branch: Reading...[0m[0m
+[0m[1mdata.netbox_devices.router: Reading...[0m[0m
+[0m[1mdata.netbox_vlans.branch: Reading...[0m[0m
+[0m[1mdata.netbox_ip_addresses.all: Read complete after 0s [id=terraform-20261130001249226800000001][0m
+[0m[1mdata.netbox_vlans.branch: Read complete after 0s [id=terraform-20261130001249332500000002][0m
+[0m[1mdata.netbox_prefixes.branch: Read complete after 0s [id=terraform-20261130001249335200000003][0m
+[0m[1mdata.netbox_devices.router: Read complete after 1s [id=terraform-20261130001249550100000004][0m
+[0m[1mdata.netbox_device_interfaces.router: Reading...[0m[0m
+[0m[1mdata.netbox_device_interfaces.router: Read complete after 0s [id=terraform-20261130001249786500000005][0m
+[0m[1mdata.netbox_ip_addresses.router_interface_ips["GigabitEthernet0/1"]: Reading...[0m[0m
+[0m[1mdata.netbox_ip_addresses.router_interface_ips["GigabitEthernet0/0"]: Reading...[0m[0m
+[0m[1mdata.netbox_ip_addresses.router_interface_ips["GigabitEthernet0/0"]: Read complete after 0s [id=terraform-20261130001249900100000006][0m
+[0m[1mdata.netbox_ip_addresses.router_interface_ips["GigabitEthernet0/1"]: Read complete after 0s [id=terraform-20261130001249929100000007][0m
+[0m[1mlocal_file.router_config: Refreshing state... [id=6629df0c360be26a7eff09a54738eee463a0f445][0m
+
+Terraform used the selected providers to generate the following execution
+plan. Resource actions are indicated with the following symbols:
+[31m-[0m/[32m+[0m destroy and then create replacement[0m
+
+Terraform will perform the following actions:
+
+[1m  # local_file.router_config[0m must be [1m[31mreplaced[0m
+[0m[31m-[0m/[32m+[0m[0m resource "local_file" "router_config" {
+      [33m~[0m[0m content              = <<-EOT [31m# forces replacement[0m[0m
+            ! ============================================================================
+            ! Simulated Branch Router Configuration (Rendered from NetBox Source of Truth)
+            ! Site:         Branch-Lab-01 (branch-lab-01)
+            ! Description:  Simulated branch site for NetBox + Terraform lab
+            ! Device:       br01-rtr-01
+            ! Primary IPv4: 192.0.2.1
+            ! ============================================================================
+            !
+            hostname br01-rtr-01
+            !
+            ! --- Site VLANs (2) ---
+            vlan 10
+             name branch-mgmt
+             ! description: Branch management VLAN
+            !
+            vlan 20
+             name branch-users
+          [31m-[0m[0m  ! description: Branch user access VLAN - updated in NetBox
+          [32m+[0m[0m  ! description: Branch user access VLAN
+            !
+            ! --- Site Prefixes (2) ---
+            ! prefix 192.0.2.0/24 - Branch management subnet
+            ! prefix 198.51.100.0/24 - Branch user subnet
+            !
+            ! --- Router Interfaces (2) ---
+            interface GigabitEthernet0/0
+             description Management interface - VLAN 10
+             ip address 192.0.2.1/24
+             no shutdown
+            !
+            interface GigabitEthernet0/1
+             description User LAN gateway - VLAN 20
+             ip address 198.51.100.1/24
+             no shutdown
+            !
+          [31m-[0m[0m ! --- NetBox IP Address Inventory (6) ---
+          [32m+[0m[0m ! --- NetBox IP Address Inventory (5) ---
+            ip host br01-rtr-01.mgmt.lab.invalid 192.0.2.1
+            ! ipam 192.0.2.1/24 | dns=br01-rtr-01.mgmt.lab.invalid | desc=Router management gateway
+            ip host br01-sw-01.mgmt.lab.invalid 192.0.2.10
+            ! ipam 192.0.2.10/24 | dns=br01-sw-01.mgmt.lab.invalid | desc=Branch access switch management
+            ip host br01-ap-01.mgmt.lab.invalid 192.0.2.20
+            ! ipam 192.0.2.20/24 | dns=br01-ap-01.mgmt.lab.invalid | desc=Branch wireless AP management
+            ip host gw.users.lab.invalid 198.51.100.1
+            ! ipam 198.51.100.1/24 | dns=gw.users.lab.invalid | desc=Branch user VLAN gateway
+            ip host br01-printer-01.users.lab.invalid 198.51.100.10
+            ! ipam 198.51.100.10/24 | dns=br01-printer-01.users.lab.invalid | desc=Branch lab printer
+          [31m-[0m[0m ip host br01-sensor-01.users.lab.invalid 198.51.100.50
+          [31m-[0m[0m ! ipam 198.51.100.50/24 | dns=br01-sensor-01.users.lab.invalid | desc=Temporary lab sensor added directly in NetBox
+            !
+            end
+        EOT
+      [33m~[0m[0m content_base64sha256 = "JFYGsAMC8McK4a1Uj6dMx0JSfPJoVUOvaQS6k0FE0Fk=" -> (known after apply)
+      [33m~[0m[0m content_base64sha512 = "1IkGtrYXz06FIa5OiKCUegfS4CX8ugOghAWDbo3LLALqQ/r97MwWPxIRMvVUrpTjTHcYifNmdjy9A9olnMaxMA==" -> (known after apply)
+      [33m~[0m[0m content_md5          = "41a55b33c5322e8ba47fbaafa58c89ff" -> (known after apply)
+      [33m~[0m[0m content_sha1         = "6629df0c360be26a7eff09a54738eee463a0f445" -> (known after apply)
+      [33m~[0m[0m content_sha256       = "245606b00302f0c70ae1ad548fa74cc742527cf2685543af6904ba934144d059" -> (known after apply)
+      [33m~[0m[0m content_sha512       = "d48906b6b617cf4e8521ae4e88a0947a07d2e025fcba03a08405836e8dcb2c02ea43fafdeccc163f121132f554ae94e34c771889f366763cbd03da259cc6b130" -> (known after apply)
+      [33m~[0m[0m id                   = "6629df0c360be26a7eff09a54738eee463a0f445" -> (known after apply)
+        [90m# (3 unchanged attributes hidden)[0m[0m
+    }
+
+[1mPlan:[0m 1 to add, 0 to change, 1 to destroy.
+[0m
+Changes to Outputs:
+  [33m~[0m[0m counts               = {
+      [33m~[0m[0m ip_addresses = 6 [33m->[0m[0m 5
+        [90m# (3 unchanged attributes hidden)[0m[0m
+    }
+[0m[1mlocal_file.router_config: Destroying... [id=6629df0c360be26a7eff09a54738eee463a0f445][0m[0m
+[0m[1mlocal_file.router_config: Destruction complete after 0s[0m
+[0m[1mlocal_file.router_config: Creating...[0m[0m
+[0m[1mlocal_file.router_config: Creation complete after 0s [id=2878c01e980e155a6a86e354d03d7d17ce6678ef][0m
+[0m[1m[32m
+Apply complete! Resources: 1 added, 0 changed, 1 destroyed.
+[0m[0m[1m[32m
+Outputs:
+
+[0mcounts = {
+  "interfaces" = 2
+  "ip_addresses" = 5
+  "prefixes" = 2
+  "vlans" = 2
+}
+rendered_config_path = "./../../rendered/br01-rtr-01.cfg"
+router_hostname = "br01-rtr-01"
+router_primary_ipv4 = "192.0.2.1"
+site = {
+  "description" = "Simulated branch site for NetBox + Terraform lab"
+  "id" = "1"
+  "name" = "Branch-Lab-01"
+  "slug" = "branch-lab-01"
+}
++ ! grep -nF Branch\ user\ access\ VLAN\ -\ updated\ in\ NetBox /home/muse/ag-lab/terraform-netbox-lab/rendered/br01-rtr-01.cfg
+[PASS] Confirmed 'Branch user access VLAN - updated in NetBox' is absent from /home/muse/ag-lab/terraform-netbox-lab/rendered/br01-rtr-01.cfg
++ ! grep -nF 198.51.100.50/24 /home/muse/ag-lab/terraform-netbox-lab/rendered/br01-rtr-01.cfg
+[PASS] Confirmed '198.51.100.50/24' is absent from /home/muse/ag-lab/terraform-netbox-lab/rendered/br01-rtr-01.cfg
++ ! grep -nF br01-sensor-01.users.lab.invalid /home/muse/ag-lab/terraform-netbox-lab/rendered/br01-rtr-01.cfg
+[PASS] Confirmed 'br01-sensor-01.users.lab.invalid' is absent from /home/muse/ag-lab/terraform-netbox-lab/rendered/br01-rtr-01.cfg
+[PASS] Rendered config restored identically to baseline after NetBox revert
+Verified NetBox IP count restored to 5
+[PASS] Round-trip truth test and clean revert verified
+
+========================================================================
+SUMMARY: ALL 6 TEST STEPS PASSED
+========================================================================
+1. Stack health & 127.0.0.1:8085 port binding: PASS
+2. Stage 1 (terraform/seed) init/validate/apply:       PASS
+3. NetBox REST API seeded object checks:               PASS
+4. Stage 2 (terraform/render) init/validate/apply:     PASS
+5. Rendered config grep assertions:                    PASS
+6. Round-trip NetBox mutation + re-render + revert:    PASS

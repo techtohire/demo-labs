@@ -1,0 +1,6 @@
+id,type,src_cidr,dst_ip,translated_ip,protocol,port,comment
+NAT-101,DNAT,0.0.0.0/0,198.51.100.10,10.20.0.10,tcp,443,Public HTTPS ingress to DMZ web proxy
+NAT-102,DNAT,192.0.2.0/24,198.51.100.11,10.20.0.20,tcp,8443,Partner API gateway to DMZ app node
+NAT-103,SNAT,10.20.0.10/32,0.0.0.0/0,198.51.100.10,any,any,Static egress NAT for DMZ web proxy
+NAT-104,MASQUERADE,10.10.0.0/24,0.0.0.0/0,203.0.113.1,any,any,Default WAN overload for corp LAN
+NAT-105,DNAT,203.0.113.0/24,198.51.100.53,10.20.0.53,udp,53,External authoritative DNS to DMZ resolver

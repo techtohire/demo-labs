@@ -1,0 +1,668 @@
+commit 22c6ff7 feat: implement config drift detection between intended and running router configs
+
+diff --git a/drift_checker.py b/drift_checker.py
+index d2fc3ce..481df7b 100644
+--- a/drift_checker.py
++++ b/drift_checker.py
+@@ -1,602 +1,62 @@
+ import sys
+ 
+-def parse_config(file_path):
+-    config = {}
++def parse_config(text):
++    config = {
++        'ntp_servers': set(),
++        'logging_hosts': set(),
++        'interfaces': {},
++        'static_routes': []
++    }
+     current_section = None
+-    with open(file_path, 'r') as file:
+-        for line in file:
+-            line = line.strip()
+-            if not line:
+-                continue
+-            if line.startswith('!'):
+-                continue
+-            if line.startswith('!'):
+-                continue
+-            if line.startswith('!'):
+-                continue
+-            if line.startswith('!'):
+-                continue
+-            if line.startswith('!'):
+-                continue
+-            if line.startswith('!'):
+-                continue
+-            if line.startswith('!'):
+-                continue
+-            if line.startswith('!'):
+-                continue
+-            if line.startswith('!'):
+-                continue
+-            if line.startswith('!'):
+-                continue
+-            if line.startswith('!'):
+-                continue
+-            if line.startswith('!'):
+-                continue
+-            if line.startswith('!'):
+-                continue
+-            if line.startswith('!'):
+-                continue
+-            if line.startswith('!'):
+-                continue
+-            if line.startswith('!'):
+-                continue
+-            if line.startswith('!'):
+-                continue
+-            if line.startswith('!'):
+-                continue
+-            if line.startswith('!'):
+-                continue
+-            if line.startswith('!'):
+-                continue
+-            if line.startswith('!'):
+-                continue
+-            if line.startswith('!'):
+-                continue
+-            if line.startswith('!'):
+-                continue
+-            if line.startswith('!'):
+-                continue
+-            if line.startswith('!'):
+-                continue
+-            if line.startswith('!'):
+-                continue
+-            if line.startswith('!'):
+-                continue
+-            if line.startswith('!'):
+-                continue
+-            if line.startswith('!'):
+-                continue
+-            if line.startswith('!'):
+-                continue
+-            if line.startswith('!'):
+-                continue
+-            if line.startswith('!'):
+-                continue
+-            if line.startswith('!'):
+-                continue
+-            if line.startswith('!'):
+-                continue
+-            if line.startswith('!'):
+-                continue
+-            if line.startswith('!'):
+-                continue
+-            if line.startswith('!'):
+-                continue
+-            if line.startswith('!'):
+-                continue
+-            if line.startswith('!'):
+-                continue
+-            if line.startswith('!'):
+-                continue
+-            if line.startswith('!'):
+-                continue
+-            if line.startswith('!'):
+-                continue
+-            if line.startswith('!'):
+-                continue
+-            if line.startswith('!'):
+-                continue
+-            if line.startswith('!'):
+-                continue
+-            if line.startswith('!'):
+-                continue
+-            if line.startswith('!'):
+-                continue
+-            if line.startswith('!'):
+-                continue
+-            if line.startswith('!'):
+-                continue
+-            if line.startswith('!'):
+-                continue
+-            if line.startswith('!'):
+-                continue
+-            if line.startswith('!'):
+-                continue
+-            if line.startswith('!'):
+-                continue
+-            if line.startswith('!'):
+-                continue
+-            if line.startswith('!'):
+-                continue
+-            if line.startswith('!'):
+-                continue
+-            if line.startswith('!'):
+-                continue
+-            if line.startswith('!'):
+-                continue
+-            if line.startswith('!'):
+-                continue
+-            if line.startswith('!'):
+-                continue
+-            if line.startswith('!'):
+-                continue
+-            if line.startswith('!'):
+-                continue
+-            if line.startswith('!'):
+-                continue
+-            if line.startswith('!'):
+-                continue
+-            if line.startswith('!'):
+-                continue
+-            if line.startswith('!'):
+-                continue
+-            if line.startswith('!'):
+-                continue
+-            if line.startswith('!'):
+-                continue
+-            if line.startswith('!'):
+-                continue
+-            if line.startswith('!'):
+-                continue
+-            if line.startswith('!'):
+-                continue
+-            if line.startswith('!'):
+-                continue
+-            if line.startswith('!'):
+-                continue
+-            if line.startswith('!'):
+-                continue
+-            if line.startswith('!'):
+-                continue
+-            if line.startswith('!'):
+-                continue
+-            if line.startswith('!'):
+-                continue
+-            if line.startswith('!'):
+-                continue
+-            if line.startswith('!'):
+-                continue
+-            if line.startswith('!'):
+-                continue
+-            if line.startswith('!'):
+-                continue
+-            if line.startswith('!'):
+-                continue
+-            if line.startswith('!'):
+-                continue
+-            if line.startswith('!'):
+-                continue
+-            if line.startswith('!'):
+-                continue
+-            if line.startswith('!'):
+-                continue
+-            if line.startswith('!'):
+-                continue
+-            if line.startswith('!'):
+-                continue
+-            if line.startswith('!'):
+-                continue
+-            if line.startswith('!'):
+-                continue
+-            if line.startswith('!'):
+-                continue
+-            if line.startswith('!'):
+-                continue
+-            if line.startswith('!'):
+-                continue
+-            if line.startswith('!'):
+-                continue
+-            if line.startswith('!'):
+-                continue
+-            if line.startswith('!'):
+-                continue
+-            if line.startswith('!'):
+-                continue
+-            if line.startswith('!'):
+-                continue
+-            if line.startswith('!'):
+-                continue
+-            if line.startswith('!'):
+-                continue
+-            if line.startswith('!'):
+-                continue
+-            if line.startswith('!'):
+-                continue
+-            if line.startswith('!'):
+-                continue
+-            if line.startswith('!'):
+-                continue
+-            if line.startswith('!'):
+-                continue
+-            if line.startswith('!'):
+-                continue
+-            if line.startswith('!'):
+-                continue
+-            if line.startswith('!'):
+-                continue
+-            if line.startswith('!'):
+-                continue
+-            if line.startswith('!'):
+-                continue
+-            if line.startswith('!'):
+-                continue
+-            if line.startswith('!'):
+-                continue
+-            if line.startswith('!'):
+-                continue
+-            if line.startswith('!'):
+-                continue
+-            if line.startswith('!'):
+-                continue
+-            if line.startswith('!'):
+-                continue
+-            if line.startswith('!'):
+-                continue
+-            if line.startswith('!'):
+-                continue
+-            if line.startswith('!'):
+-                continue
+-            if line.startswith('!'):
+-                continue
+-            if line.startswith('!'):
+-                continue
+-            if line.startswith('!'):
+-                continue
+-            if line.startswith('!'):
+-                continue
+-            if line.startswith('!'):
+-                continue
+-            if line.startswith('!'):
+-               
+-                continue
+-            if line.startswith('!'):
+-                continue
+-            if line.startswith('!'):
+-                continue
+-            if line.startswith('!'):
+-                continue
+-            if line.startswith('!'):
+-                continue
+-            if line.startswith('!'):
+-                continue
+-            if line.startswith('!'):
+-                continue
+-            if line.startswith('!'):
+-                continue
+-            if line.startswith('!'):
+-                continue
+-            if line.startswith('!'):
+-                continue
+-            if line.startswith('!'):
+-                continue
+-            if line.startswith('!'):
+-                continue
+-            if line.startswith('!'):
+-                continue
+-            if line.startswith('!'):
+-                continue
+-            if line.startswith('!'):
+-                continue
+-            if line.startswith('!'):
+-                continue
+-            if line.startswith('!'):
+-                continue
+-            if line.startswith('!'):
+-                continue
+-            if line.startswith('!'):
+-                continue
+-            if line.startswith('!'):
+-                continue
+-            if line.startswith('!'):
+-                continue
+-            if line.startswith('!'):
+-                continue
+-            if line.startswith('!'):
+-                continue
+-            if line.startswith('!'):
+-                continue
+-            if line.startswith('!'):
+-                continue
+-            if line.startswith('!'):
+-                continue
+-            if line.startswith('!'):
+-                continue
+-            if line.startswith('!'):
+-                continue
+-            if line.startswith('!'):
+-                continue
+-            if line.startswith('!'):
+-                continue
+-            if line.startswith('!'):
+-                continue
+-            if line.startswith('!'):
+-                continue
+-            if line.startswith('!'):
+-                continue
+-            if line.startswith('!'):
+-                continue
+-            if line.startswith('!'):
+-                continue
+-            if line.startswith('!'):
+-                continue
+-            if line.startswith('!'):
+-                continue
+-            if line.startswith('!'):
+-                continue
+-            if line.startswith('!'):
+-                continue
+-            if line.startswith('!'):
+-                continue
+-            if line.startswith('!'):
+-                continue
+-            if line.startswith('!'):
+-                continue
+-            if line.startswith('!'):
+-                continue
+-            if line.startswith('!'):
+-                continue
+-            if line.startswith('!'):
+-                continue
+-            if line.startswith('!'):
+-                continue
+-            if line.startswith('!'):
+-                continue
+-            if line.startswith('!'):
+-                continue
+-            if line.startswith('!'):
+-                continue
+-            if line.startswith('!'):
+-                continue
+-            if line.startswith('!'):
+-                continue
+-            if line.startswith('!'):
+-                continue
+-            if line.startswith('!'):
+-                continue
+-            if line.startswith('!'):
+-                continue
+-            if line.startswith('!'):
+-                continue
+-            if line.startswith('!'):
+-                continue
+-            if line.startswith('!'):
+-                continue
+-            if line.startswith('!'):
+-                continue
+-            if line.startswith('!'):
+-                continue
+-            if line.startswith('!'):
+-                continue
+-            if line.startswith('!'):
+-                continue
+-            if line.startswith('!'):
+-                continue
+-            if line.startswith('!'):
+-                continue
+-            if line.startswith('!'):
+-                continue
+-            if line.startswith('!'):
+-                continue
+-            if line.startswith('!'):
+-                continue
+-            if line.startswith('!'):
+-                continue
+-            if line.startswith('!'):
+-                continue
+-            if line.startswith('!'):
+-                continue
+-            if line.startswith('!'):
+-                continue
+-            if line.startswith('!'):
+-                continue
+-            if line.startswith('!'):
+-                continue
+-            if line.startswith('!'):
+-                continue
+-            if line.startswith('!'):
+-                continue
+-            if line.startswith('!'):
+-                continue
+-            if line.startswith('!'):
+-                continue
+-            if line.startswith('!'):
+-                continue
+-            if line.startswith('!'):
+-                continue
+-            if line.startswith('!'):
+-                continue
+-            if line.startswith('!'):
+-                continue
+-            if line.startswith('!'):
+-                continue
+-            if line.startswith('!'):
+-                continue
+-            if line.startswith('!'):
+-                continue
+-            if line.startswith('!'):
+-                continue
+-            if line.startswith('!'):
+-                continue
+-            if line.startswith('!'):
+-                continue
+-            if line.startswith('!'):
+-                continue
+-            if line.startswith('!'):
+-                continue
+-            if line.startswith('!'):
+-                continue
+-            if line.startswith('!'):
+-                continue
+-            if line.startswith('!'):
+-                continue
+-            if line.startswith('!'):
+-                continue
+-            if line.startswith('!'):
+-                continue
+-            if line.startswith('!'):
+-                continue
+-            if line.startswith('!'):
+-                continue
+-            if line.startswith('!'):
+-                continue
+-            if line.startswith('!'):
+-                continue
+-            if line.startswith('!'):
+-                continue
+-            if line.startswith('!'):
+-                continue
+-            if line.startswith('!'):
+-                continue
+-            if line.startswith('!'):
+-                continue
+-            if line.startswith('!'):
+-                continue
+-            if line.startswith('!'):
+-                continue
+-            if line.startswith('!'):
+-                continue
+-            if line.startswith('!'):
+-                continue
+-            if line.startswith('!'):
+-                continue
+-            if line.startswith('!'):
+-                continue
+-            if line.startswith('!'):
+-                continue
+-            if line.startswith('!'):
+-                continue
+-            if line.startswith('!'):
+-                continue
+-            if line.startswith('!'):
+-                continue
+-            if line.startswith('!'):
+-                continue
+-            if line.startswith('!'):
+-                continue
+-            if line.startswith('!'):
+-                continue
+-            if line.startswith('!'):
+-                continue
+-            if line.startswith('!'):
+-                continue
+-            if line.startswith('!'):
+-                continue
+-            if line.startswith('!'):
+-                continue
+-            if line.startswith('!'):
+-                continue
+-            if line.startswith('!'):
+-                continue
+-            if line.startswith('!'):
+-                continue
+-            if line.startswith('!'):
+-                continue
+-            if line.startswith('!'):
+-                continue
+-            if line.startswith('!'):
+-                continue
+-            if line.startswith('!'):
+-                continue
+-            if line.startswith('!'):
+-                continue
+-            if line.startswith('!'):
+-                continue
+-            if line.startswith('!'):
+-                continue
+-            if line.startswith('!'):
+-                continue
+-            if line.startswith('!'):
+-                continue
+-            if line.startswith('!'):
+-                continue
+-            if line.startswith('!'):
+-                continue
+-            if line.startswith('!'):
+-                continue
+-            if line.startswith('!'):
+-                continue
+-            if line.startswith('!'):
+-                continue
+-            if line.startswith('!'):
+-                continue
+-            if line.startswith('!'):
+-                continue
+-            if line.startswith('!'):
+-                continue
+-            if line.startswith('!'):
+-                continue
+-            if line.startswith('!'):
+-                continue
+-            if line.startswith('!'):
+-                continue
+-            if line.startswith('!'):
+-                continue
+-            if line.startswith('!'):
+-                continue
+-            if line.startswith('!'):
+-                continue
+-            if line.startswith('!'):
+-                continue
+-            if line.startswith('!'):
+-                continue
+-            if line.startswith('!'):
+-                continue
+-            if line.startswith('!'):
+-                continue
+-            if line.startswith('!'):
+-                continue
+-            if line.startswith('!'):
+-                continue
+-            if line.startswith('!'):
+-                continue
+-            if line.startswith('!'):
+-                continue
+-            if line.startswith('!'):
+-                continue
+-            if line.startswith('!'):
+-                continue
+-            if line.startswith('!'):
+-                continue
+-            if line.startswith('!'):
+-                continue
+-            if line.startswith('!'):
+-                continue
+-            if line.startswith('!'):
+-                continue
+-            if line.startswith('!'):
+-                continue
+-            if line.startswith('!'):
+-                continue
+-            if line.startswith('!'):
+-                continue
+-            if line.startswith('!'):
+-                continue
+-            if line.startswith('!'):
+-                continue
+-            if line.startswith('!'):
+-                continue
+-            if line.startswith('!'):
+-                continue
+-            if line.startswith('!'):
+-                continue
+-            if line.startswith('!'):
+-                continue
+-            if line.startswith('!'):
+-                continue
+-            if line.startswith('!'):
+-                continue
+-            if line.startswith('!'):
+-                continue
+-            if line.startswith('!'):
+-                continue
+-            if line
++    current_interface = None
++    in_route = False
++    route_destination = None
++    route_next_hop = None
++
++    for line in text.splitlines():
++        line = line.strip()
++        if not line:
++            continue
++        if line.startswith('!'):
++            continue
++        if line == 'end':
++            current_section = None
++            current_interface = None
++            in_route = False
++            continue
++        if line.startswith('router bgp'):
++            current_section = 'router_bgp'
++            continue
++        if line.startswith('ip route'):
++            in_route = True
++            parts = line.split()
++            route_destination = parts[2]
++            route_next_hop = parts[3]
++            continue
++        if line.startswith('interface'):
++            current_interface = line.split()[-1]
++            current_section = 'interface'
++            config['interfaces'][current_interface] = {
++                'ip_address': None,
++                'shutdown': False
++            }
++            continue
++        if line.startswith('ntp server'):
++            config['ntp_servers'].add(line.split()[-1])
++            continue
++        if line.startswith('logging host'):
++            config['logging_hosts'].add(line.split()[-1])
++            continue
++        if in_route:
++            if line.startswith('ip route'):
++                route_destination = line.split()[2]
++                route_next_hop = line.split()[3]
++            elif line.startswith('ip route'):
++                route_destination = line.split()[2]
++                route_next_hop = line.split()[3]
++            elif line.startswith('ip route'):
++                route_destination = line.split()[2]
++                route_next_hop = line.split()[3]
++            elif line.startswith('ip route'):
++                route_destination = line.split()[2]
++                route_next

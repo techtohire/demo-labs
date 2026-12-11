@@ -1,0 +1,43 @@
+[global.config]
+  as = 65000
+  router-id = "172.30.10.10"
+
+[[defined-sets.prefix-sets]]
+  prefix-set-name = "blocked-prefixes"
+  [[defined-sets.prefix-sets.prefix-list]]
+    ip-prefix = "10.199.0.0/24"
+
+[[policy-definitions]]
+  name = "reject-blocked-prefixes"
+  [[policy-definitions.statements]]
+    name = "reject-10-199"
+    [policy-definitions.statements.conditions.match-prefix-set]
+      prefix-set = "blocked-prefixes"
+    [policy-definitions.statements.actions]
+      route-disposition = "reject-route"
+
+[[neighbors]]
+  [neighbors.config]
+    neighbor-address = "172.30.10.11"
+    peer-as = 65001
+  [neighbors.route-server.config]
+    route-server-client = true
+  [neighbors.apply-policy.config]
+    import-policy-list = ["reject-blocked-prefixes"]
+    default-import-policy = "accept-route"
+  [[neighbors.afi-safis]]
+    [neighbors.afi-safis.config]
+      afi-safi-name = "ipv4-unicast"
+
+[[neighbors]]
+  [neighbors.config]
+    neighbor-address = "172.30.10.12"
+    peer-as = 65002
+  [neighbors.route-server.config]
+    route-server-client = true
+  [neighbors.apply-policy.config]
+    import-policy-list = ["reject-blocked-prefixes"]
+    default-import-policy = "accept-route"
+  [[neighbors.afi-safis]]
+    [neighbors.afi-safis.config]
+      afi-safi-name = "ipv4-unicast"

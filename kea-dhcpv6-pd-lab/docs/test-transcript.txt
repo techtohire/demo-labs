@@ -1,0 +1,59 @@
+./tests/run-tests.sh
+============================================================
+ Kea DHCPv6 Prefix Delegation Lab — Automated Test Suite
+============================================================
+
+=== Check 1: Server health and configuration ===
+       verified kea-pd-server: privileged=false, published_ports=0, cap_add=[]
+       verified kea-pd-client1: privileged=false, published_ports=0, cap_add=['CAP_NET_ADMIN']
+       verified kea-pd-client2: privileged=false, published_ports=0, cap_add=['CAP_NET_ADMIN']
+[PASS] Check 1: Kea server healthy, config valid, listening on eth0, zero host ports, no privileged containers
+
+=== Check 2: Dynamic client IA_NA (client1) ===
+       client1 eth0 IA_NA=2001:db8:1:1::100 verified within dynamic pool 2001:db8:1:1::100 - 2001:db8:1:1::1ff
+[PASS] Check 2: client1 completed Solicit/Advertise/Request/Reply and configured IA_NA 2001:db8:1:1::100
+
+=== Check 3: Dynamic client IA_PD and downstream reachability (client1) ===
+       client1 DUID=00:01:00:01:32:a4:67:0e:56:8c:e5:d0:43:de
+       client1 delegated IA_PD=2001:db8:10::/56 (verified in kea-leases6.csv and inside 2001:db8:10::/49)
+       client1 lan0=2001:db8:10::1/64
+       ping6 client2 -> 2001:db8:10::1 via 2001:db8:1:1::100: 3/3 replies (0% packet loss)
+[PASS] Check 3: client1 received IA_PD 2001:db8:10::/56, configured 2001:db8:10::1/64 on lan0, and answered ping6 from client2
+
+=== Check 4: Reserved client IA_NA + IA_PD (client2) ===
+       client2 DUID=00:03:00:01:02:00:00:00:00:02: IA_NA=2001:db8:1:1::50 (outside 2001:db8:1:1::100-2001:db8:1:1::1ff)
+       client2 DUID=00:03:00:01:02:00:00:00:00:02: IA_PD=2001:db8:10:8000::/56 (outside 2001:db8:10::/49) -> lan0=2001:db8:10:8000::1/64
+[PASS] Check 4: client2 (DUID 00:03:00:01:02:00:00:00:00:02) received reserved 2001:db8:1:1::50 and 2001:db8:10:8000::/56 outside dynamic pools
+
+=== Check 5: Lease persistence and renewal ===
+       Pre-restart leases verified for both clients (server-id=00:01:00:01:32:a4:67:08:e6:4f:5b:1f:98:0e)
+       client1 before restart: IA_NA=2001:db8:1:1::100 (expire=1796320488), IA_PD=2001:db8:10::/56 (expire=1796320488)
+       client1 after restart+renew: IA_NA=2001:db8:1:1::100 (expire=1796320529), IA_PD=2001:db8:10::/56 (expire=1796320529)
+       client2 persisted: IA_NA=2001:db8:1:1::50, IA_PD=2001:db8:10:8000::/56
+[PASS] Check 5: Leases persisted across Kea restart and client1 renewed exact same IA_NA (2001:db8:1:1::100) and IA_PD (2001:db8:10::/56)
+
+=== Check 6: Clean teardown and reproducibility ===
+       Running 'make clean' to wipe containers, network, and kea_leases volume...
+       Verified all containers and kea_leases volume removed cleanly
+       Running 'make up' from scratch...
+
+=== Check 6a (Repro Check 2): Dynamic client IA_NA (client1) ===
+       client1 eth0 IA_NA=2001:db8:1:1::100 verified within dynamic pool 2001:db8:1:1::100 - 2001:db8:1:1::1ff
+[PASS] Check 6a (Repro Check 2): client1 completed Solicit/Advertise/Request/Reply and configured IA_NA 2001:db8:1:1::100
+
+=== Check 6b (Repro Check 3): Dynamic client IA_PD and downstream reachability (client1) ===
+       client1 DUID=00:01:00:01:32:a4:67:44:0e:1c:0f:ab:ab:97
+       client1 delegated IA_PD=2001:db8:10::/56 (verified in kea-leases6.csv and inside 2001:db8:10::/49)
+       client1 lan0=2001:db8:10::1/64
+       ping6 client2 -> 2001:db8:10::1 via 2001:db8:1:1::100: 3/3 replies (0% packet loss)
+[PASS] Check 6b (Repro Check 3): client1 received IA_PD 2001:db8:10::/56, configured 2001:db8:10::1/64 on lan0, and answered ping6 from client2
+
+=== Check 6c (Repro Check 4): Reserved client IA_NA + IA_PD (client2) ===
+       client2 DUID=00:03:00:01:02:00:00:00:00:02: IA_NA=2001:db8:1:1::50 (outside 2001:db8:1:1::100-2001:db8:1:1::1ff)
+       client2 DUID=00:03:00:01:02:00:00:00:00:02: IA_PD=2001:db8:10:8000::/56 (outside 2001:db8:10::/49) -> lan0=2001:db8:10:8000::1/64
+[PASS] Check 6c (Repro Check 4): client2 (DUID 00:03:00:01:02:00:00:00:00:02) received reserved 2001:db8:1:1::50 and 2001:db8:10:8000::/56 outside dynamic pools
+[PASS] Check 6: 'make clean && make up' cleanly reproduced Checks 2, 3, and 4 from scratch
+
+============================================================
+ Summary: 9 passed, 0 failed
+============================================================

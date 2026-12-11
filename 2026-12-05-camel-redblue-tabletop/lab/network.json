@@ -1,0 +1,37 @@
+{
+  "_disclaimer": "FICTIONAL lab environment. All addresses are RFC5737 documentation ranges; all names are fictional. For a conceptual, defensive tabletop only.",
+  "company": "Contoso-Fiction Ltd (fictional)",
+  "subnets": [
+    {"name": "corp-user",  "cidr": "203.0.113.0/24", "zone": "internal-user"},
+    {"name": "datacenter", "cidr": "192.0.2.0/24",   "zone": "internal-server"},
+    {"name": "dmz",        "cidr": "198.51.100.0/24", "zone": "dmz"}
+  ],
+  "assets": [
+    {"id": "DC01",   "role": "Active Directory domain controller", "subnet": "datacenter", "ip": "192.0.2.10", "os": "Windows Server"},
+    {"id": "FS01",   "role": "File server (SMB shares)",           "subnet": "datacenter", "ip": "192.0.2.20", "os": "Windows Server"},
+    {"id": "SIEM01", "role": "SIEM / log collector",               "subnet": "datacenter", "ip": "192.0.2.50", "os": "Linux"},
+    {"id": "WEB01",  "role": "Public web app",                     "subnet": "dmz",        "ip": "198.51.100.10", "os": "Linux"},
+    {"id": "VPN01",  "role": "Remote-access VPN gateway",          "subnet": "dmz",        "ip": "198.51.100.1",  "os": "appliance"},
+    {"id": "WKSTN-*","role": "Employee workstations (~120)",       "subnet": "corp-user",  "ip": "203.0.113.0/24","os": "Windows 10/11"},
+    {"id": "JUMP01", "role": "Admin jump host",                    "subnet": "datacenter", "ip": "192.0.2.30", "os": "Windows Server"}
+  ],
+  "log_sources": [
+    {"source": "Windows Security event logs", "coverage": ["DC01", "FS01", "JUMP01"], "to_siem": true},
+    {"source": "Perimeter firewall logs",     "coverage": ["internet-edge"],          "to_siem": true},
+    {"source": "VPN authentication logs",      "coverage": ["VPN01"],                  "to_siem": true},
+    {"source": "Web server access logs",       "coverage": ["WEB01"],                  "to_siem": true}
+  ],
+  "controls": [
+    {"control": "Perimeter firewall", "detail": "stateful; north-south only; no east-west inspection"},
+    {"control": "VPN MFA",            "detail": "TOTP required for remote access"},
+    {"control": "Antivirus (signature)", "detail": "on servers DC01/FS01/JUMP01 only"},
+    {"control": "Network segmentation", "detail": "DMZ isolated from corp; corp and datacenter route freely"}
+  ],
+  "known_gaps_not_shared_with_blue": [
+    "No endpoint EDR on workstations",
+    "No Sysmon / PowerShell script-block logging anywhere",
+    "No DNS query logging",
+    "No outbound web proxy / egress filtering or logging",
+    "No east-west NetFlow in the datacenter"
+  ]
+}

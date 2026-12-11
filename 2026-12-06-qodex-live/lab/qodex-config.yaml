@@ -1,0 +1,73 @@
+# QodeX CLI configuration for local CPU-only Ollama (qwen3:8b) NetOps lab
+# Uses built-in QodeX config knobs (no upstream patches required):
+# - ui.theme: light (light-theme rule)
+# - providers.ollama.baseUrl: http://127.0.0.1:11434 (local loopback only)
+# - providers.ollama.keepAlive: "30m" (keeps model + KV prefix warm across runs)
+# - providers.ollama.options.num_ctx: 8192 (fits comfortably in RAM on CPU-only VM)
+# - providers.custom[name=ollama].systemPromptOverride + tools.disabled:
+#   trims the default 10,055-token prompt down to ~1,936 input tokens so CPU-only
+#   prefill completes well within timeout and caches cleanly in Ollama's KV slot.
+
+defaults:
+  provider: ollama
+  model: qwen3:8b
+
+providers:
+  ollama:
+    baseUrl: http://127.0.0.1:11434
+    keepAlive: "30m"
+    think: false
+    options:
+      num_ctx: 8192
+  custom:
+    - name: ollama
+      systemPromptOverride: |
+        You are a concise, accurate NetOps Python coding agent.
+        Always read the target file with read_file before editing it.
+        Use edit_text for surgical edits inside the allowed --scope directory only.
+        Never modify files outside --scope. Keep explanations brief and direct.
+
+ui:
+  theme: light
+
+memory:
+  mode: lightweight
+  injectMaxTokens: 0
+
+subagents:
+  mode: off
+
+discipline:
+  preflightGate: false
+
+tools:
+  autoProfile: true
+  # Disable non-core tool groups; NEVER_BLOCK preserves the 9 core tools:
+  # shell, read_file, write_file, edit_text, edit_symbol, multi_edit, ls, glob, grep.
+  disabled:
+    - "a*"
+    - "b*"
+    - "c*"
+    - "d*"
+    - "e*"
+    - "f*"
+    - "g*"
+    - "h*"
+    - "i*"
+    - "j*"
+    - "k*"
+    - "l*"
+    - "m*"
+    - "n*"
+    - "o*"
+    - "p*"
+    - "q*"
+    - "r*"
+    - "s*"
+    - "t*"
+    - "u*"
+    - "v*"
+    - "w*"
+    - "x*"
+    - "y*"
+    - "z*"

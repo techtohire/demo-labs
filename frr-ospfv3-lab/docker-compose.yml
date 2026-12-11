@@ -1,0 +1,104 @@
+x-frr-common: &frr-common
+  image: frrouting/frr:v8.4.1
+  cap_add:
+    - NET_ADMIN
+    - NET_RAW
+    - SYS_ADMIN
+  sysctls:
+    net.ipv6.conf.all.disable_ipv6: 0
+    net.ipv6.conf.all.forwarding: 1
+    net.ipv6.conf.default.forwarding: 1
+
+services:
+  r1:
+    <<: *frr-common
+    container_name: frr-ospfv3-r1
+    hostname: r1
+    volumes:
+      - ./config/r1/daemons:/etc/frr/daemons:ro
+      - ./config/r1/frr.conf:/etc/frr/frr.conf:ro
+      - ./config/r1/vtysh.conf:/etc/frr/vtysh.conf:ro
+    networks:
+      net_12:
+        interface_name: eth0
+        ipv6_address: 2001:db8:12::1
+
+  r2:
+    <<: *frr-common
+    container_name: frr-ospfv3-r2
+    hostname: r2
+    volumes:
+      - ./config/r2/daemons:/etc/frr/daemons:ro
+      - ./config/r2/frr.conf:/etc/frr/frr.conf:ro
+      - ./config/r2/vtysh.conf:/etc/frr/vtysh.conf:ro
+    networks:
+      net_12:
+        interface_name: eth0
+        priority: 200
+        ipv6_address: 2001:db8:12::2
+      net_23:
+        interface_name: eth1
+        priority: 100
+        ipv6_address: 2001:db8:23::1
+
+  r3:
+    <<: *frr-common
+    container_name: frr-ospfv3-r3
+    hostname: r3
+    volumes:
+      - ./config/r3/daemons:/etc/frr/daemons:ro
+      - ./config/r3/frr.conf:/etc/frr/frr.conf:ro
+      - ./config/r3/vtysh.conf:/etc/frr/vtysh.conf:ro
+    networks:
+      net_23:
+        interface_name: eth0
+        priority: 200
+        ipv6_address: 2001:db8:23::2
+      net_34:
+        interface_name: eth1
+        priority: 100
+        ipv6_address: 2001:db8:34::1
+
+  r4:
+    <<: *frr-common
+    container_name: frr-ospfv3-r4
+    hostname: r4
+    volumes:
+      - ./config/r4/daemons:/etc/frr/daemons:ro
+      - ./config/r4/frr.conf:/etc/frr/frr.conf:ro
+      - ./config/r4/vtysh.conf:/etc/frr/vtysh.conf:ro
+    networks:
+      net_34:
+        interface_name: eth0
+        ipv6_address: 2001:db8:34::2
+
+networks:
+  net_12:
+    driver: bridge
+    internal: true
+    enable_ipv4: false
+    enable_ipv6: true
+    ipam:
+      config:
+        - subnet: 2001:db8:12::/64
+          gateway: 2001:db8:12::fe
+
+  net_23:
+    driver: bridge
+    internal: true
+    enable_ipv4: false
+    enable_ipv6: true
+    ipam:
+      config:
+        - subnet: 2001:db8:23::/64
+          gateway: 2001:db8:23::fe
+
+  net_34:
+    driver: bridge
+    internal: true
+    enable_ipv4: false
+    enable_ipv6: true
+    ipam:
+      config:
+        - subnet: 2001:db8:34::/64
+          gateway: 2001:db8:34::fe

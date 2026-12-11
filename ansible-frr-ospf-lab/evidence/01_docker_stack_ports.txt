@@ -1,0 +1,48 @@
+$ docker --version
+Docker version 29.10.1, build c48360f
+
+$ docker compose version
+Docker Compose version v5.8.1
+
+$ docker compose ps
+NAME      IMAGE                          COMMAND                  SERVICE   CREATED          STATUS          PORTS
+frr-r1    quay.io/frrouting/frr:10.4.0   "/sbin/tini -- /usr/…"   r1        49 seconds ago   Up 17 seconds   
+frr-r2    quay.io/frrouting/frr:10.4.0   "/sbin/tini -- /usr/…"   r2        49 seconds ago   Up 6 seconds    
+frr-r3    quay.io/frrouting/frr:10.4.0   "/sbin/tini -- /usr/…"   r3        49 seconds ago   Up 26 seconds   
+
+$ docker ps --filter name=frr- --format "table {{.Names}}\t{{.Image}}\t{{.Status}}\t{{.Ports}}"
+NAMES     IMAGE                          STATUS          PORTS
+frr-r3    quay.io/frrouting/frr:10.4.0   Up 26 seconds   
+frr-r2    quay.io/frrouting/frr:10.4.0   Up 6 seconds    
+frr-r1    quay.io/frrouting/frr:10.4.0   Up 17 seconds   
+
+$ docker inspect --format "{{.Name}} | Image={{.Config.Image}} | Ports={{json .NetworkSettings.Ports}}" frr-r1 frr-r2 frr-r3
+/frr-r1 | Image=quay.io/frrouting/frr:10.4.0 | Ports={}
+/frr-r2 | Image=quay.io/frrouting/frr:10.4.0 | Ports={}
+/frr-r3 | Image=quay.io/frrouting/frr:10.4.0 | Ports={}
+
+$ docker exec frr-r1 vtysh -c "show version"
+FRRouting 10.4_git (3b3a01f6a922) on Linux(7.0.0-44-generic).
+Copyright 1996-2005 Kunihiro Ishiguro, et al.
+configured with:
+    '--prefix=/usr' '--sysconfdir=/etc' '--localstatedir=/var' '--sbindir=/usr/lib/frr' '--libdir=/usr/lib' '--enable-rpki' '--enable-vtysh' '--enable-multipath=64' '--enable-vty-group=frrvty' '--enable-user=frr' '--enable-group=frr' '--enable-pcre2posix' '--enable-scripting' 'CC=gcc' 'CXX=g++'
+
+$ docker exec frr-r1 vtysh -c "show daemons"
+ mgmtd zebra ospfd watchfrr staticd
+
+$ docker exec frr-r2 vtysh -c "show daemons"
+ mgmtd zebra ospfd watchfrr staticd
+
+$ docker exec frr-r3 vtysh -c "show daemons"
+ mgmtd zebra ospfd watchfrr staticd
+
+$ docker compose --profile tools run --rm -T ansible ansible-playbook --version
+ansible-playbook [core 2.21.6]
+  config file = /work/ansible/ansible.cfg
+  configured module search path = ['/root/.ansible/plugins/modules', '/usr/share/ansible/plugins/modules']
+  ansible python module location = /usr/local/lib/python3.12/site-packages/ansible
+  ansible collection location = /root/.ansible/collections:/usr/share/ansible/collections
+  executable location = /usr/local/bin/ansible-playbook
+  python version = 3.12.16 (main, Nov 24 2026, 05:00:06) [GCC 14.2.0] (/usr/local/bin/python3.12)
+  jinja version = 3.1.6
+  pyyaml version = 6.0.4 (with libyaml v0.2.6)

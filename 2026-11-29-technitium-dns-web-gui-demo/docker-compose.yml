@@ -1,0 +1,32 @@
+services:
+  dns-server:
+    container_name: dns-server
+    hostname: dns-server
+    image: docker.io/technitium/dns-server:latest
+    # DHCP is intentionally disabled for this isolated lab. Do not enable host network mode or port 67.
+    ports:
+      - "127.0.0.1:5380:5380/tcp" # DNS web console (HTTP, loopback only)
+      - "127.0.0.1:53:53/udp"     # DNS service (UDP, loopback only)
+      - "127.0.0.1:53:53/tcp"     # DNS service (TCP, loopback only)
+      # - "127.0.0.1:53443:53443/tcp" # DNS web console (HTTPS, optional)
+      # - "67:67/udp"                 # DHCP service intentionally omitted
+    environment:
+      - DNS_SERVER_DOMAIN=dns.lab.internal
+      - DNS_SERVER_LOG_USING_LOCAL_TIME=true
+      - DNS_SERVER_LOG_FOLDER_PATH=/var/log/technitium/dns
+    volumes:
+      - config:/etc/dns
+      - logs:/var/log/technitium/dns
+    healthcheck:
+      test: ["CMD-SHELL", "curl -f http://127.0.0.1:5380/api/dnsClient/healthCheck | grep '\"status\":\"ok\"'"]
+      interval: 30s
+      timeout: 10s
+      retries: 3
+      start_period: 10s
+    restart: unless-stopped
+    sysctls:
+      - net.ipv4.ip_local_port_range=1024 65535
+
+volumes:
+  config:
+  logs:

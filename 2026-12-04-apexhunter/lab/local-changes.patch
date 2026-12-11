@@ -1,0 +1,72 @@
+diff --git a/apexhunter/__pycache__/__init__.cpython-313.pyc b/apexhunter/__pycache__/__init__.cpython-313.pyc
+index a1c436d..7b0b219 100644
+Binary files a/apexhunter/__pycache__/__init__.cpython-313.pyc and b/apexhunter/__pycache__/__init__.cpython-313.pyc differ
+diff --git a/apexhunter/__pycache__/banner.cpython-313.pyc b/apexhunter/__pycache__/banner.cpython-313.pyc
+index a9c6377..f41eb86 100644
+Binary files a/apexhunter/__pycache__/banner.cpython-313.pyc and b/apexhunter/__pycache__/banner.cpython-313.pyc differ
+diff --git a/apexhunter/__pycache__/cli.cpython-313.pyc b/apexhunter/__pycache__/cli.cpython-313.pyc
+index b20eca7..448905b 100644
+Binary files a/apexhunter/__pycache__/cli.cpython-313.pyc and b/apexhunter/__pycache__/cli.cpython-313.pyc differ
+diff --git a/apexhunter/__pycache__/engine.cpython-313.pyc b/apexhunter/__pycache__/engine.cpython-313.pyc
+index 46466c9..d9d11c6 100644
+Binary files a/apexhunter/__pycache__/engine.cpython-313.pyc and b/apexhunter/__pycache__/engine.cpython-313.pyc differ
+diff --git a/apexhunter/__pycache__/enricher.cpython-313.pyc b/apexhunter/__pycache__/enricher.cpython-313.pyc
+index 8af1864..6b5db69 100644
+Binary files a/apexhunter/__pycache__/enricher.cpython-313.pyc and b/apexhunter/__pycache__/enricher.cpython-313.pyc differ
+diff --git a/apexhunter/__pycache__/executor.cpython-313.pyc b/apexhunter/__pycache__/executor.cpython-313.pyc
+index a61123a..8c5da1c 100644
+Binary files a/apexhunter/__pycache__/executor.cpython-313.pyc and b/apexhunter/__pycache__/executor.cpython-313.pyc differ
+diff --git a/apexhunter/__pycache__/llm.cpython-313.pyc b/apexhunter/__pycache__/llm.cpython-313.pyc
+index a6a0c9a..4e1e0fc 100644
+Binary files a/apexhunter/__pycache__/llm.cpython-313.pyc and b/apexhunter/__pycache__/llm.cpython-313.pyc differ
+diff --git a/apexhunter/__pycache__/loader.cpython-313.pyc b/apexhunter/__pycache__/loader.cpython-313.pyc
+index 2834010..70f9eb6 100644
+Binary files a/apexhunter/__pycache__/loader.cpython-313.pyc and b/apexhunter/__pycache__/loader.cpython-313.pyc differ
+diff --git a/apexhunter/__pycache__/parser.cpython-313.pyc b/apexhunter/__pycache__/parser.cpython-313.pyc
+index 1db4dac..fd56d76 100644
+Binary files a/apexhunter/__pycache__/parser.cpython-313.pyc and b/apexhunter/__pycache__/parser.cpython-313.pyc differ
+diff --git a/apexhunter/__pycache__/reporter.cpython-313.pyc b/apexhunter/__pycache__/reporter.cpython-313.pyc
+index ab4f788..053fe58 100644
+Binary files a/apexhunter/__pycache__/reporter.cpython-313.pyc and b/apexhunter/__pycache__/reporter.cpython-313.pyc differ
+diff --git a/apexhunter/__pycache__/utils.cpython-313.pyc b/apexhunter/__pycache__/utils.cpython-313.pyc
+index 2de0913..f965664 100644
+Binary files a/apexhunter/__pycache__/utils.cpython-313.pyc and b/apexhunter/__pycache__/utils.cpython-313.pyc differ
+diff --git a/apexhunter/cli.py b/apexhunter/cli.py
+index 501832f..0371812 100644
+--- a/apexhunter/cli.py
++++ b/apexhunter/cli.py
+@@ -8,7 +8,7 @@ from .reporter import Reporter
+ from .banner import show_banner
+ from .utils import open_file_default
+ 
+-logging.basicConfig(level=logging.ERROR, format='%(asctime)s - %(levelname)s - %(message)s')
++logging.basicConfig(level=logging.INFO, format="%(asctime)s | %(levelname)s | %(message)s")
+ 
+ app = typer.Typer(help="ApexHunter: Autonomous Threat Hunting Playbook Executor")
+ console = Console()
+diff --git a/apexhunter/loader.py b/apexhunter/loader.py
+index f242c65..265baa2 100644
+--- a/apexhunter/loader.py
++++ b/apexhunter/loader.py
+@@ -36,6 +36,8 @@ class DataLoader:
+             except Exception as e:
+                 logger.error(f"Failed to load {file.name}: {e}")
+ 
++        return self.conn
++
+     def _load_evtx(self, file_path: Path, table_name: str):
+         """Offline-first Windows Event Log parser."""
+         import Evtx.Evtx as evtx
+diff --git a/apexhunter/reporter.py b/apexhunter/reporter.py
+index 22e4bb0..7d2b1c6 100644
+--- a/apexhunter/reporter.py
++++ b/apexhunter/reporter.py
+@@ -48,7 +48,7 @@ class Reporter:
+     def export_json(self, filepath: str):
+         """Exports full execution results to JSON."""
+         with open(filepath, 'w') as f:
+-            json.dump({"playbook": self.playbook, "results": self.results}, f, indent=4)
++            json.dump({"playbook": self.playbook, "results": self.results}, f, indent=4, default=str)
+ 
+     def export_markdown(self, filepath: str):
+         """Generates a professional Markdown report with Mermaid and ATT&CK mapping."""

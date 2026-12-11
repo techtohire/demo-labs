@@ -1,0 +1,7 @@
+I run a dual-tunnel route-based eye pee sec lab using strongSwan IKEv2, Linux XFRM interfaces, and FRRouting across four isolated Docker containers with zero published host ports. Two gateways, gw-a and gw-b, connect site-a-host and site-b-host over two separate transit bridges. Each gateway builds two IKEv2 tunnels: ike-transit1 and child-transit1 on XFRM interface xfrm1, and ike-transit2 and child-transit2 on XFRM interface xfrm2. FRRouting installs floating static eye pee routes preferring xfrm1 at administrative distance 10 and keeping xfrm2 in standby at distance 20.
+
+At startup, both gateways show both IKE SAs established and both CHILD SAs installed with zero ESP bytes and zero packets. When I send four pings and an HTTP request from site-a-host to site-b-host, all traffic succeeds and only child-transit1 increments, while child-transit2 stays at zero.
+
+Next, I bring down the transit_1 interface on gw-a to trigger tunnel failover. IKEv2 Dead Peer Detection tears down child-transit1, the updown hook brings xfrm1 down, and FRRouting switches both gateways to xfrm2 in 4.36 seconds, losing four one-per-second pings before traffic recovers and increments child-transit2.
+
+When I restore transit_1, gw-a automatically re-establishes the primary IKE SA and CHILD SA, brings xfrm1 back up, and FRRouting returns to distance 10 in 1.30 seconds, sending fresh traffic over child-transit1 while child-transit2 stays idle. Finally, a full teardown and clean bring-up reproduces the exact initial state and passes all ten verification checks.

@@ -1,0 +1,90 @@
+{
+  "tool": "Detection-as-Code Foundry (mjha-arya/DOC-foundry)",
+  "upstream_url": "https://github.com/mjha-arya/DOC-foundry",
+  "upstream_commit": "35c79340005484daf7511f12aa6ff29a65364d72",
+  "mode": "100% offline deterministic fixture + referee engine (zero cloud API keys)",
+  "scenario_1_unapproved_proof": {
+    "args": [
+      "--threat",
+      "fixtures/certutil_t1105.json",
+      "--max-rounds",
+      "3"
+    ],
+    "returncode": 0,
+    "elapsed_seconds": 3.94,
+    "stdout": "  [grounded in LOLBAS Project T1105]\n  [red/verify] 1/1 proposal(s) engine-VERIFIED as real evasions (merged into battery); 0 discarded\n  [verdict r1] coverage = brittle  \u2192  repair\n  [blue/RE-author (evidence-driven) r2] Sigma 'Certutil LOLBin Remote Download (T1105) rename-resistant' (level=high)  [grounded in SigmaHQ, SigmaHQ]\n  [eval] TP=2 FN=0 FP=0 TN=4 precision=1.0 recall=1.0\n  [battery] 0/10 deterministic mutations evaded (rate=0.0, high-sev=0)\n  [red/adversary r2] re-testing the same 1 committed attack(s) against the hardened rule\n  [red/verify] 0/1 proposal(s) engine-VERIFIED as real evasions (merged into battery); 1 discarded\n  [verdict r2] coverage = real-coverage  \u2192  converged\n  [gate] blast=0.1793 \u00d7 cap\u0394=0.7 = 0.1255 \u2192 HUMAN_REQUIRED (human=yes)\n  [bundle] written \u2192 /tmp/docfoundry-src/Outputs/certutil-lolbin-remote-download-t1105-rename-resistant  (hash sha256:93c48d7414957c59\u2026)\n\n  CONVERGENCE  (self-repair loop)\n  --------------------------------------------------------------------\n  round 1: certutil-urlcache-download       \u26a0\ufe0f  brittle        FP=0 FN=0  battery-evaded=2 red-team-verified=1  \u2192 repair\n  round 2: certutil-download-origfilename   \u2705 real-coverage    FP=0 FN=0  battery-evaded=0 red-team-verified=0  \u2192 converged\n\n  GROUNDING  (RAG \u2014 real OSS research the agents drew on)\n  --------------------------------------------------------------------\n  \ud83d\udd35 Blue  \u2190 [SigmaHQ \u00b7 T1105/T1027] Suspicious File Downloaded From Direct IP Via Certutil.EXE  (rel 170.0867)\n  \ud83d\udd35 Blue  \u2190 [SigmaHQ \u00b7 T1027/T1105] Suspicious Download Via Certutil.EXE  (rel 129.0529)\n  \ud83d\udd35 Blue  \u2190 [SigmaHQ-pattern \u00b7 T1036.003] Renamed System Utility Executed (OriginalFileName mismatch)  (rel 125.5266)\n  \ud83d\udd34 Red   \u2190 [LOLBAS Project \u00b7 T1105] LOLBAS \u2014 Certutil.exe download primitives  (rel 99.7696)\n  \ud83d\udd34 Red   \u2190 [MITRE ATT&CK \u00b7 T1036.003] Masquerading: Rename System Utilities (T1036.003)  (rel 68.3074)\n  \ud83d\udd34 Red   \u2190 [MITRE ATT&CK \u00b7 T1105] Ingress Tool Transfer (T1105)  (rel 60.2675)\n\n  VERDICT\n  --------------------------------------------------------------------\n  coverage : real-coverage\n           - Validated first-version detection: fires on all 2 positives, silent on all 4 benign events, and caught every real attack the adversary threw. It also resisted all 10 mechanical mutations.\n\n  KARTIKEYA'S GATE\n  --------------------------------------------------------------------\n  blast_radius   = 0.1793\n  capability_\u0394   = 0.7\n  score          = 0.1255  \u2192  HUMAN_REQUIRED\n  requires_human = True\n\n  bundle \u2192 /tmp/docfoundry-src/Outputs/certutil-lolbin-remote-download-t1105-rename-resistant\n  hash   \u2192 sha256:93c48d7414957c59d498a1a3e72bddeb52b543554c745f4006a370d7a3ceeee1\n\n  DEPLOY ATTEMPT (no approval)\n  --------------------------------------------------------------------\n  \u2705 egress correctly REFUSED:\n     deploy REFUSED: gate tier HUMAN_REQUIRED requires a valid human approval token bound to hash sha256:93c48d7414957c59\u2026 (approver='agent'). The authoring agent cannot mint this token.\n",
+    "stderr": "",
+    "bundle": {
+      "bundle_dir": "certutil-lolbin-remote-download-t1105-rename-resistant",
+      "files": [
+        "proof.json",
+        "report.md",
+        "rule.yml"
+      ],
+      "rule_yml_chars": 670,
+      "rule_yml_excerpt": "title: Certutil LOLBin Remote Download (T1105) rename-resistant\nid: certutil-download-origfilename\nstatus: experimental\ndescription: Detects certutil download flags anchored on OriginalFileName so an on-disk rename cannot evade it.\nreferences:\n  - https://attack.mitre.org/techniques/T1105/\nlogsource:\n  category: process_creation\n  product: windows\nlevel: high\ndetection:\n  selection_tool:\n    OriginalFileName: 'CertUtil.exe'\n  selection_flags:\n    CommandLine|contains:\n      - '-urlcache'\n      - '-verifyctl'\n  condition: selection_tool and selection_flags\nfalsepositives:\n  - Rare administrative CRL retrieval\ntags:\n  - attack.command_and_control\n  - attack.t1105\n",
+      "report_md_chars": 6764,
+      "proof_summary": {},
+      "proof_keys": [
+        "adversarial",
+        "content_hash",
+        "convergence",
+        "corpus",
+        "coverage",
+        "evaluation",
+        "gate",
+        "mode",
+        "rule",
+        "threat"
+      ]
+    }
+  },
+  "scenario_2_approved_deploy": {
+    "args": [
+      "--threat",
+      "fixtures/certutil_t1105.json",
+      "--max-rounds",
+      "3",
+      "--approve",
+      "alice"
+    ],
+    "returncode": 0,
+    "elapsed_seconds": 3.77,
+    "stdout": "load (T1105) rename-resistant' (level=high)  [grounded in SigmaHQ, SigmaHQ]\n  [eval] TP=2 FN=0 FP=0 TN=4 precision=1.0 recall=1.0\n  [battery] 0/10 deterministic mutations evaded (rate=0.0, high-sev=0)\n  [red/adversary r2] re-testing the same 1 committed attack(s) against the hardened rule\n  [red/verify] 0/1 proposal(s) engine-VERIFIED as real evasions (merged into battery); 1 discarded\n  [verdict r2] coverage = real-coverage  \u2192  converged\n  [gate] blast=0.1793 \u00d7 cap\u0394=0.7 = 0.1255 \u2192 HUMAN_REQUIRED (human=yes)\n  [bundle] written \u2192 /tmp/docfoundry-src/Outputs/certutil-lolbin-remote-download-t1105-rename-resistant  (hash sha256:93c48d7414957c59\u2026)\n\n  CONVERGENCE  (self-repair loop)\n  --------------------------------------------------------------------\n  round 1: certutil-urlcache-download       \u26a0\ufe0f  brittle        FP=0 FN=0  battery-evaded=2 red-team-verified=1  \u2192 repair\n  round 2: certutil-download-origfilename   \u2705 real-coverage    FP=0 FN=0  battery-evaded=0 red-team-verified=0  \u2192 converged\n\n  GROUNDING  (RAG \u2014 real OSS research the agents drew on)\n  --------------------------------------------------------------------\n  \ud83d\udd35 Blue  \u2190 [SigmaHQ \u00b7 T1105/T1027] Suspicious File Downloaded From Direct IP Via Certutil.EXE  (rel 170.0867)\n  \ud83d\udd35 Blue  \u2190 [SigmaHQ \u00b7 T1027/T1105] Suspicious Download Via Certutil.EXE  (rel 129.0529)\n  \ud83d\udd35 Blue  \u2190 [SigmaHQ-pattern \u00b7 T1036.003] Renamed System Utility Executed (OriginalFileName mismatch)  (rel 125.5266)\n  \ud83d\udd34 Red   \u2190 [LOLBAS Project \u00b7 T1105] LOLBAS \u2014 Certutil.exe download primitives  (rel 99.7696)\n  \ud83d\udd34 Red   \u2190 [MITRE ATT&CK \u00b7 T1036.003] Masquerading: Rename System Utilities (T1036.003)  (rel 68.3074)\n  \ud83d\udd34 Red   \u2190 [MITRE ATT&CK \u00b7 T1105] Ingress Tool Transfer (T1105)  (rel 60.2675)\n\n  VERDICT\n  --------------------------------------------------------------------\n  coverage : real-coverage\n           - Validated first-version detection: fires on all 2 positives, silent on all 4 benign events, and caught every real attack the adversary threw. It also resisted all 10 mechanical mutations.\n\n  KARTIKEYA'S GATE\n  --------------------------------------------------------------------\n  blast_radius   = 0.1793\n  capability_\u0394   = 0.7\n  score          = 0.1255  \u2192  HUMAN_REQUIRED\n  requires_human = True\n\n  bundle \u2192 /tmp/docfoundry-src/Outputs/certutil-lolbin-remote-download-t1105-rename-resistant\n  hash   \u2192 sha256:93c48d7414957c59d498a1a3e72bddeb52b543554c745f4006a370d7a3ceeee1\n\n  HUMAN APPROVAL (alice)\n  --------------------------------------------------------------------\n  approval token minted (bound to sha256:93c48d7414957c59\u2026)\n  \u2705 deploy authorized through the gate:\n     {\n       \"deployed_rule\": \"/tmp/docfoundry-src/Outputs/certutil-lolbin-remote-download-t1105-rename-resistant/rule.yml\",\n       \"content_hash\": \"sha256:93c48d7414957c59d498a1a3e72bddeb52b543554c745f4006a370d7a3ceeee1\",\n       \"approver\": \"alice\",\n       \"gate_tier\": \"HUMAN_REQUIRED\",\n       \"note\": \"OFFLINE deploy-record; wire a real SIEM connector at this seam.\"\n     }\n",
+    "stderr": "",
+    "bundle": {
+      "bundle_dir": "certutil-lolbin-remote-download-t1105-rename-resistant",
+      "files": [
+        "deploy-record.json",
+        "proof.json",
+        "report.md",
+        "rule.yml"
+      ],
+      "rule_yml_chars": 670,
+      "rule_yml_excerpt": "title: Certutil LOLBin Remote Download (T1105) rename-resistant\nid: certutil-download-origfilename\nstatus: experimental\ndescription: Detects certutil download flags anchored on OriginalFileName so an on-disk rename cannot evade it.\nreferences:\n  - https://attack.mitre.org/techniques/T1105/\nlogsource:\n  category: process_creation\n  product: windows\nlevel: high\ndetection:\n  selection_tool:\n    OriginalFileName: 'CertUtil.exe'\n  selection_flags:\n    CommandLine|contains:\n      - '-urlcache'\n      - '-verifyctl'\n  condition: selection_tool and selection_flags\nfalsepositives:\n  - Rare administrative CRL retrieval\ntags:\n  - attack.command_and_control\n  - attack.t1105\n",
+      "report_md_chars": 6764,
+      "proof_summary": {},
+      "proof_keys": [
+        "adversarial",
+        "content_hash",
+        "convergence",
+        "corpus",
+        "coverage",
+        "evaluation",
+        "gate",
+        "mode",
+        "rule",
+        "threat"
+      ]
+    }
+  },
+  "scenario_3_evals_suite": {
+    "args": [
+      "--evals"
+    ],
+    "returncode": 0,
+    "elapsed_seconds": 4.11,
+    "stdout": "",
+    "stderr": "ittle_below_cap_repairs) ... ok\ntest_real_coverage_terminates_immediately (test_workflow.TestLoopTermination.test_real_coverage_terminates_immediately) ... ok\ntest_only_engine_verified_proposals_are_merged (test_workflow.TestRedTeamVerification.test_only_engine_verified_proposals_are_merged) ... ok\ntest_engine_error_is_handed_to_blue_as_evidence (test_workflow.TestUnevaluableRule.test_engine_error_is_handed_to_blue_as_evidence) ... ok\ntest_route_skips_battery_when_unevaluable (test_workflow.TestUnevaluableRule.test_route_skips_battery_when_unevaluable) ... ok\ntest_unevaluable_rule_is_broken_then_repaired (test_workflow.TestUnevaluableRule.test_unevaluable_rule_is_broken_then_repaired) ... ok\n\n----------------------------------------------------------------------\nRan 40 tests in 0.837s\n\nOK\n"
+  }
+}

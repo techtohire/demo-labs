@@ -1,0 +1,65 @@
+x-frr-router: &frr-router
+  image: quay.io/frrouting/frr:10.4.0
+  cap_add:
+    - NET_ADMIN
+    - SYS_ADMIN
+    - NET_RAW
+  sysctls:
+    net.ipv4.ip_forward: 1
+    net.ipv4.conf.all.rp_filter: 0
+    net.ipv4.conf.default.rp_filter: 0
+  volumes:
+    - ./frr/daemons:/etc/frr/daemons:ro
+    - ./frr/vtysh.conf:/etc/frr/vtysh.conf:ro
+
+services:
+  r1:
+    <<: *frr-router
+    container_name: frr-r1
+    networks:
+      link_r1_r2:
+        ipv4_address: 172.31.12.11
+
+  r2:
+    <<: *frr-router
+    container_name: frr-r2
+    networks:
+      link_r1_r2:
+        ipv4_address: 172.31.12.12
+        priority: 200
+      link_r2_r3:
+        ipv4_address: 172.31.23.22
+        priority: 100
+
+  r3:
+    <<: *frr-router
+    container_name: frr-r3
+    networks:
+      link_r2_r3:
+        ipv4_address: 172.31.23.23
+
+  ansible:
+    build:
+      context: ./ansible
+      dockerfile: Dockerfile
+    profiles:
+      - tools
+    network_mode: none
+    working_dir: /work/ansible
+    volumes:
+      - .:/work
+      - /var/run/docker.sock:/var/run/docker.sock
+
+networks:
+  link_r1_r2:
+    driver: bridge
+    internal: true
+    ipam:
+      config:
+        - subnet: 172.31.12.0/24
+  link_r2_r3:
+    driver: bridge
+    internal: true
+    ipam:
+      config:
+        - subnet: 172.31.23.0/24

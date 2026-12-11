@@ -1,0 +1,461 @@
+$ ./scripts/run-lab-tests.sh
+Waiting up to 45s for lab services and endpoints to settle...
+Lab settled after 0s (employee=10.10.10.100/24, unknown=10.10.30.59/24, printer=10.10.20.54/24, bad-employee EAP-FAILURE=3).
+
+========================================================================
+SECTION: 1. Stack & Zero-Published-Port Check
+========================================================================
+
+$ docker compose ps
+NAME                IMAGE                                        COMMAND                  SERVICE          CREATED         STATUS                   PORTS
+nac-authenticator   freeradius-hostapd-nac-lab-authenticator     "/usr/local/bin/entr…"   authenticator    3 minutes ago   Up 3 minutes (healthy)   
+nac-bad-employee    freeradius-hostapd-nac-lab-bad-employee      "/usr/local/bin/entr…"   bad-employee     3 minutes ago   Up 3 minutes             
+nac-employee        freeradius-hostapd-nac-lab-employee          "/usr/local/bin/entr…"   employee         3 minutes ago   Up 3 minutes             
+nac-freeradius      freeradius/freeradius-server:3.2.11-alpine   "/docker-entrypoint.…"   freeradius       3 minutes ago   Up 3 minutes (healthy)   1812-1813/udp
+nac-printer         freeradius-hostapd-nac-lab-printer           "/usr/local/bin/entr…"   printer          3 minutes ago   Up 3 minutes             
+nac-unknown         freeradius-hostapd-nac-lab-unknown-device    "/usr/local/bin/entr…"   unknown-device   3 minutes ago   Up 3 minutes             
+[PASS] All 6 lab containers are running (nac-freeradius nac-authenticator nac-employee nac-unknown nac-printer nac-bad-employee)
+[PASS] Container nac-freeradius healthcheck is healthy
+[PASS] Container nac-authenticator healthcheck is healthy
+
+$ docker inspect -f "{{.Name}} -> {{json .NetworkSettings.Ports}}" nac-freeradius nac-authenticator nac-employee nac-unknown nac-printer nac-bad-employee
+/nac-freeradius -> {"1812/udp":null,"1813/udp":null}
+/nac-authenticator -> {}
+/nac-employee -> {}
+/nac-unknown -> {}
+/nac-printer -> {}
+/nac-bad-employee -> {}
+[PASS] Zero host ports published across all 6 containers
+
+========================================================================
+SECTION: 2. FreeRADIUS Local Auth Tests (radtest inside nac-freeradius)
+========================================================================
+
+$ docker exec nac-freeradius /opt/bin/radtest alice LabEmployeePass2026! 127.0.0.1 0 testing123
+Sent Access-Request Id 224 from 0.0.0.0:56645 to 127.0.0.1:1812 length 91
+	User-Name = "alice"
+	User-Password = "LabEmployeePass2026!"
+	NAS-IP-Address = 172.28.0.10
+	NAS-Port = 0
+	Message-Authenticator = 0x00
+	Cleartext-Password = "LabEmployeePass2026!"
+Received Access-Accept Id 224 from 127.0.0.1:1812 to 127.0.0.1:56645 length 87
+	Message-Authenticator = 0x1faf9013a6d5b0a35cd38bec6bcfbc39
+	Tunnel-Type:0 = VLAN
+	Tunnel-Medium-Type:0 = IEEE-802
+	Tunnel-Private-Group-Id:0 = "10"
+	Reply-Message = "Employee 802.1X PEAP -> VLAN 10"
+[PASS] radtest employee valid (alice): Access-Accept with Tunnel-Private-Group-Id = "10"
+
+$ docker exec nac-freeradius /opt/bin/radtest 022000000001 022000000001 127.0.0.1 0 testing123
+Sent Access-Request Id 229 from 0.0.0.0:42237 to 127.0.0.1:1812 length 82
+	User-Name = "022000000001"
+	User-Password = "022000000001"
+	NAS-IP-Address = 172.28.0.10
+	NAS-Port = 0
+	Message-Authenticator = 0x00
+	Cleartext-Password = "022000000001"
+Received Access-Accept Id 229 from 127.0.0.1:1812 to 127.0.0.1:42237 length 84
+	Message-Authenticator = 0x451c19cd41dbd07f6e8dd5a9b85b804e
+	Tunnel-Type:0 = VLAN
+	Tunnel-Medium-Type:0 = IEEE-802
+	Tunnel-Private-Group-Id:0 = "20"
+	Reply-Message = "Known Printer MAB -> VLAN 20"
+[PASS] radtest known printer MAC (022000000001): Access-Accept with Tunnel-Private-Group-Id = "20"
+
+$ docker exec nac-freeradius /opt/bin/radtest 023000000001 023000000001 127.0.0.1 0 testing123
+Sent Access-Request Id 234 from 0.0.0.0:56125 to 127.0.0.1:1812 length 82
+	User-Name = "023000000001"
+	User-Password = "023000000001"
+	NAS-IP-Address = 172.28.0.10
+	NAS-Port = 0
+	Message-Authenticator = 0x00
+	Cleartext-Password = "023000000001"
+Received Access-Accept Id 234 from 127.0.0.1:1812 to 127.0.0.1:56125 length 96
+	Message-Authenticator = 0x27d589f2d3b85f98b8fce8b1f46e443f
+	Tunnel-Type:0 = VLAN
+	Tunnel-Medium-Type:0 = IEEE-802
+	Tunnel-Private-Group-Id:0 = "30"
+	Reply-Message = "Unknown Device MAB -> Restricted VLAN 30"
+[PASS] radtest unknown plain MAC (023000000001): Access-Accept with Tunnel-Private-Group-Id = "30"
+
+$ docker exec nac-freeradius /opt/bin/radtest alice WrongLabPass999! 127.0.0.1 0 testing123
+Sent Access-Request Id 203 from 0.0.0.0:47944 to 127.0.0.1:1812 length 75
+(0) -: Expected Access-Accept got Access-Reject
+	User-Name = "alice"
+	User-Password = "WrongLabPass999!"
+	NAS-IP-Address = 172.28.0.10
+	NAS-Port = 0
+	Message-Authenticator = 0x00
+	Cleartext-Password = "WrongLabPass999!"
+Received Access-Reject Id 203 from 127.0.0.1:1812 to 127.0.0.1:47944 length 71
+	Message-Authenticator = 0x7a8d4474629193e80aaecc1ff40a3c91
+	Reply-Message = "Employee 802.1X PEAP -> VLAN 10"
+[PASS] radtest employee wrong password (alice): Access-Reject outright
+
+========================================================================
+SECTION: 3. Employee 802.1X PEAP Authentication & VLAN 10 Placement (nac-employee)
+========================================================================
+
+$ docker exec nac-employee grep -E "CTRL-EVENT-EAP-METHOD|CTRL-EVENT-EAP-SUCCESS|CTRL-EVENT-CONNECTED|MSCHAPV2|PEAP" /var/log/wpa_supplicant.log | tail -n 20
+1796008970.790585: MSCHAPV2: Auth Response - hexdump(len=20): 2e 86 7a a0 96 56 de e1 64 c0 d6 e1 25 e2 44 e7 b9 a5 aa b7
+1796008970.790593: MSCHAPV2: Master Key - hexdump(len=16): [REMOVED]
+1796008970.790597: EAP-MSCHAPV2: TX identifier 8 mschapv2_id 8 (response)
+1796008970.790600: EAP-PEAP: Encrypting Phase 2 data - hexdump(len=64): [REMOVED]
+1796008970.793140: EAP-PEAP: received 76 bytes encrypted data for Phase 2
+1796008970.793166: EAP-PEAP: Decrypted Phase 2 EAP - hexdump(len=47): 1a 03 08 00 2e 53 3d 32 45 38 36 37 41 41 30 39 36 35 36 44 45 45 31 36 34 43 30 44 36 45 31 32 35 45 32 34 34 45 37 42 39 41 35 41 41 42 37
+1796008970.793191: EAP-PEAP: received Phase 2: code=1 identifier=9 length=51
+1796008970.793195: EAP-PEAP: Phase 2 Request: type=26
+1796008970.793199: EAP-MSCHAPV2: RX identifier 9 mschapv2_id 8
+1796008970.793201: EAP-MSCHAPV2: Received success
+1796008970.793205: EAP-MSCHAPV2: Success message - hexdump_ascii(len=0):
+1796008970.793208: EAP-MSCHAPV2: Authentication succeeded
+1796008970.793211: EAP-PEAP: Encrypting Phase 2 data - hexdump(len=6): [REMOVED]
+1796008970.796128: EAP-PEAP: received 40 bytes encrypted data for Phase 2
+1796008970.796155: EAP-PEAP: Decrypted Phase 2 EAP - hexdump(len=11): 01 0a 00 0b 21 80 03 00 02 00 01
+1796008970.796161: EAP-PEAP: received Phase 2: code=1 identifier=10 length=11
+1796008970.796164: EAP-PEAP: Phase 2 Request: type=33
+1796008970.796194: EAP-PEAP: Encrypting Phase 2 data - hexdump(len=11): [REMOVED]
+1796008970.798109: lan0: CTRL-EVENT-EAP-SUCCESS EAP authentication completed successfully
+1796008970.798162: lan0: CTRL-EVENT-CONNECTED - Connection to 01:80:c2:00:00:03 completed [id=0 id_str=]
+[PASS] nac-employee wpa_supplicant log confirms PEAP-MSCHAPv2 authentication (CTRL-EVENT-EAP-SUCCESS & CTRL-EVENT-CONNECTED)
+
+$ docker exec nac-employee ip -4 addr show dev lan0
+3: lan0: <BROADCAST,MULTICAST,UP,LOWER_UP> mtu 1450 qdisc noqueue state UNKNOWN group default qlen 1000
+    inet 10.10.10.100/24 brd 10.10.10.255 scope global lan0
+       valid_lft forever preferred_lft forever
+[PASS] nac-employee received VLAN 10 IPv4 address 10.10.10.100/24 on lan0
+
+$ docker exec nac-employee ping -c 3 -W 2 -I lan0 10.10.10.1
+PING 10.10.10.1 (10.10.10.1) from 10.10.10.100 lan0: 56(84) bytes of data.
+64 bytes from 10.10.10.1: icmp_seq=1 ttl=64 time=0.075 ms
+64 bytes from 10.10.10.1: icmp_seq=2 ttl=64 time=0.085 ms
+64 bytes from 10.10.10.1: icmp_seq=3 ttl=64 time=0.105 ms
+
+--- 10.10.10.1 ping statistics ---
+3 packets transmitted, 3 received, 0% packet loss, time 2076ms
+rtt min/avg/max/mdev = 0.075/0.088/0.105/0.012 ms
+[PASS] nac-employee ping to VLAN 10 gateway 10.10.10.1 succeeded (0% packet loss)
+
+========================================================================
+SECTION: 4. Unknown Plain Endpoint MAB Fallback & Restricted VLAN 30 Placement (nac-unknown)
+========================================================================
+
+$ docker exec nac-unknown ps -ef
+PID   USER     TIME  COMMAND
+    1 root      0:00 bash /usr/local/bin/entrypoint.sh
+   23 root      0:00 bash /usr/local/bin/entrypoint.sh
+  312 root      0:00 sleep 3
+  313 root      0:00 ps -ef
+[PASS] nac-unknown has NO wpa_supplicant process running
+
+$ docker exec nac-unknown ip -4 addr show dev lan0
+3: lan0: <BROADCAST,MULTICAST,UP,LOWER_UP> mtu 1450 qdisc noqueue state UNKNOWN group default qlen 1000
+    inet 10.10.30.59/24 brd 10.10.30.255 scope global lan0
+       valid_lft forever preferred_lft forever
+[PASS] nac-unknown received Restricted VLAN 30 IPv4 address 10.10.30.59/24 on lan0
+
+$ docker exec nac-unknown ping -c 3 -W 2 -I lan0 10.10.30.1
+PING 10.10.30.1 (10.10.30.1) from 10.10.30.59 lan0: 56(84) bytes of data.
+64 bytes from 10.10.30.1: icmp_seq=1 ttl=64 time=0.078 ms
+64 bytes from 10.10.30.1: icmp_seq=2 ttl=64 time=0.122 ms
+64 bytes from 10.10.30.1: icmp_seq=3 ttl=64 time=0.098 ms
+
+--- 10.10.30.1 ping statistics ---
+3 packets transmitted, 3 received, 0% packet loss, time 2062ms
+rtt min/avg/max/mdev = 0.078/0.099/0.122/0.018 ms
+[PASS] nac-unknown ping to VLAN 30 gateway 10.10.30.1 succeeded (0% packet loss)
+
+========================================================================
+SECTION: 5. Known Printer MAC MAB & VLAN 20 Placement (nac-printer)
+========================================================================
+
+$ docker exec nac-printer ps -ef
+PID   USER     TIME  COMMAND
+    1 root      0:00 bash /usr/local/bin/entrypoint.sh
+   23 root      0:00 bash /usr/local/bin/entrypoint.sh
+  283 root      0:00 sleep 3
+  284 root      0:00 ps -ef
+[PASS] nac-printer has NO wpa_supplicant process running
+
+$ docker exec nac-printer ip -4 addr show dev lan0
+3: lan0: <BROADCAST,MULTICAST,UP,LOWER_UP> mtu 1450 qdisc noqueue state UNKNOWN group default qlen 1000
+    inet 10.10.20.54/24 brd 10.10.20.255 scope global lan0
+       valid_lft forever preferred_lft forever
+[PASS] nac-printer received VLAN 20 IPv4 address 10.10.20.54/24 on lan0
+
+$ docker exec nac-printer ping -c 3 -W 2 -I lan0 10.10.20.1
+PING 10.10.20.1 (10.10.20.1) from 10.10.20.54 lan0: 56(84) bytes of data.
+64 bytes from 10.10.20.1: icmp_seq=1 ttl=64 time=0.078 ms
+64 bytes from 10.10.20.1: icmp_seq=2 ttl=64 time=0.133 ms
+64 bytes from 10.10.20.1: icmp_seq=3 ttl=64 time=0.079 ms
+
+--- 10.10.20.1 ping statistics ---
+3 packets transmitted, 3 received, 0% packet loss, time 2049ms
+rtt min/avg/max/mdev = 0.078/0.096/0.133/0.025 ms
+[PASS] nac-printer ping to VLAN 20 gateway 10.10.20.1 succeeded (0% packet loss)
+
+========================================================================
+SECTION: 6. Cross-VLAN Isolation (Proved with Real Pings)
+========================================================================
+
+$ docker exec nac-employee ping -c 2 -W 1 -I lan0 10.10.30.1
+PING 10.10.30.1 (10.10.30.1) from 10.10.10.100 lan0: 56(84) bytes of data.
+
+--- 10.10.30.1 ping statistics ---
+2 packets transmitted, 0 received, 100% packet loss, time 1038ms
+[PASS] Cross-VLAN blocked: VLAN 10 employee -> VLAN 30 gateway (nac-employee -> 10.10.30.1, 100% packet loss)
+
+$ docker exec nac-employee ping -c 2 -W 1 -I lan0 10.10.30.59
+PING 10.10.30.59 (10.10.30.59) from 10.10.10.100 lan0: 56(84) bytes of data.
+
+--- 10.10.30.59 ping statistics ---
+2 packets transmitted, 0 received, 100% packet loss, time 1049ms
+[PASS] Cross-VLAN blocked: VLAN 10 employee -> VLAN 30 nac-unknown (10.10.30.59) (nac-employee -> 10.10.30.59, 100% packet loss)
+
+$ docker exec nac-employee ping -c 2 -W 1 -I lan0 10.10.20.1
+PING 10.10.20.1 (10.10.20.1) from 10.10.10.100 lan0: 56(84) bytes of data.
+
+--- 10.10.20.1 ping statistics ---
+2 packets transmitted, 0 received, 100% packet loss, time 1036ms
+[PASS] Cross-VLAN blocked: VLAN 10 employee -> VLAN 20 gateway (nac-employee -> 10.10.20.1, 100% packet loss)
+
+$ docker exec nac-unknown ping -c 2 -W 1 -I lan0 10.10.10.1
+PING 10.10.10.1 (10.10.10.1) from 10.10.30.59 lan0: 56(84) bytes of data.
+
+--- 10.10.10.1 ping statistics ---
+2 packets transmitted, 0 received, 100% packet loss, time 1027ms
+[PASS] Cross-VLAN blocked: VLAN 30 unknown -> VLAN 10 gateway (nac-unknown -> 10.10.10.1, 100% packet loss)
+
+$ docker exec nac-unknown ping -c 2 -W 1 -I lan0 10.10.10.100
+PING 10.10.10.100 (10.10.10.100) from 10.10.30.59 lan0: 56(84) bytes of data.
+
+--- 10.10.10.100 ping statistics ---
+2 packets transmitted, 0 received, 100% packet loss, time 1044ms
+[PASS] Cross-VLAN blocked: VLAN 30 unknown -> VLAN 10 nac-employee (10.10.10.100) (nac-unknown -> 10.10.10.100, 100% packet loss)
+
+$ docker exec nac-unknown ping -c 2 -W 1 -I lan0 10.10.20.1
+PING 10.10.20.1 (10.10.20.1) from 10.10.30.59 lan0: 56(84) bytes of data.
+
+--- 10.10.20.1 ping statistics ---
+2 packets transmitted, 0 received, 100% packet loss, time 1050ms
+[PASS] Cross-VLAN blocked: VLAN 30 unknown -> VLAN 20 gateway (nac-unknown -> 10.10.20.1, 100% packet loss)
+
+$ docker exec nac-printer ping -c 2 -W 1 -I lan0 10.10.10.1
+PING 10.10.10.1 (10.10.10.1) from 10.10.20.54 lan0: 56(84) bytes of data.
+
+--- 10.10.10.1 ping statistics ---
+2 packets transmitted, 0 received, 100% packet loss, time 1065ms
+[PASS] Cross-VLAN blocked: VLAN 20 printer -> VLAN 10 gateway (nac-printer -> 10.10.10.1, 100% packet loss)
+
+$ docker exec nac-printer ping -c 2 -W 1 -I lan0 10.10.30.1
+PING 10.10.30.1 (10.10.30.1) from 10.10.20.54 lan0: 56(84) bytes of data.
+
+--- 10.10.30.1 ping statistics ---
+2 packets transmitted, 0 received, 100% packet loss, time 1026ms
+[PASS] Cross-VLAN blocked: VLAN 20 printer -> VLAN 30 gateway (nac-printer -> 10.10.30.1, 100% packet loss)
+
+========================================================================
+SECTION: 7. Wrong-Password PEAP Rejection & Quarantine (nac-bad-employee)
+========================================================================
+
+$ docker exec nac-bad-employee grep -E "CTRL-EVENT-EAP-METHOD|CTRL-EVENT-EAP-FAILURE|MSCHAPV2|EAP-FAILURE" /var/log/wpa_supplicant.log | tail -n 20
+1796009095.237583: MSCHAPV2: Auth Response - hexdump(len=20): 92 9b 93 6e 54 b4 41 a8 9f 47 ae 74 26 c5 c0 44 a4 7e 6b d1
+1796009095.237608: MSCHAPV2: Master Key - hexdump(len=16): [REMOVED]
+1796009095.237618: EAP-MSCHAPV2: TX identifier 110 mschapv2_id 110 (response)
+1796009096.243805: lan0: CTRL-EVENT-EAP-FAILURE EAP authentication failed
+1796009156.252415: lan0: CTRL-EVENT-EAP-METHOD EAP vendor 0 method 25 (PEAP) selected
+1796009156.272103: EAP-MSCHAPV2: RX identifier 42 mschapv2_id 42
+1796009156.272106: EAP-MSCHAPV2: Received challenge
+1796009156.272108: EAP-MSCHAPV2: Authentication Servername - hexdump_ascii(len=17):
+1796009156.272120: EAP-MSCHAPV2: Generating Challenge Response
+1796009156.272153: MSCHAPV2: Identity - hexdump_ascii(len=5):
+1796009156.272160: MSCHAPV2: Username - hexdump_ascii(len=5):
+1796009156.272167: MSCHAPV2: auth_challenge - hexdump(len=16): f6 2c 24 09 23 75 87 49 39 ce 6f 52 7b 47 2d 1a
+1796009156.272172: MSCHAPV2: peer_challenge - hexdump(len=16): 63 4d f0 21 5d 08 c2 5a 96 c0 87 d1 56 27 da 54
+1796009156.272178: MSCHAPV2: username - hexdump_ascii(len=5):
+1796009156.272184: MSCHAPV2: password - hexdump_ascii(len=16): [REMOVED]
+1796009156.272207: MSCHAPV2: NT Response - hexdump(len=24): 14 71 6c e0 e2 4f 76 03 8f 1c 6b f7 48 98 26 0d fa 86 4a e1 35 30 71 79
+1796009156.272214: MSCHAPV2: Auth Response - hexdump(len=20): 48 79 5d 22 cb d8 37 7f 10 bc 1c d7 6d 1d 79 d8 59 10 aa b3
+1796009156.272222: MSCHAPV2: Master Key - hexdump(len=16): [REMOVED]
+1796009156.272225: EAP-MSCHAPV2: TX identifier 42 mschapv2_id 42 (response)
+1796009157.278420: lan0: CTRL-EVENT-EAP-FAILURE EAP authentication failed
+[PASS] nac-bad-employee wpa_supplicant log confirms CTRL-EVENT-EAP-FAILURE
+
+$ docker logs nac-freeradius 2>&1 | grep -E "Sent Access-Reject|MSCHAP|Login incorrect|02-99-00-00-00-01|02:99:00:00:00:01" | tail -n 25
+(37)   Calling-Station-Id = "02-99-00-00-00-01"
+(38)   Calling-Station-Id = "02-99-00-00-00-01"
+(39)   Calling-Station-Id = "02-99-00-00-00-01"
+(40)   Calling-Station-Id = "02-99-00-00-00-01"
+(40) eap: Found &control:EAP-Type = MSCHAPv2
+(41)   Calling-Station-Id = "02-99-00-00-00-01"
+(41) eap_peap: EAP method MSCHAPv2 (26)
+(41) eap: Peer sent packet with method EAP MSCHAPv2 (26)
+(42)   Calling-Station-Id = "02-99-00-00-00-01"
+(42) Sent Access-Reject Id 26 from 172.28.0.10:1812 to 172.28.0.20:44011 length 44
+(46) Sent Access-Reject Id 254 from 127.0.0.1:1812 to 127.0.0.1:38493 length 71
+(47)   Calling-Station-Id = "02-99-00-00-00-01"
+(48)   Calling-Station-Id = "02-99-00-00-00-01"
+(49)   Calling-Station-Id = "02-99-00-00-00-01"
+(50)   Calling-Station-Id = "02-99-00-00-00-01"
+(51)   Calling-Station-Id = "02-99-00-00-00-01"
+(52)   Calling-Station-Id = "02-99-00-00-00-01"
+(53)   Calling-Station-Id = "02-99-00-00-00-01"
+(53) eap: Found &control:EAP-Type = MSCHAPv2
+(54)   Calling-Station-Id = "02-99-00-00-00-01"
+(54) eap_peap: EAP method MSCHAPv2 (26)
+(54) eap: Peer sent packet with method EAP MSCHAPv2 (26)
+(55)   Calling-Station-Id = "02-99-00-00-00-01"
+(55) Sent Access-Reject Id 35 from 172.28.0.10:1812 to 172.28.0.20:44011 length 44
+(59) Sent Access-Reject Id 203 from 127.0.0.1:1812 to 127.0.0.1:47944 length 71
+[PASS] nac-freeradius logs confirm Access-Reject for alice (MSCHAP failure / wrong password)
+
+$ docker exec nac-bad-employee ip -4 addr show dev lan0
+
+[PASS] nac-bad-employee has NO IPv4 address assigned on lan0 (quarantined)
+
+$ docker exec nac-authenticator bridge vlan show
+port              vlan-id  
+br0               10
+                  20
+                  30
+                  999 PVID Egress Untagged
+swp1              10 PVID Egress Untagged
+swp2              30 PVID Egress Untagged
+swp3              20 PVID Egress Untagged
+swp4              999 PVID Egress Untagged
+hv1_10            1 PVID Egress Untagged
+hv1_20            1 PVID Egress Untagged
+hv1_30            1 PVID Egress Untagged
+hv2_10            1 PVID Egress Untagged
+hv2_20            1 PVID Egress Untagged
+hv2_30            1 PVID Egress Untagged
+hv3_10            1 PVID Egress Untagged
+hv3_20            1 PVID Egress Untagged
+hv3_30            1 PVID Egress Untagged
+hv4_10            1 PVID Egress Untagged
+hv4_20            1 PVID Egress Untagged
+hv4_30            1 PVID Egress Untagged
+brh1_30           1 PVID Egress Untagged
+brh1_20           1 PVID Egress Untagged
+brh1_10           1 PVID Egress Untagged
+brh4_30           1 PVID Egress Untagged
+brh3_30           1 PVID Egress Untagged
+brh4_20           1 PVID Egress Untagged
+brh2_30           1 PVID Egress Untagged
+brh4_10           1 PVID Egress Untagged
+brh3_20           1 PVID Egress Untagged
+brh2_20           1 PVID Egress Untagged
+brh3_10           1 PVID Egress Untagged
+brh2_10           1 PVID Egress Untagged
+
+$ docker exec nac-authenticator bridge fdb show br br0
+33:33:00:00:00:01 dev br0 self permanent
+01:00:5e:00:00:6a dev br0 self permanent
+33:33:00:00:00:6a dev br0 self permanent
+01:00:5e:00:00:01 dev br0 self permanent
+33:33:ff:c1:96:b5 dev br0 self permanent
+01:80:c2:00:00:21 dev br0 self permanent
+32:18:9f:16:05:68 dev br0 vlan 30 master br0 permanent
+32:18:9f:16:05:68 dev br0 vlan 20 master br0 permanent
+32:18:9f:16:05:68 dev br0 vlan 10 master br0 permanent
+32:18:9f:16:05:68 dev br0 vlan 999 master br0 permanent
+02:10:00:00:00:01 dev swp1 vlan 10 master br0 static
+32:18:9f:16:05:68 dev swp1 master br0 permanent
+00:00:00:00:00:00 dev swp1 dst 172.28.0.31 via eth0 self permanent
+02:30:00:00:00:01 dev swp2 vlan 30 master br0 static
+32:f2:61:54:eb:f9 dev swp2 vlan 30 master br0 permanent
+32:f2:61:54:eb:f9 dev swp2 master br0 permanent
+00:00:00:00:00:00 dev swp2 dst 172.28.0.32 via eth0 self permanent
+02:20:00:00:00:01 dev swp3 vlan 20 master br0 static
+72:79:94:65:55:18 dev swp3 vlan 20 master br0 permanent
+72:79:94:65:55:18 dev swp3 master br0 permanent
+00:00:00:00:00:00 dev swp3 dst 172.28.0.33 via eth0 self permanent
+02:99:00:00:00:01 dev swp4 vlan 999 locked master br0 
+ea:66:71:50:50:c6 dev swp4 vlan 999 master br0 permanent
+ea:66:71:50:50:c6 dev swp4 master br0 permanent
+00:00:00:00:00:00 dev swp4 dst 172.28.0.34 via eth0 self permanent
+
+$ docker exec nac-authenticator cat /var/run/nac-state.json
+{
+  "swp1": {
+    "mac": "02:10:00:00:00:01",
+    "message": "802.1X PEAP Access-Accept via hostapd (ctrl) -> VLAN 10",
+    "mode": "802.1X",
+    "timestamp": "2026-11-30T03:22:50Z",
+    "vlan": 10
+  },
+  "swp2": {
+    "mac": "02:30:00:00:00:01",
+    "message": "Unknown Device MAB -> Restricted VLAN 30",
+    "mode": "MAB",
+    "timestamp": "2026-11-30T03:22:50Z",
+    "vlan": 30
+  },
+  "swp3": {
+    "mac": "02:20:00:00:00:01",
+    "message": "Known Printer MAB -> VLAN 20",
+    "mode": "MAB",
+    "timestamp": "2026-11-30T03:22:58Z",
+    "vlan": 20
+  },
+  "swp4": {
+    "mac": "02:99:00:00:00:01",
+    "message": "802.1X EAP failure / Access-Reject (log) \u2014 port locked on VLAN 999 (MAB suppressed)",
+    "mode": "LOCKED",
+    "timestamp": "2026-11-30T03:25:57Z",
+    "vlan": 999
+  }
+}
+
+$ docker exec nac-authenticator cat /var/log/nac-controller.log
+[nac-controller] 2026-11-30T03:22:44Z INFO Starting NAC controller (RADIUS=172.28.0.10:1812, MAB_GRACE_SECONDS=4.0)
+[nac-controller] 2026-11-30T03:22:44Z INFO Attached to hostapd control socket /var/run/hostapd/swp1
+[nac-controller] 2026-11-30T03:22:44Z INFO Attached to hostapd control socket /var/run/hostapd/swp3
+[nac-controller] 2026-11-30T03:22:44Z INFO Attached to hostapd control socket /var/run/hostapd/swp4
+[nac-controller] 2026-11-30T03:22:44Z INFO Attached to hostapd control socket /var/run/hostapd/swp2
+[nac-controller] 2026-11-30T03:22:44Z INFO Started 'bridge monitor fdb' (pid=129)
+[nac-controller] 2026-11-30T03:22:44Z INFO NAC controller ready; state persisted to /var/run/nac-state.json
+[nac-controller] 2026-11-30T03:22:46Z INFO Locked FDB detected on swp2 for 02:30:00:00:00:01; scheduling MAB check in 4.0s
+[nac-controller] 2026-11-30T03:22:48Z INFO Locked FDB detected on swp1 for 02:10:00:00:00:01; scheduling MAB check in 4.0s
+[nac-controller] 2026-11-30T03:22:50Z INFO Sending RADIUS MAB Access-Request for 02:30:00:00:00:01 on swp2 -> 172.28.0.10:1812
+[nac-controller] 2026-11-30T03:22:50Z INFO UNLOCK swp2 -> mode=MAB mac=02:30:00:00:00:01 vlan=30 (Unknown Device MAB -> Restricted VLAN 30)
+[nac-controller] 2026-11-30T03:22:50Z INFO 802.1X EAP started on swp1 (mac=02:10:00:00:00:01, source=ctrl) — MAB suppressed
+[nac-controller] 2026-11-30T03:22:50Z INFO UNLOCK swp1 -> mode=802.1X mac=02:10:00:00:00:01 vlan=10 (802.1X PEAP Access-Accept via hostapd (ctrl) -> VLAN 10)
+[nac-controller] 2026-11-30T03:22:50Z INFO 802.1X EAP started on swp1 (mac=02:10:00:00:00:01, source=log) — MAB suppressed
+[nac-controller] 2026-11-30T03:22:51Z INFO Locked FDB detected on swp4 for 02:99:00:00:00:01; scheduling MAB check in 4.0s
+[nac-controller] 2026-11-30T03:22:53Z INFO 802.1X EAP started on swp4 (mac=02:99:00:00:00:01, source=ctrl) — MAB suppressed
+[nac-controller] 2026-11-30T03:22:53Z INFO 802.1X EAP started on swp4 (mac=02:99:00:00:00:01, source=log) — MAB suppressed
+[nac-controller] 2026-11-30T03:22:54Z INFO LOCK swp4 -> mode=LOCKED mac=02:99:00:00:00:01 vlan=999 (802.1X EAP failure / Access-Reject (ctrl) — port locked on VLAN 999 (MAB suppressed))
+[nac-controller] 2026-11-30T03:22:54Z INFO LOCK swp4 -> mode=LOCKED mac=02:99:00:00:00:01 vlan=999 (802.1X EAP failure / Access-Reject (log) — port locked on VLAN 999 (MAB suppressed))
+[nac-controller] 2026-11-30T03:22:54Z INFO Locked FDB detected on swp3 for 02:20:00:00:00:01; scheduling MAB check in 4.0s
+[nac-controller] 2026-11-30T03:22:58Z INFO Sending RADIUS MAB Access-Request for 02:20:00:00:00:01 on swp3 -> 172.28.0.10:1812
+[nac-controller] 2026-11-30T03:22:58Z INFO UNLOCK swp3 -> mode=MAB mac=02:20:00:00:00:01 vlan=20 (Known Printer MAB -> VLAN 20)
+[nac-controller] 2026-11-30T03:23:54Z INFO 802.1X EAP started on swp4 (mac=02:99:00:00:00:01, source=ctrl) — MAB suppressed
+[nac-controller] 2026-11-30T03:23:54Z INFO 802.1X EAP started on swp4 (mac=02:99:00:00:00:01, source=log) — MAB suppressed
+[nac-controller] 2026-11-30T03:23:55Z INFO LOCK swp4 -> mode=LOCKED mac=02:99:00:00:00:01 vlan=999 (802.1X EAP failure / Access-Reject (ctrl) — port locked on VLAN 999 (MAB suppressed))
+[nac-controller] 2026-11-30T03:23:55Z INFO LOCK swp4 -> mode=LOCKED mac=02:99:00:00:00:01 vlan=999 (802.1X EAP failure / Access-Reject (log) — port locked on VLAN 999 (MAB suppressed))
+[nac-controller] 2026-11-30T03:24:55Z INFO 802.1X EAP started on swp4 (mac=02:99:00:00:00:01, source=ctrl) — MAB suppressed
+[nac-controller] 2026-11-30T03:24:55Z INFO 802.1X EAP started on swp4 (mac=02:99:00:00:00:01, source=log) — MAB suppressed
+[nac-controller] 2026-11-30T03:24:56Z INFO LOCK swp4 -> mode=LOCKED mac=02:99:00:00:00:01 vlan=999 (802.1X EAP failure / Access-Reject (ctrl) — port locked on VLAN 999 (MAB suppressed))
+[nac-controller] 2026-11-30T03:24:56Z INFO LOCK swp4 -> mode=LOCKED mac=02:99:00:00:00:01 vlan=999 (802.1X EAP failure / Access-Reject (log) — port locked on VLAN 999 (MAB suppressed))
+[nac-controller] 2026-11-30T03:25:56Z INFO 802.1X EAP started on swp4 (mac=02:99:00:00:00:01, source=ctrl) — MAB suppressed
+[nac-controller] 2026-11-30T03:25:56Z INFO 802.1X EAP started on swp4 (mac=02:99:00:00:00:01, source=log) — MAB suppressed
+[nac-controller] 2026-11-30T03:25:57Z INFO LOCK swp4 -> mode=LOCKED mac=02:99:00:00:00:01 vlan=999 (802.1X EAP failure / Access-Reject (ctrl) — port locked on VLAN 999 (MAB suppressed))
+[nac-controller] 2026-11-30T03:25:57Z INFO LOCK swp4 -> mode=LOCKED mac=02:99:00:00:00:01 vlan=999 (802.1X EAP failure / Access-Reject (log) — port locked on VLAN 999 (MAB suppressed))
+[PASS] Switch state, bridge VLAN table, and FDB table verified: swp1=VLAN10(802.1X), swp2=VLAN30(MAB), swp3=VLAN20(MAB), swp4=VLAN999(LOCKED, MAB suppressed)
+
+========================================================================
+SECTION: FINAL VERIFICATION SUMMARY
+========================================================================
+Observed Endpoint IPs:
+  nac-employee     (swp1 / 02:10:00:00:00:01 / VLAN 10 / 802.1X) : 10.10.10.100
+  nac-unknown      (swp2 / 02:30:00:00:00:01 / VLAN 30 / MAB)    : 10.10.30.59
+  nac-printer      (swp3 / 02:20:00:00:00:01 / VLAN 20 / MAB)    : 10.10.20.54
+  nac-bad-employee (swp4 / 02:99:00:00:00:01 / VLAN 999 / LOCKED): NONE
+
+Checks Passed: 29
+Checks Failed: 0
+
+ALL NAC LAB END-TO-END CHECKS PASSED!
+exit_code=0

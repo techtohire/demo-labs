@@ -1,0 +1,43 @@
+Welcome to the Linux VRF and FRR tenant isolation lab.
+
+In this walkthrough, we are running a five-container Docker topology on a single machine to prove two things at once: hard network isolation between two tenants that use the exact same overlapping eye pee subnet, and a single, tightly controlled route leak that shares one service without breaking isolation anywhere else.
+
+Let us start with what a VRF actually is. VRF stands for Virtual Routing and Forwarding. In plain terms, a VRF is a separate routing table living on the same router. On Linux, the kernel implements this through the l3mdev VRF driver. Instead of maintaining one shared forwarding table for every interface on the box, the router creates independent VRF master devices, each backed by its own numbered kernel routing table, and binds specific network interfaces to each VRF.
+
+In our lab, a single router container called vrf-router runs FRR version 10.4.0 with the zebra and staticd daemons enabled for connected and static routing, along with mgmtd and watchfrr. Inside vrf-router, we create two Linux VRF devices: vrf-red, backed by routing table 100, and vrf-blue, backed by routing table 200.
+
+Attached to vrf-router are four internal Docker bridges, each leading to one tenant container:
+- red-host on 198.51.100.10 and red-svc on 203.0.113.10 live inside vrf-red.
+- blue-host on 198.51.100.20 and blue-svc on 192.0.2.20 live inside vrf-blue.
+
+Notice the deliberate overlap: both RED and BLUE use 198.51.100.0/24, and both red-host and blue-host point to the exact same default gateway address, 198.51.100.1.
+
+Why is that identical gateway address legal on one router? On a conventional router with a single global routing table, assigning 198.51.100.1/24 to two different interfaces causes an immediate routing conflict. With Linux VRF, eth-red is enslaved to vrf-red in table 100, and eth-blue is enslaved to vrf-blue in table 200. When a packet arrives on eth-red, the Linux kernel consults only table 100. When a packet arrives on eth-blue, the kernel consults only table 200. The two interfaces never share a routing lookup, so holding 198.51.100.1/24 on both eth-red and eth-blue at the same time is completely valid.
+
+Because Docker's bridge address allocator will not create two bridges with the same eye pee version four subnet, Docker Compose gives the four internal bridges throwaway 172.30.x.0/24 bootstrap ranges. At container startup, each entrypoint flushes those bootstrap addresses away, renames the router interfaces deterministically to eth-red, eth-red-svc, eth-blue, and eth-blue-svc, enslaves them to their VRFs, and installs the real overlapping RFC 5737 test addresses.
+
+Next, how do we prove that RED and BLUE are genuinely isolated? We check both the control plane and the data plane.
+First, in the control plane, we inspect FRR's per-VRF routing tables with vtysh show eye pee route vrf vrf-red and show eye pee route vrf vrf-blue. We verify that vrf-red knows only about its own connected subnets, 198.51.100.0/24 on eth-red and 203.0.113.0/24 on eth-red-svc, with zero BLUE prefixes, zero BLUE interfaces, and zero static routes. Likewise, vrf-blue never references eth-red and never carries a host route for red-host at 198.51.100.10.
+Second, in the data plane, we run negative ping tests across tenants. Even though red-host at 198.51.100.10 and blue-host at 198.51.100.20 sit in the same numerical subnet on the same router, pings between them suffer 100 percent packet loss. Pings from red-host to the BLUE-only service at 192.0.2.20 also fail with 100 percent packet loss.
+
+Now let us look at route leaking and why it is done one prefix at a time. In real multi-tenant networks, two isolated tenants occasionally need to share one specific service without merging their entire address spaces. Route leaking imports only that exact destination prefix across a VRF boundary.
+
+In this lab, we leak exactly one prefix: the RED service subnet 203.0.113.0/24, into vrf-blue. In FRR's configuration under vrf-blue, a single static inter-VRF route points 203.0.113.0/24 via 203.0.113.10 out eth-red-svc in nexthop-vrf vrf-red, with the onlink keyword so FRR 10.4.0 activates the cross-VRF nexthop directly in the forwarding table.
+
+That handles packets going from blue-host to red-svc. What about the return packets coming back from red-svc at 203.0.113.10 to blue-host at 198.51.100.20? Because 198.51.100.0/24 overlaps with RED's own subnet, a normal lookup in vrf-red would try to deliver the reply out eth-red toward RED instead of BLUE. And if we leaked 198.51.100.20/32 into vrf-red's routing table, we would pollute vrf-red with BLUE state and let red-host reach blue-host. Instead, the router installs one narrow Linux policy rule at preference 500, evaluated above the l3mdev rule: packets arriving on eth-red-svc from 203.0.113.0/24 destined specifically to 198.51.100.20/32 look up table 200. With reverse-path filtering disabled on those router interfaces, return traffic from the leaked service reaches blue-host cleanly while vrf-red's routing table stays completely free of BLUE routes.
+
+Finally, let us walk through what each of the six automated test checks proves when you run make test.
+
+Check 1 verifies router and VRF health. All five containers must be running, every container must publish zero host ports and run non-privileged, vrf-red on table 100 and vrf-blue on table 200 must be up with their exact slave interfaces attached, and FRR's zebra and staticd daemons must be active.
+
+Check 2 verifies the per-VRF routing tables in FRR. It prints both tables and confirms that vrf-red has only its two connected subnets and zero static routes, while vrf-blue has its two connected subnets plus exactly one active static cross-VRF leaked route to 203.0.113.0/24 via eth-red-svc in vrf-red.
+
+Check 3 verifies intra-tenant reachability. red-host pings its gateway 198.51.100.1 and its own service red-svc at 203.0.113.10 with zero percent packet loss. blue-host pings its gateway 198.51.100.1 and its own service blue-svc at 192.0.2.20 with zero percent packet loss.
+
+Check 4 proves tenant isolation and overlapping eye pee addressing. red-host cannot ping blue-svc at 192.0.2.20, blue-host cannot ping red-host at 198.51.100.10, and red-host cannot ping blue-host at 198.51.100.20 — all three fail with 100 percent packet loss. At the same time, Check 4 inspects the Linux kernel on vrf-router to confirm that both eth-red and eth-blue hold 198.51.100.1/24 simultaneously, owned independently by table 100 and table 200.
+
+Check 5 proves the controlled inter-VRF route leak. blue-host pings the leaked RED service at 203.0.113.10 with zero percent packet loss, and in the very same check we re-verify that red-host still cannot reach blue-svc at 192.0.2.20 and blue-host still cannot reach red-host at 198.51.100.10. Sharing one prefix did not open anything else.
+
+Check 6 proves clean teardown and reproducibility. It runs make clean to remove all containers and networks, runs make up to rebuild and boot the stack from scratch, and re-runs Checks 2, 3, 4, and 5. In a healthy run, all six checks and all 78 assertions pass with zero failures.
+
+Before wrapping up, keep the honest limits of this lab in mind. Plain Linux l3mdev VRFs with static routes in containers are a learning and validation setup, not a production multi-tenant design like MPLS or BGP EVPN. A single router container is a single point of failure. While every container stays non-privileged with zero published host ports, vrf-router needs NET_ADMIN, NET_RAW, and SYS_ADMIN so FRR 10.4.0's zebra and mgmtd daemons can initialize their capabilities, and the host containers need NET_ADMIN to replace their bootstrap addresses — broader permissions than an ordinary application container should ever hold. And overlapping eye pee subnets work only because every tenant touchpoint stays VRF-aware.

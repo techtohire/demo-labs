@@ -1,0 +1,1 @@
+Update main() in drift_checker.py to use argparse with positional arguments intended and running plus an optional --json flag. When --json is passed, print json.dumps({'drifted': bool(drift), 'count': len(drift), 'items': drift}, indent=2). Always exit with sys.exit(1 if drift else 0). Keep compare_configs() and all parser functions unchanged.

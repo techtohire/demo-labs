@@ -1,0 +1,42 @@
+
+################ TRIAGE lab/01-clean.eml ################
+  case_id=PHISH-20261205-bccb6680  final=benign  priority=P4  needs_attention=False
+  agent verdict=benign conf=1.00
+  --- tool calls the agent made ---
+    [investigator] lookup_domain({"domain": "northwind-traders.example"}) ok=True
+    [investigator] lookup_domain({"domain": "intranet.northwind-traders.example"}) ok=True
+  --- enrichment (mock feed) ---
+    domain northwind-traders.example -> clean  (mock feed: established corporate domain)
+    domain intranet.northwind-traders.example -> clean  (mock feed: established corporate domain)
+  --- critic ---
+    agrees=True suggested=-
+    All key findings are directly supported by the evidence. The sender and referenced domains are both established corporate domains confirmed clean by allowlist and enrichment. Authentication (SPF, DKIM, DMARC) passes. The link is not suspicious, matches the organization's corporate intranet, and there are no attachments. Content aligns with typical organizational messaging for IT maintenance. There are no indicators of phishing, social engineering, or compromise. The 'benign' verdict is correct and not over- or under-called based on the available evidence.
+  wrote authoritative/report-PHISH-20261205-bccb6680.md
+
+################ TRIAGE lab/02-credential-phish.eml ################
+  case_id=PHISH-20261205-771aaa48  final=malicious  priority=P1  needs_attention=False
+  agent verdict=malicious conf=1.00
+  --- tool calls the agent made ---
+    [investigator] lookup_domain({"domain": "n0rthwind-traders.test"}) ok=True
+    [investigator] lookup_domain({"domain": "mail-support-team.test"}) ok=True
+  --- enrichment (mock feed) ---
+    domain n0rthwind-traders.test -> malicious  (mock feed: registered 2 days ago; lookalike credential-phishing kit)
+    domain mail-support-team.test -> suspicious  (mock feed: disposable mail domain, no sending reputation)
+  --- critic ---
+    agrees=True suggested=-
+    All key findings in the investigator verdict are directly supported by the evidence provided. 1) The domain n0rthwind-traders.test is flagged as malicious and as a credential-phishing kit by the intel feed, and is confirmed as a lookalike of northwind-traders.example (heuristic: LOOKALIKE_DOMAIN, enrichment verdict). 2) All authentication checks (SPF, DKIM, DMARC) failed per the supplied headers and heuristics. 3) The link text mismatch and domain characteristics are supported by the URL evidence and heuristics. 4) A credential form in the body is cited by CREDENTIAL_FORM_IN_BODY. 5) Reply-To is a mismatched and suspicious domain, correctly called out. 6) Urgency is supported by both the heuristics and the email subject/body. No evidence is over- or under-stated, and all assessments are tied to the facts. Verdict is consistent and matches a clear-cut credential phishing scenario.
+  wrote authoritative/report-PHISH-20261205-771aaa48.md
+
+################ TRIAGE lab/03-bec-wire-fraud.eml ################
+  case_id=PHISH-20261205-295f82e9  final=malicious  priority=P1  needs_attention=False
+  agent verdict=malicious conf=0.99
+  --- tool calls the agent made ---
+    [investigator] lookup_domain({"domain": "consultant-mail.test"}) ok=True
+    [investigator] lookup_domain({"domain": "secure-reply-desk.test"}) ok=True
+  --- enrichment (mock feed) ---
+    domain consultant-mail.test -> suspicious  (mock feed: newly-seen domain, no corporate affiliation)
+    domain secure-reply-desk.test -> suspicious  (mock feed: newly-seen domain, no corporate affiliation)
+  --- critic ---
+    agrees=True suggested=-
+    All key findings are supported by evidence: 1) The display name spoofing ('Jane Whitfield, CEO (j.whitfield@northwind-traders.example)' vs sender 'office.exec1842@consultant-mail.test') is explicitly detailed in the heuristics. 2) The Reply-To mismatch is confirmed by both evidence and heuristic. 3) Both sending and reply domains are judged 'suspicious' due to being newly-seen and unaffiliated, per enrichment. 4) Urgency and confidentiality in language is shown in both the heuristic and the body. 5) The body unambiguously requests a wire transfer under urgent/secretive circumstances, matching BEC patterns. The verdict of 'malicious' is consistent with these findings—this is a clear BEC attempt with strong attacker-controlled signals and intent to defraud. No unsupported claims or overcalling are present.
+  wrote authoritative/report-PHISH-20261205-295f82e9.md

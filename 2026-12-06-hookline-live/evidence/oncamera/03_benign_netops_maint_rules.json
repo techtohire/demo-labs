@@ -1,0 +1,186 @@
+{
+  "report_id": "4db65389-ed2f-48e6-9326-3e1e90fc96a3",
+  "generated_at": "2026-12-07T17:21:18.140156Z",
+  "tool_version": "0.1.0",
+  "source_file": "03_benign_netops_maint.eml",
+  "email": {
+    "message_id": "20260408091540.30418.noc@example.net",
+    "subject": "[Maintenance Notice] Scheduled BGP Maintenance on core-rtr-01.example.net (CHG-2026-0418)",
+    "date": "2026-04-08T09:15:40Z",
+    "from_address": {
+      "display_name": "Network Operations Center",
+      "address": "noc@example.net"
+    },
+    "reply_to": [],
+    "return_path": "noc@example.net",
+    "to": [
+      {
+        "display_name": "Infrastructure Engineering",
+        "address": "infra-ops@example.net"
+      }
+    ],
+    "cc": [],
+    "headers": [
+      {
+        "name": "Return-Path",
+        "value": "<noc@example.net>"
+      },
+      {
+        "name": "Delivered-To",
+        "value": "infra-ops@example.net"
+      },
+      {
+        "name": "Received",
+        "value": "from mail-out-01.example.net (mail-out-01.example.net [192.0.2.10])\tby mx-01.example.net (Postfix) with ESMTPS id 9A1C5D208F\tfor <infra-ops@example.net>; Wed, 08 Apr 2026 09:15:44 +0000 (UTC)"
+      },
+      {
+        "name": "Received-SPF",
+        "value": "pass (mx-01.example.net: domain of noc@example.net designates 192.0.2.10 as permitted sender)\treceiver=mx-01.example.net; client-ip=192.0.2.10; helo=mail-out-01.example.net;"
+      },
+      {
+        "name": "Authentication-Results",
+        "value": "mx-01.example.net;\tspf=pass smtp.mailfrom=noc@example.net;\tdkim=pass header.d=example.net header.s=netops2026;\tdmarc=pass (p=REJECT sp=REJECT) header.from=example.net"
+      },
+      {
+        "name": "From",
+        "value": "Network Operations Center <noc@example.net>"
+      },
+      {
+        "name": "To",
+        "value": "Infrastructure Engineering <infra-ops@example.net>"
+      },
+      {
+        "name": "Subject",
+        "value": "[Maintenance Notice] Scheduled BGP Maintenance on core-rtr-01.example.net (CHG-2026-0418)"
+      },
+      {
+        "name": "Date",
+        "value": "Wed, 08 Apr 2026 09:15:40 +0000"
+      },
+      {
+        "name": "Message-ID",
+        "value": "<20260408091540.30418.noc@example.net>"
+      },
+      {
+        "name": "MIME-Version",
+        "value": "1.0"
+      },
+      {
+        "name": "Content-Type",
+        "value": "text/plain; charset=\"utf-8\""
+      },
+      {
+        "name": "Content-Transfer-Encoding",
+        "value": "7bit"
+      }
+    ],
+    "authentication_results": [
+      {
+        "method": "spf",
+        "result": "pass",
+        "properties": {
+          "smtp.mailfrom": "noc@example.net"
+        },
+        "authserv_id": "mx-01.example.net",
+        "header_index": 0
+      },
+      {
+        "method": "dkim",
+        "result": "pass",
+        "properties": {
+          "header.d": "example.net",
+          "header.s": "netops2026"
+        },
+        "authserv_id": "mx-01.example.net",
+        "header_index": 0
+      },
+      {
+        "method": "dmarc",
+        "result": "pass",
+        "properties": {
+          "header.from": "example.net"
+        },
+        "authserv_id": "mx-01.example.net",
+        "header_index": 0
+      }
+    ],
+    "received": [
+      {
+        "raw": "from mail-out-01.example.net (mail-out-01.example.net [192.0.2.10]) by mx-01.example.net (Postfix) with ESMTPS id 9A1C5D208F for <infra-ops@example.net>; Wed, 08 Apr 2026 09:15:44 +0000 (UTC)",
+        "from_host": "mail-out-01.example.net",
+        "from_ip": "192.0.2.10",
+        "by_host": "mx-01.example.net",
+        "timestamp": "2026-04-08T09:15:44Z"
+      }
+    ],
+    "text_body": "Hello Infrastructure Team,\n\nThis is an advance notice for scheduled network maintenance approved under\nchange ticket CHG-2026-0418.\n\nMaintenance Summary:\n  Window:           Sunday, 12 April 2026, 02:00 UTC - 04:00 UTC\n  Primary Device:   core-rtr-01.example.net (198.51.100.1)\n  Standby Device:   core-rtr-02.example.net (198.51.100.2)\n  Peering Subnet:   203.0.113.0/30 (Documentation ASN 64512)\n  Activity:         Router OS minor security patch and BGP session bounce\n\nExpected Impact:\n  No customer or internal service disruption is expected. Ten minutes before\n  the window opens, NOC engineers will apply the BGP graceful-shutdown\n  community on core-rtr-01.example.net so all transit traffic drains cleanly\n  to core-rtr-02.example.net. Sessions will be verified and restored to\n  balanced ECMP routing before 04:00 UTC.\n\nTracking and Contacts:\n  Status Page:      https://status.example.net/maintenance/CHG-2026-0418\n  NOC Email:        noc@example.net\n  On-Call Bridge:   +1-555-010-2040\n\nNo action is required from application teams. Please reply to noc@example.net\nif you have a conflicting deployment during this window.\n\nBest regards,\nNetwork Operations Center\nExample Network Engineering\n",
+    "html_body": "",
+    "html_text": "",
+    "hidden_text": [],
+    "links": [
+      {
+        "url": "https://status.example.net/maintenance/CHG-2026-0418",
+        "text": "",
+        "origin": "plain_text"
+      }
+    ],
+    "attachments": [],
+    "defects": [],
+    "size_bytes": 2247,
+    "sha256": "f34dc95ed4e38e0e6a0e52277f7410b77c59cbd6bb43a8d7744faf9ab9e4b524"
+  },
+  "indicators": [
+    {
+      "type": "sending_ip",
+      "value": "192.0.2.10",
+      "severity": "info",
+      "evidence": "Received header 1 of 1: mail-out-01.example.net [192.0.2.10] handed the message to mx-01.example.net. This is the only external address in the chain.",
+      "source": "headers",
+      "id": "b0ae24308d79"
+    }
+  ],
+  "threat_intel": {
+    "status": "disabled",
+    "providers": [],
+    "results": [],
+    "problems": [],
+    "note": "Threat intelligence is turned off.",
+    "duration_ms": 0.0
+  },
+  "ai": {
+    "status": "disabled",
+    "provider": null,
+    "model": null,
+    "attempts": 0,
+    "duration_ms": 0.0,
+    "redacted": false,
+    "error": null,
+    "notes": [],
+    "assessment": null
+  },
+  "verdict": {
+    "label": "likely_safe",
+    "score": 0.0,
+    "mode": "rules_only",
+    "suspicious_threshold": 35.0,
+    "malicious_threshold": 70.0,
+    "contributions": [],
+    "summary": "Score 0/100 from 0 scoring indicators. Suspicious from 35, malicious from 70."
+  },
+  "iocs": {
+    "urls": [],
+    "domains": [],
+    "ip_addresses": [
+      "192.0.2.10"
+    ],
+    "email_addresses": [],
+    "sha256_hashes": []
+  },
+  "mitre_techniques": [],
+  "recommended_actions": [
+    "No action needed; if the message was quarantined it can be released.",
+    "If the recipient is still unsure, confirm with the sender through a known channel."
+  ],
+  "warnings": [],
+  "duration_ms": 5.641047000153776
+}

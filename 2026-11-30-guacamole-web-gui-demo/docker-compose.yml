@@ -1,0 +1,23 @@
+services:
+  guacd:
+    image: guacamole/guacd:1.6.0
+    container_name: guac-lab-guacd
+    network_mode: host
+    restart: unless-stopped
+    command: ["-b", "127.0.0.1", "-l", "4822"]
+
+  guacamole:
+    image: guacamole/guacamole:1.6.0
+    container_name: guac-lab-web
+    network_mode: host
+    restart: unless-stopped
+    depends_on:
+      - guacd
+    environment:
+      GUACD_HOSTNAME: "127.0.0.1"
+      GUACD_PORT: "4822"
+      GUACAMOLE_HOME: "/etc/guacamole"
+      CATALINA_OPTS: "-Djava.net.preferIPv4Stack=true"
+    volumes:
+      - ./config/user-mapping.xml:/etc/guacamole/user-mapping.xml:ro
+      - ./config/server.xml:/usr/local/tomcat/conf/server.xml:ro

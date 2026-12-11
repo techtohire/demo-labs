@@ -1,0 +1,160 @@
+Running PowerDNS Lab Test Suite (/home/muse/ag-lab/powerdns-lab)
+
+=== Check 1: Server health and configuration ===
+  [info] All 4 containers running with expected IPs, zero published host ports, non-privileged
+  [info] pdnsutil check-zone lab.example passed with 0 errors
+PASS: Check 1 - Server health and configuration
+
+=== Check 2: Primary authoritative answers ===
+  [info] Primary returned exact A, AAAA, CNAME, MX, TXT and NXDOMAIN with 'aa' flag
+PASS: Check 2 - Primary authoritative answers
+
+=== Check 3: Secondary transfer ===
+  [info] Primary SOA serial for lab.example: 2026120301
+  [info] Secondary converged to SOA serial 2026120301 (attempt 1)
+  [info] Secondary matches primary serial 2026120301 and serves www.lab.example A 192.0.2.80 (aa)
+PASS: Check 3 - Secondary transfer
+
+=== Check 4: Recursor path ===
+  [info] Recursor (172.30.53.12#53) resolved www.lab.example A and lab.example MX with ra=1, aa=0
+PASS: Check 4 - Recursor path
+
+=== Check 5: DNSSEC validation ===
+  [info] DNSSEC validated: primary DNSKEY/RRSIG, recursor AD (pos & NSEC neg), delv fully validated (pos & neg)
+PASS: Check 5 - DNSSEC validation
+
+=== Check 6: Dynamic update (RFC 2136) ===
+  [info] Primary SOA serial before RFC 2136 update: 2026120301
+Adding NSEC ordering information for zone 'lab.example', 1 updates
+  [info] Primary serves dyn.lab.example -> 198.51.100.42; SOA serial increased 2026120301 -> 2026120302
+  [info] Secondary converged to SOA serial 2026120302 (attempt 2)
+  [info] RFC 2136 update validated via delv/AD and converged on secondary at serial 2026120302
+PASS: Check 6 - Dynamic update (RFC 2136)
+
+=== Check 7: Clean teardown and reproducibility ===
+  [info] Running 'make clean && make up' in /home/muse/ag-lab/powerdns-lab...
+docker compose -p powerdns-lab -f docker-compose.yml down -v --remove-orphans
+ Container dns-toolbox Stopping 
+ Container dns-toolbox Stopped 
+ Container dns-toolbox Removing 
+ Container dns-toolbox Removed 
+ Container pdns-recursor Stopping 
+ Container pdns-secondary Stopping 
+ Container pdns-secondary Stopped 
+ Container pdns-secondary Removing 
+ Container pdns-recursor Stopped 
+ Container pdns-recursor Removing 
+ Container pdns-secondary Removed 
+ Container pdns-recursor Removed 
+ Container pdns-primary Stopping 
+ Container pdns-primary Stopped 
+ Container pdns-primary Removing 
+ Container pdns-primary Removed 
+ Network powerdns-lab_lab-net Removing 
+ Network powerdns-lab_lab-net Removed 
+rm -rf data generated
+./scripts/provision.sh
+[provision] Initializing primary SQLite database, loading lab.example, signing with DNSSEC, and configuring RFC 2136 TSIG...
+Creating 'lab.example'
+Dec 03 18:21:44 No serial for 'lab.example' found - zone is missing?
+Securing zone with default key size
+Adding CSK (257) with algorithm ecdsa256
+Zone lab.example secured
+Adding NSEC ordering information for zone 'lab.example', 6 updates
+Adding NSEC ordering information for zone 'lab.example', 1 updates
+Checked 11 records of 'lab.example', 0 errors, 0 warnings.
+Set 'lab.example' meta ALLOW-DNSUPDATE-FROM = 172.30.53.20/32
+Set 'lab.example' meta TSIG-ALLOW-DNSUPDATE = lab-update-key
+Set 'lab.example' meta SOA-EDIT-DNSUPDATE = INCREASE
+Set 'lab.example' meta ALSO-NOTIFY = 172.30.53.11
+[provision] Exporting DNSSEC trust anchors and throwaway lab TSIG fixture into generated/...
+[provision] Initializing secondary SQLite database with lab.example secondary zone and autoprimary 172.30.53.10...
+Creating secondary zone 'lab.example', with primaries '172.30.53.10'
+Dec 03 18:21:46 No serial for 'lab.example' found - zone is missing?
+[provision] Starting PowerDNS lab stack...
+ Image powerdns-lab-toolbox:alpine-3.21 Building 
+#1 [internal] load local bake definitions
+#1 reading from stdin 566B done
+#1 DONE 0.0s
+
+#2 [internal] load build definition from Dockerfile
+#2 transferring dockerfile: 121B done
+#2 DONE 0.0s
+
+#3 [internal] load metadata for docker.io/library/alpine:3.21
+#3 DONE 0.0s
+
+#4 [internal] load .dockerignore
+#4 transferring context: 2B done
+#4 DONE 0.0s
+
+#5 [1/2] FROM docker.io/library/alpine:3.21@sha256:bc21487101ae47172509130ee1092cc273a831968d64b617776d1f69c81e42ab
+#5 resolve docker.io/library/alpine:3.21@sha256:bc21487101ae47172509130ee1092cc273a831968d64b617776d1f69c81e42ab 0.0s done
+#5 DONE 0.0s
+
+#6 [2/2] RUN apk add --no-cache bind-tools bash
+#6 CACHED
+
+#7 exporting to image
+#7 exporting layers done
+#7 exporting manifest sha256:833308a4f9a37d6b521a342f89ea009bbee7bab79526e797471ccca33812d51e done
+#7 exporting config sha256:f81d473bb8eb779d6ebabcf1bc11b6dde5add14a487b6ad6a1691e4d8e39134e done
+#7 exporting attestation manifest sha256:003b768162553606dc384b4f547d5181cec388a8d715b51c625be84109c0a423 0.0s done
+#7 exporting manifest list sha256:147c2c9ff37e0e7dd5a6e935213bc56aac31aab11ae2e8f0e74bdb380fcb2260
+#7 exporting manifest list sha256:147c2c9ff37e0e7dd5a6e935213bc56aac31aab11ae2e8f0e74bdb380fcb2260 0.0s done
+#7 naming to docker.io/library/powerdns-lab-toolbox:alpine-3.21 done
+#7 unpacking to docker.io/library/powerdns-lab-toolbox:alpine-3.21 0.0s done
+#7 DONE 0.2s
+
+#8 resolving provenance for metadata file
+#8 DONE 0.0s
+ Image powerdns-lab-toolbox:alpine-3.21 Built 
+ Network powerdns-lab_lab-net Creating 
+ Network powerdns-lab_lab-net Created 
+ Container pdns-primary Creating 
+ Container pdns-primary Created 
+ Container pdns-recursor Creating 
+ Container pdns-secondary Creating 
+ Container pdns-secondary Created 
+ Container pdns-recursor Created 
+ Container dns-toolbox Creating 
+ Container dns-toolbox Created 
+ Container pdns-primary Starting 
+ Container pdns-primary Started 
+ Container pdns-primary Waiting 
+ Container pdns-primary Healthy 
+ Container pdns-secondary Starting 
+ Container pdns-recursor Starting 
+ Container pdns-secondary Started 
+ Container pdns-secondary Waiting 
+ Container pdns-recursor Started 
+ Container pdns-recursor Waiting 
+ Container pdns-secondary Healthy 
+ Container pdns-recursor Healthy 
+ Container dns-toolbox Starting 
+ Container dns-toolbox Started 
+ Container pdns-recursor Waiting 
+ Container dns-toolbox Waiting 
+ Container pdns-primary Waiting 
+ Container pdns-secondary Waiting 
+ Container pdns-primary Healthy 
+ Container pdns-recursor Healthy 
+ Container pdns-secondary Healthy 
+ Container dns-toolbox Healthy 
+[provision] Triggering initial AXFR transfer from primary to secondary...
+[provision] Lab is up and healthy! Primary & secondary SOA serial: 2026120301
+  [info] Confirmed clean state: dyn.lab.example is NXDOMAIN on fresh stack
+  [info] Re-running Check 2 (Primary authoritative answers) on fresh stack...
+  [info] Primary returned exact A, AAAA, CNAME, MX, TXT and NXDOMAIN with 'aa' flag
+  [info] Re-running Check 3 (Secondary transfer) on fresh stack...
+  [info] Primary SOA serial for lab.example: 2026120301
+  [info] Secondary converged to SOA serial 2026120301 (attempt 1)
+  [info] Secondary matches primary serial 2026120301 and serves www.lab.example A 192.0.2.80 (aa)
+  [info] Re-running Check 5 (DNSSEC validation with fresh keys/trust anchor) on fresh stack...
+  [info] DNSSEC validated: primary DNSKEY/RRSIG, recursor AD (pos & NSEC neg), delv fully validated (pos & neg)
+  [info] Clean teardown and reproducibility verified (Checks 2, 3, and 5 passed on fresh stack)
+PASS: Check 7 - Clean teardown and reproducibility
+
+========================================
+ALL 7 CHECKS PASSED (7/7)
+========================================
