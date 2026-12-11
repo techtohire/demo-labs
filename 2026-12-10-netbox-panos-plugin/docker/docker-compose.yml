@@ -1,0 +1,93 @@
+services:
+  postgres:
+    image: postgres:16-alpine
+    restart: unless-stopped
+    environment:
+      POSTGRES_DB: netbox
+      POSTGRES_USER: netbox
+      POSTGRES_PASSWORD: netbox_lab_password
+    volumes:
+      - netbox_pgdata:/var/lib/postgresql/data
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U netbox -d netbox"]
+      interval: 5s
+      timeout: 5s
+      retries: 20
+
+  valkey:
+    image: valkey/valkey:8-alpine
+    restart: unless-stopped
+    command: ["valkey-server", "--appendonly", "yes", "--requirepass", "netbox_valkey_pass"]
+    healthcheck:
+      test: ["CMD", "valkey-cli", "-a", "netbox_valkey_pass", "ping"]
+      interval: 5s
+      timeout: 5s
+      retries: 20
+
+  netbox:
+    build:
+      context: .
+      dockerfile: Dockerfile
+    image: netbox-panos-lab:4.7.7
+    restart: unless-stopped
+    depends_on:
+      postgres:
+        condition: service_healthy
+      valkey:
+        condition: service_healthy
+    ports:
+      - "127.0.0.1:8088:8080"
+    environment:
+      DB_HOST: postgres
+      DB_NAME: netbox
+      DB_USER: netbox
+      DB_PASSWORD: netbox_lab_password
+      REDIS_HOST: valkey
+      REDIS_PORT: 6379
+      REDIS_PASSWORD: netbox_valkey_pass
+      REDIS_DATABASE: 0
+      REDIS_CACHE_HOST: valkey
+      REDIS_CACHE_PORT: 6379
+      REDIS_CACHE_PASSWORD: netbox_valkey_pass
+      REDIS_CACHE_DATABASE: 1
+      SECRET_KEY: "lab-only-netbox-panos-secret-key-change-in-production-0123456789"
+      SUPERUSER_NAME: admin
+      SUPERUSER_EMAIL: admin@example.com
+      SUPERUSER_PASSWORD: ${NETBOX_ADMIN_PASSWORD:-change-me-in-lab}
+      SUPERUSER_API_TOKEN: "0123456789abcdef0123456789abcdef01234567"
+      SKIP_SUPERUSER: "false"
+      ALLOWED_HOSTS: "*"
+      CSRF_TRUSTED_ORIGINS: "http://127.0.0.1:8088 http://localhost:8088"
+      PANOS_API_KEY: "${PANOS_API_KEY}"
+    healthcheck:
+      test: ["CMD", "/opt/netbox/venv/bin/python", "-c", "import urllib.request; urllib.request.urlopen('http://localhost:8080/login/', timeout=5)"]
+      interval: 10s
+      timeout: 5s
+      retries: 20
+      start_period: 30s
+
+  netbox-worker:
+    image: netbox-panos-lab:4.7.7
+    restart: unless-stopped
+    depends_on:
+      netbox:
+        condition: service_healthy
+    command: ["/opt/netbox/venv/bin/python", "/opt/netbox/netbox/manage.py", "rqworker"]
+    environment:
+      DB_HOST: postgres
+      DB_NAME: netbox
+      DB_USER: netbox
+      DB_PASSWORD: netbox_lab_password
+      REDIS_HOST: valkey
+      REDIS_PORT: 6379
+      REDIS_PASSWORD: netbox_valkey_pass
+      REDIS_DATABASE: 0
+      REDIS_CACHE_HOST: valkey
+      REDIS_CACHE_PORT: 6379
+      REDIS_CACHE_PASSWORD: netbox_valkey_pass
+      REDIS_CACHE_DATABASE: 1
+      SECRET_KEY: "lab-only-netbox-panos-secret-key-change-in-production-0123456789"
+      PANOS_API_KEY: "${PANOS_API_KEY}"
+
+volumes:
+  netbox_pgdata:

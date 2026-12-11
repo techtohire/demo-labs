@@ -1,0 +1,42 @@
+{
+  "$schema_version": 2,
+  "default_llm": "colab",
+  "llm_providers": {
+    "ollama": {
+      "type": "ollama",
+      "base_url": "http://127.0.0.1:11435/v1"
+    }
+  },
+  "llm_configs": {
+    "colab": {
+      "analyze": {
+        "provider": "ollama",
+        "model": "qwen2.5-coder:14b"
+      },
+      "enhance": {
+        "provider": "ollama",
+        "model": "qwen2.5-coder:14b"
+      },
+      "verify": {
+        "provider": "ollama",
+        "model": "qwen2.5-coder:14b"
+      },
+      "report": {
+        "provider": "ollama",
+        "model": "qwen2.5-coder:14b"
+      },
+      "dynamic_test": {
+        "provider": "ollama",
+        "model": "qwen2.5-coder:14b"
+      },
+      "llm_reach": {
+        "provider": "ollama",
+        "model": "qwen2.5-coder:14b"
+      },
+      "app_context": {
+        "provider": "ollama",
+        "model": "qwen2.5-coder:14b"
+      }
+    }
+  }
+}

@@ -1,0 +1,145 @@
+---
+version: "1.0"
+nodes:
+  - name: Site
+    namespace: Infra
+    description: "Synthetic network lab site"
+    label: "Network Site"
+    order_by:
+      - name__value
+    display_label: "{{ name__value }}"
+    attributes:
+      - name: name
+        kind: Text
+        unique: true
+      - name: region
+        kind: Text
+        optional: false
+      - name: description
+        kind: Text
+        optional: true
+    relationships:
+      - name: devices
+        peer: InfraDevice
+        cardinality: many
+        optional: true
+
+  - name: Device
+    namespace: Infra
+    description: "Lab router, switch, or firewall"
+    label: "Network Device"
+    order_by:
+      - hostname__value
+    display_label: "{{ hostname__value }}"
+    attributes:
+      - name: hostname
+        kind: Text
+        unique: true
+      - name: mgmt_ip
+        kind: Text
+        unique: true
+        description: "RFC 5737 documentation management IP"
+      - name: role
+        kind: Dropdown
+        choices:
+          - name: core-router
+            label: "Core Router"
+          - name: wan-router
+            label: "WAN Router"
+          - name: edge-firewall
+            label: "Edge Firewall"
+          - name: branch-router
+            label: "Branch Router"
+      - name: platform
+        kind: Text
+        optional: false
+      - name: local_asn
+        kind: Number
+        optional: false
+      - name: status
+        kind: Dropdown
+        default_value: active
+        choices:
+          - name: active
+            label: "Active"
+          - name: planned
+            label: "Planned"
+          - name: maintenance
+            label: "Maintenance"
+      - name: maintenance_window
+        kind: Text
+        optional: true
+        default_value: "Sun 02:00-04:00 UTC"
+        description: "Approved change window for automated config pushes"
+    relationships:
+      - name: site
+        peer: InfraSite
+        cardinality: one
+        optional: false
+      - name: interfaces
+        peer: InfraInterface
+        cardinality: many
+        optional: true
+      - name: bgp_sessions
+        peer: InfraBgpSession
+        cardinality: many
+        optional: true
+
+  - name: Interface
+    namespace: Infra
+    description: "Router or firewall interface"
+    label: "Network Interface"
+    order_by:
+      - name__value
+    display_label: "{{ name__value }}"
+    attributes:
+      - name: name
+        kind: Text
+      - name: ip_prefix
+        kind: Text
+        optional: true
+      - name: vlan
+        kind: Number
+        optional: true
+      - name: description
+        kind: Text
+        optional: true
+      - name: enabled
+        kind: Boolean
+        default_value: true
+    relationships:
+      - name: device
+        peer: InfraDevice
+        cardinality: one
+        optional: false
+
+  - name: BgpSession
+    namespace: Infra
+    description: "BGP peering session"
+    label: "BGP Session"
+    order_by:
+      - name__value
+    display_label: "{{ name__value }}"
+    attributes:
+      - name: name
+        kind: Text
+        unique: true
+      - name: peer_ip
+        kind: Text
+        optional: false
+      - name: remote_asn
+        kind: Number
+        optional: false
+      - name: max_prefixes
+        kind: Number
+        optional: true
+        default_value: 500
+        description: "Maximum BGP prefix limit for route-leak protection"
+      - name: description
+        kind: Text
+        optional: true
+    relationships:
+      - name: device
+        peer: InfraDevice
+        cardinality: one
+        optional: false

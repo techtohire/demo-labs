@@ -1,0 +1,614 @@
+{
+  "type": "workflow",
+  "status": "FINISHED",
+  "start": "c46e3e77-53f5-4994-9cb4-d1a29b03bff3",
+  "execution_argument": "{}",
+  "execution_id": "09a21561-52be-4eb7-86c3-a35894feddf9",
+  "execution_org": "8e25f6cc-95ea-4536-b708-af2aa09deb6b",
+  "started_at": 1795268853,
+  "completed_at": 1795268862,
+  "workflow_id": "a0f81b75-1a3b-4cdb-8d86-cf12b3c94347",
+  "last_node": "10bc18e5-1844-4e94-b8ea-193638aa2c08",
+  "authorization": "56c139bc-cea5-4004-ba6e-4270a9558a36",
+  "result": "Extracted IOCs: [{\"data\": \"203.0.113.77\", \"data_type\": \"ip\", \"is_private_ip\": true}, {\"data\": \"198.51.100.42\", \"data_type\": \"ip\", \"is_private_ip\": true}, {\"data\": \"e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855\", \"data_type\": \"sha256\"}]",
+  "project_id": "",
+  "workflow": {
+    "workflow_as_code": false,
+    "actions": [
+      {
+        "app_name": "Shuffle Tools",
+        "app_version": "1.2.0",
+        "description": "",
+        "app_id": "e67208d8-0312-4935-a6a2-3319fd5eb185",
+        "errors": null,
+        "id": "c46e3e77-53f5-4994-9cb4-d1a29b03bff3",
+        "is_valid": false,
+        "isStartNode": true,
+        "label": "parse_alert_iocs",
+        "public": false,
+        "generated": false,
+        "environment": "Shuffle",
+        "name": "parse_ioc",
+        "parameters": [
+          {
+            "description": "",
+            "id": "",
+            "name": "input_string",
+            "example": "",
+            "value": "ALERT: edge-fw-01.lab.internal detected C2 beacon from 198.51.100.42 and secondary scan from 203.0.113.77 targeting malicious-c2.lab.internal (sha256: e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855)",
+            "multiline": false,
+            "multiselect": false,
+            "options": null,
+            "action_field": "",
+            "variant": "",
+            "required": false,
+            "configuration": false,
+            "tags": null,
+            "schema": {
+              "type": ""
+            },
+            "skip_multicheck": false,
+            "custom_value": false,
+            "value_replace": null,
+            "unique_toggled": false,
+            "error": "",
+            "hidden": false
+          },
+          {
+            "description": "",
+            "id": "",
+            "name": "input_type",
+            "example": "",
+            "value": "all",
+            "multiline": false,
+            "multiselect": false,
+            "options": null,
+            "action_field": "",
+            "variant": "",
+            "required": false,
+            "configuration": false,
+            "tags": null,
+            "schema": {
+              "type": ""
+            },
+            "skip_multicheck": false,
+            "custom_value": false,
+            "value_replace": null,
+            "unique_toggled": false,
+            "error": "",
+            "hidden": false
+          }
+        ],
+        "execution_variable": {
+          "description": "",
+          "id": "",
+          "name": "",
+          "value": ""
+        },
+        "position": {
+          "x": 0,
+          "y": 0
+        },
+        "authentication_id": "",
+        "category": "",
+        "reference_url": "",
+        "sub_action": false,
+        "run_magic_output": false,
+        "run_magic_input": false,
+        "execution_delay": 0,
+        "category_label": null,
+        "suggestion": false,
+        "parent_controlled": false,
+        "source_workflow": "",
+        "source_execution": ""
+      },
+      {
+        "app_name": "Shuffle Tools",
+        "app_version": "1.2.0",
+        "description": "",
+        "app_id": "e67208d8-0312-4935-a6a2-3319fd5eb185",
+        "errors": null,
+        "id": "10bc18e5-1844-4e94-b8ea-193638aa2c08",
+        "is_valid": false,
+        "label": "summarize_iocs",
+        "public": false,
+        "generated": false,
+        "environment": "Shuffle",
+        "name": "repeat_back_to_me",
+        "parameters": [
+          {
+            "description": "",
+            "id": "",
+            "name": "call",
+            "example": "",
+            "value": "Extracted IOCs: $parse_alert_iocs",
+            "multiline": false,
+            "multiselect": false,
+            "options": null,
+            "action_field": "",
+            "variant": "",
+            "required": false,
+            "configuration": false,
+            "tags": null,
+            "schema": {
+              "type": ""
+            },
+            "skip_multicheck": false,
+            "custom_value": false,
+            "value_replace": null,
+            "unique_toggled": false,
+            "error": "",
+            "hidden": false
+          }
+        ],
+        "execution_variable": {
+          "description": "",
+          "id": "",
+          "name": "",
+          "value": ""
+        },
+        "position": {
+          "x": 0,
+          "y": 0
+        },
+        "authentication_id": "",
+        "category": "",
+        "reference_url": "",
+        "sub_action": false,
+        "run_magic_output": false,
+        "run_magic_input": false,
+        "execution_delay": 0,
+        "category_label": null,
+        "suggestion": false,
+        "parent_controlled": false,
+        "source_workflow": "",
+        "source_execution": ""
+      }
+    ],
+    "branches": [
+      {
+        "destination_id": "10bc18e5-1844-4e94-b8ea-193638aa2c08",
+        "id": "dc10ac45-57c3-44b3-81ac-9f85b15beb02",
+        "source_id": "c46e3e77-53f5-4994-9cb4-d1a29b03bff3",
+        "label": "",
+        "has_errors": false,
+        "conditions": null,
+        "decorator": false,
+        "parent_controlled": false,
+        "source_parent": ""
+      }
+    ],
+    "visual_branches": null,
+    "triggers": [],
+    "comments": [],
+    "configuration": {
+      "exit_on_error": false,
+      "start_from_top": false,
+      "skip_notifications": false
+    },
+    "created": 1795268430,
+    "edited": 1795268430,
+    "last_runtime": 0,
+    "due_date": 0,
+    "tags": [
+      "triage",
+      "ioc",
+      "network-sec"
+    ],
+    "id": "a0f81b75-1a3b-4cdb-8d86-cf12b3c94347",
+    "is_valid": true,
+    "name": "01-IOC-Extraction-Triage",
+    "description": "Extract IPv4, domain, and SHA-256 IOCs from an unstructured firewall/IDS alert using Shuffle Tools.",
+    "start": "c46e3e77-53f5-4994-9cb4-d1a29b03bff3",
+    "owner": "07321c1c-10b8-48a1-9220-da0c8c2b1634",
+    "sharing": "private",
+    "execution_org": {
+      "name": "default",
+      "id": "8e25f6cc-95ea-4536-b708-af2aa09deb6b",
+      "users": [],
+      "role": "admin",
+      "child_orgs": null,
+      "region_url": "",
+      "is_partner": false,
+      "image": "",
+      "creator_org": "",
+      "branding": {
+        "enable_chat": false,
+        "home_url": "",
+        "theme": "",
+        "documentation_link": "",
+        "global_user": false,
+        "support_email": "",
+        "logout_url": "",
+        "brand_color": "",
+        "brand_name": ""
+      }
+    },
+    "org_id": "8e25f6cc-95ea-4536-b708-af2aa09deb6b",
+    "workflow_variables": null,
+    "execution_environment": "",
+    "previously_saved": false,
+    "categories": {
+      "siem": {
+        "name": "",
+        "count": 0,
+        "id": "",
+        "description": "",
+        "large_image": ""
+      },
+      "communication": {
+        "name": "",
+        "count": 0,
+        "id": "",
+        "description": "",
+        "large_image": ""
+      },
+      "assets": {
+        "name": "",
+        "count": 0,
+        "id": "",
+        "description": "",
+        "large_image": ""
+      },
+      "cases": {
+        "name": "",
+        "count": 0,
+        "id": "",
+        "description": "",
+        "large_image": ""
+      },
+      "network": {
+        "name": "",
+        "count": 0,
+        "id": "",
+        "description": "",
+        "large_image": ""
+      },
+      "intel": {
+        "name": "",
+        "count": 0,
+        "id": "",
+        "description": "",
+        "large_image": ""
+      },
+      "edr": {
+        "name": "",
+        "count": 0,
+        "id": "",
+        "description": "",
+        "large_image": ""
+      },
+      "iam": {
+        "name": "",
+        "count": 0,
+        "id": "",
+        "description": "",
+        "large_image": ""
+      },
+      "ai": {
+        "name": "",
+        "count": 0,
+        "id": "",
+        "description": "",
+        "large_image": ""
+      },
+      "email": {
+        "name": "",
+        "count": 0,
+        "id": "",
+        "description": "",
+        "large_image": ""
+      },
+      "other": {
+        "name": "",
+        "count": 0,
+        "id": "",
+        "description": "",
+        "large_image": ""
+      }
+    },
+    "example_argument": "",
+    "public": false,
+    "default_return_value": "",
+    "contact_info": {
+      "name": "",
+      "url": ""
+    },
+    "published_id": "",
+    "revision_id": "",
+    "usecase_ids": null,
+    "input_questions": null,
+    "form_control": {
+      "input_markdown": "",
+      "output_yields": null,
+      "cleanup_actions": null,
+      "form_width": 0
+    },
+    "blogpost": "",
+    "video": "",
+    "status": "",
+    "workflow_type": "",
+    "generated": false,
+    "hidden": false,
+    "background_processing": false,
+    "updated_by": "labadmin",
+    "validated": false,
+    "validation": {
+      "valid": true,
+      "changed_at": 1795268862000,
+      "last_valid": 1795268862000,
+      "validation_ran": true,
+      "notifications_created": 0,
+      "environment": "Shuffle",
+      "workflow_id": "",
+      "execution_id": "09a21561-52be-4eb7-86c3-a35894feddf9",
+      "node_id": "",
+      "total_problems": 0,
+      "errors": [],
+      "subflow_apps": []
+    },
+    "parentorg_workflow": "",
+    "childorg_workflow_ids": null,
+    "suborg_distribution": null,
+    "backup_config": {
+      "onprem_backup": false,
+      "upload_repo": "",
+      "upload_branch": "",
+      "upload_username": "",
+      "upload_token": "",
+      "tokens_encrypted": false
+    },
+    "auth_groups": null
+  },
+  "results": [
+    {
+      "action": {
+        "app_name": "Shuffle Tools",
+        "app_version": "1.2.0",
+        "description": "",
+        "app_id": "",
+        "errors": null,
+        "id": "c46e3e77-53f5-4994-9cb4-d1a29b03bff3",
+        "is_valid": false,
+        "label": "parse_alert_iocs",
+        "public": false,
+        "generated": false,
+        "name": "parse_ioc",
+        "parameters": [
+          {
+            "description": "",
+            "id": "",
+            "name": "input_string",
+            "example": "",
+            "value": "ALERT: edge-fw-01.lab.internal detected C2 beacon from 198.51.100.42 and secondary scan from 203.0.113.77 targeting malicious-c2.lab.internal (sha256: e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855)",
+            "multiline": false,
+            "multiselect": false,
+            "options": null,
+            "action_field": "",
+            "variant": "STATIC_VALUE",
+            "required": false,
+            "configuration": false,
+            "tags": null,
+            "schema": {
+              "type": ""
+            },
+            "skip_multicheck": false,
+            "custom_value": false,
+            "value_replace": null,
+            "unique_toggled": false,
+            "error": "",
+            "hidden": false
+          },
+          {
+            "description": "",
+            "id": "",
+            "name": "input_type",
+            "example": "",
+            "value": "all",
+            "multiline": false,
+            "multiselect": false,
+            "options": null,
+            "action_field": "",
+            "variant": "STATIC_VALUE",
+            "required": false,
+            "configuration": false,
+            "tags": null,
+            "schema": {
+              "type": ""
+            },
+            "skip_multicheck": false,
+            "custom_value": false,
+            "value_replace": null,
+            "unique_toggled": false,
+            "error": "",
+            "hidden": false
+          },
+          {
+            "description": "",
+            "id": "",
+            "name": "shuffle_action_logs",
+            "example": "",
+            "value": "disabled: add env SHUFFLE_LOGS_DISABLED=true to Orborus to re-enable logs for apps. Can not be enabled natively in Cloud except in Hybrid mode.",
+            "multiline": false,
+            "multiselect": false,
+            "options": null,
+            "action_field": "",
+            "variant": "",
+            "required": false,
+            "configuration": false,
+            "tags": null,
+            "schema": {
+              "type": ""
+            },
+            "skip_multicheck": false,
+            "custom_value": false,
+            "value_replace": null,
+            "unique_toggled": false,
+            "error": "",
+            "hidden": false
+          }
+        ],
+        "execution_variable": {
+          "description": "",
+          "id": "",
+          "name": "",
+          "value": ""
+        },
+        "position": {
+          "x": 0,
+          "y": 0
+        },
+        "authentication_id": "",
+        "category": "",
+        "reference_url": "",
+        "sub_action": false,
+        "run_magic_output": false,
+        "run_magic_input": false,
+        "execution_delay": 0,
+        "category_label": null,
+        "suggestion": false,
+        "parent_controlled": false,
+        "source_workflow": "",
+        "source_execution": ""
+      },
+      "execution_id": "09a21561-52be-4eb7-86c3-a35894feddf9",
+      "authorization": "56c139bc-cea5-4004-ba6e-4270a9558a36",
+      "result": "[{\"data\": \"203.0.113.77\", \"data_type\": \"ip\", \"is_private_ip\": true}, {\"data\": \"198.51.100.42\", \"data_type\": \"ip\", \"is_private_ip\": true}, {\"data\": \"e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855\", \"data_type\": \"sha256\"}]",
+      "started_at": 1795268859657,
+      "completed_at": 1795268861751,
+      "status": "SUCCESS",
+      "attack_techniques": null,
+      "attack_tactics": null,
+      "similar_actions": null,
+      "sanitized": false
+    },
+    {
+      "action": {
+        "app_name": "Shuffle Tools",
+        "app_version": "1.2.0",
+        "description": "",
+        "app_id": "",
+        "errors": null,
+        "id": "10bc18e5-1844-4e94-b8ea-193638aa2c08",
+        "is_valid": false,
+        "label": "summarize_iocs",
+        "public": false,
+        "generated": false,
+        "name": "repeat_back_to_me",
+        "parameters": [
+          {
+            "description": "",
+            "id": "",
+            "name": "call",
+            "example": "",
+            "value": "Extracted IOCs: [{\"data\": \"203.0.113.77\", \"data_type\": \"ip\", \"is_private_ip\": true}, {\"data\": \"198.51.100.42\", \"data_type\": \"ip\", \"is_private_ip\": true}, {\"data\": \"e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855\", \"data_type\": \"sha256\"}]",
+            "multiline": false,
+            "multiselect": false,
+            "options": null,
+            "action_field": "",
+            "variant": "STATIC_VALUE",
+            "required": false,
+            "configuration": false,
+            "tags": null,
+            "schema": {
+              "type": ""
+            },
+            "skip_multicheck": false,
+            "custom_value": false,
+            "value_replace": null,
+            "unique_toggled": false,
+            "error": "",
+            "hidden": false
+          },
+          {
+            "description": "",
+            "id": "",
+            "name": "shuffle_action_logs",
+            "example": "",
+            "value": "disabled: add env SHUFFLE_LOGS_DISABLED=true to Orborus to re-enable logs for apps. Can not be enabled natively in Cloud except in Hybrid mode.",
+            "multiline": false,
+            "multiselect": false,
+            "options": null,
+            "action_field": "",
+            "variant": "",
+            "required": false,
+            "configuration": false,
+            "tags": null,
+            "schema": {
+              "type": ""
+            },
+            "skip_multicheck": false,
+            "custom_value": false,
+            "value_replace": null,
+            "unique_toggled": false,
+            "error": "",
+            "hidden": false
+          }
+        ],
+        "execution_variable": {
+          "description": "",
+          "id": "",
+          "name": "",
+          "value": ""
+        },
+        "position": {
+          "x": 0,
+          "y": 0
+        },
+        "authentication_id": "",
+        "category": "",
+        "reference_url": "",
+        "sub_action": false,
+        "run_magic_output": false,
+        "run_magic_input": false,
+        "execution_delay": 0,
+        "category_label": null,
+        "suggestion": false,
+        "parent_controlled": false,
+        "source_workflow": "",
+        "source_execution": ""
+      },
+      "execution_id": "09a21561-52be-4eb7-86c3-a35894feddf9",
+      "authorization": "56c139bc-cea5-4004-ba6e-4270a9558a36",
+      "result": "Extracted IOCs: [{\"data\": \"203.0.113.77\", \"data_type\": \"ip\", \"is_private_ip\": true}, {\"data\": \"198.51.100.42\", \"data_type\": \"ip\", \"is_private_ip\": true}, {\"data\": \"e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855\", \"data_type\": \"sha256\"}]",
+      "started_at": 1795268862419,
+      "completed_at": 1795268862438,
+      "status": "SUCCESS",
+      "attack_techniques": null,
+      "attack_tactics": null,
+      "similar_actions": null,
+      "sanitized": false
+    }
+  ],
+  "org_id": "8e25f6cc-95ea-4536-b708-af2aa09deb6b",
+  "execution_source": "default",
+  "execution_parent": "",
+  "execution_source_node": "",
+  "execution_source_auth": "",
+  "sub_execution_count": 1,
+  "priority": 10,
+  "notifications_created": 0,
+  "authgroup": "",
+  "org": {
+    "name": "",
+    "id": "",
+    "users": null,
+    "role": "",
+    "child_orgs": null,
+    "region_url": "",
+    "is_partner": false,
+    "image": "",
+    "creator_org": "",
+    "branding": {
+      "enable_chat": false,
+      "home_url": "",
+      "theme": "",
+      "documentation_link": "",
+      "global_user": false,
+      "support_email": "",
+      "logout_url": "",
+      "brand_color": "",
+      "brand_name": ""
+    }
+  }
+}
