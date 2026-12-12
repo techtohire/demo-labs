@@ -1,0 +1,8 @@
+# Custom Suricata 8.0 IDS Rules — Lab-Only Synthetic C2 Beaconing & Exfil Detection
+# Targets strictly RFC 5737 lab subnets inside isolated GNS3 VM (198.51.100.0/24 -> 203.0.113.0/24)
+
+alert http 198.51.100.0/24 any -> 203.0.113.0/24 8444 (msg:"LAB SOC C2 Periodic HTTP Beacon Check-In Detected"; flow:established,to_server; http.uri; content:"/api/v1/checkin"; http.user_agent; content:"BeaconBot/"; classtype:trojan-activity; sid:9001001; rev:1;)
+
+alert http 198.51.100.0/24 any -> 203.0.113.0/24 8444 (msg:"LAB SOC Suspicious Base64 Data Exfiltration Header"; flow:established,to_server; http.header_names; content:"X-Exfil-Chunk"; classtype:policy-violation; sid:9001002; rev:1;)
+
+alert tcp 198.51.100.128/26 any -> 203.0.113.0/24 8444 (msg:"LAB SOC Outbound Non-Standard C2 Port 8444 From Billing Segment"; flow:established,to_server; threshold:type threshold, track by_src, count 3, seconds 20; classtype:policy-violation; sid:9001003; rev:1;)

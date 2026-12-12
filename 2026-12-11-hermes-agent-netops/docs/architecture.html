@@ -1,0 +1,308 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8" />
+<title>Hermes Agent Self-Improving NetOps Architecture (Nous Research + Colab GPU)</title>
+<style>
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+  body {
+    font-family: 'Inter', 'Segoe UI', system-ui, -apple-system, sans-serif;
+    background: #f5f7fb;
+    color: #0f172a;
+    width: 1920px;
+    height: 1080px;
+    overflow: hidden;
+    display: flex;
+    flex-direction: column;
+    padding: 26px 36px 20px 36px;
+  }
+  header {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    margin-bottom: 18px;
+  }
+  h1 { font-size: 29px; font-weight: 800; letter-spacing: -0.02em; color: #0f172a; }
+  .subtitle { font-size: 14px; color: #475569; margin-top: 3px; font-weight: 500; }
+  .tabs { display: flex; gap: 8px; }
+  .tab {
+    border: 1.5px solid #cbd5e1;
+    background: #ffffff;
+    color: #334155;
+    padding: 7px 14px;
+    border-radius: 999px;
+    font-size: 13px;
+    font-weight: 700;
+    cursor: pointer;
+    transition: all 0.2s ease;
+  }
+  .tab.active { background: #d97706; color: #fff; border-color: #d97706; box-shadow: 0 3px 10px rgba(217,119,6,0.28); }
+  .canvas {
+    flex: 1;
+    background: #ffffff;
+    border: 1.5px solid #e2e8f0;
+    border-radius: 18px;
+    box-shadow: 0 8px 28px rgba(15, 23, 42, 0.05);
+    padding: 20px 24px;
+    display: flex;
+    flex-direction: column;
+    justify-content: space-between;
+  }
+  .stages {
+    display: grid;
+    grid-template-columns: 1fr 40px 1fr 40px 1fr 40px 1fr;
+    align-items: stretch;
+    gap: 0;
+    flex: 1;
+  }
+  .stage {
+    border-radius: 14px;
+    border: 2px solid #cbd5e1;
+    background: #fafcff;
+    display: flex;
+    flex-direction: column;
+    overflow: hidden;
+    transition: all 0.25s ease;
+  }
+  .stage.dim { opacity: 0.24; filter: grayscale(0.4); transform: scale(0.985); }
+  .stage.focus { transform: translateY(-4px); box-shadow: 0 12px 32px rgba(15,23,42,0.14); border-width: 3px; }
+  .stage-head { padding: 12px 16px; color: #fff; font-weight: 800; font-size: 15px; letter-spacing: 0.02em; }
+  .s1 { border-color: #d97706; } .s1 .stage-head { background: linear-gradient(135deg, #d97706, #b45309); }
+  .s2 { border-color: #7c3aed; } .s2 .stage-head { background: linear-gradient(135deg, #7c3aed, #6d28d9); }
+  .s3 { border-color: #0284c7; } .s3 .stage-head { background: linear-gradient(135deg, #0284c7, #0369a1); }
+  .s4 { border-color: #059669; } .s4 .stage-head { background: linear-gradient(135deg, #059669, #047857); }
+  .stage-body { padding: 14px; display: flex; flex-direction: column; gap: 11px; flex: 1; }
+  .card {
+    background: #ffffff;
+    border: 1.5px solid #e2e8f0;
+    border-radius: 10px;
+    padding: 11px 13px;
+  }
+  .card h3 { font-size: 14px; font-weight: 800; margin-bottom: 6px; }
+  .s1 .card h3 { color: #b45309; }
+  .s2 .card h3 { color: #6d28d9; }
+  .s3 .card h3 { color: #0369a1; }
+  .s4 .card h3 { color: #047857; }
+  .card ul { list-style: none; font-size: 12.6px; line-height: 1.52; color: #1e293b; }
+  .card li::before { content: "• "; font-weight: 800; color: #64748b; }
+  .pill {
+    font-family: 'JetBrains Mono', 'Fira Code', monospace;
+    font-size: 12px;
+    font-weight: 700;
+    padding: 6px 10px;
+    border-radius: 7px;
+    background: #fffbeb;
+    border: 1px solid #fcd34d;
+    color: #92400e;
+    margin-bottom: 7px;
+    display: block;
+  }
+  .s2 .pill { background: #f5f3ff; border-color: #c4b5fd; color: #5b21b6; }
+  .s3 .pill { background: #f0f9ff; border-color: #7dd3fc; color: #075985; }
+  .s4 .pill { background: #ecfdf5; border-color: #6ee7b7; color: #065f46; }
+  .arrow-col { display: flex; flex-direction: column; align-items: center; justify-content: center; }
+  .arrow-lbl { font-size: 11px; font-weight: 800; color: #475569; margin-bottom: 4px; }
+  .strip {
+    margin-top: 14px;
+    background: #f8fafc;
+    border: 1.5px solid #e2e8f0;
+    border-radius: 12px;
+    padding: 11px 16px;
+  }
+  .strip-title { font-size: 12px; font-weight: 800; letter-spacing: 0.05em; color: #475569; margin-bottom: 8px; }
+  .steps { display: grid; grid-template-columns: repeat(6, 1fr); gap: 10px; }
+  .step {
+    background: #ffffff;
+    border: 1.5px solid #cbd5e1;
+    border-radius: 9px;
+    padding: 8px 10px;
+    font-size: 11.8px;
+    line-height: 1.4;
+  }
+  .step b { display: block; font-size: 12.4px; margin-bottom: 2px; color: #0f172a; }
+  footer {
+    margin-top: 10px;
+    display: flex;
+    justify-content: space-between;
+    font-size: 12.5px;
+    color: #475569;
+    font-weight: 600;
+  }
+  .badge { background: #e2e8f0; color: #1e293b; padding: 2px 8px; border-radius: 6px; margin-right: 6px; font-weight: 800; }
+</style>
+</head>
+<body>
+  <header>
+    <div>
+      <h1>Hermes Agent: Self-Improving Open-Source AI Agent for NetOps</h1>
+      <div class="subtitle">Nous Research MIT Agent • Persistent Cross-Session Memory &amp; Self-Authored Procedural Skills • Colab Tesla T4 GPU Ollama • Live Cisco + PA-VM + NetBox Lab</div>
+    </div>
+    <div class="tabs">
+      <button class="tab active" onclick="hl(0)">Full Architecture</button>
+      <button class="tab" onclick="hl(1)">1. Hermes Core</button>
+      <button class="tab" onclick="hl(2)">2. Colab GPU LLM</button>
+      <button class="tab" onclick="hl(3)">3. Memory &amp; Skills</button>
+      <button class="tab" onclick="hl(4)">4. Cross-Session Loop</button>
+    </div>
+  </header>
+
+  <div class="canvas">
+    <div class="stages">
+      <!-- STAGE 1 -->
+      <div class="stage s1" id="st1">
+        <div class="stage-head">1. HERMES AGENT (NOUS RESEARCH)</div>
+        <div class="stage-body">
+          <div class="card">
+            <h3>MIT Open-Source Learning Loop</h3>
+            <span class="pill">~/.hermes/config.yaml + ~/.hermes/.env</span>
+            <ul>
+              <li>Self-improving agent built by Nous Research</li>
+              <li>Clean CLI (`hermes chat -q`, `hermes skills`)</li>
+              <li>Separates non-secret YAML config from secrets</li>
+              <li>Native terminal, file, memory, and skill tools</li>
+              <li>Zero vendor lock-in — runs 100% open source</li>
+            </ul>
+          </div>
+          <div class="card">
+            <h3>What Makes Hermes Different?</h3>
+            <ul>
+              <li>Normal chatbots start blank on every session</li>
+              <li>Hermes persists durable lab facts to disk</li>
+              <li>Hermes writes reusable procedural runbooks</li>
+              <li>Session 2 recalls Session 1 lessons instantly</li>
+              <li>Read-only NetOps helper enforces zero writes</li>
+            </ul>
+          </div>
+        </div>
+      </div>
+
+      <div class="arrow-col">
+        <div class="arrow-lbl">API</div>
+        <svg width="34" height="24"><path d="M2 12 H24 M19 5 L28 12 L19 19" stroke="#d97706" stroke-width="3" fill="none" stroke-linecap="round" stroke-linejoin="round"/></svg>
+      </div>
+
+      <!-- STAGE 2 -->
+      <div class="stage s2" id="st2">
+        <div class="stage-head">2. COLAB TESLA T4 GPU (OLLAMA)</div>
+        <div class="stage-body">
+          <div class="card">
+            <h3>OpenAI-Compatible Loopback Proxy</h3>
+            <span class="pill">base_url: http://127.0.0.1:11435/v1</span>
+            <ul>
+              <li>Model: `qwen3:14b` / `qwen2.5-coder-32k`</li>
+              <li>Free Google Colab Tesla T4 GPU (15 GB VRAM)</li>
+              <li>Authenticated tunnel behind local proxy</li>
+              <li>Zero paid OpenAI or Anthropic API keys!</li>
+              <li>Zero tunnel URLs or tokens in config.yaml</li>
+            </ul>
+          </div>
+          <div class="card">
+            <h3>Context &amp; Privacy Separation</h3>
+            <ul>
+              <li>32K+ context window for tool &amp; skill loading</li>
+              <li>Hermes talks ONLY to loopback 127.0.0.1:11435</li>
+              <li>All Cisco/PAN-OS/NetBox credentials stay local</li>
+              <li>Isolated GNS3 lab vee em (RFC 5737 subnets)</li>
+            </ul>
+          </div>
+        </div>
+      </div>
+
+      <div class="arrow-col">
+        <div class="arrow-lbl">LEARN</div>
+        <svg width="34" height="24"><path d="M2 12 H24 M19 5 L28 12 L19 19" stroke="#7c3aed" stroke-width="3" fill="none" stroke-linecap="round" stroke-linejoin="round"/></svg>
+      </div>
+
+      <!-- STAGE 3 -->
+      <div class="stage s3" id="st3">
+        <div class="stage-head">3. PERSISTENT MEMORY &amp; SKILLS</div>
+        <div class="stage-body">
+          <div class="card">
+            <h3>Durable Disk Memory (`~/.hermes/`)</h3>
+            <span class="pill">~/.hermes/memories/MEMORY.md</span>
+            <ul>
+              <li>Stores verified device IPs &amp; VLAN topology</li>
+              <li>Records read-only NetOps governance rules</li>
+              <li>Remembers approved NetBox + Ansible fix path</li>
+              <li>Auditable plain markdown right on local disk</li>
+            </ul>
+          </div>
+          <div class="card">
+            <h3>Self-Authored Procedural Skills</h3>
+            <span class="pill">~/.hermes/skills/netops-triage/SKILL.md</span>
+            <ul>
+              <li>Hermes distills its Session 1 RCA into a Skill</li>
+              <li>Captures exact step-by-step diagnostic checklist</li>
+              <li>Lists Cisco IOSvL2 trunk + OSPF + PA-VM checks</li>
+              <li>Automatically reused on future incidents!</li>
+            </ul>
+          </div>
+        </div>
+      </div>
+
+      <div class="arrow-col">
+        <div class="arrow-lbl">REUSE</div>
+        <svg width="34" height="24"><path d="M2 12 H24 M19 5 L28 12 L19 19" stroke="#0284c7" stroke-width="3" fill="none" stroke-linecap="round" stroke-linejoin="round"/></svg>
+      </div>
+
+      <!-- STAGE 4 -->
+      <div class="stage s4" id="st4">
+        <div class="stage-head">4. TWO-SESSION LIVE NETOPS PROOF</div>
+        <div class="stage-body">
+          <div class="card">
+            <h3>Session 1: Discover &amp; Author Skill</h3>
+            <span class="pill">Fault #1: Trunk Gi0/1 VLAN 250 Pruned</span>
+            <ul>
+              <li>Hermes inspects Cisco + PA-VM + NetBox live</li>
+              <li>Pinpoints missing VLAN 250 on trunk Gi0/1</li>
+              <li>Saves durable lab facts into MEMORY.md</li>
+              <li>Authors reusable procedural SKILL.md on disk!</li>
+            </ul>
+          </div>
+          <div class="card">
+            <h3>Session 2: Brand-New Session Recall</h3>
+            <span class="pill">Fault #2: Access Port Gi0/3 Shutdown</span>
+            <ul>
+              <li>Fresh Hermes session starts with zero chat history</li>
+              <li>Loads persisted MEMORY + self-authored Skill</li>
+              <li>Instantly flags Gi0/3 admin-down + Ansible fix</li>
+              <li>Human runs Ansible → HTTPS 200 restored!</li>
+            </ul>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <div class="strip">
+      <div class="strip-title">END-TO-END LIVE HERMES AGENT WORKFLOW (EXECUTED LIVE ON SCREEN)</div>
+      <div class="steps">
+        <div class="step"><b>A. Install &amp; Wire GPU</b>Install NousResearch hermes-agent; point config.yaml to Colab GPU proxy</div>
+        <div class="step"><b>B. Inspect Blank State</b>Show empty ~/.hermes memory &amp; skills before Session 1</div>
+        <div class="step"><b>C. Session 1 Outage</b>Inject VLAN 250 trunk prune; Hermes diagnoses + writes memory &amp; Skill</div>
+        <div class="step"><b>D. Audit Learned Files</b>Page through Hermes-authored MEMORY &amp; SKILL.md live with more</div>
+        <div class="step"><b>E. Session 2 Recall</b>Inject Gi0/3 shutdown; brand-new session recalls Skill &amp; pinpoints root cause</div>
+        <div class="step"><b>F. Ansible Recovery</b>Human runs audited NetBox + Ansible fix; verify HTTPS 200 live</div>
+      </div>
+    </div>
+  </div>
+
+  <footer>
+    <div><span class="badge">Hermes Agent</span> Nous Research (MIT) <span class="badge">GPU Brain</span> Colab Tesla T4 Ollama <span class="badge">Learning Loop</span> Persistent Memory + Procedural Skills</div>
+    <div>Isolated GNS3 Lab Only (RFC 5737) • Keys 1-4 Highlight Stages • Key 0 Reset</div>
+  </footer>
+
+<script>
+function hl(n) {
+  document.querySelectorAll('.tab').forEach((t, i) => t.classList.toggle('active', i === n));
+  for (let i = 1; i <= 4; i++) {
+    const el = document.getElementById('st' + i);
+    el.classList.remove('dim', 'focus');
+    if (n > 0) el.classList.add(i === n ? 'focus' : 'dim');
+  }
+}
+document.addEventListener('keydown', e => {
+  if (['0','1','2','3','4'].includes(e.key)) hl(Number(e.key));
+});
+</script>
+</body>
+</html>

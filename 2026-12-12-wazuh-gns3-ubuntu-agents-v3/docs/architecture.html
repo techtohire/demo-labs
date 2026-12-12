@@ -1,0 +1,223 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8" />
+<title>Wazuh SIEM on GNS3 with Two Ubuntu Desktop Agents</title>
+<style>
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+  body {
+    font-family: 'Segoe UI', system-ui, -apple-system, sans-serif;
+    background: #f8fafc;
+    color: #0f172a;
+    width: 100vw;
+    height: 100vh;
+    display: flex;
+    flex-direction: column;
+    padding: 24px 36px 20px 36px;
+    overflow: hidden;
+  }
+  header {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    border-bottom: 2px solid #e2e8f0;
+    padding-bottom: 14px;
+    margin-bottom: 18px;
+  }
+  h1 { font-size: 28px; font-weight: 800; color: #0f172a; letter-spacing: -0.02em; }
+  .sub { font-size: 15px; color: #475569; margin-top: 4px; }
+  .pill {
+    background: #dbeafe;
+    border: 2px solid #2563eb;
+    color: #1e40af;
+    font-weight: 800;
+    font-size: 14px;
+    padding: 9px 16px;
+    border-radius: 999px;
+  }
+  .grid {
+    flex: 1;
+    display: grid;
+    grid-template-columns: repeat(4, 1fr);
+    gap: 18px;
+    min-height: 0;
+  }
+  .card {
+    background: #ffffff;
+    border: 2.5px solid #cbd5e1;
+    border-radius: 18px;
+    padding: 18px;
+    display: flex;
+    flex-direction: column;
+    gap: 12px;
+    box-shadow: 0 8px 24px rgba(15, 23, 42, 0.05);
+    transition: all 0.25s ease;
+  }
+  .card.dim { opacity: 0.28; transform: scale(0.985); }
+  .card.active {
+    transform: translateY(-4px) scale(1.015);
+    box-shadow: 0 18px 40px rgba(15, 23, 42, 0.14);
+  }
+  .s1 { border-top: 8px solid #2563eb; }
+  .s2 { border-top: 8px solid #059669; }
+  .s3 { border-top: 8px solid #d97706; }
+  .s4 { border-top: 8px solid #dc2626; }
+  .card.s1.active { border-color: #2563eb; background: #eff6ff; }
+  .card.s2.active { border-color: #059669; background: #ecfdf5; }
+  .card.s3.active { border-color: #d97706; background: #fffbeb; }
+  .card.s4.active { border-color: #dc2626; background: #fef2f2; }
+  .tag {
+    display: inline-block;
+    font-size: 12px;
+    font-weight: 800;
+    letter-spacing: 0.06em;
+    padding: 5px 11px;
+    border-radius: 999px;
+    width: fit-content;
+  }
+  .s1 .tag { background: #dbeafe; color: #1d4ed8; }
+  .s2 .tag { background: #d1fae5; color: #047857; }
+  .s3 .tag { background: #fef3c7; color: #b45309; }
+  .s4 .tag { background: #fee2e2; color: #b91c1c; }
+  h2 { font-size: 21px; font-weight: 800; color: #0f172a; line-height: 1.25; }
+  .box {
+    background: #f8fafc;
+    border: 1.5px solid #e2e8f0;
+    border-radius: 12px;
+    padding: 12px 14px;
+    font-size: 14px;
+    line-height: 1.5;
+    color: #334155;
+  }
+  .box strong { color: #0f172a; display: block; margin-bottom: 4px; font-size: 14.5px; }
+  code {
+    font-family: ui-monospace, 'Cascadia Code', monospace;
+    background: #e2e8f0;
+    padding: 1px 5px;
+    border-radius: 5px;
+    font-size: 13px;
+  }
+  .strip {
+    margin-top: 16px;
+    background: #ffffff;
+    border: 2px solid #cbd5e1;
+    border-radius: 14px;
+    padding: 13px 20px;
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    font-size: 14.5px;
+    font-weight: 700;
+    color: #1e293b;
+  }
+  .step {
+    background: #f1f5f9;
+    border: 1.5px solid #cbd5e1;
+    padding: 6px 12px;
+    border-radius: 9px;
+  }
+  .arrow { color: #64748b; font-size: 18px; font-weight: 900; }
+</style>
+</head>
+<body>
+  <header>
+    <div>
+      <h1>Wazuh 4.14 SIEM &amp; XDR on GNS3 with Two Ubuntu 24.04 Desktop Agents</h1>
+      <div class="sub">Real-Time Endpoint Threat Detection, File Integrity Monitoring &amp; MITRE ATT&amp;CK Mapping &bull; Isolated RFC 5737 Lab (192.0.2.0/24)</div>
+    </div>
+    <div class="pill">WAZUH 4.14.11 &bull; GNS3 LAB &bull; 2 UBUNTU DESKTOPS</div>
+  </header>
+
+  <div class="grid">
+    <div class="card s1" id="c1">
+      <span class="tag">STAGE 1 &bull; GNS3 TOPOLOGY</span>
+      <h2>SOC LAN &amp; Two Ubuntu Desktops</h2>
+      <div class="box">
+        <strong>ubuntu-desktop-01 (192.0.2.21)</strong>
+        Ubuntu 24.04 XFCE Desktop endpoint on <code>sw-soc-lan</code> hosting OpenSSH and monitored <code>/opt/finance-app</code> files.
+      </div>
+      <div class="box">
+        <strong>ubuntu-desktop-02 (192.0.2.22)</strong>
+        Second Ubuntu 24.04 XFCE Desktop endpoint with non-privileged user <code>analyst</code> and full desktop VNC access.
+      </div>
+      <div class="box">
+        <strong>wazuh-siem-01 (192.0.2.10)</strong>
+        Bridged into GNS3 over <code>br-wazuh-soc</code> running Wazuh Manager, Indexer, and Dashboard on ports 1514, 1515, and 443.
+      </div>
+    </div>
+
+    <div class="card s2" id="c2">
+      <span class="tag">STAGE 2 &bull; LIVE AGENT ENROLLMENT</span>
+      <h2>Official Wazuh 4.14 Agents</h2>
+      <div class="box">
+        <strong>Live APT Repository Install</strong>
+        Install official <code>wazuh-agent</code> on both Ubuntu desktops pointing to manager <code>192.0.2.10</code> via TCP 1515 enrollment.
+      </div>
+      <div class="box">
+        <strong>Telemetry Collectors Enabled</strong>
+        <code>logcollector</code> streams <code>/var/log/auth.log</code> &amp; <code>syslog</code>; <code>syscheckd</code> enables real-time inotify FIM on <code>/opt/finance-app</code>.
+      </div>
+      <div class="box">
+        <strong>Active Endpoint Inventory</strong>
+        Both Ubuntu 24.04 desktops register as <code>Active</code> inside Wazuh Dashboard with OS, IP, and package visibility.
+      </div>
+    </div>
+
+    <div class="card s3" id="c3">
+      <span class="tag">STAGE 3 &bull; SUSPICIOUS ACTIVITIES</span>
+      <h2>Four Live Lab Threat Scenarios</h2>
+      <div class="box">
+        <strong>1. SSH Brute Force (desktop-01)</strong>
+        Rapid failed SSH logins across the GNS3 switch trigger native Level 10 rule <code>5763</code> (MITRE <code>T1110</code>).
+      </div>
+      <div class="box">
+        <strong>2. Real-Time FIM Tampering (desktop-01)</strong>
+        Adding &amp; modifying <code>/opt/finance-app/config.env</code> fires instant SHA-256 diff alerts (rules <code>554</code> &amp; <code>550</code>).
+      </div>
+      <div class="box">
+        <strong>3. Sudo Abuse &amp; Backdoor User (desktop-02)</strong>
+        Unauthorized <code>sudo</code> + new local account fires rules <code>5403</code> &amp; <code>5902</code> (MITRE <code>T1548.003</code>, <code>T1136.001</code>).
+      </div>
+    </div>
+
+    <div class="card s4" id="c4">
+      <span class="tag">STAGE 4 &bull; CUSTOM RULES &amp; DASHBOARD</span>
+      <h2>Custom SOC Rules &amp; MITRE View</h2>
+      <div class="box">
+        <strong>Custom Rule 100101 (Level 12)</strong>
+        Added to <code>local_rules.xml</code> on Wazuh Manager to catch suspicious recon/staging activity (MITRE <code>T1059</code> &amp; <code>T1046</code>).
+      </div>
+      <div class="box">
+        <strong>Live Wazuh Dashboard Investigation</strong>
+        Inspect Endpoints Summary, Threat Hunting Events, File Integrity Monitoring diffs, and MITRE ATT&amp;CK heatmap in Firefox.
+      </div>
+      <div class="box">
+        <strong>Production Blue-Team Value</strong>
+        100% open-source SIEM/XDR workflow ready for enterprise Linux servers, desktops, and GNS3 security labs.
+      </div>
+    </div>
+  </div>
+
+  <div class="strip">
+    <span class="step">A. GNS3 SOC Topology</span><span class="arrow">&rarr;</span>
+    <span class="step">B. Wazuh 4.14 Stack</span><span class="arrow">&rarr;</span>
+    <span class="step">C. Enroll 2 Ubuntu Desktops</span><span class="arrow">&rarr;</span>
+    <span class="step">D. SSH Brute Force + FIM</span><span class="arrow">&rarr;</span>
+    <span class="step">E. Sudo + User + Custom Rule</span><span class="arrow">&rarr;</span>
+    <span class="step">F. Wazuh Dashboard &amp; MITRE</span>
+  </div>
+
+<script>
+  function highlight(n) {
+    for (let i = 1; i <= 4; i++) {
+      const el = document.getElementById('c' + i);
+      el.classList.remove('active', 'dim');
+      if (n >= 1 && n <= 4) el.classList.add(i === n ? 'active' : 'dim');
+    }
+  }
+  window.addEventListener('keydown', (e) => {
+    if (e.key >= '0' && e.key <= '4') highlight(parseInt(e.key, 10));
+  });
+</script>
+</body>
+</html>

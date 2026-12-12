@@ -62,7 +62,7 @@ java -version
 Build and run the recreated app (no external libraries):
 
 ```bash
-git clone https://github.com/ccaiccie/demo-labs.git
+git clone https://github.com/techtohire/demo-labs.git
 cd demo-labs/2026-11-22-rea-tip-calculator/recreated
 mkdir -p build
 javac -d build TipCalculator.java TipCalculatorTest.java

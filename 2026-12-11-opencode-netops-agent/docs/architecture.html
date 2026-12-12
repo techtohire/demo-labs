@@ -1,0 +1,180 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8" />
+<title>OpenCode Autonomous DevOps &amp; NetOps Coding Agent Architecture (Colab GPU)</title>
+<style>
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+  body {
+    font-family: 'Inter', 'Segoe UI', system-ui, -apple-system, sans-serif;
+    background: #f5f7fb; color: #0f172a;
+    width: 1920px; height: 1080px; overflow: hidden;
+    display: flex; flex-direction: column; padding: 26px 36px 20px 36px;
+  }
+  header { display: flex; justify-content: space-between; align-items: center; margin-bottom: 18px; }
+  h1 { font-size: 29px; font-weight: 800; letter-spacing: -0.02em; color: #0f172a; }
+  .subtitle { font-size: 14px; color: #475569; margin-top: 3px; font-weight: 500; }
+  .tabs { display: flex; gap: 8px; }
+  .tab { border: 1.5px solid #cbd5e1; background: #fff; color: #334155; padding: 7px 14px; border-radius: 999px; font-size: 13px; font-weight: 700; cursor: pointer; }
+  .tab.active { background: #2563eb; color: #fff; border-color: #2563eb; box-shadow: 0 3px 10px rgba(37,99,235,0.28); }
+  .canvas { flex: 1; background: #fff; border: 1.5px solid #e2e8f0; border-radius: 18px; box-shadow: 0 8px 28px rgba(15,23,42,0.05); padding: 20px 24px; display: flex; flex-direction: column; justify-content: space-between; }
+  .stages { display: grid; grid-template-columns: 1fr 40px 1fr 40px 1fr 40px 1fr; align-items: stretch; flex: 1; }
+  .stage { border-radius: 14px; border: 2px solid #cbd5e1; background: #fafcff; display: flex; flex-direction: column; overflow: hidden; transition: all 0.25s ease; }
+  .stage.dim { opacity: 0.24; filter: grayscale(0.4); transform: scale(0.985); }
+  .stage.focus { transform: translateY(-4px); box-shadow: 0 12px 32px rgba(15,23,42,0.14); border-width: 3px; }
+  .stage-head { padding: 12px 16px; color: #fff; font-weight: 800; font-size: 15px; }
+  .s1 { border-color: #2563eb; } .s1 .stage-head { background: linear-gradient(135deg, #2563eb, #1d4ed8); }
+  .s2 { border-color: #7c3aed; } .s2 .stage-head { background: linear-gradient(135deg, #7c3aed, #6d28d9); }
+  .s3 { border-color: #dc2626; } .s3 .stage-head { background: linear-gradient(135deg, #dc2626, #b91c1c); }
+  .s4 { border-color: #059669; } .s4 .stage-head { background: linear-gradient(135deg, #059669, #047857); }
+  .stage-body { padding: 14px; display: flex; flex-direction: column; gap: 11px; flex: 1; }
+  .card { background: #fff; border: 1.5px solid #e2e8f0; border-radius: 10px; padding: 11px 13px; }
+  .card h3 { font-size: 14px; font-weight: 800; margin-bottom: 6px; }
+  .s1 .card h3 { color: #1d4ed8; } .s2 .card h3 { color: #6d28d9; } .s3 .card h3 { color: #b91c1c; } .s4 .card h3 { color: #047857; }
+  .card ul { list-style: none; font-size: 12.6px; line-height: 1.52; color: #1e293b; }
+  .card li::before { content: "• "; font-weight: 800; color: #64748b; }
+  .pill { font-family: 'JetBrains Mono', monospace; font-size: 12px; font-weight: 700; padding: 6px 10px; border-radius: 7px; background: #eff6ff; border: 1px solid #93c5fd; color: #1e40af; margin-bottom: 7px; display: block; }
+  .s2 .pill { background: #f5f3ff; border-color: #c4b5fd; color: #5b21b6; }
+  .s3 .pill { background: #fef2f2; border-color: #fca5a5; color: #991b1b; }
+  .s4 .pill { background: #ecfdf5; border-color: #6ee7b7; color: #065f46; }
+  .arrow-col { display: flex; flex-direction: column; align-items: center; justify-content: center; }
+  .arrow-lbl { font-size: 11px; font-weight: 800; color: #475569; margin-bottom: 4px; }
+  .strip { margin-top: 14px; background: #f8fafc; border: 1.5px solid #e2e8f0; border-radius: 12px; padding: 11px 16px; }
+  .strip-title { font-size: 12px; font-weight: 800; letter-spacing: 0.05em; color: #475569; margin-bottom: 8px; }
+  .steps { display: grid; grid-template-columns: repeat(6, 1fr); gap: 10px; }
+  .step { background: #fff; border: 1.5px solid #cbd5e1; border-radius: 9px; padding: 8px 10px; font-size: 11.8px; line-height: 1.4; }
+  .step b { display: block; font-size: 12.4px; margin-bottom: 2px; color: #0f172a; }
+  footer { margin-top: 10px; display: flex; justify-content: space-between; font-size: 12.5px; color: #475569; font-weight: 600; }
+  .badge { background: #e2e8f0; color: #1e293b; padding: 2px 8px; border-radius: 6px; margin-right: 6px; font-weight: 800; }
+</style>
+</head>
+<body>
+  <header>
+    <div>
+      <h1>OpenCode: Open-Source Autonomous Coding Agent for NetOps Repos</h1>
+      <div class="subtitle">OpenCode CLI + opencode.json Provider Config • Colab Tesla T4 GPU Ollama • Autonomous Debugging of Broken Ansible + Terraform + Pytest Network Repo</div>
+    </div>
+    <div class="tabs">
+      <button class="tab active" onclick="hl(0)">Full Architecture</button>
+      <button class="tab" onclick="hl(1)">1. OpenCode Agent</button>
+      <button class="tab" onclick="hl(2)">2. Colab GPU Coder</button>
+      <button class="tab" onclick="hl(3)">3. Broken NetOps Repo</button>
+      <button class="tab" onclick="hl(4)">4. CI Gate &amp; Diff</button>
+    </div>
+  </header>
+  <div class="canvas">
+    <div class="stages">
+      <div class="stage s1" id="st1">
+        <div class="stage-head">1. OPENCODE AUTONOMOUS AGENT</div>
+        <div class="stage-body">
+          <div class="card">
+            <h3>100% Open-Source Terminal Coder</h3>
+            <span class="pill">opencode.json + opencode run "..."</span>
+            <ul>
+              <li>Provider-agnostic MIT terminal coding agent</li>
+              <li>Reads files, runs tests, edits diffs, re-verifies</li>
+              <li>Zero Anthropic/OpenAI cloud lock-in</li>
+              <li>Clean Git branch isolation inside lab workspace</li>
+            </ul>
+          </div>
+          <div class="card">
+            <h3>Safe Repo-First NetOps Pattern</h3>
+            <ul>
+              <li>Agent NEVER SSHs directly to live routers</li>
+              <li>All changes land as auditable Git diffs</li>
+              <li>Every fix must pass automated CI checks</li>
+            </ul>
+          </div>
+        </div>
+      </div>
+      <div class="arrow-col"><div class="arrow-lbl">API</div><svg width="34" height="24"><path d="M2 12 H24 M19 5 L28 12 L19 19" stroke="#2563eb" stroke-width="3" fill="none" stroke-linecap="round" stroke-linejoin="round"/></svg></div>
+      <div class="stage s2" id="st2">
+        <div class="stage-head">2. COLAB TESLA T4 GPU (OLLAMA)</div>
+        <div class="stage-body">
+          <div class="card">
+            <h3>Open-Weights Coding Brain</h3>
+            <span class="pill">http://127.0.0.1:11435/v1 (qwen3:14b)</span>
+            <ul>
+              <li>Runs on free Google Colab Tesla T4 GPU</li>
+              <li>Native structured tool calling for edit/bash/read</li>
+              <li>32K+ context reads entire IaC repo at once</li>
+              <li>Zero external API billing or leaked secrets</li>
+            </ul>
+          </div>
+          <div class="card">
+            <h3>Iterative Edit-Test Loop</h3>
+            <ul>
+              <li>Runs pytest &amp; syntax checks → reads stack traces</li>
+              <li>Patches exact broken lines → re-runs until green</li>
+            </ul>
+          </div>
+        </div>
+      </div>
+      <div class="arrow-col"><div class="arrow-lbl">FIX</div><svg width="34" height="24"><path d="M2 12 H24 M19 5 L28 12 L19 19" stroke="#7c3aed" stroke-width="3" fill="none" stroke-linecap="round" stroke-linejoin="round"/></svg></div>
+      <div class="stage s3" id="st3">
+        <div class="stage-head">3. BROKEN NETOPS REPO (4 REAL BUGS)</div>
+        <div class="stage-body">
+          <div class="card">
+            <h3>Realistic CI Failures Planted Live</h3>
+            <span class="pill">~/opencode-netops-repo (Git Managed)</span>
+            <ul>
+              <li><b>Bug 1 (Ansible YAML):</b> Bad task indentation / syntax error</li>
+              <li><b>Bug 2 (Jinja2 Template):</b> Invalid OSPF wildcard mask math</li>
+              <li><b>Bug 3 (Terraform HCL):</b> Duplicate/invalid PAN-OS policy rule</li>
+              <li><b>Bug 4 (Security Policy):</b> Overly broad `any/any` rule failing pytest!</li>
+            </ul>
+          </div>
+          <div class="card">
+            <h3>BEFORE State: 4/4 CI Checks RED</h3>
+            <ul>
+              <li>ansible-playbook --syntax-check FAILS</li>
+              <li>terraform validate &amp; pytest security suite FAIL</li>
+            </ul>
+          </div>
+        </div>
+      </div>
+      <div class="arrow-col"><div class="arrow-lbl">TEST</div><svg width="34" height="24"><path d="M2 12 H24 M19 5 L28 12 L19 19" stroke="#dc2626" stroke-width="3" fill="none" stroke-linecap="round" stroke-linejoin="round"/></svg></div>
+      <div class="stage s4" id="st4">
+        <div class="stage-head">4. AUTOMATED CI GATE &amp; GIT DIFF</div>
+        <div class="stage-body">
+          <div class="card">
+            <h3>AFTER State: 100% GREEN CI</h3>
+            <span class="pill">pytest + ansible syntax + terraform validate</span>
+            <ul>
+              <li>All 4 NetOps &amp; SecOps bugs autonomously patched</li>
+              <li>Least-privilege TCP/443 policy enforced cleanly</li>
+              <li>Zero hallucinated packages or broken HCL</li>
+            </ul>
+          </div>
+          <div class="card">
+            <h3>Human PR Review via `git diff`</h3>
+            <ul>
+              <li>Operator reviews exact line-by-line Git diff</li>
+              <li>Ready for PR merge &amp; audited lab deployment</li>
+            </ul>
+          </div>
+        </div>
+      </div>
+    </div>
+    <div class="strip">
+      <div class="strip-title">END-TO-END LIVE OPENCODE AUTONOMOUS WORKFLOW (EXECUTED LIVE ON SCREEN)</div>
+      <div class="steps">
+        <div class="step"><b>A. Install OpenCode</b>Verify OpenCode CLI &amp; opencode.json pointing to Colab GPU</div>
+        <div class="step"><b>B. Inspect Broken Repo</b>Page through broken Ansible, Jinja2, Terraform &amp; pytest suite</div>
+        <div class="step"><b>C. Run Failing CI</b>Prove all 4 checks fail RED before AI touches any file</div>
+        <div class="step"><b>D. Run OpenCode Live</b>Launch autonomous loop; watch OpenCode diagnose &amp; patch files</div>
+        <div class="step"><b>E. Verify GREEN CI</b>Re-run pytest, ansible syntax-check &amp; terraform validate → PASS!</div>
+        <div class="step"><b>F. Audit Git Diff</b>Inspect clean line-by-line git diff ready for human PR approval</div>
+      </div>
+    </div>
+  </div>
+  <footer>
+    <div><span class="badge">OpenCode</span> Autonomous Coding Agent <span class="badge">GPU Brain</span> Colab Tesla T4 Ollama <span class="badge">Verification</span> Pytest + Ansible + Terraform CI</div>
+    <div>Isolated Lab VM Only (RFC 5737) • Keys 1-4 Highlight Stages • Key 0 Reset</div>
+  </footer>
+<script>
+function hl(n){document.querySelectorAll('.tab').forEach((t,i)=>t.classList.toggle('active',i===n));for(let i=1;i<=4;i++){const e=document.getElementById('st'+i);e.classList.remove('dim','focus');if(n>0)e.classList.add(i===n?'focus':'dim');}}
+document.addEventListener('keydown',e=>{if(['0','1','2','3','4'].includes(e.key))hl(Number(e.key));});
+</script>
+</body>
+</html>

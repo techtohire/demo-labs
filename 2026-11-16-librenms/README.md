@@ -43,7 +43,7 @@ In the video you:
 ## Start the stack
 
 ```bash
-git clone https://github.com/ccaiccie/demo-labs.git librenms-demo
+git clone https://github.com/techtohire/demo-labs.git librenms-demo
 cd librenms-demo/2026-11-16-librenms
 docker compose up -d --build
 docker compose ps

@@ -1,0 +1,223 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8" />
+<title>Zero-Touch C2 Auto-Remediation Architecture (Zeek + Suricata + AI + PA-VM)</title>
+<style>
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+  body {
+    font-family: 'Segoe UI', system-ui, -apple-system, sans-serif;
+    background: #f8fafc;
+    color: #0f172a;
+    width: 100vw;
+    height: 100vh;
+    display: flex;
+    flex-direction: column;
+    padding: 24px 36px 20px 36px;
+    overflow: hidden;
+  }
+  header {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    border-bottom: 2px solid #e2e8f0;
+    padding-bottom: 14px;
+    margin-bottom: 18px;
+  }
+  h1 { font-size: 28px; font-weight: 800; color: #0f172a; letter-spacing: -0.02em; }
+  .sub { font-size: 15px; color: #475569; margin-top: 4px; }
+  .pill {
+    background: #dcfce7;
+    border: 2px solid #16a34a;
+    color: #166534;
+    font-weight: 800;
+    font-size: 14px;
+    padding: 9px 16px;
+    border-radius: 999px;
+  }
+  .grid {
+    flex: 1;
+    display: grid;
+    grid-template-columns: repeat(4, 1fr);
+    gap: 18px;
+    min-height: 0;
+  }
+  .card {
+    background: #ffffff;
+    border: 2.5px solid #cbd5e1;
+    border-radius: 18px;
+    padding: 18px;
+    display: flex;
+    flex-direction: column;
+    gap: 12px;
+    box-shadow: 0 8px 24px rgba(15, 23, 42, 0.05);
+    transition: all 0.25s ease;
+  }
+  .card.dim { opacity: 0.28; transform: scale(0.985); }
+  .card.active {
+    transform: translateY(-4px) scale(1.015);
+    box-shadow: 0 18px 40px rgba(15, 23, 42, 0.14);
+  }
+  .s1 { border-top: 8px solid #2563eb; }
+  .s2 { border-top: 8px solid #059669; }
+  .s3 { border-top: 8px solid #7c3aed; }
+  .s4 { border-top: 8px solid #dc2626; }
+  .card.s1.active { border-color: #2563eb; background: #eff6ff; }
+  .card.s2.active { border-color: #059669; background: #ecfdf5; }
+  .card.s3.active { border-color: #7c3aed; background: #f5f3ff; }
+  .card.s4.active { border-color: #dc2626; background: #fef2f2; }
+  .tag {
+    display: inline-block;
+    font-size: 12px;
+    font-weight: 800;
+    letter-spacing: 0.06em;
+    padding: 5px 11px;
+    border-radius: 999px;
+    width: fit-content;
+  }
+  .s1 .tag { background: #dbeafe; color: #1d4ed8; }
+  .s2 .tag { background: #d1fae5; color: #047857; }
+  .s3 .tag { background: #ede9fe; color: #6d28d9; }
+  .s4 .tag { background: #fee2e2; color: #b91c1c; }
+  h2 { font-size: 21px; font-weight: 800; color: #0f172a; line-height: 1.25; }
+  .box {
+    background: #f8fafc;
+    border: 1.5px solid #e2e8f0;
+    border-radius: 12px;
+    padding: 12px 14px;
+    font-size: 14px;
+    line-height: 1.5;
+    color: #334155;
+  }
+  .box strong { color: #0f172a; display: block; margin-bottom: 4px; font-size: 14.5px; }
+  code {
+    font-family: ui-monospace, 'Cascadia Code', monospace;
+    background: #e2e8f0;
+    padding: 1px 5px;
+    border-radius: 5px;
+    font-size: 13px;
+  }
+  .strip {
+    margin-top: 16px;
+    background: #ffffff;
+    border: 2px solid #cbd5e1;
+    border-radius: 14px;
+    padding: 13px 20px;
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    font-size: 14.5px;
+    font-weight: 700;
+    color: #1e293b;
+  }
+  .step {
+    background: #f1f5f9;
+    border: 1.5px solid #cbd5e1;
+    padding: 6px 12px;
+    border-radius: 9px;
+  }
+  .arrow { color: #64748b; font-size: 18px; font-weight: 900; }
+</style>
+</head>
+<body>
+  <header>
+    <div>
+      <h1>Autonomous C2 Detection &amp; Auto-Remediation: Zeek + Suricata + Colab AI + PA-VM</h1>
+      <div class="sub">Zero Threat/URL Firewall Subscriptions &bull; Closed-Loop Policy-Gated SOAR &bull; Isolated Local GNS3 Lab (RFC 5737)</div>
+    </div>
+    <div class="pill">ZERO-TOUCH AUTO-REMEDIATION &bull; 3 SAFETY GATES</div>
+  </header>
+
+  <div class="grid">
+    <div class="card s1" id="c1">
+      <span class="tag">STAGE 1 &bull; LIVE GNS3 WIRE TAP</span>
+      <h2>Simulated C2 Beacon Across Cisco &amp; PA-VM</h2>
+      <div class="box">
+        <strong>Compromised Lab Host</strong>
+        <code>billing-app-01</code> (198.51.100.138, VLAN 250) sends 6 periodic 2.0s HTTP beacons + <code>X-Exfil-Chunk</code> header to synthetic C2 <code>203.0.113.66:8444</code>.
+      </div>
+      <div class="box">
+        <strong>Why Unlicensed PA-VM Allows It</strong>
+        Standard outbound egress permits app-fabric to untrust with zero Threat Prevention or URL Filtering license active.
+      </div>
+      <div class="box">
+        <strong>Live GNS3 Packet Tap</strong>
+        Taps real transit wire <code>fw-edge-01 &harr; core-rtr-01</code> into benign and C2 PCAP captures for closed-loop testing.
+      </div>
+    </div>
+
+    <div class="card s2" id="c2">
+      <span class="tag">STAGE 2 &bull; DUAL OPEN-SOURCE IDS</span>
+      <h2>Zeek 9.0 + Suricata 8.0 Inspection</h2>
+      <div class="box">
+        <strong>Zeek 9.0.2 (Behavioral Flow Math)</strong>
+        Outputs JSON <code>conn.log</code> &amp; <code>http.log</code>. Python beacon math flags 6 connections at ~2.0s mean interval with near-zero jitter.
+      </div>
+      <div class="box">
+        <strong>Suricata 8.0.8 (Signature IDS)</strong>
+        Evaluates custom <code>c2_beacon.rules</code> and emits 18 high-severity <code>eve.json</code> alerts (SIDs 9001001, 9001002, 9001003).
+      </div>
+      <div class="box">
+        <strong>Dual-Sensor Independence</strong>
+        Benign web mirror <code>203.0.113.10:8088</code> triggers zero IDS alerts and fails periodicity math cleanly.
+      </div>
+    </div>
+
+    <div class="card s3" id="c3">
+      <span class="tag">STAGE 3 &bull; AI TRIAGE + 3 GATES</span>
+      <h2>Colab GPU AI &amp; Safety Policy Engine</h2>
+      <div class="box">
+        <strong>Colab Tesla T4 GPU (qwen3:14b)</strong>
+        Correlates Zeek + Suricata JSON over local loopback <code>127.0.0.1:11435</code> to score verdict, severity, MITRE ATT&amp;CK, and confidence (0-100).
+      </div>
+      <div class="box">
+        <strong>3 Deterministic Code Guardrails</strong>
+        Gate 1: Protected Allowlist &bull; Gate 2: Dual-Sensor Corroboration (Zeek + &ge;3 Suricata) &bull; Gate 3: AI Confidence &ge; 85.
+      </div>
+      <div class="box">
+        <strong>Zero False-Positive Blocking</strong>
+        Any failed gate aborts cleanly with <code>firewall_touched: false</code> — preventing LLM hallucinations from blocking trusted hosts.
+      </div>
+    </div>
+
+    <div class="card s4" id="c4">
+      <span class="tag">STAGE 4 &bull; AUTO-REMEDIATION</span>
+      <h2>Zero-Touch PA-VM XML API Block</h2>
+      <div class="box">
+        <strong>Immediate Automated Enforcement</strong>
+        When all 3 gates PASS, pushes <code>ioc-auto-c2-203-0-113-66</code>, group <code>grp-soc-auto-remediated</code>, TOP rule <code>deny-soc-auto-c2-remediation</code>, and commits live.
+      </div>
+      <div class="box">
+        <strong>Live Dataplane &amp; GUI Proof</strong>
+        C2 beacon flips to BLOCKED in seconds, benign mirror stays HTTP 200, and PA-VM Traffic Monitor logs every deny hit.
+      </div>
+      <div class="box">
+        <strong>Audit Trail &amp; One-Command Rollback</strong>
+        Stamps MTTR in <code>remediation_audit.jsonl</code> and supports safe <code>--rollback</code> for production SOAR hygiene.
+      </div>
+    </div>
+  </div>
+
+  <div class="strip">
+    <span class="step">A. Live GNS3 Tap</span><span class="arrow">&rarr;</span>
+    <span class="step">B. Zeek 9 + Suricata 8</span><span class="arrow">&rarr;</span>
+    <span class="step">C. Guardrail Proofs (0 Writes)</span><span class="arrow">&rarr;</span>
+    <span class="step">D. 3-Gate Auto-Remediation</span><span class="arrow">&rarr;</span>
+    <span class="step">E. Live Block + Deny Logs</span><span class="arrow">&rarr;</span>
+    <span class="step">F. PAN-OS Web GUI</span>
+  </div>
+
+<script>
+  function highlight(n) {
+    for (let i = 1; i <= 4; i++) {
+      const el = document.getElementById('c' + i);
+      el.classList.remove('active', 'dim');
+      if (n >= 1 && n <= 4) el.classList.add(i === n ? 'active' : 'dim');
+    }
+  }
+  window.addEventListener('keydown', (e) => {
+    if (e.key >= '0' && e.key <= '4') highlight(parseInt(e.key, 10));
+  });
+</script>
+</body>
+</html>

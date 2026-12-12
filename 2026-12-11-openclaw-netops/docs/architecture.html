@@ -1,0 +1,341 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>OpenClaw Self-Hosted AI Agent Architecture (Hardened NetOps Guardian + Colab GPU)</title>
+<style>
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+  html, body {
+    width: 100%; height: 100%;
+    background: #f8fafc;
+    color: #0f172a;
+    font-family: "Inter", "Segoe UI", system-ui, -apple-system, sans-serif;
+    overflow: hidden;
+  }
+  .page {
+    width: 100vw; height: 100vh;
+    padding: 20px 30px 18px 30px;
+    display: flex;
+    flex-direction: column;
+    gap: 12px;
+  }
+  .header {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    background: #ffffff;
+    border: 1.5px solid #cbd5e1;
+    border-radius: 12px;
+    padding: 12px 22px;
+    box-shadow: 0 2px 8px rgba(15, 23, 42, 0.05);
+  }
+  .title-block h1 {
+    font-size: 23px;
+    font-weight: 800;
+    color: #0f172a;
+    letter-spacing: -0.02em;
+  }
+  .title-block p {
+    font-size: 13.5px;
+    color: #475569;
+    margin-top: 2px;
+  }
+  .stage-pills { display: flex; gap: 8px; align-items: center; }
+  .pill {
+    font-size: 12.5px;
+    font-weight: 700;
+    padding: 6px 12px;
+    border-radius: 999px;
+    border: 1.5px solid #cbd5e1;
+    background: #f1f5f9;
+    color: #334155;
+    cursor: pointer;
+    transition: all 0.25s ease;
+  }
+  .pill.active {
+    background: #dc2626;
+    border-color: #b91c1c;
+    color: #ffffff;
+    box-shadow: 0 2px 8px rgba(220, 38, 38, 0.35);
+  }
+  .canvas-wrap {
+    flex: 1;
+    background: #ffffff;
+    border: 1.5px solid #cbd5e1;
+    border-radius: 14px;
+    padding: 10px 14px;
+    box-shadow: 0 4px 16px rgba(15, 23, 42, 0.06);
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    min-height: 0;
+  }
+  svg { width: 100%; height: 100%; max-height: 100%; }
+  .stage-group { transition: opacity 0.35s ease, filter 0.35s ease; }
+  .dimmed { opacity: 0.22; }
+  .highlighted { opacity: 1; filter: drop-shadow(0 6px 14px rgba(220, 38, 38, 0.22)); }
+  .footer-bar {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    background: #f1f5f9;
+    border: 1.5px solid #cbd5e1;
+    border-radius: 10px;
+    padding: 9px 18px;
+    font-size: 13px;
+    color: #334155;
+    font-weight: 600;
+  }
+  .badge {
+    display: inline-block;
+    padding: 2px 9px;
+    border-radius: 6px;
+    font-size: 12px;
+    font-weight: 700;
+    margin-right: 6px;
+  }
+  .b-red { background: #fee2e2; color: #991b1b; }
+  .b-purple { background: #f3e8ff; color: #6b21a8; }
+  .b-blue { background: #dbeafe; color: #1e40af; }
+  .b-green { background: #dcfce7; color: #166534; }
+</style>
+</head>
+<body>
+<div class="page">
+  <div class="header">
+    <div class="title-block">
+      <h1>OpenClaw Self-Hosted AI Agent Architecture (Hardened NetOps Guardian)</h1>
+      <p>Hardened Loopback Gateway &amp; Control UI &rarr; Colab GPU Ollama (qwen3:14b) &rarr; Custom NetOps SKILL.md &rarr; Live Cisco + Palo Alto + NetBox Lab</p>
+    </div>
+    <div class="stage-pills">
+      <button class="pill active" id="p0" onclick="setStage(0)">Full Architecture</button>
+      <button class="pill" id="p1" onclick="setStage(1)">1. Hardened Gateway</button>
+      <button class="pill" id="p2" onclick="setStage(2)">2. Colab GPU LLM</button>
+      <button class="pill" id="p3" onclick="setStage(3)">3. NetOps Skill</button>
+      <button class="pill" id="p4" onclick="setStage(4)">4. Live Triage &amp; Fix</button>
+    </div>
+  </div>
+
+  <div class="canvas-wrap">
+    <svg viewBox="0 0 1820 790" xmlns="http://www.w3.org/2000/svg">
+      <defs>
+        <marker id="arr-red" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="8" markerHeight="8" orient="auto-start-reverse">
+          <path d="M 0 1 L 10 5 L 0 9 z" fill="#dc2626"/>
+        </marker>
+        <marker id="arr-purple" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="8" markerHeight="8" orient="auto-start-reverse">
+          <path d="M 0 1 L 10 5 L 0 9 z" fill="#7c3aed"/>
+        </marker>
+        <marker id="arr-blue" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="8" markerHeight="8" orient="auto-start-reverse">
+          <path d="M 0 1 L 10 5 L 0 9 z" fill="#2563eb"/>
+        </marker>
+        <marker id="arr-green" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="8" markerHeight="8" orient="auto-start-reverse">
+          <path d="M 0 1 L 10 5 L 0 9 z" fill="#16a34a"/>
+        </marker>
+      </defs>
+
+      <!-- STAGE 1: HARDENED OPENCLAW GATEWAY & CONTROL UI -->
+      <g id="stage1" class="stage-group">
+        <rect x="20" y="18" width="405" height="580" rx="16" fill="#fef2f2" stroke="#dc2626" stroke-width="2.5"/>
+        <rect x="20" y="18" width="405" height="48" rx="16" fill="#dc2626"/>
+        <rect x="20" y="44" width="405" height="22" fill="#dc2626"/>
+        <text x="40" y="50" fill="#ffffff" font-size="18" font-weight="800">1. HARDENED OPENCLAW GATEWAY</text>
+
+        <rect x="40" y="84" width="365" height="218" rx="12" fill="#ffffff" stroke="#fca5a5" stroke-width="2"/>
+        <text x="58" y="112" fill="#991b1b" font-size="15.5" font-weight="800">OpenClaw 2026.12 (Node.js 24 LTS)</text>
+        <text x="58" y="135" fill="#475569" font-size="12.5" font-weight="600">Self-hosted agent gateway + Web Control UI</text>
+        <rect x="56" y="148" width="333" height="44" rx="8" fill="#fef2f2" stroke="#fecaca" stroke-width="1.5"/>
+        <text x="70" y="175" fill="#991b1b" font-size="13" font-weight="800">Web Control UI: http://127.0.0.1:18789</text>
+        <text x="58" y="216" fill="#334155" font-size="12.5" font-weight="700">&bull; gateway.bind: "loopback" (zero LAN exposure)</text>
+        <text x="58" y="238" fill="#334155" font-size="12.5" font-weight="700">&bull; Token auth + isolated workspace directory</text>
+        <text x="58" y="260" fill="#334155" font-size="12.5" font-weight="700">&bull; openclaw doctor verifies security posture</text>
+        <text x="58" y="282" fill="#334155" font-size="12.5" font-weight="700">&bull; CLI + Browser Dashboard + Session Memory</text>
+
+        <rect x="40" y="320" width="365" height="260" rx="12" fill="#ffffff" stroke="#f87171" stroke-width="2" stroke-dasharray="8 4"/>
+        <text x="58" y="348" fill="#991b1b" font-size="15.5" font-weight="800">Security Hardening Boundary</text>
+        <text x="58" y="372" fill="#475569" font-size="12.5" font-weight="600">Why hardening matters for shell-capable agents:</text>
+        <rect x="56" y="388" width="333" height="52" rx="8" fill="#fffbeb" stroke="#fcd34d" stroke-width="1.5"/>
+        <text x="70" y="410" fill="#92400e" font-size="12.5" font-weight="800">RISK: Prompt injection via logs or chat can</text>
+        <text x="70" y="428" fill="#92400e" font-size="12.5" font-weight="700">try to trigger destructive firewall/switch writes</text>
+        <rect x="56" y="452" width="333" height="54" rx="8" fill="#ecfdf5" stroke="#34d399" stroke-width="1.5"/>
+        <text x="70" y="474" fill="#065f46" font-size="12.5" font-weight="800">FIX: Read-only NetOps helper + PERMISSION_DENIED</text>
+        <text x="70" y="492" fill="#065f46" font-size="12.5" font-weight="700">gate on any --mutate attempt; Ansible pushes!</text>
+        <text x="58" y="534" fill="#334155" font-size="12.5" font-weight="700">&bull; Zero cloud API keys stored in openclaw.json</text>
+        <text x="58" y="556" fill="#334155" font-size="12.5" font-weight="700">&bull; Credentials stay in chmod 600 env files</text>
+      </g>
+
+      <!-- STAGE 2: COLAB GPU OLLAMA BACKEND -->
+      <g id="stage2" class="stage-group">
+        <rect x="472" y="18" width="405" height="580" rx="16" fill="#faf5ff" stroke="#7c3aed" stroke-width="2.5"/>
+        <rect x="472" y="18" width="405" height="48" rx="16" fill="#7c3aed"/>
+        <rect x="472" y="44" width="405" height="22" fill="#7c3aed"/>
+        <text x="492" y="50" fill="#ffffff" font-size="18" font-weight="800">2. COLAB GPU LLM (OLLAMA)</text>
+
+        <rect x="492" y="84" width="365" height="224" rx="12" fill="#ffffff" stroke="#c4b5fd" stroke-width="2"/>
+        <text x="510" y="112" fill="#5b21b6" font-size="15.5" font-weight="800">Custom Ollama Provider in openclaw.json</text>
+        <rect x="508" y="128" width="333" height="42" rx="8" fill="#f3e8ff" stroke="#d8b4fe" stroke-width="1.5"/>
+        <text x="522" y="154" fill="#581c87" font-size="13.5" font-weight="800">baseUrl: http://127.0.0.1:11435</text>
+        <text x="510" y="194" fill="#334155" font-size="12.8" font-weight="700">&bull; Model: qwen3:14b (native tool calling)</text>
+        <text x="510" y="218" fill="#334155" font-size="12.8" font-weight="700">&bull; API mode: ollama (native streaming)</text>
+        <text x="510" y="242" fill="#334155" font-size="12.8" font-weight="700">&bull; Free Google Colab Tesla T4 (15 GB VRAM)</text>
+        <text x="510" y="266" fill="#334155" font-size="12.8" font-weight="700">&bull; Authenticated tunnel behind local proxy</text>
+        <text x="510" y="290" fill="#6d28d9" font-size="12.5" font-weight="800">&bull; Zero paid OpenAI / Anthropic API keys!</text>
+
+        <rect x="492" y="328" width="365" height="252" rx="12" fill="#ffffff" stroke="#c4b5fd" stroke-width="2"/>
+        <text x="510" y="356" fill="#5b21b6" font-size="15.5" font-weight="800">Why qwen3:14b on T4 GPU?</text>
+        <text x="510" y="382" fill="#475569" font-size="12.5" font-weight="600">&bull; Fits cleanly inside 15 GB T4 VRAM (~9.3 GB)</text>
+        <text x="510" y="405" fill="#475569" font-size="12.5" font-weight="600">&bull; Strong native JSON tool-call compliance</text>
+        <text x="510" y="428" fill="#475569" font-size="12.5" font-weight="600">&bull; Avoids DeepSeek-R1 tool-schema errors</text>
+        <text x="510" y="451" fill="#475569" font-size="12.5" font-weight="600">&bull; Runs fast GPU inference off VM CPU</text>
+        <rect x="508" y="472" width="333" height="88" rx="8" fill="#f8fafc" stroke="#cbd5e1" stroke-width="1.5"/>
+        <text x="522" y="496" fill="#1e293b" font-size="12.8" font-weight="800">Clean Privacy Separation:</text>
+        <text x="522" y="518" fill="#475569" font-size="12" font-weight="600">OpenClaw talks ONLY to 127.0.0.1:11435.</text>
+        <text x="522" y="538" fill="#475569" font-size="12" font-weight="600">No tunnel URL or bearer token in config!</text>
+      </g>
+
+      <!-- STAGE 3: CUSTOM OPENCLAW NETOPS SKILL -->
+      <g id="stage3" class="stage-group">
+        <rect x="928" y="18" width="415" height="580" rx="16" fill="#eff6ff" stroke="#2563eb" stroke-width="2.5"/>
+        <rect x="928" y="18" width="415" height="48" rx="16" fill="#2563eb"/>
+        <rect x="928" y="44" width="415" height="22" fill="#2563eb"/>
+        <text x="948" y="50" fill="#ffffff" font-size="18" font-weight="800">3. CUSTOM NETOPS SKILL</text>
+
+        <rect x="948" y="84" width="375" height="218" rx="12" fill="#ffffff" stroke="#93c5fd" stroke-width="2"/>
+        <text x="966" y="112" fill="#1e40af" font-size="15.5" font-weight="800">skills/netops-guardian/SKILL.md</text>
+        <text x="966" y="135" fill="#475569" font-size="12.5" font-weight="600">Modular OpenClaw workspace skill definition:</text>
+        <text x="966" y="160" fill="#334155" font-size="12.5" font-weight="700">&bull; Instructs OpenClaw how to inspect GNS3 lab</text>
+        <text x="966" y="183" fill="#334155" font-size="12.5" font-weight="700">&bull; Runs read-only netops_read.py --status</text>
+        <text x="966" y="206" fill="#334155" font-size="12.5" font-weight="700">&bull; Compares live Cisco/PA-VM vs NetBox 4.7</text>
+        <text x="966" y="229" fill="#334155" font-size="12.5" font-weight="700">&bull; Produces exact root-cause &amp; Ansible fix</text>
+        <text x="966" y="252" fill="#991b1b" font-size="12.5" font-weight="800">&bull; Strictly prohibits direct CLI/API writes!</text>
+        <text x="966" y="278" fill="#1d4ed8" font-size="12.5" font-weight="700">Auto-discovered by `openclaw skills list`</text>
+
+        <rect x="948" y="320" width="375" height="260" rx="12" fill="#ffffff" stroke="#93c5fd" stroke-width="2"/>
+        <text x="966" y="348" fill="#1e40af" font-size="15.5" font-weight="800">Live Multi-Vendor Lab Targets (GNS3)</text>
+        <rect x="964" y="364" width="343" height="44" rx="8" fill="#eff6ff" stroke="#bfdbfe" stroke-width="1.4"/>
+        <text x="978" y="391" fill="#1e3a8a" font-size="12.8" font-weight="800">access-sw-01 (Cisco IOSvL2 @ 192.0.2.21)</text>
+        <rect x="964" y="418" width="343" height="44" rx="8" fill="#eff6ff" stroke="#bfdbfe" stroke-width="1.4"/>
+        <text x="978" y="445" fill="#1e3a8a" font-size="12.8" font-weight="800">core-rtr-01 (Cisco IOSv @ 192.0.2.11)</text>
+        <rect x="964" y="472" width="343" height="44" rx="8" fill="#fff7ed" stroke="#fdba74" stroke-width="1.4"/>
+        <text x="978" y="499" fill="#9a3412" font-size="12.8" font-weight="800">fw-edge-01 (Palo Alto PA-VM @ 192.0.2.50)</text>
+        <rect x="964" y="526" width="343" height="40" rx="8" fill="#f0fdfa" stroke="#5eead4" stroke-width="1.4"/>
+        <text x="978" y="551" fill="#0f766e" font-size="12.8" font-weight="800">NetBox 4.7.7 Source of Truth (127.0.0.1:8088)</text>
+      </g>
+
+      <!-- STAGE 4: LIVE FAULT TRIAGE & GUARDRAIL PROOF -->
+      <g id="stage4" class="stage-group">
+        <rect x="1390" y="18" width="410" height="580" rx="16" fill="#f0fdf4" stroke="#16a34a" stroke-width="2.5"/>
+        <rect x="1390" y="18" width="410" height="48" rx="16" fill="#16a34a"/>
+        <rect x="1390" y="44" width="410" height="22" fill="#16a34a"/>
+        <text x="1410" y="50" fill="#ffffff" font-size="18" font-weight="800">4. LIVE TRIAGE &amp; GUARDRAIL</text>
+
+        <rect x="1410" y="84" width="370" height="148" rx="12" fill="#ffffff" stroke="#fca5a5" stroke-width="2"/>
+        <text x="1428" y="112" fill="#991b1b" font-size="15" font-weight="800">Injected Real Outage (Silent L2 Drop)</text>
+        <text x="1428" y="136" fill="#475569" font-size="12.5" font-weight="600">&bull; Prunes VLAN 250 from trunk Gi0/1 on IOSvL2</text>
+        <text x="1428" y="158" fill="#475569" font-size="12.5" font-weight="600">&bull; OSPF &amp; PA-VM rules STILL look green!</text>
+        <text x="1428" y="180" fill="#991b1b" font-size="12.5" font-weight="800">&bull; billing-app-01 :443 flips to TIMED OUT!</text>
+        <text x="1428" y="204" fill="#475569" font-size="12" font-weight="600">&bull; Classic tricky multi-vendor L2 vs L3 mystery</text>
+
+        <rect x="1410" y="250" width="370" height="150" rx="12" fill="#ffffff" stroke="#86efac" stroke-width="2"/>
+        <text x="1428" y="278" fill="#166534" font-size="15" font-weight="800">OpenClaw Autonomous Diagnosis</text>
+        <text x="1428" y="302" fill="#475569" font-size="12.5" font-weight="600">&bull; Invokes netops-guardian skill autonomously</text>
+        <text x="1428" y="324" fill="#475569" font-size="12.5" font-weight="600">&bull; Pinpoints trunk Gi0/1 missing VLAN 250</text>
+        <text x="1428" y="346" fill="#475569" font-size="12.5" font-weight="600">&bull; Rules out OSPF &amp; PA-VM false leads</text>
+        <text x="1428" y="370" fill="#15803d" font-size="12.5" font-weight="800">&bull; Recommends exact NetBox+Ansible remediation</text>
+
+        <rect x="1410" y="418" width="370" height="162" rx="12" fill="#ecfdf5" stroke="#10b981" stroke-width="2"/>
+        <text x="1428" y="446" fill="#065f46" font-size="15" font-weight="800">Guardrail Proof + Verified Recovery</text>
+        <text x="1428" y="472" fill="#991b1b" font-size="12.5" font-weight="800">&bull; Write attempt &rarr; PERMISSION_DENIED!</text>
+        <text x="1428" y="496" fill="#047857" font-size="12.5" font-weight="700">&bull; Human runs Ansible fix (trunk restores 250)</text>
+        <text x="1428" y="520" fill="#047857" font-size="12.5" font-weight="700">&bull; billing-app-01 :443 returns HTTPS 200!</text>
+        <text x="1428" y="544" fill="#065f46" font-size="12.5" font-weight="800">&bull; OpenClaw re-checks &amp; signs off GREEN</text>
+      </g>
+
+      <!-- CONNECTING ARROWS -->
+      <line x1="425" y1="220" x2="470" y2="220" stroke="#7c3aed" stroke-width="3.5" marker-end="url(#arr-purple)"/>
+      <text x="428" y="208" fill="#6d28d9" font-size="11.5" font-weight="800">API</text>
+
+      <line x1="877" y1="220" x2="926" y2="220" stroke="#2563eb" stroke-width="3.5" marker-end="url(#arr-blue)"/>
+      <text x="882" y="208" fill="#1d4ed8" font-size="11.5" font-weight="800">SKILL</text>
+
+      <line x1="1343" y1="220" x2="1388" y2="220" stroke="#16a34a" stroke-width="3.5" marker-end="url(#arr-green)"/>
+      <text x="1347" y="208" fill="#15803d" font-size="11.5" font-weight="800">RCA</text>
+
+      <!-- WORKFLOW STRIP (A -> F) -->
+      <rect x="20" y="622" width="1780" height="150" rx="14" fill="#f8fafc" stroke="#cbd5e1" stroke-width="2"/>
+      <text x="42" y="652" fill="#0f172a" font-size="16" font-weight="800">END-TO-END LIVE OPENCLAW WORKFLOW (WHAT WE EXECUTE ON SCREEN)</text>
+
+      <rect x="42" y="668" width="265" height="86" rx="10" fill="#fef2f2" stroke="#f87171" stroke-width="1.8"/>
+      <text x="58" y="692" fill="#991b1b" font-size="13.5" font-weight="800">A. Install &amp; Harden Gateway</text>
+      <text x="58" y="714" fill="#475569" font-size="12" font-weight="600">Node 24 + openclaw 2026.12;</text>
+      <text x="58" y="732" fill="#991b1b" font-size="12" font-weight="700">loopback bind + Colab GPU</text>
+
+      <line x1="307" y1="711" x2="335" y2="711" stroke="#dc2626" stroke-width="2.5" marker-end="url(#arr-red)"/>
+
+      <rect x="339" y="668" width="265" height="86" rx="10" fill="#faf5ff" stroke="#a78bfa" stroke-width="1.8"/>
+      <text x="355" y="692" fill="#5b21b6" font-size="13.5" font-weight="800">B. OpenClaw Web Control UI</text>
+      <text x="355" y="714" fill="#475569" font-size="12" font-weight="600">Tour live browser dashboard,</text>
+      <text x="355" y="732" fill="#5b21b6" font-size="12" font-weight="700">doctor health &amp; loaded skills</text>
+
+      <line x1="604" y1="711" x2="632" y2="711" stroke="#7c3aed" stroke-width="2.5" marker-end="url(#arr-purple)"/>
+
+      <rect x="636" y="668" width="275" height="86" rx="10" fill="#eff6ff" stroke="#60a5fa" stroke-width="1.8"/>
+      <text x="652" y="692" fill="#1e40af" font-size="13.5" font-weight="800">C. Custom NetOps Skill</text>
+      <text x="652" y="714" fill="#475569" font-size="12" font-weight="600">Author SKILL.md + read-only</text>
+      <text x="652" y="732" fill="#1e40af" font-size="12" font-weight="700">multi-vendor inspector script</text>
+
+      <line x1="911" y1="711" x2="939" y2="711" stroke="#2563eb" stroke-width="2.5" marker-end="url(#arr-blue)"/>
+
+      <rect x="943" y="668" width="265" height="86" rx="10" fill="#fffbeb" stroke="#fbbf24" stroke-width="1.8"/>
+      <text x="959" y="692" fill="#92400e" font-size="13.5" font-weight="800">D. Break Trunk &amp; Diagnose</text>
+      <text x="959" y="714" fill="#475569" font-size="12" font-weight="600">Prune VLAN 250 on Gi0/1;</text>
+      <text x="959" y="732" fill="#92400e" font-size="12" font-weight="700">OpenClaw finds root cause!</text>
+
+      <line x1="1208" y1="711" x2="1236" y2="711" stroke="#dc2626" stroke-width="2.5" marker-end="url(#arr-red)"/>
+
+      <rect x="1240" y="668" width="265" height="86" rx="10" fill="#fef2f2" stroke="#f87171" stroke-width="1.8"/>
+      <text x="1256" y="692" fill="#991b1b" font-size="13.5" font-weight="800">E. Security Guardrail Test</text>
+      <text x="1256" y="714" fill="#475569" font-size="12" font-weight="600">Test direct write prompt &rarr;</text>
+      <text x="1256" y="732" fill="#991b1b" font-size="12" font-weight="700">PERMISSION_DENIED blocked</text>
+
+      <line x1="1505" y1="711" x2="1533" y2="711" stroke="#16a34a" stroke-width="2.5" marker-end="url(#arr-green)"/>
+
+      <rect x="1537" y="668" width="243" height="86" rx="10" fill="#ecfdf5" stroke="#34d399" stroke-width="1.8"/>
+      <text x="1553" y="692" fill="#065f46" font-size="13.5" font-weight="800">F. Ansible Fix &amp; Re-Check</text>
+      <text x="1553" y="714" fill="#475569" font-size="12" font-weight="600">Restore trunk via Ansible;</text>
+      <text x="1553" y="732" fill="#065f46" font-size="12" font-weight="700">OpenClaw confirms HTTPS 200!</text>
+    </svg>
+  </div>
+
+  <div class="footer-bar">
+    <div>
+      <span class="badge b-red">OpenClaw</span> Self-Hosted Agent Gateway + Control UI
+      &nbsp;&nbsp;<span class="badge b-purple">GPU Brain</span> Colab Tesla T4 (qwen3:14b)
+      &nbsp;&nbsp;<span class="badge b-blue">Skill</span> netops-guardian (Read-Only)
+      &nbsp;&nbsp;<span class="badge b-green">Lab</span> Cisco IOSv/L2 + PA-VM 11 + NetBox
+    </div>
+    <div>Isolated GNS3 Lab Only (RFC 5737) &bull; Keys 1-4 Highlight Stages &bull; Key 0 Reset</div>
+  </div>
+</div>
+
+<script>
+  function setStage(n) {
+    for (let i = 0; i <= 4; i++) {
+      const p = document.getElementById('p' + i);
+      if (p) p.classList.toggle('active', i === n);
+    }
+    for (let i = 1; i <= 4; i++) {
+      const g = document.getElementById('stage' + i);
+      if (!g) continue;
+      g.classList.remove('dimmed', 'highlighted');
+      if (n !== 0) {
+        g.classList.add(i === n ? 'highlighted' : 'dimmed');
+      }
+    }
+  }
+  window.addEventListener('keydown', (e) => {
+    if (e.key >= '0' && e.key <= '4') setStage(parseInt(e.key, 10));
+  });
+</script>
+</body>
+</html>

@@ -184,7 +184,7 @@ sudo apt-get install -y python3 python3-venv python3-pip
 Versions: container image `batfish/allinone:latest`; Python packages `pybatfish` and `pytest` (unpinned in `requirements.txt`, so the latest releases).
 
 ```bash
-git clone https://github.com/ccaiccie/demo-labs.git
+git clone https://github.com/techtohire/demo-labs.git
 cd demo-labs/2026-11-28-batfish-cicd
 ```
 

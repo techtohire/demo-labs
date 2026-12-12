@@ -66,7 +66,7 @@ The target is a self-contained Flask + SQLite **NetOps Inventory & Ticket Portal
 
 ## How to Run, Test, Patch, and Stop
 
-Run the `wsl` commands below from the root of your cloned [`ccaiccie/demo-labs`](https://github.com/ccaiccie/demo-labs) repository so they `cd` into the `2026-11-22-claude-bughunter` folder. The `python` commands are run from inside that folder.
+Run the `wsl` commands below from the root of your cloned [`techtohire/demo-labs`](https://github.com/techtohire/demo-labs) repository so they `cd` into the `2026-11-22-claude-bughunter` folder. The `python` commands are run from inside that folder.
 
 ### 1. Start in Vulnerable Mode
 ```powershell

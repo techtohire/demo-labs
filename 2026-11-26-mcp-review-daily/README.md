@@ -2,7 +2,7 @@
 
 This practice lab lets a network technician try the official **NetBox Labs `netbox-mcp-server`** safely in read-only mode against an existing lab or demo NetBox instance, then tear down and revoke access cleanly.
 
-- **Intended public repo (when published):** `https://github.com/ccaiccie/demo-labs`
+- **Intended public repo (when published):** `https://github.com/techtohire/demo-labs`
 - **Folder name:** `2026-11-26-mcp-review-daily`
 - **Official server repository:** `https://github.com/netboxlabs/netbox-mcp-server`
 

@@ -2,7 +2,7 @@
 
 A self-contained, local open-source lab demonstrating how to export, collect, store, visualize, and alert on suspicious network traffic patterns using **IPFIX (RFC 7011) / NetFlow v9 (RFC 3954)** flow records.
 
-Intended public repository path: `ccaiccie/demo-labs/2026-11-28-netflow-anomaly-detection-demo`
+Intended public repository path: `techtohire/demo-labs/2026-11-28-netflow-anomaly-detection-demo`
 
 ## Architecture & Components
 

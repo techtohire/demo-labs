@@ -122,7 +122,7 @@ Then, in the GUI: Configuration → Certificates → WAN Edge list → *Actions 
 # Ubuntu 24.04 workstation
 sudo apt-get update && sudo apt-get install -y python3 python3-pip openssl git
 pip install pexpect          # used by tools/vcli.py (latest)
-git clone https://github.com/ccaiccie/demo-labs.git
+git clone https://github.com/techtohire/demo-labs.git
 cd demo-labs/2026-11-23_0918_cisco-catalyst-sdwan-cml-gui
 ```
 

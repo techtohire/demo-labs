@@ -4,7 +4,7 @@ Local Docker Compose lab used in the walkthrough: Grafana OSS, Prometheus, node_
 
 Video: [Grafana and Prometheus Network Monitoring Explained Step by Step](https://youtu.be/5CA2YiSQ_68)
 
-Lab folder: https://github.com/ccaiccie/demo-labs/tree/main/2026-11-15-grafana-network-monitoring
+Lab folder: https://github.com/techtohire/demo-labs/tree/main/2026-11-15-grafana-network-monitoring
 
 ## What you need
 
@@ -20,7 +20,7 @@ ICMP probes need `cap_add: NET_RAW` on blackbox_exporter, which is already in `d
 ## Run it (Linux or WSL)
 
 ```bash
-git clone https://github.com/ccaiccie/demo-labs.git
+git clone https://github.com/techtohire/demo-labs.git
 cd demo-labs/2026-11-15-grafana-network-monitoring
 docker compose up -d
 ```

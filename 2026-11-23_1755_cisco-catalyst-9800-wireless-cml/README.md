@@ -120,7 +120,7 @@ CLIENT2 saw both SSIDs but never associated. The client log showed authenticatio
 ```bash
 # Ubuntu 24.04 workstation
 sudo apt-get update && sudo apt-get install -y python3 python3-pip git
-git clone https://github.com/ccaiccie/demo-labs.git
+git clone https://github.com/techtohire/demo-labs.git
 cd demo-labs/2026-11-23_1755_cisco-catalyst-9800-wireless-cml
 ```
 

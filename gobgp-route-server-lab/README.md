@@ -306,7 +306,7 @@ sudo apt-get install -y make
 Images pinned in `docker-compose.yml`: GoBGP `osrg/gobgp@sha256:681d60ac...` (GoBGP 2.11.0 per the README) and FRRouting `quay.io/frrouting/frr:10.4.0` for the two clients. No other software is installed on the host.
 
 ```bash
-git clone https://github.com/ccaiccie/demo-labs.git
+git clone https://github.com/techtohire/demo-labs.git
 cd demo-labs/gobgp-route-server-lab
 ```
 

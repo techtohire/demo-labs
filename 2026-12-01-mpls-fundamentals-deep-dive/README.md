@@ -2,7 +2,7 @@
 
 This local Docker lab builds a vendor-neutral 4-router MPLS provider core (`pe1` — `p1` — `p2` — `pe2`) using the official pinned FRRouting image (`quay.io/frrouting/frr:10.4.0`), plus two lightweight Alpine Linux customer hosts (`ce-alpha-a` and `ce-alpha-b`) connected into Customer Alpha's Layer 3 VPN (`vrf-alpha`). A second VRF on `pe2` (`vrf-beta`) advertises the exact same IPv4 prefix (`198.51.100.0/24`) with a different Route Distinguisher and Route Target to demonstrate overlapping customer prefixes in MP-BGP VPNv4.
 
-Intended public repository path: `ccaiccie/demo-labs/2026-12-01-mpls-fundamentals-deep-dive`
+Intended public repository path: `techtohire/demo-labs/2026-12-01-mpls-fundamentals-deep-dive`
 
 ## Safety & Addressing Notes
 - **Zero published host ports**: `docker-compose.yml` has no `ports:` entries. All router inspection uses `docker exec` and `vtysh`.

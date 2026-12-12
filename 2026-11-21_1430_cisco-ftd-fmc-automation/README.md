@@ -52,7 +52,7 @@ Prerequisites:
 - The script runs on the GNS3 host, because step 9 uses `docker exec` on the test-PC containers.
 
 ```bash
-git clone https://github.com/ccaiccie/demo-labs.git
+git clone https://github.com/techtohire/demo-labs.git
 cp -r demo-labs/2026-11-21_1430_cisco-ftd-fmc-automation /root/ftd-automation
 cd /root/ftd-automation
 pip install -r requirements.txt

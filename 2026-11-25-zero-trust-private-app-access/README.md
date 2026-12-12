@@ -1,6 +1,6 @@
 # Practice Lab — Three-Cloud Zero-Trust Private App Access Comparison
 
-Intended repository path: `ccaiccie/demo-labs/2026-11-25-zero-trust-private-app-access`
+Intended repository path: `techtohire/demo-labs/2026-11-25-zero-trust-private-app-access`
 
 This compact practice lab provides a **comparable zero-trust private-app path** in each of the three clouds so you can compare **identity source**, **policy enforcement**, and **client requirements** hands-on:
 

@@ -129,7 +129,7 @@ HOST1 cannot reach 198.51.100.110 (no NAT hairpin on FTD1), which is expected; H
 ```bash
 # Ubuntu 24.04 workstation
 sudo apt-get update && sudo apt-get install -y python3 python3-pip expect git
-git clone https://github.com/ccaiccie/demo-labs.git
+git clone https://github.com/techtohire/demo-labs.git
 cd demo-labs/2026-11-24_1705_cisco-ftd-fmc-gui
 ```
 

@@ -37,7 +37,7 @@ NetBox --REST API--> nb_inventory --> Jinja2 --> Ansible --> r1 / r2 (vtysh / fr
 ## Start and create an admin
 
 ```bash
-git clone https://github.com/ccaiccie/demo-labs.git netbox-automation-demo
+git clone https://github.com/techtohire/demo-labs.git netbox-automation-demo
 cd netbox-automation-demo/2026-11-17-netbox-automation
 docker compose up -d
 # Wait: first-run DB migrations take around 6 minutes on the demo PC.
@@ -180,7 +180,7 @@ docker compose version
 Pinned versions used in this lab: netbox-docker 5.1.2 (NetBox v4.7), FRRouting image `quay.io/frrouting/frr:10.7.1`, ansible-core 2.22.0, netbox.netbox 3.24.0, pynetbox 7.9.0 (see `automation/requirements.txt` and `automation/requirements.yml`).
 
 ```bash
-git clone https://github.com/ccaiccie/demo-labs.git
+git clone https://github.com/techtohire/demo-labs.git
 cd demo-labs/2026-11-17-netbox-automation
 ```
 

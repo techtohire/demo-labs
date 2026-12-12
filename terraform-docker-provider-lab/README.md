@@ -325,7 +325,7 @@ terraform version
 Pinned provider: `kreuzwerker/docker` 3.9.0 (`versions.tf`). It is downloaded by `terraform init`.
 
 ```bash
-git clone https://github.com/ccaiccie/demo-labs.git
+git clone https://github.com/techtohire/demo-labs.git
 cd demo-labs/terraform-docker-provider-lab
 ```
 

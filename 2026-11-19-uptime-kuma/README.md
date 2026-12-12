@@ -29,7 +29,7 @@ If 10.77.77.0/24 or port 3301 are already used on your host, change them in `doc
 ## Steps (what the video does)
 
 ```bash
-git clone --depth 1 --filter=blob:none --sparse https://github.com/ccaiccie/demo-labs.git
+git clone --depth 1 --filter=blob:none --sparse https://github.com/techtohire/demo-labs.git
 cd demo-labs && git sparse-checkout set 2026-11-19-uptime-kuma && cd 2026-11-19-uptime-kuma
 docker compose up -d
 docker compose ps
@@ -79,7 +79,7 @@ docker compose version
 Images used (pinned in `docker-compose.yml`): `louislam/uptime-kuma:2.5.12`, `nginx:1.27-alpine`, `traefik/whoami:v1.10`, `redis:7.4-alpine`, `coredns/coredns:1.11.3`, `python:3.12-alpine`. Nothing else is installed on the host; Uptime Kuma runs entirely in its container.
 
 ```bash
-git clone https://github.com/ccaiccie/demo-labs.git
+git clone https://github.com/techtohire/demo-labs.git
 cd demo-labs/2026-11-19-uptime-kuma
 ```
 

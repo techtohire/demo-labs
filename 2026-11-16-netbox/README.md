@@ -35,7 +35,7 @@ You build a small, realistic data center record in NetBox and then read it back 
 ## Start the stack
 
 ```bash
-git clone https://github.com/ccaiccie/demo-labs.git netbox-demo
+git clone https://github.com/techtohire/demo-labs.git netbox-demo
 cd netbox-demo/2026-11-16-netbox
 docker compose up -d netbox          # starts postgres, redis, redis-cache and netbox
 docker compose logs -f netbox        # first start runs the database migrations; Ctrl+C after "Initialisation is done"

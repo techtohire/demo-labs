@@ -1,0 +1,181 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8" />
+<title>Python Code Flowchart: scripts/soc_autoremediate.py</title>
+<style>
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+  body {
+    font-family: 'Segoe UI', system-ui, -apple-system, sans-serif;
+    background: #f8fafc;
+    color: #0f172a;
+    width: 100vw;
+    height: 100vh;
+    display: flex;
+    flex-direction: column;
+    padding: 26px 38px 22px 38px;
+    overflow: hidden;
+  }
+  header {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    border-bottom: 2px solid #e2e8f0;
+    padding-bottom: 14px;
+    margin-bottom: 16px;
+  }
+  h1 { font-size: 29px; font-weight: 800; color: #0f172a; }
+  .sub { font-size: 15.5px; color: #475569; margin-top: 4px; }
+  .badge {
+    background: #dcfce7;
+    border: 2px solid #16a34a;
+    color: #166534;
+    font-weight: 800;
+    font-size: 14.5px;
+    padding: 9px 16px;
+    border-radius: 999px;
+  }
+  .canvas {
+    flex: 1;
+    background: #ffffff;
+    border: 2px solid #cbd5e1;
+    border-radius: 18px;
+    box-shadow: 0 10px 28px rgba(15, 23, 42, 0.06);
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    padding: 14px;
+  }
+  svg { width: 100%; height: 100%; max-height: 700px; }
+  footer {
+    margin-top: 14px;
+    background: #ffffff;
+    border: 2px solid #e2e8f0;
+    border-radius: 14px;
+    padding: 12px 20px;
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    font-size: 14.5px;
+    color: #334155;
+  }
+  .guard {
+    font-weight: 800;
+    color: #166534;
+    background: #dcfce7;
+    border: 1.5px solid #86efac;
+    padding: 7px 14px;
+    border-radius: 9px;
+  }
+</style>
+</head>
+<body>
+  <header>
+    <div>
+      <h1>Autonomous Agent Flowchart: <code>scripts/soc_autoremediate.py</code></h1>
+      <div class="sub">Closed-Loop Execution Map: Dual Telemetry &rarr; Colab GPU Triage &rarr; 3 Deterministic Safety Gates &rarr; Zero-Touch PA-VM Block</div>
+    </div>
+    <div class="badge">CLOSED-LOOP AUTO-REMEDIATION &bull; UNLICENSED PA-VM XML API</div>
+  </header>
+
+  <div class="canvas">
+    <svg viewBox="0 0 1760 650" xmlns="http://www.w3.org/2000/svg">
+      <defs>
+        <marker id="arr" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="8" markerHeight="8" orient="auto-start-reverse">
+          <path d="M 0 1 L 10 5 L 0 9 z" fill="#334155" />
+        </marker>
+        <marker id="arr-red" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="8" markerHeight="8" orient="auto-start-reverse">
+          <path d="M 0 1 L 10 5 L 0 9 z" fill="#dc2626" />
+        </marker>
+        <marker id="arr-green" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="8" markerHeight="8" orient="auto-start-reverse">
+          <path d="M 0 1 L 10 5 L 0 9 z" fill="#059669" />
+        </marker>
+        <filter id="sh" x="-5%" y="-10%" width="110%" height="125%">
+          <feDropShadow dx="0" dy="4" stdDeviation="4" flood-color="#0f172a" flood-opacity="0.08"/>
+        </filter>
+      </defs>
+
+      <!-- Left column: parse_zeek + parse_suricata -->
+      <rect x="30" y="95" width="300" height="170" rx="16" fill="#eff6ff" stroke="#2563eb" stroke-width="3" filter="url(#sh)" />
+      <text x="180" y="128" text-anchor="middle" font-size="13" font-weight="800" fill="#1d4ed8">TELEMETRY PARSER 1</text>
+      <text x="180" y="158" text-anchor="middle" font-size="20" font-weight="800" fill="#0f172a">parse_zeek()</text>
+      <text x="180" y="188" text-anchor="middle" font-size="14" fill="#334155">Reads conn.log + http.log JSON</text>
+      <text x="180" y="212" text-anchor="middle" font-size="14" fill="#334155">Computes mean gap &amp; jitter std</text>
+      <text x="180" y="240" text-anchor="middle" font-size="13.5" font-weight="700" fill="#1d4ed8">beacon_candidate = True (&lt;0.5s)</text>
+
+      <rect x="30" y="365" width="300" height="170" rx="16" fill="#ecfdf5" stroke="#059669" stroke-width="3" filter="url(#sh)" />
+      <text x="180" y="398" text-anchor="middle" font-size="13" font-weight="800" fill="#047857">TELEMETRY PARSER 2</text>
+      <text x="180" y="428" text-anchor="middle" font-size="20" font-weight="800" fill="#0f172a">parse_suricata()</text>
+      <text x="180" y="458" text-anchor="middle" font-size="14" fill="#334155">Reads Suricata 8 eve.json alerts</text>
+      <text x="180" y="482" text-anchor="middle" font-size="14" fill="#334155">SID 9001001 / 9001002 / 9001003</text>
+      <text x="180" y="510" text-anchor="middle" font-size="13.5" font-weight="700" fill="#047857">Corroborates C2 URI &amp; Exfil Header</text>
+
+      <!-- Converge to ai_triage -->
+      <path d="M 330 180 C 385 180, 385 315, 430 315" fill="none" stroke="#334155" stroke-width="3.5" marker-end="url(#arr)" />
+      <path d="M 330 450 C 385 450, 385 315, 430 315" fill="none" stroke="#334155" stroke-width="3.5" marker-end="url(#arr)" />
+
+      <!-- ai_triage -->
+      <rect x="438" y="210" width="290" height="210" rx="16" fill="#f5f3ff" stroke="#7c3aed" stroke-width="3.5" filter="url(#sh)" />
+      <text x="583" y="244" text-anchor="middle" font-size="13" font-weight="800" fill="#6d28d9">COLAB GPU SOC ANALYST</text>
+      <text x="583" y="276" text-anchor="middle" font-size="21" font-weight="800" fill="#0f172a">ai_triage()</text>
+      <text x="583" y="308" text-anchor="middle" font-size="14" fill="#334155">POST 127.0.0.1:11435 (qwen3:14b)</text>
+      <text x="583" y="334" text-anchor="middle" font-size="14" fill="#334155">Returns verdict, severity &amp; MITRE</text>
+      <text x="583" y="360" text-anchor="middle" font-size="14" fill="#334155">Outputs confidence score (0-100)</text>
+      <text x="583" y="390" text-anchor="middle" font-size="13.5" font-weight="700" fill="#6d28d9">No direct firewall API access</text>
+
+      <line x1="728" y1="315" x2="782" y2="315" stroke="#334155" stroke-width="3.5" marker-end="url(#arr)" />
+
+      <!-- 3 Deterministic Policy Gates -->
+      <rect x="790" y="195" width="310" height="240" rx="16" fill="#fef3c7" stroke="#d97706" stroke-width="4" filter="url(#sh)" />
+      <text x="945" y="228" text-anchor="middle" font-size="13" font-weight="800" fill="#b45309">AUTONOMOUS POLICY ENGINE</text>
+      <text x="945" y="260" text-anchor="middle" font-size="19" font-weight="800" fill="#0f172a">evaluate_policy_gates()</text>
+      <text x="945" y="295" text-anchor="middle" font-size="14" font-weight="700" fill="#334155">Gate 1: Not in PROTECTED_NETS</text>
+      <text x="945" y="323" text-anchor="middle" font-size="14" font-weight="700" fill="#334155">Gate 2: Zeek + &ge;3 Suricata Hits</text>
+      <text x="945" y="351" text-anchor="middle" font-size="14" font-weight="700" fill="#334155">Gate 3: CRITICAL/HIGH &amp; Conf &ge;85</text>
+      <text x="945" y="388" text-anchor="middle" font-size="13.5" font-weight="800" fill="#92400e">ALL 3 MUST PASS TO WRITE</text>
+      <text x="945" y="412" text-anchor="middle" font-size="13" fill="#78350f">Deterministic Python Guardrails</text>
+
+      <!-- Branch UP: Any Gate FAILS -->
+      <path d="M 945 195 C 945 120, 1055 120, 1142 120" fill="none" stroke="#dc2626" stroke-width="3.5" stroke-dasharray="10,7" marker-end="url(#arr-red)" />
+      <rect x="965" y="88" width="160" height="32" rx="8" fill="#fee2e2" stroke="#fca5a5" stroke-width="1.5" />
+      <text x="1045" y="109" text-anchor="middle" font-size="13.5" font-weight="800" fill="#991b1b">ANY GATE FAILS</text>
+
+      <rect x="1150" y="45" width="320" height="150" rx="16" fill="#fef2f2" stroke="#dc2626" stroke-width="3" filter="url(#sh)" />
+      <text x="1310" y="76" text-anchor="middle" font-size="13" font-weight="800" fill="#b91c1c">SAFE AUTO-SKIP PATH</text>
+      <text x="1310" y="106" text-anchor="middle" font-size="19" font-weight="800" fill="#0f172a">AUTO_REMEDIATION_SKIPPED</text>
+      <text x="1310" y="136" text-anchor="middle" font-size="14" fill="#334155">Protects benign &amp; allowlisted IPs</text>
+      <text x="1310" y="164" text-anchor="middle" font-size="14" font-weight="800" fill="#b91c1c">firewall_touched = False (0 Writes)</text>
+
+      <!-- Branch DOWN: All 3 Gates PASS -->
+      <path d="M 945 435 C 945 495, 1055 495, 1142 495" fill="none" stroke="#059669" stroke-width="3.5" marker-end="url(#arr-green)" />
+      <rect x="965" y="502" width="160" height="32" rx="8" fill="#d1fae5" stroke="#6ee7b7" stroke-width="1.5" />
+      <text x="1045" y="523" text-anchor="middle" font-size="13.5" font-weight="800" fill="#065f46">ALL 3 PASS</text>
+
+      <rect x="1150" y="380" width="330" height="220" rx="16" fill="#ecfdf5" stroke="#059669" stroke-width="3.5" filter="url(#sh)" />
+      <text x="1315" y="410" text-anchor="middle" font-size="13" font-weight="800" fill="#047857">ZERO-TOUCH PA-VM XML API PUSH</text>
+      <text x="1315" y="440" text-anchor="middle" font-size="20" font-weight="800" fill="#0f172a">enforce_panos_block()</text>
+      <text x="1315" y="470" text-anchor="middle" font-size="14" fill="#334155">1. Set object ioc-auto-c2-203-0-113-66</text>
+      <text x="1315" y="494" text-anchor="middle" font-size="14" fill="#334155">2. Update grp-soc-auto-remediated</text>
+      <text x="1315" y="518" text-anchor="middle" font-size="14" fill="#334155">3. Insert deny-soc-auto-c2-remediation</text>
+      <text x="1315" y="542" text-anchor="middle" font-size="14" fill="#334155">4. Commit live &amp; record MTTR</text>
+      <text x="1315" y="572" text-anchor="middle" font-size="13.5" font-weight="700" fill="#047857">Zero Human Click &bull; No Threat License</text>
+
+      <!-- Verification + Rollback -->
+      <line x1="1480" y1="490" x2="1528" y2="490" stroke="#059669" stroke-width="3.5" marker-end="url(#arr-green)" />
+      <rect x="1536" y="385" width="198" height="210" rx="16" fill="#f0fdfa" stroke="#0d9488" stroke-width="3" filter="url(#sh)" />
+      <text x="1635" y="418" text-anchor="middle" font-size="13" font-weight="800" fill="#0f766e">VERIFY &amp; ROLLBACK</text>
+      <text x="1635" y="448" text-anchor="middle" font-size="17.5" font-weight="800" fill="#0f172a">cmd_panos_logs()</text>
+      <text x="1635" y="478" text-anchor="middle" font-size="13.5" fill="#334155">Live PA-VM Deny Logs</text>
+      <text x="1635" y="502" text-anchor="middle" font-size="13.5" fill="#334155">+ Web GUI Verification</text>
+      <line x1="1560" y1="522" x2="1710" y2="522" stroke="#99f6e4" stroke-width="2" />
+      <text x="1635" y="548" text-anchor="middle" font-size="15" font-weight="800" fill="#0f766e">cmd_rollback()</text>
+      <text x="1635" y="572" text-anchor="middle" font-size="13" fill="#334155">1-Cmd Safe Revert</text>
+    </svg>
+  </div>
+
+  <footer>
+    <div class="guard">AUTONOMOUS SAFETY: Code-enforced allowlist + dual-sensor corroboration + AI confidence &ge; 85 required before any PA-VM write</div>
+    <div><strong>Audit Trail:</strong> Every skipped guardrail &amp; live auto-remediation MTTR logged to <code>state/remediation_audit.jsonl</code></div>
+  </footer>
+</body>
+</html>

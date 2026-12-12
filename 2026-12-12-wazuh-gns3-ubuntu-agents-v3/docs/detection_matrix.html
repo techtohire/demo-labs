@@ -1,0 +1,168 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8" />
+<title>Wazuh SIEM Detection Pipeline &amp; MITRE ATT&amp;CK Matrix</title>
+<style>
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+  body {
+    font-family: 'Segoe UI', system-ui, -apple-system, sans-serif;
+    background: #f8fafc;
+    color: #0f172a;
+    width: 100vw;
+    height: 100vh;
+    display: flex;
+    flex-direction: column;
+    padding: 26px 38px 22px 38px;
+    overflow: hidden;
+  }
+  header {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    border-bottom: 2px solid #e2e8f0;
+    padding-bottom: 14px;
+    margin-bottom: 16px;
+  }
+  h1 { font-size: 29px; font-weight: 800; color: #0f172a; }
+  .sub { font-size: 15.5px; color: #475569; margin-top: 4px; }
+  .badge {
+    background: #ecfdf5;
+    border: 2px solid #10b981;
+    color: #065f46;
+    font-weight: 800;
+    font-size: 14.5px;
+    padding: 9px 16px;
+    border-radius: 999px;
+  }
+  .canvas {
+    flex: 1;
+    background: #ffffff;
+    border: 2px solid #cbd5e1;
+    border-radius: 18px;
+    box-shadow: 0 10px 28px rgba(15, 23, 42, 0.06);
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    padding: 14px;
+  }
+  svg { width: 100%; height: 100%; max-height: 700px; }
+  footer {
+    margin-top: 14px;
+    background: #ffffff;
+    border: 2px solid #e2e8f0;
+    border-radius: 14px;
+    padding: 12px 20px;
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    font-size: 14.5px;
+    color: #334155;
+  }
+  .guard {
+    font-weight: 800;
+    color: #1e40af;
+    background: #dbeafe;
+    border: 1.5px solid #93c5fd;
+    padding: 7px 14px;
+    border-radius: 9px;
+  }
+</style>
+</head>
+<body>
+  <header>
+    <div>
+      <h1>Wazuh SIEM Detection Pipeline: From Two Ubuntu Desktops to MITRE ATT&amp;CK</h1>
+      <div class="sub">How Wazuh Logcollector, Real-Time Syscheck FIM, Analysisd Rules &amp; Custom local_rules.xml Classify Threats</div>
+    </div>
+    <div class="badge">LIVE GNS3 AGENTS &bull; TCP 1514 / 1515 &bull; OPENSEARCH INDEXER</div>
+  </header>
+
+  <div class="canvas">
+    <svg viewBox="0 0 1760 650" xmlns="http://www.w3.org/2000/svg">
+      <defs>
+        <marker id="arr" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="8" markerHeight="8" orient="auto-start-reverse">
+          <path d="M 0 1 L 10 5 L 0 9 z" fill="#334155" />
+        </marker>
+        <marker id="arr-blue" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="8" markerHeight="8" orient="auto-start-reverse">
+          <path d="M 0 1 L 10 5 L 0 9 z" fill="#2563eb" />
+        </marker>
+        <marker id="arr-red" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="8" markerHeight="8" orient="auto-start-reverse">
+          <path d="M 0 1 L 10 5 L 0 9 z" fill="#dc2626" />
+        </marker>
+        <filter id="sh" x="-5%" y="-10%" width="110%" height="125%">
+          <feDropShadow dx="0" dy="4" stdDeviation="4" flood-color="#0f172a" flood-opacity="0.08"/>
+        </filter>
+      </defs>
+
+      <!-- Agent 1 -->
+      <rect x="30" y="55" width="380" height="245" rx="16" fill="#eff6ff" stroke="#2563eb" stroke-width="3" filter="url(#sh)" />
+      <text x="220" y="88" text-anchor="middle" font-size="13" font-weight="800" fill="#1d4ed8">GNS3 AGENT 1 &bull; 192.0.2.21</text>
+      <text x="220" y="120" text-anchor="middle" font-size="22" font-weight="800" fill="#0f172a">ubuntu-desktop-01</text>
+      <rect x="52" y="138" width="336" height="66" rx="10" fill="#ffffff" stroke="#bfdbfe" stroke-width="1.5" />
+      <text x="220" y="164" text-anchor="middle" font-size="14.5" font-weight="800" fill="#1e3a8a">1. SSH Brute Force (/var/log/auth.log)</text>
+      <text x="220" y="188" text-anchor="middle" font-size="13.5" fill="#475569">Rule 5760 / 5763 (Level 10) &bull; MITRE T1110</text>
+      <rect x="52" y="216" width="336" height="66" rx="10" fill="#ffffff" stroke="#bfdbfe" stroke-width="1.5" />
+      <text x="220" y="242" text-anchor="middle" font-size="14.5" font-weight="800" fill="#1e3a8a">2. Real-Time FIM (/opt/finance-app)</text>
+      <text x="220" y="266" text-anchor="middle" font-size="13.5" fill="#475569">Rule 554 (Added) &amp; 550 (Modified + SHA-256)</text>
+
+      <!-- Agent 2 -->
+      <rect x="30" y="345" width="380" height="245" rx="16" fill="#fffbeb" stroke="#d97706" stroke-width="3" filter="url(#sh)" />
+      <text x="220" y="378" text-anchor="middle" font-size="13" font-weight="800" fill="#b45309">GNS3 AGENT 2 &bull; 192.0.2.22</text>
+      <text x="220" y="410" text-anchor="middle" font-size="22" font-weight="800" fill="#0f172a">ubuntu-desktop-02</text>
+      <rect x="52" y="428" width="336" height="66" rx="10" fill="#ffffff" stroke="#fde68a" stroke-width="1.5" />
+      <text x="220" y="454" text-anchor="middle" font-size="14.5" font-weight="800" fill="#92400e">3. Unauthorized Sudo &amp; Backdoor User</text>
+      <text x="220" y="478" text-anchor="middle" font-size="13.5" fill="#475569">Rules 5403 &amp; 5902 &bull; MITRE T1548.003 / T1136</text>
+      <rect x="52" y="506" width="336" height="66" rx="10" fill="#ffffff" stroke="#fde68a" stroke-width="1.5" />
+      <text x="220" y="532" text-anchor="middle" font-size="14.5" font-weight="800" fill="#92400e">4. Custom SOC Rule (local_rules.xml)</text>
+      <text x="220" y="556" text-anchor="middle" font-size="13.5" fill="#475569">Rule 100101 (Level 12) &amp; 100102 &bull; T1059 / T1552</text>
+
+      <!-- Arrows to Switch / Manager -->
+      <path d="M 410 178 C 475 178, 475 320, 535 320" fill="none" stroke="#2563eb" stroke-width="4" marker-end="url(#arr-blue)" />
+      <path d="M 410 468 C 475 468, 475 320, 535 320" fill="none" stroke="#2563eb" stroke-width="4" marker-end="url(#arr-blue)" />
+      <rect x="425" y="294" width="102" height="52" rx="10" fill="#ffffff" stroke="#cbd5e1" stroke-width="2" />
+      <text x="476" y="317" text-anchor="middle" font-size="12" font-weight="800" fill="#0f172a">TLS / AES</text>
+      <text x="476" y="335" text-anchor="middle" font-size="12" font-weight="700" fill="#2563eb">TCP 1514</text>
+
+      <!-- Wazuh Manager -->
+      <rect x="545" y="185" width="340" height="270" rx="16" fill="#ecfdf5" stroke="#059669" stroke-width="3.5" filter="url(#sh)" />
+      <text x="715" y="218" text-anchor="middle" font-size="13" font-weight="800" fill="#047857">WAZUH SERVER &bull; 192.0.2.10</text>
+      <text x="715" y="250" text-anchor="middle" font-size="22" font-weight="800" fill="#0f172a">wazuh-manager</text>
+      <text x="715" y="286" text-anchor="middle" font-size="14.5" fill="#334155">&bull; wazuh-authd (TCP 1515 Enrollment)</text>
+      <text x="715" y="314" text-anchor="middle" font-size="14.5" fill="#334155">&bull; wazuh-remoted (Encrypted Events)</text>
+      <text x="715" y="342" text-anchor="middle" font-size="14.5" fill="#334155">&bull; wazuh-analysisd (Decoders + Rules)</text>
+      <text x="715" y="370" text-anchor="middle" font-size="14.5" fill="#334155">&bull; local_rules.xml (Custom Level 12)</text>
+      <text x="715" y="408" text-anchor="middle" font-size="14" font-weight="800" fill="#047857">Writes alerts.json &rarr; Filebeat</text>
+
+      <line x1="885" y1="320" x2="950" y2="320" stroke="#334155" stroke-width="4" marker-end="url(#arr)" />
+
+      <!-- Wazuh Indexer -->
+      <rect x="958" y="205" width="315" height="230" rx="16" fill="#f5f3ff" stroke="#7c3aed" stroke-width="3.5" filter="url(#sh)" />
+      <text x="1115" y="238" text-anchor="middle" font-size="13" font-weight="800" fill="#6d28d9">SEARCH &amp; STORAGE ENGINE</text>
+      <text x="1115" y="270" text-anchor="middle" font-size="22" font-weight="800" fill="#0f172a">wazuh-indexer</text>
+      <text x="1115" y="308" text-anchor="middle" font-size="14.5" fill="#334155">OpenSearch Engine (HTTPS 9200)</text>
+      <text x="1115" y="336" text-anchor="middle" font-size="14.5" fill="#334155">Indexes wazuh-alerts-4.x-*</text>
+      <text x="1115" y="364" text-anchor="middle" font-size="14.5" fill="#334155">Stores FIM diffs &amp; MITRE tags</text>
+      <text x="1115" y="400" text-anchor="middle" font-size="14" font-weight="800" fill="#6d28d9">Real-Time Full-Text Queries</text>
+
+      <line x1="1273" y1="320" x2="1338" y2="320" stroke="#dc2626" stroke-width="4" marker-end="url(#arr-red)" />
+
+      <!-- Wazuh Dashboard -->
+      <rect x="1346" y="165" width="380" height="310" rx="16" fill="#fef2f2" stroke="#dc2626" stroke-width="3.5" filter="url(#sh)" />
+      <text x="1536" y="198" text-anchor="middle" font-size="13" font-weight="800" fill="#b91c1c">SOC ANALYST WEB UI &bull; HTTPS 443</text>
+      <text x="1536" y="230" text-anchor="middle" font-size="22" font-weight="800" fill="#0f172a">wazuh-dashboard</text>
+      <text x="1536" y="268" text-anchor="middle" font-size="14.5" font-weight="700" fill="#334155">&bull; Endpoints Summary (2 Active Agents)</text>
+      <text x="1536" y="298" text-anchor="middle" font-size="14.5" font-weight="700" fill="#334155">&bull; Threat Hunting &amp; Security Events</text>
+      <text x="1536" y="328" text-anchor="middle" font-size="14.5" font-weight="700" fill="#334155">&bull; File Integrity Monitoring (FIM Diffs)</text>
+      <text x="1536" y="358" text-anchor="middle" font-size="14.5" font-weight="700" fill="#334155">&bull; MITRE ATT&amp;CK Tactic Heatmap</text>
+      <text x="1536" y="388" text-anchor="middle" font-size="14.5" font-weight="700" fill="#334155">&bull; Security Config Assessment (SCA)</text>
+      <text x="1536" y="432" text-anchor="middle" font-size="14" font-weight="800" fill="#b91c1c">https://192.0.2.10 (Light Theme)</text>
+    </svg>
+  </div>
+
+  <footer>
+    <div class="guard">ISOLATED LAB SCOPE: All tests target strictly ubuntu-desktop-01 (192.0.2.21) &amp; ubuntu-desktop-02 (192.0.2.22) inside local GNS3</div>
+    <div><strong>Official Stack:</strong> Wazuh 4.14.11 Single-Node Docker + Official Wazuh 4.14 APT Agents on Ubuntu 24.04</div>
+  </footer>
+</body>
+</html>

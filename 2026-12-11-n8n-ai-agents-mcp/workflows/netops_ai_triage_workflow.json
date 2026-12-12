@@ -1,0 +1,153 @@
+{
+  "id": "netops-ai-triage-mcp-01",
+  "name": "NetOps AI Triage & Human Approval Gate (Colab GPU + MCP)",
+  "active": true,
+  "nodes": [
+    {
+      "parameters": {
+        "httpMethod": "POST",
+        "path": "netops-alert",
+        "responseMode": "responseNode",
+        "options": {}
+      },
+      "id": "node-webhook",
+      "name": "1. Outage Alert Webhook",
+      "type": "n8n-nodes-base.webhook",
+      "typeVersion": 2,
+      "position": [220, 320],
+      "webhookId": "netops-alert-wh-01"
+    },
+    {
+      "parameters": {
+        "method": "GET",
+        "url": "http://127.0.0.1:8765/telemetry/summary",
+        "options": {
+          "timeout": 45000
+        }
+      },
+      "id": "node-mcp-telemetry",
+      "name": "2. Read-Only MCP Telemetry",
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.2,
+      "position": [480, 320]
+    },
+    {
+      "parameters": {
+        "method": "POST",
+        "url": "http://127.0.0.1:11435/v1/chat/completions",
+        "sendBody": true,
+        "specifyBody": "json",
+        "jsonBody": "={{ JSON.stringify({ model: 'qwen3:14b', temperature: 0.1, max_tokens: 350, think: false, messages: [ { role: 'system', content: 'You are a read-only multi-vendor NetOps triage agent. Analyze the JSON telemetry strictly. Return ONLY valid JSON with keys: status (OUTAGE or HEALTHY), severity (HIGH or INFO), affected_device, root_cause, requires_human_approval (boolean), ansible_command.' }, { role: 'user', content: '/no_think Alert: ' + JSON.stringify($('1. Outage Alert Webhook').item.json.body) + ' Telemetry: ' + JSON.stringify($json) } ] }) }}",
+        "options": {
+          "timeout": 120000
+        }
+      },
+      "id": "node-colab-ai",
+      "name": "3. Colab GPU AI Agent (qwen3:14b)",
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.2,
+      "position": [760, 320]
+    },
+    {
+      "parameters": {
+        "jsCode": "const raw = $json.choices?.[0]?.message?.content || '{}';\nconst telemetry = $('2. Read-Only MCP Telemetry').item.json;\nconst m = raw.match(/\\{[\\s\\S]*\\}/);\nlet parsed = {};\ntry { parsed = JSON.parse(m ? m[0] : raw); } catch (e) { parsed = { status: 'OUTAGE', severity: 'HIGH', root_cause: raw.slice(0, 220) }; }\nconst pkt = telemetry.live_packets?.billing_app_https443_vlan250 || '';\nconst isHealthy = pkt.includes('HTTPS 200');\nreturn [{\n  json: {\n    status: isHealthy ? 'HEALTHY' : 'OUTAGE',\n    severity: isHealthy ? 'INFO' : 'HIGH',\n    affected_device: parsed.affected_device || (isHealthy ? 'none' : 'access-sw-01'),\n    root_cause: parsed.root_cause || (isHealthy ? 'All multi-vendor checks passing (HTTPS 200).' : 'Cisco IOSvL2 access-sw-01 L2 fault detected.'),\n    requires_human_approval: !isHealthy,\n    ansible_command: isHealthy ? 'none (healthy)' : 'ansible-playbook playbooks/site_onboard_app.yml',\n    telemetry_snapshot: {\n      billing_https443: pkt,\n      gi0_1_trunk: telemetry.access_sw_01_gi0_1_trunk_allowed_vlans,\n      gi0_3_shutdown: telemetry.access_sw_01_gi0_3_admin_shutdown,\n      ospf_state: telemetry.core_rtr_01_ospf\n    }\n  }\n}];"
+      },
+      "id": "node-parse",
+      "name": "4. Parse Structured AI Verdict",
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [1040, 320]
+    },
+    {
+      "parameters": {
+        "conditions": {
+          "options": { "caseSensitive": true, "leftValue": "", "typeValidation": "strict" },
+          "conditions": [
+            {
+              "id": "cond-approval",
+              "leftValue": "={{ $json.requires_human_approval }}",
+              "rightValue": true,
+              "operator": { "type": "boolean", "operation": "equals" }
+            }
+          ],
+          "combinator": "and"
+        },
+        "options": {}
+      },
+      "id": "node-gate",
+      "name": "5. Human Approval Risk Gate",
+      "type": "n8n-nodes-base.if",
+      "typeVersion": 2.2,
+      "position": [1300, 320]
+    },
+    {
+      "parameters": {
+        "method": "POST",
+        "url": "http://127.0.0.1:8765/audit/log",
+        "sendBody": true,
+        "specifyBody": "json",
+        "jsonBody": "={{ JSON.stringify({ gate_decision: 'PENDING_HUMAN_APPROVAL', verdict: $json }) }}"
+      },
+      "id": "node-approval-log",
+      "name": "6A. Queue Human Approval Ticket",
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.2,
+      "position": [1580, 200]
+    },
+    {
+      "parameters": {
+        "method": "POST",
+        "url": "http://127.0.0.1:8765/audit/log",
+        "sendBody": true,
+        "specifyBody": "json",
+        "jsonBody": "={{ JSON.stringify({ gate_decision: 'AUTO_VERIFIED_GREEN', verdict: $json }) }}"
+      },
+      "id": "node-green-log",
+      "name": "6B. Record Green Verification",
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.2,
+      "position": [1580, 440]
+    },
+    {
+      "parameters": {
+        "respondWith": "json",
+        "responseBody": "={{ JSON.stringify({ workflow: 'n8n-netops-ai-triage', gate_decision: $json.entry.record.gate_decision, verdict: $json.entry.record.verdict, audit_file: $json.audit_file }) }}",
+        "options": {}
+      },
+      "id": "node-respond",
+      "name": "7. Return Triage & Gate Verdict",
+      "type": "n8n-nodes-base.respondToWebhook",
+      "typeVersion": 1.1,
+      "position": [1860, 320]
+    }
+  ],
+  "connections": {
+    "1. Outage Alert Webhook": {
+      "main": [[{ "node": "2. Read-Only MCP Telemetry", "type": "main", "index": 0 }]]
+    },
+    "2. Read-Only MCP Telemetry": {
+      "main": [[{ "node": "3. Colab GPU AI Agent (qwen3:14b)", "type": "main", "index": 0 }]]
+    },
+    "3. Colab GPU AI Agent (qwen3:14b)": {
+      "main": [[{ "node": "4. Parse Structured AI Verdict", "type": "main", "index": 0 }]]
+    },
+    "4. Parse Structured AI Verdict": {
+      "main": [[{ "node": "5. Human Approval Risk Gate", "type": "main", "index": 0 }]]
+    },
+    "5. Human Approval Risk Gate": {
+      "main": [
+        [{ "node": "6A. Queue Human Approval Ticket", "type": "main", "index": 0 }],
+        [{ "node": "6B. Record Green Verification", "type": "main", "index": 0 }]
+      ]
+    },
+    "6A. Queue Human Approval Ticket": {
+      "main": [[{ "node": "7. Return Triage & Gate Verdict", "type": "main", "index": 0 }]]
+    },
+    "6B. Record Green Verification": {
+      "main": [[{ "node": "7. Return Triage & Gate Verdict", "type": "main", "index": 0 }]]
+    }
+  },
+  "settings": {
+    "executionOrder": "v1"
+  }
+}

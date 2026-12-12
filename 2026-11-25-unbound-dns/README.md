@@ -249,7 +249,7 @@ sudo apt-get install -y dnsutils tcpdump      # dig, tcpdump
 Run the checks from this folder on a client:
 
 ```bash
-git clone https://github.com/ccaiccie/demo-labs.git
+git clone https://github.com/techtohire/demo-labs.git
 cd demo-labs/2026-11-25-unbound-dns
 bash verify-unbound.sh
 bash compare-captures.sh

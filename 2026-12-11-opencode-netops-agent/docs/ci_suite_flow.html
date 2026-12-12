@@ -1,0 +1,179 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8" />
+<title>Python CI Suite Flowchart: tests/test_netops_ci.py</title>
+<style>
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+  body {
+    font-family: 'Segoe UI', system-ui, -apple-system, sans-serif;
+    background: #f8fafc;
+    color: #0f172a;
+    width: 100vw;
+    height: 100vh;
+    display: flex;
+    flex-direction: column;
+    padding: 28px 40px 24px 40px;
+    overflow: hidden;
+  }
+  header {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    margin-bottom: 18px;
+    border-bottom: 2px solid #e2e8f0;
+    padding-bottom: 14px;
+  }
+  h1 { font-size: 30px; font-weight: 800; color: #0f172a; }
+  .subtitle { font-size: 16px; color: #475569; margin-top: 4px; }
+  .badge {
+    background: #eff6ff;
+    border: 2px solid #2563eb;
+    color: #1e40af;
+    font-weight: 700;
+    font-size: 15px;
+    padding: 10px 18px;
+    border-radius: 999px;
+  }
+  .canvas-card {
+    flex: 1;
+    background: #ffffff;
+    border: 2px solid #cbd5e1;
+    border-radius: 18px;
+    box-shadow: 0 10px 30px rgba(15, 23, 42, 0.06);
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    padding: 16px;
+  }
+  svg { width: 100%; height: 100%; max-height: 700px; }
+  footer {
+    margin-top: 16px;
+    background: #ffffff;
+    border: 2px solid #e2e8f0;
+    border-radius: 14px;
+    padding: 14px 22px;
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    font-size: 15px;
+    color: #334155;
+  }
+  .pill {
+    font-weight: 800;
+    color: #065f46;
+    background: #ecfdf5;
+    border: 1.5px solid #34d399;
+    padding: 7px 14px;
+    border-radius: 10px;
+  }
+</style>
+</head>
+<body>
+  <header>
+    <div>
+      <h1>Python CI Verification Flowchart: <code>tests/test_netops_ci.py</code></h1>
+      <div class="subtitle">Visual Map of All 4 Automated NetOps &amp; SecOps Pytest Assertions Enforcing Repo-First Guardrails</div>
+    </div>
+    <div class="badge">CONTRACT FOR OPENCODE: 4 Assertions &bull; Zero Live Device Access</div>
+  </header>
+
+  <div class="canvas-card">
+    <svg viewBox="0 0 1760 650" xmlns="http://www.w3.org/2000/svg">
+      <defs>
+        <marker id="arr" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="8" markerHeight="8" orient="auto-start-reverse">
+          <path d="M 0 1 L 10 5 L 0 9 z" fill="#334155" />
+        </marker>
+        <marker id="arr-green" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="8" markerHeight="8" orient="auto-start-reverse">
+          <path d="M 0 1 L 10 5 L 0 9 z" fill="#059669" />
+        </marker>
+        <filter id="sh" x="-5%" y="-10%" width="110%" height="125%">
+          <feDropShadow dx="0" dy="4" stdDeviation="4" flood-color="#0f172a" flood-opacity="0.08"/>
+        </filter>
+      </defs>
+
+      <!-- Left entry node: pytest -v -->
+      <rect x="30" y="255" width="220" height="140" rx="20" fill="#eef2ff" stroke="#4f46e5" stroke-width="3.5" filter="url(#sh)" />
+      <text x="140" y="294" text-anchor="middle" font-size="14" font-weight="800" fill="#4338ca">CI ENTRYPOINT</text>
+      <text x="140" y="325" text-anchor="middle" font-size="22" font-weight="800" fill="#0f172a">pytest -v</text>
+      <text x="140" y="354" text-anchor="middle" font-size="14" fill="#334155">tests/test_netops_ci.py</text>
+      <text x="140" y="376" text-anchor="middle" font-size="13" font-weight="700" fill="#4338ca">Reads 3 IaC Repo Files</text>
+
+      <!-- Fan-out edges to 4 tests -->
+      <path d="M 250 325 C 315 325, 315 88, 375 88" fill="none" stroke="#334155" stroke-width="3" marker-end="url(#arr)" />
+      <path d="M 250 325 C 315 325, 315 246, 375 246" fill="none" stroke="#334155" stroke-width="3" marker-end="url(#arr)" />
+      <path d="M 250 325 C 315 325, 315 404, 375 404" fill="none" stroke="#334155" stroke-width="3" marker-end="url(#arr)" />
+      <path d="M 250 325 C 315 325, 315 562, 375 562" fill="none" stroke="#334155" stroke-width="3" marker-end="url(#arr)" />
+
+      <!-- Test 1 -->
+      <rect x="382" y="24" width="470" height="128" rx="16" fill="#eff6ff" stroke="#2563eb" stroke-width="3" filter="url(#sh)" />
+      <text x="406" y="54" font-size="13" font-weight="800" fill="#1d4ed8">TEST 1 &bull; ansible/onboard_vlan.yml</text>
+      <text x="406" y="83" font-size="18" font-weight="800" fill="#0f172a">test_1_ansible_yaml_and_vlan_id()</text>
+      <text x="406" y="110" font-size="14" fill="#334155">1. yaml.safe_load() parses cleanly (fixes bad state indentation)</text>
+      <text x="406" y="133" font-size="14" fill="#334155">2. vlan_id == int 250 (not "250a") &bull; state == "active"</text>
+
+      <!-- Test 2 -->
+      <rect x="382" y="182" width="470" height="128" rx="16" fill="#f5f3ff" stroke="#7c3aed" stroke-width="3" filter="url(#sh)" />
+      <text x="406" y="212" font-size="13" font-weight="800" fill="#6d28d9">TEST 2 &bull; templates/ospf_router.j2</text>
+      <text x="406" y="241" font-size="18" font-weight="800" fill="#0f172a">test_2_ospf_jinja2_wildcard_and_passive()</text>
+      <text x="406" y="268" font-size="14" fill="#334155">1. Renders Jinja2 for /26 subnet 198.51.100.128</text>
+      <text x="406" y="291" font-size="14" fill="#334155">2. Asserts wildcard 0.0.0.63 (not 0.0.0.192) &amp; passive-interface</text>
+
+      <!-- Test 3 -->
+      <rect x="382" y="340" width="470" height="128" rx="16" fill="#fff7ed" stroke="#ea580c" stroke-width="3" filter="url(#sh)" />
+      <text x="406" y="370" font-size="13" font-weight="800" fill="#c2410c">TEST 3 &bull; terraform/panos_policy.tf</text>
+      <text x="406" y="399" font-size="18" font-weight="800" fill="#0f172a">test_3_terraform_least_privilege_https_rule()</text>
+      <text x="406" y="426" font-size="14" fill="#334155">1. Restricts source_addresses to ["ext-client-01"] (never "any")</text>
+      <text x="406" y="449" font-size="14" fill="#334155">2. Restricts services to ["svc-tcp-443"] (least privilege)</text>
+
+      <!-- Test 4 -->
+      <rect x="382" y="498" width="470" height="128" rx="16" fill="#fef2f2" stroke="#dc2626" stroke-width="3" filter="url(#sh)" />
+      <text x="406" y="528" font-size="13" font-weight="800" fill="#b91c1c">TEST 4 &bull; terraform/panos_policy.tf</text>
+      <text x="406" y="557" font-size="18" font-weight="800" fill="#0f172a">test_4_terraform_explicit_admin_8080_deny_rule()</text>
+      <text x="406" y="584" font-size="14" fill="#334155">1. Requires explicit rule "deny-ext-to-billing-admin"</text>
+      <text x="406" y="607" font-size="14" fill="#334155">2. Blocks ["svc-tcp-8080"] with action = "deny" &amp; log_end = true</text>
+
+      <!-- Target file badges column -->
+      <line x1="852" y1="88" x2="928" y2="88" stroke="#334155" stroke-width="3" marker-end="url(#arr)" />
+      <line x1="852" y1="246" x2="928" y2="246" stroke="#334155" stroke-width="3" marker-end="url(#arr)" />
+      <line x1="852" y1="404" x2="928" y2="404" stroke="#334155" stroke-width="3" marker-end="url(#arr)" />
+      <line x1="852" y1="562" x2="928" y2="562" stroke="#334155" stroke-width="3" marker-end="url(#arr)" />
+
+      <rect x="935" y="44" width="290" height="88" rx="14" fill="#f8fafc" stroke="#94a3b8" stroke-width="2.5" filter="url(#sh)" />
+      <text x="1080" y="80" text-anchor="middle" font-size="15" font-weight="800" fill="#0f172a">Cisco IOSvL2 Switch</text>
+      <text x="1080" y="106" text-anchor="middle" font-size="14" fill="#475569">VLAN 250 Valid YAML</text>
+
+      <rect x="935" y="202" width="290" height="88" rx="14" fill="#f8fafc" stroke="#94a3b8" stroke-width="2.5" filter="url(#sh)" />
+      <text x="1080" y="238" text-anchor="middle" font-size="15" font-weight="800" fill="#0f172a">Cisco IOSv Router</text>
+      <text x="1080" y="264" text-anchor="middle" font-size="14" fill="#475569">OSPF /26 Wildcard 0.0.0.63</text>
+
+      <rect x="935" y="360" width="290" height="88" rx="14" fill="#f8fafc" stroke="#94a3b8" stroke-width="2.5" filter="url(#sh)" />
+      <text x="1080" y="396" text-anchor="middle" font-size="15" font-weight="800" fill="#0f172a">Palo Alto PA-VM NGFW</text>
+      <text x="1080" y="422" text-anchor="middle" font-size="14" fill="#475569">TCP/443 Least-Privilege Allow</text>
+
+      <rect x="935" y="518" width="290" height="88" rx="14" fill="#f8fafc" stroke="#94a3b8" stroke-width="2.5" filter="url(#sh)" />
+      <text x="1080" y="554" text-anchor="middle" font-size="15" font-weight="800" fill="#0f172a">Palo Alto PA-VM NGFW</text>
+      <text x="1080" y="580" text-anchor="middle" font-size="14" fill="#475569">Explicit Admin 8080 Deny</text>
+
+      <!-- Converge to Green CI Gate -->
+      <path d="M 1225 88 C 1300 88, 1300 325, 1370 325" fill="none" stroke="#059669" stroke-width="3.5" marker-end="url(#arr-green)" />
+      <path d="M 1225 246 C 1300 246, 1300 325, 1370 325" fill="none" stroke="#059669" stroke-width="3.5" marker-end="url(#arr-green)" />
+      <path d="M 1225 404 C 1300 404, 1300 325, 1370 325" fill="none" stroke="#059669" stroke-width="3.5" marker-end="url(#arr-green)" />
+      <path d="M 1225 562 C 1300 562, 1300 325, 1370 325" fill="none" stroke="#059669" stroke-width="3.5" marker-end="url(#arr-green)" />
+
+      <!-- Final Gate -->
+      <rect x="1378" y="220" width="350" height="210" rx="22" fill="#ecfdf5" stroke="#059669" stroke-width="4" filter="url(#sh)" />
+      <text x="1553" y="262" text-anchor="middle" font-size="14" font-weight="800" fill="#047857">AUTOMATED CI GATE</text>
+      <text x="1553" y="300" text-anchor="middle" font-size="24" font-weight="800" fill="#0f172a">4 / 4 PASSED</text>
+      <text x="1553" y="334" text-anchor="middle" font-size="15" fill="#334155">OpenCode loops until GREEN</text>
+      <text x="1553" y="362" text-anchor="middle" font-size="15" fill="#334155">Plus Bonus Test 5 (No HTTP/Telnet)</text>
+      <text x="1553" y="396" text-anchor="middle" font-size="14" font-weight="800" fill="#047857">Ready for Human git diff PR Review</text>
+    </svg>
+  </div>
+
+  <footer>
+    <div class="pill">REPO-FIRST SAFETY: OpenCode edits local Git branch only; tests/test_netops_ci.py is audited untouched until Bonus Test 5</div>
+    <div><strong>Flow:</strong> Broken Repo (4 RED) &rarr; OpenCode Autonomous Patch Loop &rarr; pytest CI Gate (4 GREEN) &rarr; Human Pull Request Merge</div>
+  </footer>
+</body>
+</html>

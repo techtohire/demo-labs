@@ -77,7 +77,7 @@ Stop-VM -Name meshcentral-gui-demo-vm
 `install.sh` does the installation for you: it installs Node.js 22 LTS from NodeSource (`apt`), `npm`, `jq` and `libcap2-bin`, lets the non-root node binary bind 127.0.0.1:80/443, creates a non-root `meshcentral` user and runs `npm install meshcentral` (latest release at the time you run it), then writes a loopback-only config based on `config.sample.json`.
 
 ```bash
-git clone https://github.com/ccaiccie/demo-labs.git
+git clone https://github.com/techtohire/demo-labs.git
 cd demo-labs/2026-11-30-meshcentral-web-gui-demo
 chmod +x install.sh verify.sh cleanup.sh
 ./install.sh

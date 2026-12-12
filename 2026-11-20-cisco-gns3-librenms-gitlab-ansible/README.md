@@ -82,7 +82,7 @@ Cisco image binaries and licenses are not distributed here. Obtain the images in
 
 ```bash
 sudo apt-get update && sudo apt-get install -y python3 git     # Ubuntu 24.04
-git clone https://github.com/ccaiccie/demo-labs.git
+git clone https://github.com/techtohire/demo-labs.git
 cd demo-labs/2026-11-20-cisco-gns3-librenms-gitlab-ansible
 python3 scripts/render.py --check
 python3 -m unittest discover -s tests -v

@@ -121,7 +121,7 @@ docker compose version
 Images: `ntop/ntopng:latest` (the video used the then-current Community release; tag is `latest`), `nginx:1.27-alpine`, and a small local tools image `ntopng-lab-tools:1` that `docker compose up --build` builds for you.
 
 ```bash
-git clone https://github.com/ccaiccie/demo-labs.git
+git clone https://github.com/techtohire/demo-labs.git
 cd demo-labs/2026-11-26-ntopng
 ```
 

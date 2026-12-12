@@ -1,6 +1,6 @@
 # Apache Guacamole 1.6.0 Web GUI Hands-On Lab (Loopback Bind & Isolated Ubuntu VM)
 
-Intended public repository path: `ccaiccie/demo-labs/2026-11-30-guacamole-web-gui-demo`
+Intended public repository path: `techtohire/demo-labs/2026-11-30-guacamole-web-gui-demo`
 
 ## Overview
 

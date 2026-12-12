@@ -78,7 +78,7 @@ Per the [Wazuh Components Overview](https://documentation.wazuh.com/current/gett
 `install.sh` installs **Wazuh 4.14** with the official all-in-one installer (it downloads `https://packages.wazuh.com/4.14/wazuh-install.sh`, `WAZUH_MINOR="4.14"`), then pins the services to loopback and disables the apt source so the version doesn't drift.
 
 ```bash
-git clone https://github.com/ccaiccie/demo-labs.git
+git clone https://github.com/techtohire/demo-labs.git
 cd demo-labs/2026-12-03-wazuh-web-gui-demo
 chmod +x install.sh verify.sh cleanup.sh
 ./install.sh            # generated admin password is stored in ~/.wazuh-lab.env inside the VM

@@ -36,7 +36,7 @@ of `"8088:8080"` if it clashes on yours.
 1. Clone and start the stack:
 
    ```bash
-   git clone https://github.com/ccaiccie/demo-labs.git
+   git clone https://github.com/techtohire/demo-labs.git
    cd demo-labs/2026-11-16-zabbix
    docker compose up -d
    docker compose ps
