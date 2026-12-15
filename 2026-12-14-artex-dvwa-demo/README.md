@@ -4,7 +4,7 @@ Lab folder for the Network Technician video showing **ARTEX**, an open-source au
 
 - Upstream project: https://github.com/RuoJi6/ARTEX
 - DVWA image used: `vulnerables/web-dvwa` (Docker Hub)
-- YouTube video (full live demo): https://youtu.be/br3XLjpC8jo
+- YouTube video (full live demo): https://youtu.be/vvvy88tV2dg
 - Short findings walkthrough: https://youtu.be/jEdeaN8I5c8
 - Website: https://www.techtohire.com · Help with related topics: https://www.techtohire.com/about
 
