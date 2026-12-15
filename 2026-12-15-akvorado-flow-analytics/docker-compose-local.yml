@@ -1,0 +1,16 @@
+# Our lab override for the Akvorado quickstart (demo-labs 2026-12-15-akvorado-flow-analytics).
+# - No UDP flow ports or BMP port on the host: the built-in demo exporters
+#   send synthetic flows to the inlet over the internal Docker network.
+# - Console published on loopback only, on ports that do not clash with other stacks.
+services:
+  akvorado-inlet:
+    ports: !reset []
+  akvorado-outlet:
+    ports: !reset []
+  traefik:
+    environment:
+      # only route to containers of this project
+      TRAEFIK_PROVIDERS_DOCKER_CONSTRAINTS: "Label(`com.docker.compose.project`,`akvorado-lab`)"
+    ports: !override
+      - 127.0.0.1:18080:8080/tcp
+      - 127.0.0.1:18081:8081/tcp
