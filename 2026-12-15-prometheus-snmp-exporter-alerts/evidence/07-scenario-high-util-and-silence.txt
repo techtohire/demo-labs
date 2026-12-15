@@ -1,0 +1,211 @@
+# Scenario 2: InterfaceHighUtilization on eth0 (920 Mbps) + Alertmanager Silence -> Resolved
+# Started UTC: 2026-12-15T21:32:10Z
+
+$ python3 sim/set-state.py traffic eth0 920
+edge-rtr1 traffic eth0: in_mbps=920 out_mbps=140 (in_util=92.0% of 1000 Mbps)
+
+--- Waiting for Prometheus InterfaceHighUtilization{ifName="eth0"} -> pending ---
+[21:32:45Z] Prometheus InterfaceHighUtilization{ifName="eth0"} -> pending (35s)
+$ curl -fsS http://127.0.0.1:9090/api/v1/alerts | jq .
+{
+  "status": "success",
+  "data": {
+    "alerts": [
+      {
+        "labels": {
+          "alertname": "InterfaceHighUtilization",
+          "ifAlias": "Transit-ISP-A (198.51.100.0/30)",
+          "ifIndex": "1",
+          "ifName": "eth0",
+          "instance": "edge-rtr1",
+          "job": "snmp_edge_router",
+          "severity": "warning"
+        },
+        "annotations": {
+          "description": "Interface eth0 (Transit-ISP-A (198.51.100.0/30)) on edge-rtr1 inbound utilization is 91.98% (threshold: 80%).",
+          "summary": "High inbound utilization on eth0 (edge-rtr1)"
+        },
+        "state": "pending",
+        "activeAt": "2026-12-15T21:32:44.85605212Z",
+        "value": "9.1976141504e-01"
+      }
+    ]
+  }
+}
+
+--- Waiting for Prometheus InterfaceHighUtilization{ifName="eth0"} -> firing ---
+[21:32:59Z] Prometheus InterfaceHighUtilization{ifName="eth0"} -> firing (14s)
+$ curl -fsS -G http://127.0.0.1:9090/api/v1/query --data-urlencode 'query=(rate(ifHCInOctets[30s]) * 8) / (ifHighSpeed * 1000000) * 100' | jq -r '.data.result[] | "\(.metric.ifName) (\(.metric.ifAlias)): \(.value[1] | tonumber | .*10 | round / 10)%"'
+eth2 (Core-Uplink-1 (192.0.2.0/30)): 12%
+eth3 (Spare-Port-AdminDown): 0%
+eth0 (Transit-ISP-A (198.51.100.0/30)): 92%
+eth1 (Transit-ISP-B (203.0.113.0/30)): 22%
+$ curl -fsS http://127.0.0.1:9090/api/v1/alerts | jq .
+{
+  "status": "success",
+  "data": {
+    "alerts": [
+      {
+        "labels": {
+          "alertname": "InterfaceHighUtilization",
+          "ifAlias": "Transit-ISP-A (198.51.100.0/30)",
+          "ifIndex": "1",
+          "ifName": "eth0",
+          "instance": "edge-rtr1",
+          "job": "snmp_edge_router",
+          "severity": "warning"
+        },
+        "annotations": {
+          "description": "Interface eth0 (Transit-ISP-A (198.51.100.0/30)) on edge-rtr1 inbound utilization is 92.02% (threshold: 80%).",
+          "summary": "High inbound utilization on eth0 (edge-rtr1)"
+        },
+        "state": "firing",
+        "activeAt": "2026-12-15T21:32:44.85605212Z",
+        "value": "9.2019959552e-01"
+      }
+    ]
+  }
+}
+
+--- Waiting for Alertmanager InterfaceHighUtilization{ifName="eth0"} -> active (netops-warning) ---
+[21:32:59Z] Alertmanager InterfaceHighUtilization{ifName="eth0"} -> active receiver=netops-warning (0s)
+$ curl -fsS http://127.0.0.1:9093/api/v2/alerts | jq .
+[
+  {
+    "annotations": {
+      "description": "Interface eth0 (Transit-ISP-A (198.51.100.0/30)) on edge-rtr1 inbound utilization is 92.02% (threshold: 80%).",
+      "summary": "High inbound utilization on eth0 (edge-rtr1)"
+    },
+    "endsAt": "2026-12-15T21:36:59.856Z",
+    "fingerprint": "ef3f9882435ef38f",
+    "receivers": [
+      {
+        "name": "netops-warning"
+      }
+    ],
+    "startsAt": "2026-12-15T21:32:59.856Z",
+    "status": {
+      "inhibitedBy": [],
+      "mutedBy": [],
+      "silencedBy": [],
+      "state": "active"
+    },
+    "updatedAt": "2026-12-15T21:32:59.859Z",
+    "generatorURL": "http://bd7ca6f5a6f6:9090/graph?g0.expr=%28rate%28ifHCInOctets%5B30s%5D%29+%2A+8%29+%2F+%28ifHighSpeed+%2A+1000000%29+%3E+0.8+and+ifHighSpeed+%3E+0&g0.tab=1",
+    "labels": {
+      "alertname": "InterfaceHighUtilization",
+      "ifAlias": "Transit-ISP-A (198.51.100.0/30)",
+      "ifIndex": "1",
+      "ifName": "eth0",
+      "instance": "edge-rtr1",
+      "job": "snmp_edge_router",
+      "severity": "warning"
+    }
+  }
+]
+
+--- Creating Alertmanager silence via POST /api/v2/silences ---
+$ curl -fsS -X POST http://127.0.0.1:9093/api/v2/silences -H 'Content-Type: application/json' -d '{"matchers":[{"name":"alertname","value":"InterfaceHighUtilization","isRegex":false},{"name":"ifName","value":"eth0","isRegex":false},{"name":"instance","value":"edge-rtr1","isRegex":false}],"startsAt":"2026-12-15T21:32:59Z","endsAt":"2026-12-15T21:47:59Z","createdBy":"netops-lab","comment":"Planned ISP-A capacity upgrade window"}'
+{
+  "silenceID": "5fd224bf-c802-4012-8e46-3e430af66b90"
+}
+
+--- Waiting for Alertmanager InterfaceHighUtilization{ifName="eth0"} -> suppressed ---
+[21:33:00Z] Alertmanager InterfaceHighUtilization{ifName="eth0"} -> suppressed receiver=netops-warning (1s)
+$ curl -fsS http://127.0.0.1:9093/api/v2/alerts | jq .
+[
+  {
+    "annotations": {
+      "description": "Interface eth0 (Transit-ISP-A (198.51.100.0/30)) on edge-rtr1 inbound utilization is 92.02% (threshold: 80%).",
+      "summary": "High inbound utilization on eth0 (edge-rtr1)"
+    },
+    "endsAt": "2026-12-15T21:36:59.856Z",
+    "fingerprint": "ef3f9882435ef38f",
+    "receivers": [
+      {
+        "name": "netops-warning"
+      }
+    ],
+    "startsAt": "2026-12-15T21:32:59.856Z",
+    "status": {
+      "inhibitedBy": [],
+      "mutedBy": [],
+      "silencedBy": [
+        "5fd224bf-c802-4012-8e46-3e430af66b90"
+      ],
+      "state": "suppressed"
+    },
+    "updatedAt": "2026-12-15T21:32:59.859Z",
+    "generatorURL": "http://bd7ca6f5a6f6:9090/graph?g0.expr=%28rate%28ifHCInOctets%5B30s%5D%29+%2A+8%29+%2F+%28ifHighSpeed+%2A+1000000%29+%3E+0.8+and+ifHighSpeed+%3E+0&g0.tab=1",
+    "labels": {
+      "alertname": "InterfaceHighUtilization",
+      "ifAlias": "Transit-ISP-A (198.51.100.0/30)",
+      "ifIndex": "1",
+      "ifName": "eth0",
+      "instance": "edge-rtr1",
+      "job": "snmp_edge_router",
+      "severity": "warning"
+    }
+  }
+]
+
+$ curl -fsS http://127.0.0.1:9093/api/v2/silence/5fd224bf-c802-4012-8e46-3e430af66b90 | jq .
+{
+  "id": "5fd224bf-c802-4012-8e46-3e430af66b90",
+  "status": {
+    "state": "active"
+  },
+  "updatedAt": "2026-12-15T21:32:59.964Z",
+  "comment": "Planned ISP-A capacity upgrade window",
+  "createdBy": "netops-lab",
+  "endsAt": "2026-12-15T21:47:59.000Z",
+  "matchers": [
+    {
+      "isEqual": true,
+      "isRegex": false,
+      "name": "alertname",
+      "value": "InterfaceHighUtilization"
+    },
+    {
+      "isEqual": true,
+      "isRegex": false,
+      "name": "ifName",
+      "value": "eth0"
+    },
+    {
+      "isEqual": true,
+      "isRegex": false,
+      "name": "instance",
+      "value": "edge-rtr1"
+    }
+  ],
+  "startsAt": "2026-12-15T21:32:59.964Z"
+}
+
+$ python3 sim/set-state.py traffic eth0 180
+edge-rtr1 traffic eth0: in_mbps=180 out_mbps=140 (in_util=18.0% of 1000 Mbps)
+
+--- Waiting for InterfaceHighUtilization{ifName="eth0"} -> resolved ---
+[21:33:10Z] Prometheus InterfaceHighUtilization{ifName="eth0"} -> absent (10s)
+[21:33:10Z] Alertmanager InterfaceHighUtilization{ifName="eth0"} -> absent (0s)
+$ curl -fsS http://127.0.0.1:9090/api/v1/alerts | jq .
+{
+  "status": "success",
+  "data": {
+    "alerts": []
+  }
+}
+$ curl -fsS http://127.0.0.1:9093/api/v2/alerts | jq .
+[]
+
+--- Expiring Alertmanager silence ---
+$ curl -fsS -X DELETE http://127.0.0.1:9093/api/v2/silence/5fd224bf-c802-4012-8e46-3e430af66b90
+
+$ curl -fsS http://127.0.0.1:9093/api/v2/silence/5fd224bf-c802-4012-8e46-3e430af66b90 | jq '{id, status, comment}'
+{
+  "id": "5fd224bf-c802-4012-8e46-3e430af66b90",
+  "status": {
+    "state": "expired"
+  },
+  "comment": "Planned ISP-A capacity upgrade window"
+}

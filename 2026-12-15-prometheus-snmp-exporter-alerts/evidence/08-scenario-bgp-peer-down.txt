@@ -1,0 +1,197 @@
+# Scenario 3: BGPPeerDown on 198.51.100.2 (+ InterfaceDown on eth1 to show critical grouping & routing)
+# Started UTC: 2026-12-15T21:33:10Z
+
+$ python3 sim/set-state.py bgp 198.51.100.2 down
+edge-rtr1 bgp peer 198.51.100.2 (AS 64512): state=1 (idle)
+$ python3 sim/set-state.py interface eth1 down
+edge-rtr1 interface eth1: admin_status=1 oper_status=2
+
+--- Waiting for Prometheus BGPPeerDown{bgpPeerRemoteAddr="198.51.100.2"} -> pending ---
+[21:33:19Z] Prometheus BGPPeerDown{bgpPeerRemoteAddr="198.51.100.2"} -> pending (9s)
+$ curl -fsS http://127.0.0.1:9090/api/v1/alerts | jq .
+{
+  "status": "success",
+  "data": {
+    "alerts": [
+      {
+        "labels": {
+          "alertname": "InterfaceDown",
+          "ifAlias": "Transit-ISP-B (203.0.113.0/30)",
+          "ifIndex": "2",
+          "ifName": "eth1",
+          "instance": "edge-rtr1",
+          "job": "snmp_edge_router",
+          "severity": "critical"
+        },
+        "annotations": {
+          "description": "Interface eth1 (Transit-ISP-B (203.0.113.0/30)) on edge-rtr1 is administratively up (ifAdminStatus=1) but operationally down.",
+          "summary": "Interface eth1 is down on edge-rtr1"
+        },
+        "state": "pending",
+        "activeAt": "2026-12-15T21:33:19.85605212Z",
+        "value": "1e+00"
+      },
+      {
+        "labels": {
+          "alertname": "BGPPeerDown",
+          "bgpPeerRemoteAddr": "198.51.100.2",
+          "instance": "edge-rtr1",
+          "job": "snmp_edge_router",
+          "severity": "critical"
+        },
+        "annotations": {
+          "description": "BGP peer 198.51.100.2 on edge-rtr1 is in state 1 (expected 6 = established).",
+          "summary": "BGP peer 198.51.100.2 is down on edge-rtr1"
+        },
+        "state": "pending",
+        "activeAt": "2026-12-15T21:33:19.85605212Z",
+        "value": "1e+00"
+      }
+    ]
+  }
+}
+
+--- Waiting for Prometheus BGPPeerDown & InterfaceDown -> firing ---
+[21:33:35Z] Prometheus BGPPeerDown{bgpPeerRemoteAddr="198.51.100.2"} -> firing (15s)
+[21:33:35Z] Prometheus InterfaceDown{ifName="eth1"} -> firing (0s)
+$ curl -fsS http://127.0.0.1:9090/api/v1/alerts | jq .
+{
+  "status": "success",
+  "data": {
+    "alerts": [
+      {
+        "labels": {
+          "alertname": "InterfaceDown",
+          "ifAlias": "Transit-ISP-B (203.0.113.0/30)",
+          "ifIndex": "2",
+          "ifName": "eth1",
+          "instance": "edge-rtr1",
+          "job": "snmp_edge_router",
+          "severity": "critical"
+        },
+        "annotations": {
+          "description": "Interface eth1 (Transit-ISP-B (203.0.113.0/30)) on edge-rtr1 is administratively up (ifAdminStatus=1) but operationally down.",
+          "summary": "Interface eth1 is down on edge-rtr1"
+        },
+        "state": "firing",
+        "activeAt": "2026-12-15T21:33:19.85605212Z",
+        "value": "1e+00"
+      },
+      {
+        "labels": {
+          "alertname": "BGPPeerDown",
+          "bgpPeerRemoteAddr": "198.51.100.2",
+          "instance": "edge-rtr1",
+          "job": "snmp_edge_router",
+          "severity": "critical"
+        },
+        "annotations": {
+          "description": "BGP peer 198.51.100.2 on edge-rtr1 is in state 1 (expected 6 = established).",
+          "summary": "BGP peer 198.51.100.2 is down on edge-rtr1"
+        },
+        "state": "firing",
+        "activeAt": "2026-12-15T21:33:19.85605212Z",
+        "value": "1e+00"
+      }
+    ]
+  }
+}
+
+--- Waiting for Alertmanager netops-critical alerts -> active ---
+[21:33:35Z] Alertmanager BGPPeerDown{bgpPeerRemoteAddr="198.51.100.2"} -> active receiver=netops-critical (0s)
+[21:33:35Z] Alertmanager InterfaceDown{ifName="eth1"} -> active receiver=netops-critical (0s)
+$ curl -fsS http://127.0.0.1:9093/api/v2/alerts/groups | jq .
+[
+  {
+    "alerts": [
+      {
+        "annotations": {
+          "description": "BGP peer 198.51.100.2 on edge-rtr1 is in state 1 (expected 6 = established).",
+          "summary": "BGP peer 198.51.100.2 is down on edge-rtr1"
+        },
+        "endsAt": "2026-12-15T21:37:34.856Z",
+        "fingerprint": "add11aec18b68587",
+        "receivers": [
+          {
+            "name": "netops-critical"
+          }
+        ],
+        "startsAt": "2026-12-15T21:33:34.856Z",
+        "status": {
+          "inhibitedBy": [],
+          "mutedBy": [],
+          "silencedBy": [],
+          "state": "active"
+        },
+        "updatedAt": "2026-12-15T21:33:34.861Z",
+        "generatorURL": "http://bd7ca6f5a6f6:9090/graph?g0.expr=bgpPeerState+%21%3D+6&g0.tab=1",
+        "labels": {
+          "alertname": "BGPPeerDown",
+          "bgpPeerRemoteAddr": "198.51.100.2",
+          "instance": "edge-rtr1",
+          "job": "snmp_edge_router",
+          "severity": "critical"
+        }
+      },
+      {
+        "annotations": {
+          "description": "Interface eth1 (Transit-ISP-B (203.0.113.0/30)) on edge-rtr1 is administratively up (ifAdminStatus=1) but operationally down.",
+          "summary": "Interface eth1 is down on edge-rtr1"
+        },
+        "endsAt": "2026-12-15T21:37:34.856Z",
+        "fingerprint": "e6696b6efd6f155c",
+        "receivers": [
+          {
+            "name": "netops-critical"
+          }
+        ],
+        "startsAt": "2026-12-15T21:33:34.856Z",
+        "status": {
+          "inhibitedBy": [],
+          "mutedBy": [],
+          "silencedBy": [],
+          "state": "active"
+        },
+        "updatedAt": "2026-12-15T21:33:34.860Z",
+        "generatorURL": "http://bd7ca6f5a6f6:9090/graph?g0.expr=ifAdminStatus+%3D%3D+1+and+ifOperStatus+%21%3D+1&g0.tab=1",
+        "labels": {
+          "alertname": "InterfaceDown",
+          "ifAlias": "Transit-ISP-B (203.0.113.0/30)",
+          "ifIndex": "2",
+          "ifName": "eth1",
+          "instance": "edge-rtr1",
+          "job": "snmp_edge_router",
+          "severity": "critical"
+        }
+      }
+    ],
+    "labels": {
+      "instance": "edge-rtr1",
+      "severity": "critical"
+    },
+    "receiver": {
+      "name": "netops-critical"
+    },
+    "routeLabels": {}
+  }
+]
+
+$ python3 sim/set-state.py bgp 198.51.100.2 up
+edge-rtr1 bgp peer 198.51.100.2 (AS 64512): state=6 (established)
+$ python3 sim/set-state.py interface eth1 up
+edge-rtr1 interface eth1: admin_status=1 oper_status=1
+
+--- Waiting for BGPPeerDown & InterfaceDown -> resolved ---
+[21:33:45Z] Prometheus BGPPeerDown{bgpPeerRemoteAddr="198.51.100.2"} -> absent (10s)
+[21:33:45Z] Prometheus InterfaceDown{ifName="eth1"} -> absent (0s)
+[21:33:45Z] Alertmanager BGPPeerDown{bgpPeerRemoteAddr="198.51.100.2"} -> absent (0s)
+[21:33:45Z] Alertmanager InterfaceDown{ifName="eth1"} -> absent (0s)
+$ curl -fsS http://127.0.0.1:9090/api/v1/alerts | jq .
+{
+  "status": "success",
+  "data": {
+    "alerts": []
+  }
+}
+$ curl -fsS http://127.0.0.1:9093/api/v2/alerts/groups | jq .
+[]

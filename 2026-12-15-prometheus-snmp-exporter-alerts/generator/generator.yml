@@ -1,0 +1,39 @@
+auths:
+  public_v2:
+    version: 2
+    community: public
+
+modules:
+  edge_router:
+    walk:
+      - sysUpTime
+      - sysName
+      - sysDescr
+      - ifAdminStatus
+      - ifOperStatus
+      - ifName
+      - ifAlias
+      - ifHighSpeed
+      - ifHCInOctets
+      - ifHCOutOctets
+      - bgpPeerState
+      - bgpPeerRemoteAs
+      - bgpPeerFsmEstablishedTime
+    lookups:
+      - source_indexes: [ifIndex]
+        lookup: ifName
+        drop_source_indexes: false
+      - source_indexes: [ifIndex]
+        lookup: ifAlias
+        drop_source_indexes: false
+    overrides:
+      ifName:
+        ignore: true
+      ifAlias:
+        ignore: true
+      ifAdminStatus:
+        type: gauge
+      ifOperStatus:
+        type: gauge
+      bgpPeerState:
+        type: gauge

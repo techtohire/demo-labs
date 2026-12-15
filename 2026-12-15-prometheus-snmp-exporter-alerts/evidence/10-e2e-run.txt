@@ -1,0 +1,343 @@
+# Full live E2E test suite run (tests/run-e2e.sh)
+# Captured UTC: 2026-12-15T21:34:13Z
+
+$ ./tests/run-e2e.sh
+
+========================================================================
+STEP 1/10: Fetch RFC MIBs and generate snmp_exporter/snmp.yml
+========================================================================
+Fetching RFC MIBs into /home/demo/snmp-lab/generator/mibs...
+  - SNMPv2-SMI
+  - SNMPv2-TC
+  - SNMPv2-CONF
+  - SNMPv2-MIB
+  - IANAifType-MIB
+  - IF-MIB
+  - BGP4-MIB (RFC 4273)
+Done. Fetched 7 MIB files into /home/demo/snmp-lab/generator/mibs.
+ Container snmp-lab-snmp-generator-run-ac25c920804e Creating 
+ Container snmp-lab-snmp-generator-run-ac25c920804e Created 
+time=2026-12-15T21:34:15.224Z level=INFO source=net_snmp.go:177 msg="Loading MIBs" from=/opt/mibs
+time=2026-12-15T21:34:15.231Z level=INFO source=main.go:55 msg="Generating config for module" module=edge_router
+time=2026-12-15T21:34:15.232Z level=INFO source=main.go:73 msg="Generated metrics" module=edge_router metrics=11
+time=2026-12-15T21:34:15.233Z level=INFO source=main.go:99 msg="Config written" file=/out/snmp.yml
+time=2026-12-15T21:34:15.789Z level=INFO source=main.go:232 msg="Starting snmp_exporter" version="(version=0.31.0, branch=HEAD, revision=181b59e7748732516e761b27c308794f2470d4bc)" concurrency=0xee657444050 debug_snmp=0xee657444058
+time=2026-12-15T21:34:15.789Z level=INFO source=main.go:233 msg="operational information" build_context="(go=go1.27.3, platform=linux/amd64, user=root@8d8ee7e9505b, date=20261025-14:16:23, tags=unknown)"
+time=2026-12-15T21:34:15.790Z level=INFO source=main.go:258 msg="Configuration parsed successfully"
+[21:34:15] PASS: MIBs fetched, snmp_exporter/snmp.yml generated and dry-run verified
+
+========================================================================
+STEP 2/10: Validate configs with promtool and amtool
+========================================================================
+Checking /etc/prometheus/prometheus.yml
+  SUCCESS: 1 rule files found
+ SUCCESS: /etc/prometheus/prometheus.yml is valid prometheus config file syntax
+
+Checking /etc/prometheus/rules/network-alerts.yml
+  SUCCESS: 3 rules found
+
+Checking /etc/prometheus/rules/network-alerts.yml
+  SUCCESS: 3 rules found
+
+Checking '/etc/alertmanager/alertmanager.yml'  SUCCESS
+Found:
+ - global config
+ - route
+ - 0 inhibit rules
+ - 3 receivers
+ - 0 templates
+
+[21:34:18] PASS: promtool check config, promtool check rules, and amtool check-config all passed
+
+========================================================================
+STEP 3/10: Build & start stack, verify health and 127.0.0.1-only port bindings
+========================================================================
+edge-rtr1 state reset to baseline
+ Image snmp-lab-snmp-sim Building 
+#1 [internal] load local bake definitions
+#1 reading from stdin 508B done
+#1 DONE 0.0s
+
+#2 [internal] load build definition from Dockerfile
+#2 transferring dockerfile: 298B done
+#2 DONE 0.0s
+
+#3 [internal] load metadata for docker.io/library/python:3.12-slim
+#3 DONE 0.0s
+
+#4 [internal] load .dockerignore
+#4 transferring context: 2B done
+#4 DONE 0.0s
+
+#5 [internal] load build context
+#5 transferring context: 31B done
+#5 DONE 0.0s
+
+#6 [1/4] FROM docker.io/library/python:3.12-slim@sha256:5b5fe805d367f8f5a359ded6ab2652b7f9a206453ee6ee789c0045ba6ec15016
+#6 resolve docker.io/library/python:3.12-slim@sha256:5b5fe805d367f8f5a359ded6ab2652b7f9a206453ee6ee789c0045ba6ec15016 0.1s done
+#6 DONE 0.1s
+
+#7 [2/4] RUN apt-get update     && apt-get install -y --no-install-recommends snmp     && rm -rf /var/lib/apt/lists/*
+#7 CACHED
+
+#8 [3/4] WORKDIR /app
+#8 CACHED
+
+#9 [4/4] COPY agent.py /app/agent.py
+#9 CACHED
+
+#10 exporting to image
+#10 exporting layers 0.0s done
+#10 exporting manifest sha256:c6eb5654686a18b8b2c0f8c59c957775d59e291ce0d22c7bd2b1adb1b4a46283 done
+#10 exporting config sha256:52f6c0666137b7ce24169200fcf757c5ea7bc3c41211e5fa20c431f69ddee395 done
+#10 exporting attestation manifest sha256:0b4b2a9f77e1d55c073f55abee8835907cf477f1ef3e9b472c5e2eb25578347f 0.0s done
+#10 exporting manifest list sha256:e92e1c14b150331a9d98eaaf1126821088003c80f62e435385b2b185b02c742f 0.0s done
+#10 naming to docker.io/library/snmp-lab-snmp-sim:latest done
+#10 unpacking to docker.io/library/snmp-lab-snmp-sim:latest
+#10 unpacking to docker.io/library/snmp-lab-snmp-sim:latest 0.0s done
+#10 DONE 0.2s
+
+#11 resolving provenance for metadata file
+#11 DONE 0.0s
+ Image snmp-lab-snmp-sim Built 
+ Container snmp-lab-snmp-sim-1 Running 
+ Container snmp-lab-snmp-exporter-1 Recreate 
+ Container snmp-lab-snmp-exporter-1 Recreated 
+ Container snmp-lab-snmp-sim-1 Waiting 
+ Container snmp-lab-snmp-sim-1 Healthy 
+ Container snmp-lab-snmp-exporter-1 Starting 
+ Container snmp-lab-snmp-exporter-1 Started 
+ Image snmp-lab-snmp-sim Building 
+#1 [internal] load local bake definitions
+#1 reading from stdin 508B done
+#1 DONE 0.0s
+
+#2 [internal] load build definition from Dockerfile
+#2 transferring dockerfile: 298B done
+#2 DONE 0.0s
+
+#3 [internal] load metadata for docker.io/library/python:3.12-slim
+#3 DONE 0.1s
+
+#4 [internal] load .dockerignore
+#4 transferring context: 2B done
+#4 DONE 0.0s
+
+#5 [internal] load build context
+#5 transferring context: 31B done
+#5 DONE 0.0s
+
+#6 [1/4] FROM docker.io/library/python:3.12-slim@sha256:5b5fe805d367f8f5a359ded6ab2652b7f9a206453ee6ee789c0045ba6ec15016
+#6 resolve docker.io/library/python:3.12-slim@sha256:5b5fe805d367f8f5a359ded6ab2652b7f9a206453ee6ee789c0045ba6ec15016 0.1s done
+#6 DONE 0.1s
+
+#7 [3/4] WORKDIR /app
+#7 CACHED
+
+#8 [2/4] RUN apt-get update     && apt-get install -y --no-install-recommends snmp     && rm -rf /var/lib/apt/lists/*
+#8 CACHED
+
+#9 [4/4] COPY agent.py /app/agent.py
+#9 CACHED
+
+#10 exporting to image
+#10 exporting layers 0.0s done
+#10 exporting manifest sha256:c6eb5654686a18b8b2c0f8c59c957775d59e291ce0d22c7bd2b1adb1b4a46283 done
+#10 exporting config sha256:52f6c0666137b7ce24169200fcf757c5ea7bc3c41211e5fa20c431f69ddee395 done
+#10 exporting attestation manifest sha256:6ec38a39fab6b7b757d64b432eb177b6506dff4e56d97e927053a1633163ca24 0.0s done
+#10 exporting manifest list sha256:b4c0a540dcbf7b85ca351a3d35e07ff7664180c7898f388240f5de47b486b965
+#10 exporting manifest list sha256:b4c0a540dcbf7b85ca351a3d35e07ff7664180c7898f388240f5de47b486b965 0.0s done
+#10 naming to docker.io/library/snmp-lab-snmp-sim:latest done
+#10 unpacking to docker.io/library/snmp-lab-snmp-sim:latest 0.0s done
+#10 DONE 0.3s
+
+#11 resolving provenance for metadata file
+#11 DONE 0.0s
+ Image snmp-lab-snmp-sim Built 
+ Container snmp-lab-snmp-sim-1 Running 
+ Container snmp-lab-snmp-exporter-1 Running 
+ Container snmp-lab-alertmanager-1 Running 
+ Container snmp-lab-prometheus-1 Running 
+ Container snmp-lab-alertmanager-1 Waiting 
+ Container snmp-lab-snmp-sim-1 Waiting 
+ Container snmp-lab-alertmanager-1 Healthy 
+ Container snmp-lab-snmp-sim-1 Healthy 
+ Container snmp-lab-snmp-exporter-1 Waiting 
+ Container snmp-lab-snmp-exporter-1 Healthy 
+[21:34:26] All 4 services healthy in 1s
+NAME                       IMAGE                                                                     COMMAND                  SERVICE         CREATED         STATUS                   PORTS
+snmp-lab-alertmanager-1    prom/alertmanager:latest                                                  "/bin/alertmanager -…"   alertmanager    8 minutes ago   Up 8 minutes (healthy)   127.0.0.1:9093->9093/tcp
+snmp-lab-prometheus-1      prom/prometheus:latest                                                    "/bin/prometheus --c…"   prometheus      8 minutes ago   Up 8 minutes (healthy)   127.0.0.1:9090->9090/tcp
+snmp-lab-snmp-exporter-1   prom/snmp-exporter:latest                                                 "/bin/snmp_exporter …"   snmp-exporter   7 seconds ago   Up 6 seconds (healthy)   127.0.0.1:9116->9116/tcp
+snmp-lab-snmp-sim-1        sha256:0d50054f18c29ab60f3eda3d1b38728dba301a915ca2a1b4eef73264015758b2   "python3 /app/agent.…"   snmp-sim        9 minutes ago   Up 9 minutes (healthy)   127.0.0.1:1161->1161/udp
+[21:34:26] Socket bindings:
+udp   UNCONN 0      0           127.0.0.1:1161       0.0.0.0:*          
+tcp   LISTEN 0      4096        127.0.0.1:9093       0.0.0.0:*          
+tcp   LISTEN 0      4096        127.0.0.1:9090       0.0.0.0:*          
+tcp   LISTEN 0      4096        127.0.0.1:9116       0.0.0.0:*          
+[21:34:26] PASS: All 4 containers healthy, ports 9090/9093/9116/1161 bound to 127.0.0.1 only, UIs return HTTP 200
+
+========================================================================
+STEP 4/10: Walk live SNMP simulator on 127.0.0.1:1161 (IF-MIB & BGP4-MIB)
+========================================================================
+.1.3.6.1.2.1.1.1.0 = STRING: "LabOS 1.0 Edge Router (edge-rtr1.lab.example)"
+.1.3.6.1.2.1.1.2.0 = OID: .1.3.6.1.4.1.8072.3.2.10
+.1.3.6.1.2.1.1.3.0 = Timeticks: (8694378) 1 day, 0:09:03.78
+.1.3.6.1.2.1.1.4.0 = STRING: "netops@lab.example"
+.1.3.6.1.2.1.1.5.0 = STRING: "edge-rtr1"
+.1.3.6.1.2.1.1.6.0 = STRING: "Lab-Rack-A"
+.1.3.6.1.2.1.1.7.0 = INTEGER: 6
+.1.3.6.1.2.1.31.1.1.1.1.1 = STRING: "eth0"
+.1.3.6.1.2.1.31.1.1.1.1.2 = STRING: "eth1"
+.1.3.6.1.2.1.31.1.1.1.1.3 = STRING: "eth2"
+.1.3.6.1.2.1.31.1.1.1.1.4 = STRING: "eth3"
+.1.3.6.1.2.1.31.1.1.1.6.1 = Counter64: 31757479584
+.1.3.6.1.2.1.31.1.1.1.6.2 = Counter64: 24151265207
+.1.3.6.1.2.1.31.1.1.1.6.3 = Counter64: 94604418545
+.1.3.6.1.2.1.31.1.1.1.6.4 = Counter64: 14000000000
+.1.3.6.1.2.1.31.1.1.1.10.1 = Counter64: 18520526900
+.1.3.6.1.2.1.31.1.1.1.10.2 = Counter64: 18837309188
+.1.3.6.1.2.1.31.1.1.1.10.3 = Counter64: 75603654547
+.1.3.6.1.2.1.31.1.1.1.10.4 = Counter64: 12000000000
+.1.3.6.1.2.1.31.1.1.1.15.1 = Gauge32: 1000
+.1.3.6.1.2.1.31.1.1.1.15.2 = Gauge32: 1000
+.1.3.6.1.2.1.31.1.1.1.15.3 = Gauge32: 10000
+.1.3.6.1.2.1.31.1.1.1.15.4 = Gauge32: 1000
+.1.3.6.1.2.1.31.1.1.1.18.1 = STRING: "Transit-ISP-A (198.51.100.0/30)"
+.1.3.6.1.2.1.31.1.1.1.18.2 = STRING: "Transit-ISP-B (203.0.113.0/30)"
+.1.3.6.1.2.1.31.1.1.1.18.3 = STRING: "Core-Uplink-1 (192.0.2.0/30)"
+.1.3.6.1.2.1.31.1.1.1.18.4 = STRING: "Spare-Port-AdminDown"
+.1.3.6.1.2.1.31.1.1.1.18.4 = No more variables left in this MIB View (It is past the end of the MIB tree)
+.1.3.6.1.2.1.15.3.1.1.198.51.100.2 = IpAddress: 198.51.100.2
+.1.3.6.1.2.1.15.3.1.1.203.0.113.2 = IpAddress: 203.0.113.2
+.1.3.6.1.2.1.15.3.1.2.198.51.100.2 = INTEGER: 6
+.1.3.6.1.2.1.15.3.1.2.203.0.113.2 = INTEGER: 6
+.1.3.6.1.2.1.15.3.1.3.198.51.100.2 = INTEGER: 2
+.1.3.6.1.2.1.15.3.1.3.203.0.113.2 = INTEGER: 2
+.1.3.6.1.2.1.15.3.1.7.198.51.100.2 = IpAddress: 198.51.100.2
+.1.3.6.1.2.1.15.3.1.7.203.0.113.2 = IpAddress: 203.0.113.2
+.1.3.6.1.2.1.15.3.1.9.198.51.100.2 = INTEGER: 64512
+.1.3.6.1.2.1.15.3.1.9.203.0.113.2 = INTEGER: 64513
+.1.3.6.1.2.1.15.3.1.16.198.51.100.2 = Gauge32: 86405
+.1.3.6.1.2.1.15.3.1.16.203.0.113.2 = Gauge32: 43744
+[21:34:27] PASS: snmpwalk/snmpbulkwalk returned System, IF-MIB (with Counter64), and BGP4-MIB data
+
+========================================================================
+STEP 5/10: Verify snmp_exporter /snmp scrape metrics and labels
+========================================================================
+bgpPeerFsmEstablishedTime{bgpPeerRemoteAddr="198.51.100.2"} 86405
+bgpPeerFsmEstablishedTime{bgpPeerRemoteAddr="203.0.113.2"} 43744
+bgpPeerRemoteAs{bgpPeerRemoteAddr="198.51.100.2"} 64512
+bgpPeerRemoteAs{bgpPeerRemoteAddr="203.0.113.2"} 64513
+bgpPeerState{bgpPeerRemoteAddr="198.51.100.2"} 6
+bgpPeerState{bgpPeerRemoteAddr="203.0.113.2"} 6
+ifAdminStatus{ifAlias="Core-Uplink-1 (192.0.2.0/30)",ifIndex="3",ifName="eth2"} 1
+ifAdminStatus{ifAlias="Spare-Port-AdminDown",ifIndex="4",ifName="eth3"} 2
+ifAdminStatus{ifAlias="Transit-ISP-A (198.51.100.0/30)",ifIndex="1",ifName="eth0"} 1
+ifAdminStatus{ifAlias="Transit-ISP-B (203.0.113.0/30)",ifIndex="2",ifName="eth1"} 1
+ifHCInOctets{ifAlias="Core-Uplink-1 (192.0.2.0/30)",ifIndex="3",ifName="eth2"} 9.4641388358e+10
+ifHCInOctets{ifAlias="Spare-Port-AdminDown",ifIndex="4",ifName="eth3"} 1.4e+10
+ifHCInOctets{ifAlias="Transit-ISP-A (198.51.100.0/30)",ifIndex="1",ifName="eth0"} 3.1763039282e+10
+ifHCInOctets{ifAlias="Transit-ISP-B (203.0.113.0/30)",ifIndex="2",ifName="eth1"} 2.4158051443e+10
+ifHighSpeed{ifAlias="Core-Uplink-1 (192.0.2.0/30)",ifIndex="3",ifName="eth2"} 10000
+ifHighSpeed{ifAlias="Spare-Port-AdminDown",ifIndex="4",ifName="eth3"} 1000
+ifHighSpeed{ifAlias="Transit-ISP-A (198.51.100.0/30)",ifIndex="1",ifName="eth0"} 1000
+ifHighSpeed{ifAlias="Transit-ISP-B (203.0.113.0/30)",ifIndex="2",ifName="eth1"} 1000
+ifOperStatus{ifAlias="Core-Uplink-1 (192.0.2.0/30)",ifIndex="3",ifName="eth2"} 1
+ifOperStatus{ifAlias="Spare-Port-AdminDown",ifIndex="4",ifName="eth3"} 2
+ifOperStatus{ifAlias="Transit-ISP-A (198.51.100.0/30)",ifIndex="1",ifName="eth0"} 1
+ifOperStatus{ifAlias="Transit-ISP-B (203.0.113.0/30)",ifIndex="2",ifName="eth1"} 1
+[21:34:27] PASS: snmp_exporter exposes IF-MIB and BGP4-MIB metrics with ifName, ifAlias, and bgpPeerRemoteAddr labels
+
+========================================================================
+STEP 6/10: Verify baseline PromQL queries and zero alerts
+========================================================================
+[21:34:27] Waiting for Prometheus to collect a full 30s window of baseline scrapes...
+[21:34:49] Collected 6 samples in 30s window (22s)
+[21:34:50] Prometheus alert InterfaceDown{ifName="eth1"} reached state='absent' in 1s
+[21:34:50] Prometheus alert InterfaceHighUtilization{ifName="eth0"} reached state='absent' in 0s
+[21:34:50] Prometheus alert BGPPeerDown{bgpPeerRemoteAddr="198.51.100.2"} reached state='absent' in 0s
+[21:34:50] Baseline interface inbound utilization (%):
+  eth2 (Core-Uplink-1 (192.0.2.0/30)): 12%
+  eth3 (Spare-Port-AdminDown): 0%
+  eth0 (Transit-ISP-A (198.51.100.0/30)): 18%
+  eth1 (Transit-ISP-B (203.0.113.0/30)): 22%
+[21:34:50] PASS: Baseline PromQL healthy: interfaces up, eth3 admin-down silent, util ~18% on eth0, 2 BGP peers established, 0 alerts
+
+========================================================================
+STEP 7/10: Scenario 1 — InterfaceDown on eth1 (Pending -> Firing -> Resolved)
+========================================================================
+edge-rtr1 interface eth1: admin_status=1 oper_status=2
+[21:35:00] Prometheus alert InterfaceDown{ifName="eth1"} reached state='pending' in 10s
+[21:35:16] Prometheus alert InterfaceDown{ifName="eth1"} reached state='firing' in 16s
+[21:35:16] Alertmanager alert InterfaceDown{ifName="eth1"} state='active' receivers='netops-critical' in 0s
+edge-rtr1 interface eth1: admin_status=1 oper_status=1
+[21:35:25] Prometheus alert InterfaceDown{ifName="eth1"} reached state='absent' in 9s
+[21:35:25] Alertmanager alert InterfaceDown{ifName="eth1"} cleared in 0s
+[21:35:25] PASS: Scenario 1 passed: InterfaceDown on eth1 went pending -> firing (netops-critical) -> resolved; eth3 stayed silent
+
+========================================================================
+STEP 8/10: Scenario 2 — InterfaceHighUtilization on eth0 + Alertmanager Silence
+========================================================================
+edge-rtr1 traffic eth0: in_mbps=920 out_mbps=140 (in_util=92.0% of 1000 Mbps)
+[21:35:55] Prometheus alert InterfaceHighUtilization{ifName="eth0"} reached state='pending' in 30s
+[21:36:09] Prometheus alert InterfaceHighUtilization{ifName="eth0"} reached state='firing' in 14s
+[21:36:09] Alertmanager alert InterfaceHighUtilization{ifName="eth0"} state='active' receivers='netops-warning' in 0s
+[21:36:09] Observed eth0 utilization while firing: 91.991440448%
+[21:36:10] Created Alertmanager silence ID: c26f647b-5659-42ae-b88e-f376e351521c
+[21:36:10] Alertmanager alert InterfaceHighUtilization{ifName="eth0"} state='suppressed' receivers='netops-warning' in 0s
+edge-rtr1 traffic eth0: in_mbps=180 out_mbps=140 (in_util=18.0% of 1000 Mbps)
+[21:36:26] Prometheus alert InterfaceHighUtilization{ifName="eth0"} reached state='absent' in 16s
+[21:36:26] Alertmanager alert InterfaceHighUtilization{ifName="eth0"} cleared in 0s
+[21:36:26] PASS: Scenario 2 passed: InterfaceHighUtilization pending -> firing (netops-warning) -> silenced (suppressed) -> resolved, silence expired
+
+========================================================================
+STEP 9/10: Scenario 3 — BGPPeerDown on 198.51.100.2 + Alertmanager Grouping
+========================================================================
+edge-rtr1 bgp peer 198.51.100.2 (AS 64512): state=1 (idle)
+edge-rtr1 interface eth1: admin_status=1 oper_status=2
+[21:36:36] Prometheus alert BGPPeerDown{bgpPeerRemoteAddr="198.51.100.2"} reached state='pending' in 10s
+[21:36:51] Prometheus alert BGPPeerDown{bgpPeerRemoteAddr="198.51.100.2"} reached state='firing' in 15s
+[21:36:51] Prometheus alert InterfaceDown{ifName="eth1"} reached state='firing' in 0s
+[21:36:51] Alertmanager alert BGPPeerDown{bgpPeerRemoteAddr="198.51.100.2"} state='active' receivers='netops-critical' in 0s
+[21:36:51] Alertmanager alert InterfaceDown{ifName="eth1"} state='active' receivers='netops-critical' in 0s
+[21:36:51] Alertmanager netops-critical group alert count for edge-rtr1: 2
+[
+  {
+    "receiver": "netops-critical",
+    "group_labels": {
+      "instance": "edge-rtr1",
+      "severity": "critical"
+    },
+    "alerts": [
+      "BGPPeerDown",
+      "InterfaceDown"
+    ]
+  }
+]
+edge-rtr1 bgp peer 198.51.100.2 (AS 64512): state=6 (established)
+edge-rtr1 interface eth1: admin_status=1 oper_status=1
+[21:37:01] Prometheus alert BGPPeerDown{bgpPeerRemoteAddr="198.51.100.2"} reached state='absent' in 10s
+[21:37:01] Prometheus alert InterfaceDown{ifName="eth1"} reached state='absent' in 0s
+[21:37:01] Alertmanager alert BGPPeerDown{bgpPeerRemoteAddr="198.51.100.2"} cleared in 0s
+[21:37:01] Alertmanager alert InterfaceDown{ifName="eth1"} cleared in 0s
+[21:37:01] PASS: Scenario 3 passed: BGPPeerDown + InterfaceDown grouped under netops-critical (instance=edge-rtr1, severity=critical) and resolved cleanly
+
+========================================================================
+STEP 10/10: Final baseline check
+========================================================================
+edge-rtr1 state reset to baseline
+Router: edge-rtr1 (192.0.2.1)
+Interfaces:
+  eth0 idx=1 admin=1 oper=1 speed=1000Mbps in=180Mbps (18.0%) out=140Mbps alias=Transit-ISP-A (198.51.100.0/30)
+  eth1 idx=2 admin=1 oper=1 speed=1000Mbps in=220Mbps (22.0%) out=160Mbps alias=Transit-ISP-B (203.0.113.0/30)
+  eth2 idx=3 admin=1 oper=1 speed=10000Mbps in=1200Mbps (12.0%) out=950Mbps alias=Core-Uplink-1 (192.0.2.0/30)
+  eth3 idx=4 admin=2 oper=2 speed=1000Mbps in=0Mbps (0.0%) out=0Mbps alias=Spare-Port-AdminDown
+BGP peers:
+  198.51.100.2    AS64512 admin=2 state=6 (established)
+  203.0.113.2     AS64513 admin=2 state=6 (established)
+[21:37:01] PASS: Stack is running cleanly in baseline state (0 alerts, 0 active silences)
+
+========================================================================
+ALL E2E CHECKS PASSED (10/10)
+========================================================================

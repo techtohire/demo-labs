@@ -1,0 +1,127 @@
+# Scenario 1: InterfaceDown on eth1 (Pending -> Firing -> Resolved) + eth3 admin-down silent
+# Started UTC: 2026-12-15T21:31:36Z
+
+$ python3 sim/set-state.py interface eth1 down
+edge-rtr1 interface eth1: admin_status=1 oper_status=2
+
+--- Waiting for Prometheus InterfaceDown{ifName="eth1"} -> pending ---
+[21:31:45Z] Prometheus InterfaceDown{ifName="eth1"} -> pending (9s)
+$ curl -fsS http://127.0.0.1:9090/api/v1/alerts | jq .
+{
+  "status": "success",
+  "data": {
+    "alerts": [
+      {
+        "labels": {
+          "alertname": "InterfaceDown",
+          "ifAlias": "Transit-ISP-B (203.0.113.0/30)",
+          "ifIndex": "2",
+          "ifName": "eth1",
+          "instance": "edge-rtr1",
+          "job": "snmp_edge_router",
+          "severity": "critical"
+        },
+        "annotations": {
+          "description": "Interface eth1 (Transit-ISP-B (203.0.113.0/30)) on edge-rtr1 is administratively up (ifAdminStatus=1) but operationally down.",
+          "summary": "Interface eth1 is down on edge-rtr1"
+        },
+        "state": "pending",
+        "activeAt": "2026-12-15T21:31:44.85605212Z",
+        "value": "1e+00"
+      }
+    ]
+  }
+}
+
+--- Waiting for Prometheus InterfaceDown{ifName="eth1"} -> firing ---
+[21:32:00Z] Prometheus InterfaceDown{ifName="eth1"} -> firing (15s)
+$ curl -fsS http://127.0.0.1:9090/api/v1/alerts | jq .
+{
+  "status": "success",
+  "data": {
+    "alerts": [
+      {
+        "labels": {
+          "alertname": "InterfaceDown",
+          "ifAlias": "Transit-ISP-B (203.0.113.0/30)",
+          "ifIndex": "2",
+          "ifName": "eth1",
+          "instance": "edge-rtr1",
+          "job": "snmp_edge_router",
+          "severity": "critical"
+        },
+        "annotations": {
+          "description": "Interface eth1 (Transit-ISP-B (203.0.113.0/30)) on edge-rtr1 is administratively up (ifAdminStatus=1) but operationally down.",
+          "summary": "Interface eth1 is down on edge-rtr1"
+        },
+        "state": "firing",
+        "activeAt": "2026-12-15T21:31:44.85605212Z",
+        "value": "1e+00"
+      }
+    ]
+  }
+}
+
+--- Waiting for Alertmanager InterfaceDown{ifName="eth1"} -> active (netops-critical) ---
+[21:32:00Z] Alertmanager InterfaceDown{ifName="eth1"} -> active receiver=netops-critical (0s)
+$ curl -fsS http://127.0.0.1:9093/api/v2/alerts | jq .
+[
+  {
+    "annotations": {
+      "description": "Interface eth1 (Transit-ISP-B (203.0.113.0/30)) on edge-rtr1 is administratively up (ifAdminStatus=1) but operationally down.",
+      "summary": "Interface eth1 is down on edge-rtr1"
+    },
+    "endsAt": "2026-12-15T21:35:59.856Z",
+    "fingerprint": "e6696b6efd6f155c",
+    "receivers": [
+      {
+        "name": "netops-critical"
+      }
+    ],
+    "startsAt": "2026-12-15T21:31:59.856Z",
+    "status": {
+      "inhibitedBy": [],
+      "mutedBy": [],
+      "silencedBy": [],
+      "state": "active"
+    },
+    "updatedAt": "2026-12-15T21:31:59.859Z",
+    "generatorURL": "http://bd7ca6f5a6f6:9090/graph?g0.expr=ifAdminStatus+%3D%3D+1+and+ifOperStatus+%21%3D+1&g0.tab=1",
+    "labels": {
+      "alertname": "InterfaceDown",
+      "ifAlias": "Transit-ISP-B (203.0.113.0/30)",
+      "ifIndex": "2",
+      "ifName": "eth1",
+      "instance": "edge-rtr1",
+      "job": "snmp_edge_router",
+      "severity": "critical"
+    }
+  }
+]
+
+--- Verifying eth3 (admin_status=2, oper_status=2) stays silent ---
+$ curl -fsS -G http://127.0.0.1:9090/api/v1/query --data-urlencode 'query=ifAdminStatus{ifName="eth3"} or ifOperStatus{ifName="eth3"}' | jq '.data.result[] | {metric: .metric.__name__, ifName: .metric.ifName, ifAlias: .metric.ifAlias, value: .value[1]}'
+{
+  "metric": "ifAdminStatus",
+  "ifName": "eth3",
+  "ifAlias": "Spare-Port-AdminDown",
+  "value": "2"
+}
+$ curl -fsS http://127.0.0.1:9090/api/v1/alerts | jq '[.data.alerts[] | select(.labels.ifName == "eth3")]'
+[]
+
+$ python3 sim/set-state.py interface eth1 up
+edge-rtr1 interface eth1: admin_status=1 oper_status=1
+
+--- Waiting for InterfaceDown{ifName="eth1"} -> resolved ---
+[21:32:10Z] Prometheus InterfaceDown{ifName="eth1"} -> absent (10s)
+[21:32:10Z] Alertmanager InterfaceDown{ifName="eth1"} -> absent (0s)
+$ curl -fsS http://127.0.0.1:9090/api/v1/alerts | jq .
+{
+  "status": "success",
+  "data": {
+    "alerts": []
+  }
+}
+$ curl -fsS http://127.0.0.1:9093/api/v2/alerts | jq .
+[]

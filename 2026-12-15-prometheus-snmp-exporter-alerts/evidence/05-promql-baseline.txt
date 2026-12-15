@@ -1,0 +1,353 @@
+# Baseline PromQL API queries on healthy edge-rtr1
+# Captured UTC: 2026-12-15T21:31:01Z
+
+$ python3 sim/set-state.py show
+Router: edge-rtr1 (192.0.2.1)
+Interfaces:
+  eth0 idx=1 admin=1 oper=1 speed=1000Mbps in=180Mbps (18.0%) out=140Mbps alias=Transit-ISP-A (198.51.100.0/30)
+  eth1 idx=2 admin=1 oper=1 speed=1000Mbps in=220Mbps (22.0%) out=160Mbps alias=Transit-ISP-B (203.0.113.0/30)
+  eth2 idx=3 admin=1 oper=1 speed=10000Mbps in=1200Mbps (12.0%) out=950Mbps alias=Core-Uplink-1 (192.0.2.0/30)
+  eth3 idx=4 admin=2 oper=2 speed=1000Mbps in=0Mbps (0.0%) out=0Mbps alias=Spare-Port-AdminDown
+BGP peers:
+  198.51.100.2    AS64512 admin=2 state=6 (established)
+  203.0.113.2     AS64513 admin=2 state=6 (established)
+
+$ curl -fsS 'http://127.0.0.1:9090/api/v1/targets' | jq '{activeTargets: [.data.activeTargets[] | {job: .labels.job, instance: .labels.instance, health: .health, lastScrapeDuration: .lastScrapeDuration}]}'
+{
+  "activeTargets": [
+    {
+      "job": "prometheus",
+      "instance": "localhost:9090",
+      "health": "up",
+      "lastScrapeDuration": 0.007589674
+    },
+    {
+      "job": "snmp_edge_router",
+      "instance": "edge-rtr1",
+      "health": "up",
+      "lastScrapeDuration": 0.011847371
+    }
+  ]
+}
+
+$ curl -fsS -G 'http://127.0.0.1:9090/api/v1/query' --data-urlencode 'query=ifAdminStatus{instance="edge-rtr1"}' | jq .
+{
+  "status": "success",
+  "data": {
+    "resultType": "vector",
+    "result": [
+      {
+        "metric": {
+          "__name__": "ifAdminStatus",
+          "ifAlias": "Core-Uplink-1 (192.0.2.0/30)",
+          "ifIndex": "3",
+          "ifName": "eth2",
+          "instance": "edge-rtr1",
+          "job": "snmp_edge_router"
+        },
+        "value": [
+          1797370261.855,
+          "1"
+        ]
+      },
+      {
+        "metric": {
+          "__name__": "ifAdminStatus",
+          "ifAlias": "Spare-Port-AdminDown",
+          "ifIndex": "4",
+          "ifName": "eth3",
+          "instance": "edge-rtr1",
+          "job": "snmp_edge_router"
+        },
+        "value": [
+          1797370261.855,
+          "2"
+        ]
+      },
+      {
+        "metric": {
+          "__name__": "ifAdminStatus",
+          "ifAlias": "Transit-ISP-A (198.51.100.0/30)",
+          "ifIndex": "1",
+          "ifName": "eth0",
+          "instance": "edge-rtr1",
+          "job": "snmp_edge_router"
+        },
+        "value": [
+          1797370261.855,
+          "1"
+        ]
+      },
+      {
+        "metric": {
+          "__name__": "ifAdminStatus",
+          "ifAlias": "Transit-ISP-B (203.0.113.0/30)",
+          "ifIndex": "2",
+          "ifName": "eth1",
+          "instance": "edge-rtr1",
+          "job": "snmp_edge_router"
+        },
+        "value": [
+          1797370261.855,
+          "1"
+        ]
+      }
+    ]
+  }
+}
+
+$ curl -fsS -G 'http://127.0.0.1:9090/api/v1/query' --data-urlencode 'query=ifOperStatus{instance="edge-rtr1"}' | jq .
+{
+  "status": "success",
+  "data": {
+    "resultType": "vector",
+    "result": [
+      {
+        "metric": {
+          "__name__": "ifOperStatus",
+          "ifAlias": "Core-Uplink-1 (192.0.2.0/30)",
+          "ifIndex": "3",
+          "ifName": "eth2",
+          "instance": "edge-rtr1",
+          "job": "snmp_edge_router"
+        },
+        "value": [
+          1797370261.869,
+          "1"
+        ]
+      },
+      {
+        "metric": {
+          "__name__": "ifOperStatus",
+          "ifAlias": "Spare-Port-AdminDown",
+          "ifIndex": "4",
+          "ifName": "eth3",
+          "instance": "edge-rtr1",
+          "job": "snmp_edge_router"
+        },
+        "value": [
+          1797370261.869,
+          "2"
+        ]
+      },
+      {
+        "metric": {
+          "__name__": "ifOperStatus",
+          "ifAlias": "Transit-ISP-A (198.51.100.0/30)",
+          "ifIndex": "1",
+          "ifName": "eth0",
+          "instance": "edge-rtr1",
+          "job": "snmp_edge_router"
+        },
+        "value": [
+          1797370261.869,
+          "1"
+        ]
+      },
+      {
+        "metric": {
+          "__name__": "ifOperStatus",
+          "ifAlias": "Transit-ISP-B (203.0.113.0/30)",
+          "ifIndex": "2",
+          "ifName": "eth1",
+          "instance": "edge-rtr1",
+          "job": "snmp_edge_router"
+        },
+        "value": [
+          1797370261.869,
+          "1"
+        ]
+      }
+    ]
+  }
+}
+
+$ curl -fsS -G 'http://127.0.0.1:9090/api/v1/query' --data-urlencode 'query=ifAdminStatus == 1 and ifOperStatus != 1' | jq .
+{
+  "status": "success",
+  "data": {
+    "resultType": "vector",
+    "result": []
+  }
+}
+
+$ curl -fsS -G 'http://127.0.0.1:9090/api/v1/query' --data-urlencode 'query=(rate(ifHCInOctets[30s]) * 8) / (ifHighSpeed * 1000000) * 100' | jq .
+{
+  "status": "success",
+  "data": {
+    "resultType": "vector",
+    "result": [
+      {
+        "metric": {
+          "ifAlias": "Core-Uplink-1 (192.0.2.0/30)",
+          "ifIndex": "3",
+          "ifName": "eth2",
+          "instance": "edge-rtr1",
+          "job": "snmp_edge_router"
+        },
+        "value": [
+          1797370261.898,
+          "11.9960320032"
+        ]
+      },
+      {
+        "metric": {
+          "ifAlias": "Spare-Port-AdminDown",
+          "ifIndex": "4",
+          "ifName": "eth3",
+          "instance": "edge-rtr1",
+          "job": "snmp_edge_router"
+        },
+        "value": [
+          1797370261.898,
+          "0"
+        ]
+      },
+      {
+        "metric": {
+          "ifAlias": "Transit-ISP-A (198.51.100.0/30)",
+          "ifIndex": "1",
+          "ifName": "eth0",
+          "instance": "edge-rtr1",
+          "job": "snmp_edge_router"
+        },
+        "value": [
+          1797370261.898,
+          "17.994048000000003"
+        ]
+      },
+      {
+        "metric": {
+          "ifAlias": "Transit-ISP-B (203.0.113.0/30)",
+          "ifIndex": "2",
+          "ifName": "eth1",
+          "instance": "edge-rtr1",
+          "job": "snmp_edge_router"
+        },
+        "value": [
+          1797370261.898,
+          "21.992725344"
+        ]
+      }
+    ]
+  },
+  "infos": [
+    "PromQL info: metric might not be a counter, name does not end in _total/_sum/_count/_bucket: \"ifHCInOctets\" (1:7)"
+  ]
+}
+
+# Formatted baseline inbound utilization (%):
+eth2 (Core-Uplink-1 (192.0.2.0/30)): 12%
+eth3 (Spare-Port-AdminDown): 0%
+eth0 (Transit-ISP-A (198.51.100.0/30)): 18%
+eth1 (Transit-ISP-B (203.0.113.0/30)): 22%
+
+$ curl -fsS -G 'http://127.0.0.1:9090/api/v1/query' --data-urlencode 'query=bgpPeerState{instance="edge-rtr1"}' | jq .
+{
+  "status": "success",
+  "data": {
+    "resultType": "vector",
+    "result": [
+      {
+        "metric": {
+          "__name__": "bgpPeerState",
+          "bgpPeerRemoteAddr": "198.51.100.2",
+          "instance": "edge-rtr1",
+          "job": "snmp_edge_router"
+        },
+        "value": [
+          1797370261.946,
+          "6"
+        ]
+      },
+      {
+        "metric": {
+          "__name__": "bgpPeerState",
+          "bgpPeerRemoteAddr": "203.0.113.2",
+          "instance": "edge-rtr1",
+          "job": "snmp_edge_router"
+        },
+        "value": [
+          1797370261.946,
+          "6"
+        ]
+      }
+    ]
+  }
+}
+
+$ curl -fsS -G 'http://127.0.0.1:9090/api/v1/query' --data-urlencode 'query=bgpPeerRemoteAs{instance="edge-rtr1"}' | jq .
+{
+  "status": "success",
+  "data": {
+    "resultType": "vector",
+    "result": [
+      {
+        "metric": {
+          "__name__": "bgpPeerRemoteAs",
+          "bgpPeerRemoteAddr": "198.51.100.2",
+          "instance": "edge-rtr1",
+          "job": "snmp_edge_router"
+        },
+        "value": [
+          1797370261.969,
+          "64512"
+        ]
+      },
+      {
+        "metric": {
+          "__name__": "bgpPeerRemoteAs",
+          "bgpPeerRemoteAddr": "203.0.113.2",
+          "instance": "edge-rtr1",
+          "job": "snmp_edge_router"
+        },
+        "value": [
+          1797370261.969,
+          "64513"
+        ]
+      }
+    ]
+  }
+}
+
+$ curl -fsS -G 'http://127.0.0.1:9090/api/v1/query' --data-urlencode 'query=bgpPeerFsmEstablishedTime{instance="edge-rtr1"}' | jq .
+{
+  "status": "success",
+  "data": {
+    "resultType": "vector",
+    "result": [
+      {
+        "metric": {
+          "__name__": "bgpPeerFsmEstablishedTime",
+          "bgpPeerRemoteAddr": "198.51.100.2",
+          "instance": "edge-rtr1",
+          "job": "snmp_edge_router"
+        },
+        "value": [
+          1797370261.984,
+          "86560"
+        ]
+      },
+      {
+        "metric": {
+          "__name__": "bgpPeerFsmEstablishedTime",
+          "bgpPeerRemoteAddr": "203.0.113.2",
+          "instance": "edge-rtr1",
+          "job": "snmp_edge_router"
+        },
+        "value": [
+          1797370261.984,
+          "43536"
+        ]
+      }
+    ]
+  }
+}
+
+$ curl -fsS 'http://127.0.0.1:9090/api/v1/alerts' | jq .
+{
+  "status": "success",
+  "data": {
+    "alerts": []
+  }
+}

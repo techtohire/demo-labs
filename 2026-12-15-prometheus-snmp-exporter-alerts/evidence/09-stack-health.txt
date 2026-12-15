@@ -1,0 +1,27 @@
+# Stack health, 127.0.0.1-only port bindings, readiness, and HTTP 200 UI checks
+# Captured UTC: 2026-12-15T21:31:02Z
+
+$ docker compose ps
+NAME                       IMAGE                                                                     COMMAND                  SERVICE         CREATED          STATUS                    PORTS
+snmp-lab-alertmanager-1    prom/alertmanager:latest                                                  "/bin/alertmanager -…"   alertmanager    5 minutes ago    Up 5 minutes (healthy)    127.0.0.1:9093->9093/tcp
+snmp-lab-prometheus-1      prom/prometheus:latest                                                    "/bin/prometheus --c…"   prometheus      5 minutes ago    Up 5 minutes (healthy)    127.0.0.1:9090->9090/tcp
+snmp-lab-snmp-exporter-1   prom/snmp-exporter:latest                                                 "/bin/snmp_exporter …"   snmp-exporter   11 seconds ago   Up 10 seconds (healthy)   127.0.0.1:9116->9116/tcp
+snmp-lab-snmp-sim-1        sha256:0d50054f18c29ab60f3eda3d1b38728dba301a915ca2a1b4eef73264015758b2   "python3 /app/agent.…"   snmp-sim        5 minutes ago    Up 5 minutes (healthy)    127.0.0.1:1161->1161/udp
+
+$ ss -lntup | grep -E ':(9090|9093|9116|1161)\b'
+udp   UNCONN 0      0           127.0.0.1:1161       0.0.0.0:*          
+tcp   LISTEN 0      4096        127.0.0.1:9093       0.0.0.0:*          
+tcp   LISTEN 0      4096        127.0.0.1:9090       0.0.0.0:*          
+tcp   LISTEN 0      4096        127.0.0.1:9116       0.0.0.0:*          
+
+$ curl -fsS http://127.0.0.1:9090/-/ready
+Prometheus Server is Ready.
+
+$ curl -fsS http://127.0.0.1:9093/-/ready
+OK
+$ curl -sSL -o /dev/null -w 'Prometheus UI: HTTP %{http_code} (final URL: %{url_effective})\n' http://127.0.0.1:9090/
+Prometheus UI: HTTP 200 (final URL: http://127.0.0.1:9090/query)
+$ curl -sSL -o /dev/null -w 'Alertmanager UI: HTTP %{http_code} (final URL: %{url_effective})\n' http://127.0.0.1:9093/
+Alertmanager UI: HTTP 200 (final URL: http://127.0.0.1:9093/)
+$ curl -sSL -o /dev/null -w 'snmp_exporter UI: HTTP %{http_code} (final URL: %{url_effective})\n' http://127.0.0.1:9116/
+snmp_exporter UI: HTTP 200 (final URL: http://127.0.0.1:9116/)

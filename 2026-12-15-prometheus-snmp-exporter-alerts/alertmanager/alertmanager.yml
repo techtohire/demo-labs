@@ -1,0 +1,18 @@
+route:
+  receiver: netops-default
+  group_by: ['instance', 'severity']
+  group_wait: 10s
+  group_interval: 30s
+  repeat_interval: 1h
+  routes:
+    - matchers:
+        - severity = "critical"
+      receiver: netops-critical
+    - matchers:
+        - severity = "warning"
+      receiver: netops-warning
+
+receivers:
+  - name: netops-default
+  - name: netops-critical
+  - name: netops-warning

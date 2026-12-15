@@ -1,0 +1,26 @@
+# Prometheus, alerting rules, and Alertmanager configuration validation
+# Captured UTC: 2026-12-15T21:30:59Z
+
+$ docker run --rm --entrypoint promtool -v "$PWD/prometheus/prometheus.yml:/etc/prometheus/prometheus.yml:ro" -v "$PWD/prometheus/rules:/etc/prometheus/rules:ro" prom/prometheus:latest check config /etc/prometheus/prometheus.yml
+Checking /etc/prometheus/prometheus.yml
+  SUCCESS: 1 rule files found
+ SUCCESS: /etc/prometheus/prometheus.yml is valid prometheus config file syntax
+
+Checking /etc/prometheus/rules/network-alerts.yml
+  SUCCESS: 3 rules found
+
+
+$ docker run --rm --entrypoint promtool -v "$PWD/prometheus/rules:/etc/prometheus/rules:ro" prom/prometheus:latest check rules /etc/prometheus/rules/network-alerts.yml
+Checking /etc/prometheus/rules/network-alerts.yml
+  SUCCESS: 3 rules found
+
+
+$ docker run --rm --entrypoint amtool -v "$PWD/alertmanager/alertmanager.yml:/etc/alertmanager/alertmanager.yml:ro" prom/alertmanager:latest check-config /etc/alertmanager/alertmanager.yml
+Checking '/etc/alertmanager/alertmanager.yml'  SUCCESS
+Found:
+ - global config
+ - route
+ - 0 inhibit rules
+ - 3 receivers
+ - 0 templates
+

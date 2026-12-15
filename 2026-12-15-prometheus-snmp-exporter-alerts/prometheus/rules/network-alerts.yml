@@ -1,0 +1,29 @@
+groups:
+  - name: network_snmp_alerts
+    rules:
+      - alert: InterfaceDown
+        expr: ifAdminStatus == 1 and ifOperStatus != 1
+        for: 15s
+        labels:
+          severity: critical
+        annotations:
+          summary: "Interface {{ $labels.ifName }} is down on {{ $labels.instance }}"
+          description: "Interface {{ $labels.ifName }} ({{ $labels.ifAlias }}) on {{ $labels.instance }} is administratively up (ifAdminStatus=1) but operationally down."
+
+      - alert: InterfaceHighUtilization
+        expr: (rate(ifHCInOctets[30s]) * 8) / (ifHighSpeed * 1000000) > 0.80 and ifHighSpeed > 0
+        for: 15s
+        labels:
+          severity: warning
+        annotations:
+          summary: "High inbound utilization on {{ $labels.ifName }} ({{ $labels.instance }})"
+          description: "Interface {{ $labels.ifName }} ({{ $labels.ifAlias }}) on {{ $labels.instance }} inbound utilization is {{ $value | humanizePercentage }} (threshold: 80%)."
+
+      - alert: BGPPeerDown
+        expr: bgpPeerState != 6
+        for: 15s
+        labels:
+          severity: critical
+        annotations:
+          summary: "BGP peer {{ $labels.bgpPeerRemoteAddr }} is down on {{ $labels.instance }}"
+          description: "BGP peer {{ $labels.bgpPeerRemoteAddr }} on {{ $labels.instance }} is in state {{ $value }} (expected 6 = established)."
