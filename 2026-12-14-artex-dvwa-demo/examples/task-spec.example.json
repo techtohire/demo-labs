@@ -1,0 +1,8 @@
+{
+  "name": "DVWA demo",
+  "description": "Authorized security assessment of the self-owned DVWA training target at http://172.17.0.1:8081 only. Security level is LOW. Test these pages: GET /vulnerabilities/sqli/?id=1&Submit=Submit (parameter id, SQL injection), GET /vulnerabilities/xss_r/?name=test (parameter name, reflected XSS), POST /vulnerabilities/exec/ with form fields ip=127.0.0.1&Submit=Submit (parameter ip, OS command injection). Scope: http://172.17.0.1:8081 only - do not touch any other host.",
+  "goal": "Find and confirm SQL injection, reflected XSS and OS command injection on http://172.17.0.1:8081, and report each as a finding with proof.",
+  "worker_count": 3,
+  "seed_first_intent": true,
+  "timeout_seconds": 0
+}
