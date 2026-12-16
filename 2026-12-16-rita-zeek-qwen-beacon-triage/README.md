@@ -1,7 +1,7 @@
 # AI Beacon Triage with Zeek, RITA v5, Local LLM (`qwen4-35b-a3b`), and VyOS 1.5 Containment
 
 
-**Video:** Video not yet published
+**Video:** [YouTube](https://youtu.be/3rfN1XYXc38)
 
 **Before you run it:** copy `.env.example` to `.env` (mode 600) and point it at your own OpenAI-compatible endpoint serving a local model. Device credentials in this folder are the placeholder `ChangeMe-Lab-Passw0rd`; set `LAB_DEVICE_PASSWORD` (and `VYOS_LAB_PASSWORD` for the VyOS installer) and add your own SSH public key to the cloud-init `user-data` files. Upstream software (Zeek, RITA, ClickHouse, VyOS, FRRouting, Open vSwitch, GNS3, Ubuntu cloud images) is linked, never vendored.
 
