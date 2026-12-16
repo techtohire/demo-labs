@@ -1,0 +1,166 @@
+{
+  "generated_at": "2026-12-16T07:46:03Z",
+  "dataset": "branch_lab",
+  "model": "qwen4-35b-a3b",
+  "chat_template_kwargs": {
+    "enable_thinking": false
+  },
+  "elapsed_seconds": 52.73,
+  "attempts": 1,
+  "usage": {
+    "completion_tokens": 1774,
+    "prompt_tokens": 5455,
+    "total_tokens": 7229,
+    "prompt_tokens_details": {
+      "cached_tokens": 803
+    }
+  },
+  "finish_reason": "stop",
+  "summary": "Four RITA v5 beacon candidates were triaged against Zeek HTTP/DNS/conn telemetry. One flow (10.20.0.10 \u2192 198.51.100.10) exhibits strong C2 beaconing characteristics with a custom User-Agent, check-in API URIs, and fixed-size responses. One flow (10.20.0.20 \u2192 198.51.100.30) is benign APT package repository traffic. Two flows to portal.corp-lab.example represent normal web browsing with high interval variance and diverse URIs.",
+  "parse_notes": [
+    "Model wrapped JSON in markdown code fences despite strict-JSON instruction."
+  ],
+  "verdicts": [
+    {
+      "src_ip": "10.20.0.10",
+      "dst_ip": "198.51.100.10",
+      "verdict": "LIKELY_BEACON",
+      "confidence": 0.95,
+      "evidence": [
+        "User-Agent 'SyncAgent/0.1' is a non-standard custom signature flagged by RITA rare_signature modifier",
+        "All 87 HTTP GET requests target /api/v1/checkin?host=wkstn1&seq=N \u2014 classic C2 check-in pattern with sequential tasking",
+        "Response body length is fixed at exactly 40 bytes (min=median=max=40), indicating uniform command/response payloads",
+        "Interval MAD of 0.607s against median 15.196s yields jitter ratio ~4%, consistent with automated beaconing",
+        "Non-standard port 8080 with 12 S0 (SYN-SENT) connection states indicating rapid reconnection attempts"
+      ],
+      "mitre_attack": "T1071.001",
+      "proposed_vyos_commands": [
+        "set firewall ipv4 forward filter rule 100 action drop",
+        "set firewall ipv4 forward filter rule 100 description 'C2 beacon: 10.20.0.10 to 198.51.100.10 SyncAgent checkin'",
+        "set firewall ipv4 forward filter rule 100 source address 10.20.0.10",
+        "set firewall ipv4 forward filter rule 100 destination address 198.51.100.10",
+        "set firewall ipv4 forward filter rule 100 log"
+      ],
+      "reasoning": "This flow exhibits textbook C2 beaconing: a custom User-Agent (SyncAgent/0.1) performing sequential check-in API calls with incrementing sequence numbers, fixed 40-byte responses, and extremely tight interval jitter (MAD 0.607s). The non-standard port 8080, unique URI per request with seq parameter, and hostname 'cdn-sync.telemetry-lab.example' (mimicking CDN but performing check-in) all confirm malicious C2 activity.",
+      "validation_warnings": [],
+      "validation": {
+        "src_ip": "10.20.0.10",
+        "dst_ip": "198.51.100.10",
+        "verdict": "LIKELY_BEACON",
+        "raw_commands": [
+          "set firewall ipv4 forward filter rule 100 action drop",
+          "set firewall ipv4 forward filter rule 100 description 'C2 beacon: 10.20.0.10 to 198.51.100.10 SyncAgent checkin'",
+          "set firewall ipv4 forward filter rule 100 source address 10.20.0.10",
+          "set firewall ipv4 forward filter rule 100 destination address 198.51.100.10",
+          "set firewall ipv4 forward filter rule 100 log"
+        ],
+        "cleaned_commands": [
+          "set firewall ipv4 forward filter rule 100 action drop",
+          "set firewall ipv4 forward filter rule 100 description 'C2 beacon: 10.20.0.10 to 198.51.100.10 SyncAgent checkin'",
+          "set firewall ipv4 forward filter rule 100 source address 10.20.0.10",
+          "set firewall ipv4 forward filter rule 100 destination address 198.51.100.10",
+          "set firewall ipv4 forward filter rule 100 log"
+        ],
+        "normalized_commands": [
+          "set firewall ipv4 forward filter rule 100 action drop",
+          "set firewall ipv4 forward filter rule 100 description 'AI-triage block beacon 10.20.0.10 to 198.51.100.10'",
+          "set firewall ipv4 forward filter rule 100 source address 10.20.0.10",
+          "set firewall ipv4 forward filter rule 100 destination address 198.51.100.10",
+          "set firewall ipv4 forward filter rule 100 log"
+        ],
+        "rule_num": 100,
+        "valid_as_is": true,
+        "issues": []
+      }
+    },
+    {
+      "src_ip": "10.20.0.20",
+      "dst_ip": "198.51.100.30",
+      "verdict": "BENIGN_PERIODIC",
+      "confidence": 0.92,
+      "evidence": [
+        "User-Agent 'Debian APT-HTTP/1.3 (2.7.14)' is a standard OS package manager signature",
+        "Single URI /dists/noble/InRelease is the canonical Debian/Ubuntu repository metadata path",
+        "Response body length fixed at 960 bytes (min=median=max) consistent with InRelease file size",
+        "All 76 connections in SF state with standard HTTP port 80 and no anomalies in connection behavior",
+        "Interval MAD 0.267s is tight but expected for automated apt-get update polling"
+      ],
+      "mitre_attack": "NONE",
+      "proposed_vyos_commands": [],
+      "reasoning": "Despite a perfect RITA beacon score, the application-layer evidence conclusively identifies this as legitimate Debian APT package repository traffic. The standard APT User-Agent, canonical /dists/noble/InRelease URI, and consistent repository metadata response size are hallmarks of benign automated package management. The tight interval is characteristic of a cron-scheduled apt update, not C2.",
+      "validation_warnings": [],
+      "validation": {
+        "src_ip": "10.20.0.20",
+        "dst_ip": "198.51.100.30",
+        "verdict": "BENIGN_PERIODIC",
+        "raw_commands": [],
+        "cleaned_commands": [],
+        "normalized_commands": [],
+        "rule_num": null,
+        "valid_as_is": true,
+        "issues": []
+      }
+    },
+    {
+      "src_ip": "10.20.0.20",
+      "dst_ip": "198.51.100.20",
+      "verdict": "BENIGN_PERIODIC",
+      "confidence": 0.88,
+      "evidence": [
+        "User-Agent 'Mozilla/5.0 (X11; Ubuntu; Linux x86_64; rv:128.0) Gecko/20100101 Firefox/128.0' is a standard browser signature",
+        "5 unique URIs including /docs/onboarding.html, /, /news/weekly.html, /assets/handbook.txt, /api/catalog.json \u2014 diverse web content",
+        "High interval variance: stdev 11.156s, MAD 10.609s against median 13.177s \u2014 inconsistent with beaconing",
+        "Response body sizes vary widely (min 633, median 6766, max 34875 bytes) typical of web page assets",
+        "RITA beacon_score only 0.655 with low severity and sub-1.0 ts/ds/hist scores"
+      ],
+      "mitre_attack": "NONE",
+      "proposed_vyos_commands": [],
+      "reasoning": "This flow represents normal web browsing activity to an internal portal. The standard Firefox User-Agent, diverse URIs spanning documentation/news/assets, highly variable response sizes, and large interval jitter (MAD ~80% of median) are all inconsistent with C2 beaconing. The moderate RITA score is likely triggered by the volume of connections rather than true beacon characteristics.",
+      "validation_warnings": [],
+      "validation": {
+        "src_ip": "10.20.0.20",
+        "dst_ip": "198.51.100.20",
+        "verdict": "BENIGN_PERIODIC",
+        "raw_commands": [],
+        "cleaned_commands": [],
+        "normalized_commands": [],
+        "rule_num": null,
+        "valid_as_is": true,
+        "issues": []
+      }
+    },
+    {
+      "src_ip": "10.20.0.10",
+      "dst_ip": "198.51.100.20",
+      "verdict": "BENIGN_PERIODIC",
+      "confidence": 0.87,
+      "evidence": [
+        "User-Agent 'Mozilla/5.0 (X11; Ubuntu; Linux x86_64; rv:128.0) Gecko/20100101 Firefox/128.0' is a standard browser signature",
+        "5 unique URIs matching same portal content as 10.20.0.20 flow: /api/catalog.json, /docs/onboarding.html, /assets/handbook.txt, /news/weekly.html, /",
+        "High interval variance: stdev 11.766s, MAD 11.912s against median 14.613s \u2014 inconsistent with beaconing",
+        "Response body sizes vary widely (min 633, median 6766, max 36585 bytes) typical of web page assets",
+        "RITA beacon_score only 0.654 with low severity and sub-1.0 ts/ds/hist scores"
+      ],
+      "mitre_attack": "NONE",
+      "proposed_vyos_commands": [],
+      "reasoning": "Identical portal browsing pattern as the 10.20.0.20 flow \u2014 same destination, same User-Agent, same diverse URIs, same variable response sizes, and high interval jitter. This is normal web browsing from a second workstation to the internal portal. The moderate RITA score reflects connection volume rather than beaconing behavior.",
+      "validation_warnings": [],
+      "validation": {
+        "src_ip": "10.20.0.10",
+        "dst_ip": "198.51.100.20",
+        "verdict": "BENIGN_PERIODIC",
+        "raw_commands": [],
+        "cleaned_commands": [],
+        "normalized_commands": [],
+        "rule_num": null,
+        "valid_as_is": true,
+        "issues": []
+      }
+    }
+  ],
+  "raw_llm_response": "```json\n{\n  \"summary\": \"Four RITA v5 beacon candidates were triaged against Zeek HTTP/DNS/conn telemetry. One flow (10.20.0.10 \u2192 198.51.100.10) exhibits strong C2 beaconing characteristics with a custom User-Agent, check-in API URIs, and fixed-size responses. One flow (10.20.0.20 \u2192 198.51.100.30) is benign APT package repository traffic. Two flows to portal.corp-lab.example represent normal web browsing with high interval variance and diverse URIs.\",\n  \"verdicts\": [\n    {\n      \"src_ip\": \"10.20.0.10\",\n      \"dst_ip\": \"198.51.100.10\",\n      \"verdict\": \"LIKELY_BEACON\",\n      \"confidence\": 0.95,\n      \"evidence\": [\n        \"User-Agent 'SyncAgent/0.1' is a non-standard custom signature flagged by RITA rare_signature modifier\",\n        \"All 87 HTTP GET requests target /api/v1/checkin?host=wkstn1&seq=N \u2014 classic C2 check-in pattern with sequential tasking\",\n        \"Response body length is fixed at exactly 40 bytes (min=median=max=40), indicating uniform command/response payloads\",\n        \"Interval MAD of 0.607s against median 15.196s yields jitter ratio ~4%, consistent with automated beaconing\",\n        \"Non-standard port 8080 with 12 S0 (SYN-SENT) connection states indicating rapid reconnection attempts\"\n      ],\n      \"mitre_attack\": \"T1071.001\",\n      \"proposed_vyos_commands\": [\n        \"set firewall ipv4 forward filter rule 100 action drop\",\n        \"set firewall ipv4 forward filter rule 100 description 'C2 beacon: 10.20.0.10 to 198.51.100.10 SyncAgent checkin'\",\n        \"set firewall ipv4 forward filter rule 100 source address 10.20.0.10\",\n        \"set firewall ipv4 forward filter rule 100 destination address 198.51.100.10\",\n        \"set firewall ipv4 forward filter rule 100 log\"\n      ],\n      \"reasoning\": \"This flow exhibits textbook C2 beaconing: a custom User-Agent (SyncAgent/0.1) performing sequential check-in API calls with incrementing sequence numbers, fixed 40-byte responses, and extremely tight interval jitter (MAD 0.607s). The non-standard port 8080, unique URI per request with seq parameter, and hostname 'cdn-sync.telemetry-lab.example' (mimicking CDN but performing check-in) all confirm malicious C2 activity.\"\n    },\n    {\n      \"src_ip\": \"10.20.0.20\",\n      \"dst_ip\": \"198.51.100.30\",\n      \"verdict\": \"BENIGN_PERIODIC\",\n      \"confidence\": 0.92,\n      \"evidence\": [\n        \"User-Agent 'Debian APT-HTTP/1.3 (2.7.14)' is a standard OS package manager signature\",\n        \"Single URI /dists/noble/InRelease is the canonical Debian/Ubuntu repository metadata path\",\n        \"Response body length fixed at 960 bytes (min=median=max) consistent with InRelease file size\",\n        \"All 76 connections in SF state with standard HTTP port 80 and no anomalies in connection behavior\",\n        \"Interval MAD 0.267s is tight but expected for automated apt-get update polling\"\n      ],\n      \"mitre_attack\": \"NONE\",\n      \"proposed_vyos_commands\": [],\n      \"reasoning\": \"Despite a perfect RITA beacon score, the application-layer evidence conclusively identifies this as legitimate Debian APT package repository traffic. The standard APT User-Agent, canonical /dists/noble/InRelease URI, and consistent repository metadata response size are hallmarks of benign automated package management. The tight interval is characteristic of a cron-scheduled apt update, not C2.\"\n    },\n    {\n      \"src_ip\": \"10.20.0.20\",\n      \"dst_ip\": \"198.51.100.20\",\n      \"verdict\": \"BENIGN_PERIODIC\",\n      \"confidence\": 0.88,\n      \"evidence\": [\n        \"User-Agent 'Mozilla/5.0 (X11; Ubuntu; Linux x86_64; rv:128.0) Gecko/20100101 Firefox/128.0' is a standard browser signature\",\n        \"5 unique URIs including /docs/onboarding.html, /, /news/weekly.html, /assets/handbook.txt, /api/catalog.json \u2014 diverse web content\",\n        \"High interval variance: stdev 11.156s, MAD 10.609s against median 13.177s \u2014 inconsistent with beaconing\",\n        \"Response body sizes vary widely (min 633, median 6766, max 34875 bytes) typical of web page assets\",\n        \"RITA beacon_score only 0.655 with low severity and sub-1.0 ts/ds/hist scores\"\n      ],\n      \"mitre_attack\": \"NONE\",\n      \"proposed_vyos_commands\": [],\n      \"reasoning\": \"This flow represents normal web browsing activity to an internal portal. The standard Firefox User-Agent, diverse URIs spanning documentation/news/assets, highly variable response sizes, and large interval jitter (MAD ~80% of median) are all inconsistent with C2 beaconing. The moderate RITA score is likely triggered by the volume of connections rather than true beacon characteristics.\"\n    },\n    {\n      \"src_ip\": \"10.20.0.10\",\n      \"dst_ip\": \"198.51.100.20\",\n      \"verdict\": \"BENIGN_PERIODIC\",\n      \"confidence\": 0.87,\n      \"evidence\": [\n        \"User-Agent 'Mozilla/5.0 (X11; Ubuntu; Linux x86_64; rv:128.0) Gecko/20100101 Firefox/128.0' is a standard browser signature\",\n        \"5 unique URIs matching same portal content as 10.20.0.20 flow: /api/catalog.json, /docs/onboarding.html, /assets/handbook.txt, /news/weekly.html, /\",\n        \"High interval variance: stdev 11.766s, MAD 11.912s against median 14.613s \u2014 inconsistent with beaconing\",\n        \"Response body sizes vary widely (min 633, median 6766, max 36585 bytes) typical of web page assets\",\n        \"RITA beacon_score only 0.654 with low severity and sub-1.0 ts/ds/hist scores\"\n      ],\n      \"mitre_attack\": \"NONE\",\n      \"proposed_vyos_commands\": [],\n      \"reasoning\": \"Identical portal browsing pattern as the 10.20.0.20 flow \u2014 same destination, same User-Agent, same diverse URIs, same variable response sizes, and high interval jitter. This is normal web browsing from a second workstation to the internal portal. The moderate RITA score reflects connection volume rather than beaconing behavior.\"\n    }\n  ]\n}\n```",
+  "prompts": {
+    "system_prompt": "You are a senior SOC network detection and response analyst assisting a human operator in an isolated branch-office lab.\n\nYour job is to triage periodic network flows scored by RITA v5 and enriched with Zeek conn.log, http.log, and dns.log telemetry, and distinguish genuine Command-and-Control (C2) beaconing from benign periodic software traffic (such as OS package repository checks, health checks, NTP, or normal web browsing).\n\nEnvironment facts:\n- Branch LAN: 10.20.0.0/24 behind edge router vyos-r1 (10.20.0.1) running VyOS 1.5 rolling.\n- vyos-r1 baseline firewall uses VyOS 1.5 syntax:\n  firewall ipv4 forward filter default-action accept\n  firewall ipv4 forward filter rule 10 action accept (state established / related)\n- Containment rules on vyos-r1 MUST use VyOS 1.5 syntax in rule range 100-199:\n  set firewall ipv4 forward filter rule <N> action drop\n  set firewall ipv4 forward filter rule <N> description '<short reason>'\n  set firewall ipv4 forward filter rule <N> source address <src_ip>\n  set firewall ipv4 forward filter rule <N> destination address <dst_ip>\n  set firewall ipv4 forward filter rule <N> log\n- Do NOT use legacy VyOS 1.3/1.4 'set firewall name ...' syntax.\n- Do NOT include 'configure', 'commit', or 'save' in proposed_vyos_commands.\n- Only propose firewall containment commands when verdict is \"LIKELY_BEACON\". For \"BENIGN_PERIODIC\" or \"NEEDS_REVIEW\", return an empty list [] for proposed_vyos_commands.\n\nClassification labels (exact strings):\n- \"LIKELY_BEACON\": Strong evidence of C2-style periodic check-ins (e.g., suspicious custom User-Agent, check-in/command API URIs, non-standard port, small fixed-size responses, suspicious hostname/domain, consistent short jitter).\n- \"BENIGN_PERIODIC\": Periodic traffic whose application-layer evidence matches legitimate automated software (e.g., standard OS package manager / APT User-Agent fetching standard repository metadata paths like /dists/.../InRelease or standard health/NTP checks).\n- \"NEEDS_REVIEW\": Ambiguous or insufficient Zeek application-layer evidence to classify confidently.\n\nOutput requirements:\n- Return ONLY a single valid JSON object (no markdown fences, no commentary before or after the JSON).\n- Evaluate EVERY candidate flow provided in the input. Keep each flow concise (3-5 concrete evidence strings, 2-3 sentence reasoning).\n- Use this exact JSON schema:\n{\n  \"summary\": \"<1-3 sentence executive summary of the triage batch>\",\n  \"verdicts\": [\n    {\n      \"src_ip\": \"<source IPv4>\",\n      \"dst_ip\": \"<destination IPv4>\",\n      \"verdict\": \"LIKELY_BEACON\" | \"BENIGN_PERIODIC\" | \"NEEDS_REVIEW\",\n      \"confidence\": <float between 0.0 and 1.0>,\n      \"evidence\": [\"<concrete metric or Zeek log observation>\", \"...\"],\n      \"mitre_attack\": \"<ATT&CK technique ID such as T1071.001, or NONE if benign>\",\n      \"proposed_vyos_commands\": [\"set firewall ipv4 forward filter rule 100 ...\"],\n      \"reasoning\": \"<concise explanation comparing timing/size metrics with Zeek HTTP/DNS context>\"\n    }\n  ]\n}",
+    "user_prompt": "Analyze the following RITA v5 beacon candidates and Zeek telemetry from the branch LAN SPAN mirror. Classify each candidate pair objectively, distinguish any benign periodic control flow from true C2-like beaconing, cite specific Zeek HTTP/DNS/conn fields in your evidence, and propose VyOS 1.5 containment rules starting at rule 100 ONLY for LIKELY_BEACON flows.\n\nRITA + Zeek telemetry JSON:\n{\n  \"dataset\": \"branch_lab\",\n  \"exported_at\": \"2026-12-16T07:45:03Z\",\n  \"containment_rule_start\": 100,\n  \"candidate_count\": 4,\n  \"candidates\": [\n    {\n      \"src_ip\": \"10.20.0.10\",\n      \"dst_ip\": \"198.51.100.10\",\n      \"beacon_score\": 1.0,\n      \"connection_count\": 86,\n      \"fqdn\": \"cdn-sync.telemetry-lab.example:8080\",\n      \"avg_bytes\": 956.65,\n      \"total_bytes\": 82272,\n      \"ts_score\": 1.0,\n      \"ds_score\": 1.0,\n      \"dur_score\": 1.0,\n      \"hist_score\": 1.0,\n      \"rita_details\": {\n        \"severity\": \"high\",\n        \"strobe\": false,\n        \"strobe_score\": 0.0,\n        \"long_conn_score\": 0.0,\n        \"c2_over_dns_score\": 0.0,\n        \"missing_host_header\": false,\n        \"port_proto_service\": [\n          \"8080:tcp:http\"\n        ],\n        \"modifiers\": [\n          \"rare_signature:SyncAgent/0.1\"\n        ]\n      },\n      \"interval_stats\": {\n        \"count\": 97,\n        \"min\": 3.928,\n        \"median\": 15.196,\n        \"mean\": 15.197,\n        \"max\": 19.029,\n        \"stdev\": 2.032,\n        \"mad\": 0.607\n      },\n      \"zeek_conn\": {\n        \"count\": 98,\n        \"first_ts\": 1797405597.051,\n        \"last_ts\": 1797407071.17,\n        \"span_seconds\": 1474.12,\n        \"dst_ports\": [\n          8080\n        ],\n        \"protos\": [\n          \"tcp\"\n        ],\n        \"services\": [\n          \"http\"\n        ],\n        \"conn_states\": {\n          \"SF\": 86,\n          \"S0\": 12\n        },\n        \"interval_seconds\": {\n          \"count\": 97,\n          \"min\": 3.928,\n          \"median\": 15.196,\n          \"mean\": 15.197,\n          \"max\": 19.029,\n          \"stdev\": 2.032,\n          \"mad\": 0.607\n        },\n        \"orig_bytes\": {\n          \"total\": 42154,\n          \"min\": 180,\n          \"median\": 461,\n          \"max\": 525\n        },\n        \"resp_bytes\": {\n          \"total\": 42278,\n          \"min\": 0,\n          \"median\": 491,\n          \"max\": 543\n        }\n      },\n      \"zeek_http\": {\n        \"request_count\": 87,\n        \"methods\": {\n          \"GET\": 87\n        },\n        \"hosts\": [\n          \"cdn-sync.telemetry-lab.example:8080\"\n        ],\n        \"user_agents\": [\n          \"SyncAgent/0.1\",\n          \"curl/8.5.0\"\n        ],\n        \"status_codes\": {\n          \"200\": 87\n        },\n        \"sample_uris\": [\n          \"/api/v1/checkin?host=wkstn1&seq=1\",\n          \"/api/v1/checkin?host=verify&seq=0\",\n          \"/api/v1/checkin?host=wkstn1&seq=2\",\n          \"/api/v1/checkin?host=wkstn1&seq=3\",\n          \"/api/v1/checkin?host=wkstn1&seq=4\"\n        ],\n        \"unique_uri_count\": 87,\n        \"response_body_len_min\": 40,\n        \"response_body_len_median\": 40,\n        \"response_body_len_max\": 40\n      },\n      \"zeek_dns\": {\n        \"query_count\": 43,\n        \"queries\": [\n          \"cdn-sync.telemetry-lab.example\"\n        ],\n        \"qtypes\": [\n          \"A\",\n          \"AAAA\"\n        ],\n        \"rcodes\": {\n          \"NOERROR\": 41,\n          \"REFUSED\": 2\n        },\n        \"resolved_answers\": [\n          \"198.51.100.10\"\n        ]\n      }\n    },\n    {\n      \"src_ip\": \"10.20.0.20\",\n      \"dst_ip\": \"198.51.100.30\",\n      \"beacon_score\": 1.0,\n      \"connection_count\": 76,\n      \"fqdn\": \"updates.corp-lab.example\",\n      \"avg_bytes\": 1857.55,\n      \"total_bytes\": 141174,\n      \"ts_score\": 1.0,\n      \"ds_score\": 1.0,\n      \"dur_score\": 1.0,\n      \"hist_score\": 1.0,\n      \"rita_details\": {\n        \"severity\": \"critical\",\n        \"strobe\": false,\n        \"strobe_score\": 0.0,\n        \"long_conn_score\": 0.0,\n        \"c2_over_dns_score\": 0.0,\n        \"missing_host_header\": false,\n        \"port_proto_service\": [\n          \"80:tcp:http\"\n        ],\n        \"modifiers\": [\n          \"mime_type_mismatch:76\",\n          \"rare_signature:Debian APT-HTTP/1.3 (2.7.14)\"\n        ]\n      },\n      \"interval_stats\": {\n        \"count\": 75,\n        \"min\": 1.772,\n        \"median\": 20.051,\n        \"mean\": 19.644,\n        \"max\": 20.579,\n        \"stdev\": 2.509,\n        \"mad\": 0.267\n      },\n      \"zeek_conn\": {\n        \"count\": 76,\n        \"first_ts\": 1797405600.436,\n        \"last_ts\": 1797407073.726,\n        \"span_seconds\": 1473.29,\n        \"dst_ports\": [\n          80\n        ],\n        \"protos\": [\n          \"tcp\"\n        ],\n        \"services\": [\n          \"http\"\n        ],\n        \"conn_states\": {\n          \"SF\": 76\n        },\n        \"interval_seconds\": {\n          \"count\": 75,\n          \"min\": 1.772,\n          \"median\": 20.051,\n          \"mean\": 19.644,\n          \"max\": 20.579,\n          \"stdev\": 2.509,\n          \"mad\": 0.267\n        },\n        \"orig_bytes\": {\n          \"total\": 33330,\n          \"min\": 376,\n          \"median\": 440,\n          \"max\": 440\n        },\n        \"resp_bytes\": {\n          \"total\": 107844,\n          \"min\": 1419,\n          \"median\": 1419,\n          \"max\": 1419\n        }\n      },\n      \"zeek_http\": {\n        \"request_count\": 76,\n        \"methods\": {\n          \"GET\": 76\n        },\n        \"hosts\": [\n          \"updates.corp-lab.example\"\n        ],\n        \"user_agents\": [\n          \"Debian APT-HTTP/1.3 (2.7.14)\",\n          \"curl/8.5.0\"\n        ],\n        \"status_codes\": {\n          \"200\": 76\n        },\n        \"sample_uris\": [\n          \"/dists/noble/InRelease\"\n        ],\n        \"unique_uri_count\": 1,\n        \"response_body_len_min\": 960,\n        \"response_body_len_median\": 960,\n        \"response_body_len_max\": 960\n      },\n      \"zeek_dns\": {\n        \"query_count\": 39,\n        \"queries\": [\n          \"updates.corp-lab.example\"\n        ],\n        \"qtypes\": [\n          \"A\",\n          \"AAAA\"\n        ],\n        \"rcodes\": {\n          \"NOERROR\": 37,\n          \"REFUSED\": 2\n        },\n        \"resolved_answers\": [\n          \"198.51.100.30\"\n        ]\n      }\n    },\n    {\n      \"src_ip\": \"10.20.0.20\",\n      \"dst_ip\": \"198.51.100.20\",\n      \"beacon_score\": 0.655,\n      \"connection_count\": 106,\n      \"fqdn\": \"portal.corp-lab.example\",\n      \"avg_bytes\": 12311.91,\n      \"total_bytes\": 1305062,\n      \"ts_score\": 0.571,\n      \"ds_score\": 0.466,\n      \"dur_score\": 1.0,\n      \"hist_score\": 0.582,\n      \"rita_details\": {\n        \"severity\": \"low\",\n        \"strobe\": false,\n        \"strobe_score\": 0.0,\n        \"long_conn_score\": 0.0,\n        \"c2_over_dns_score\": 0.0,\n        \"missing_host_header\": false,\n        \"port_proto_service\": [\n          \"80:tcp:http\"\n        ],\n        \"modifiers\": [\n          \"rare_signature:Mozilla/5.0 (X11; Ubuntu; Linux x86_64; rv:128.0) Gecko/20100101 Firefox/128.0\"\n        ]\n      },\n      \"interval_stats\": {\n        \"count\": 105,\n        \"min\": 0.033,\n        \"median\": 13.177,\n        \"mean\": 14.031,\n        \"max\": 34.916,\n        \"stdev\": 11.156,\n        \"mad\": 10.609\n      },\n      \"zeek_conn\": {\n        \"count\": 106,\n        \"first_ts\": 1797405600.45,\n        \"last_ts\": 1797407073.666,\n        \"span_seconds\": 1473.22,\n        \"dst_ports\": [\n          80\n        ],\n        \"protos\": [\n          \"tcp\"\n        ],\n        \"services\": [\n          \"http\"\n        ],\n        \"conn_states\": {\n          \"SF\": 106\n        },\n        \"interval_seconds\": {\n          \"count\": 105,\n          \"min\": 0.033,\n          \"median\": 13.177,\n          \"mean\": 14.031,\n          \"max\": 34.916,\n          \"stdev\": 11.156,\n          \"mad\": 10.609\n        },\n        \"orig_bytes\": {\n          \"total\": 75823,\n          \"min\": 354,\n          \"median\": 601,\n          \"max\": 1380\n        },\n        \"resp_bytes\": {\n          \"total\": 1229239,\n          \"min\": 1091,\n          \"median\": 7434,\n          \"max\": 36585\n        }\n      },\n      \"zeek_http\": {\n        \"request_count\": 107,\n        \"methods\": {\n          \"GET\": 107\n        },\n        \"hosts\": [\n          \"portal.corp-lab.example\"\n        ],\n        \"user_agents\": [\n          \"Mozilla/5.0 (X11; Ubuntu; Linux x86_64; rv:128.0) Gecko/20100101 Firefox/128.0\",\n          \"curl/8.5.0\"\n        ],\n        \"status_codes\": {\n          \"200\": 107\n        },\n        \"sample_uris\": [\n          \"/docs/onboarding.html\",\n          \"/\",\n          \"/news/weekly.html\",\n          \"/assets/handbook.txt\",\n          \"/api/catalog.json\"\n        ],\n        \"unique_uri_count\": 5,\n        \"response_body_len_min\": 633,\n        \"response_body_len_median\": 6766,\n        \"response_body_len_max\": 34875\n      },\n      \"zeek_dns\": {\n        \"query_count\": 38,\n        \"queries\": [\n          \"portal.corp-lab.example\"\n        ],\n        \"qtypes\": [\n          \"A\",\n          \"AAAA\"\n        ],\n        \"rcodes\": {\n          \"NOERROR\": 36,\n          \"REFUSED\": 2\n        },\n        \"resolved_answers\": [\n          \"198.51.100.20\"\n        ]\n      }\n    },\n    {\n      \"src_ip\": \"10.20.0.10\",\n      \"dst_ip\": \"198.51.100.20\",\n      \"beacon_score\": 0.654,\n      \"connection_count\": 97,\n      \"fqdn\": \"portal.corp-lab.example\",\n      \"avg_bytes\": 12562.43,\n      \"total_bytes\": 1218556,\n      \"ts_score\": 0.6,\n      \"ds_score\": 0.459,\n      \"dur_score\": 1.0,\n      \"hist_score\": 0.557,\n      \"rita_details\": {\n        \"severity\": \"low\",\n        \"strobe\": false,\n        \"strobe_score\": 0.0,\n        \"long_conn_score\": 0.0,\n        \"c2_over_dns_score\": 0.0,\n        \"missing_host_header\": false,\n        \"port_proto_service\": [\n          \"80:tcp:http\"\n        ],\n        \"modifiers\": [\n          \"rare_signature:Mozilla/5.0 (X11; Ubuntu; Linux x86_64; rv:128.0) Gecko/20100101 Firefox/128.0\"\n        ]\n      },\n      \"interval_stats\": {\n        \"count\": 96,\n        \"min\": 1.07,\n        \"median\": 14.613,\n        \"mean\": 15.356,\n        \"max\": 33.909,\n        \"stdev\": 11.766,\n        \"mad\": 11.912\n      },\n      \"zeek_conn\": {\n        \"count\": 97,\n        \"first_ts\": 1797405597.053,\n        \"last_ts\": 1797407071.223,\n        \"span_seconds\": 1474.17,\n        \"dst_ports\": [\n          80\n        ],\n        \"protos\": [\n          \"tcp\"\n        ],\n        \"services\": [\n          \"http\"\n        ],\n        \"conn_states\": {\n          \"SF\": 97\n        },\n        \"interval_seconds\": {\n          \"count\": 96,\n          \"min\": 1.07,\n          \"median\": 14.613,\n          \"mean\": 15.356,\n          \"max\": 33.909,\n          \"stdev\": 11.766,\n          \"mad\": 11.912\n        },\n        \"orig_bytes\": {\n          \"total\": 70363,\n          \"min\": 354,\n          \"median\": 601,\n          \"max\": 1380\n        },\n        \"resp_bytes\": {\n          \"total\": 1148193,\n          \"min\": 1091,\n          \"median\": 7434,\n          \"max\": 36585\n        }\n      },\n      \"zeek_http\": {\n        \"request_count\": 97,\n        \"methods\": {\n          \"GET\": 97\n        },\n        \"hosts\": [\n          \"portal.corp-lab.example\"\n        ],\n        \"user_agents\": [\n          \"Mozilla/5.0 (X11; Ubuntu; Linux x86_64; rv:128.0) Gecko/20100101 Firefox/128.0\",\n          \"curl/8.5.0\"\n        ],\n        \"status_codes\": {\n          \"200\": 97\n        },\n        \"sample_uris\": [\n          \"/api/catalog.json\",\n          \"/docs/onboarding.html\",\n          \"/assets/handbook.txt\",\n          \"/news/weekly.html\",\n          \"/\"\n        ],\n        \"unique_uri_count\": 5,\n        \"response_body_len_min\": 633,\n        \"response_body_len_median\": 6766,\n        \"response_body_len_max\": 34875\n      },\n      \"zeek_dns\": {\n        \"query_count\": 38,\n        \"queries\": [\n          \"portal.corp-lab.example\"\n        ],\n        \"qtypes\": [\n          \"A\",\n          \"AAAA\"\n        ],\n        \"rcodes\": {\n          \"NOERROR\": 36,\n          \"REFUSED\": 2\n        },\n        \"resolved_answers\": [\n          \"198.51.100.20\"\n        ]\n      }\n    }\n  ],\n  \"capture_window\": {\n    \"first_ts\": 1797405525.446,\n    \"last_ts\": 1797407076.008,\n    \"duration_seconds\": 1550.56,\n    \"total_conn_records\": 1016,\n    \"total_http_records\": 371,\n    \"total_dns_records\": 8334\n  }\n}"
+  }
+}

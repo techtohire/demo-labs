@@ -1,0 +1,16 @@
+[Unit]
+Description=Lab-only simulated HTTP beacon generator (wkstn1 -> cdn-sync.telemetry-lab.example)
+After=network-online.target
+Wants=network-online.target
+
+[Service]
+Type=simple
+User=netops
+ExecStart=/usr/bin/python3 /opt/lab-traffic/beacon.py --host cdn-sync.telemetry-lab.example --port 8080 --tag wkstn1 --interval 15 --jitter 1.0 --timeout 3.0
+Restart=always
+RestartSec=3
+StandardOutput=journal
+StandardError=journal
+
+[Install]
+WantedBy=multi-user.target

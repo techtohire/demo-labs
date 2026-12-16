@@ -1,0 +1,64 @@
+#cloud-config
+hostname: sensor
+manage_etc_hosts: true
+ssh_pwauth: true
+users:
+  - name: netops
+    gecos: Lab NetOps Sensor User
+    groups: [sudo]
+    shell: /bin/bash
+    sudo: ALL=(ALL) NOPASSWD:ALL
+    lock_passwd: false
+    ssh_authorized_keys:
+      - REPLACE_WITH_DEMO_LAB_SSH_PUBKEY
+chpasswd:
+  expire: false
+  users:
+    - name: netops
+      password: ChangeMe-Lab-Passw0rd
+      type: text
+write_files:
+  - path: /etc/ssh/sshd_config.d/99-lab-pwauth.conf
+    content: |
+      PasswordAuthentication yes
+      KbdInteractiveAuthentication yes
+  - path: /etc/systemd/system/span-nic.service
+    content: |
+      [Unit]
+      Description=Bring up Zeek SPAN interface eth2 in promiscuous mode with offloads disabled
+      After=network-online.target
+      Wants=network-online.target
+
+      [Service]
+      Type=oneshot
+      RemainAfterExit=yes
+      ExecStart=/sbin/ip link set dev eth2 up promisc on
+      ExecStart=-/sbin/ethtool -K eth2 gro off gso off tso off lro off rx off tx off
+
+      [Install]
+      WantedBy=multi-user.target
+package_update: true
+packages:
+  - python3-venv
+  - python3-pip
+  - python3-dev
+  - build-essential
+  - curl
+  - jq
+  - tcpdump
+  - ethtool
+  - dnsutils
+  - iputils-ping
+  - openssh-client
+  - sshpass
+  - ca-certificates
+  - gnupg
+  - git
+runcmd:
+  - systemctl daemon-reload
+  - systemctl enable --now span-nic.service
+  - systemctl restart ssh || systemctl reload ssh || true
+  - mkdir -p /home/netops/rita-lab /home/netops/.ssh
+  - chown -R netops:netops /home/netops/rita-lab /home/netops/.ssh
+  - chmod 700 /home/netops/rita-lab /home/netops/.ssh
+  - echo "=== SENSOR CLOUD-INIT COMPLETE ===" > /dev/ttyS0

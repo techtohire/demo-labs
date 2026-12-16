@@ -1,0 +1,111 @@
+# Evidence 03: RITA v5.1.2 + ClickHouse 24.1.6 Import & Beacon Scoring
+# Captured live on sensor from E2E run e2e_20261216T074410Z
+
+
+=== Test 03: RITA v5 ClickHouse Import & Beacon Scoring Verification ===
+[INFO] Checking RITA v5 ClickHouse container on sensor...
+NAMES             IMAGE                                  STATUS
+rita-clickhouse   clickhouse/clickhouse-server:24.1.6    Up 23 minutes (healthy)
+rita-syslog-ng    lscr.io/linuxserver/syslog-ng:latest   Up 23 minutes
+[PASS] RITA v5 ClickHouse container is running on sensor
+[INFO] Running ~/rita-lab/sensor/rita_import.sh for dataset 'branch_lab'...
+[rita_import] Taking clean snapshot of live Zeek logs...
+[rita_import] Snapshot directory: /var/log/zeek-lab/snapshots/20261216T074442Z
+total 1.5M
+-rw-r--r-- 1 root root 130K Dec 16 07:44 conn.log
+-rw-r--r-- 1 root root 1.2M Dec 16 07:44 dns.log
+-rw-r--r-- 1 root root  59K Dec 16 07:44 files.log
+-rw-r--r-- 1 root root  93K Dec 16 07:44 http.log
+[rita_import] Importing into RITA v5 dataset 'branch_lab'...
+ Container rita-syslog-ng Running 
+ Container rita-clickhouse Running 
+ Container rita-clickhouse Waiting 
+ Container rita-clickhouse Healthy 
+ Container rita-rita-1 Starting 
+ Container rita-rita-1 Started 
+ Container rita-clickhouse Running 
+ Container rita-syslog-ng Running 
+ Container rita-clickhouse Waiting 
+ Container rita-clickhouse Healthy 
+ Container rita-rita-run-b73047d39384 Creating 
+ Container rita-rita-run-b73047d39384 Created 
+2026-12-16T07:44:44Z INF Initiating new import... dataset=branch_lab directory=/tmp/zeek_logs rebuild=true rolling=false started_at="2026-12-16 07:44:44.65930774 +0000 UTC m=+0.011585757"
+2026-12-16T07:44:44Z INF Successfully rebuilt import database database=branch_lab
+2026-12-16T07:44:46Z WRN [THREAT INTEL] Failed to load feeds from custom feeds directory, skipping... error="directory is empty: /etc/rita/threat_intel_feeds" directory=/etc/rita/threat_intel_feeds
+2026-12-16T07:44:47Z INF [THREAT INTEL] Updating online feed... feed_url=https://feodotracker.abuse.ch/downloads/ipblocklist.txt
+2026-12-16T07:44:55Z INF Finished Parsing Logs! 🎉 elapsed_time=221.009395ms parsing_began=1797407095 parsing_finished=1797407095
+
+
+🧂 Seasoning SSL connections   ░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░   0%
+
+
+🧂 Seasoning HTTP connections  ░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░   0%
+
+
+⣽  Sifting IP connections...
+
+
+🧂 Seasoning SSL connections  🎉  ███████████████████████████████████ 100%
+
+🧂 Seasoning HTTP connections 🎉  ███████████████████████████████████ 100%
+✅ Sifting IP connections...
+2026-12-16T07:44:55Z INF Finished Seasoning Logs! 🎉 elapsed_time=139.709446ms seasoning_began=1797407095 seasoning_finished=1797407095
+
+
+SNI Connection Analysis  ░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░   0%
+
+
+IP Connection Analysis   ░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░   0%
+
+
+DNS Analysis             ░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░   0%
+
+
+DNS Analysis            🎉  ███████████████████████████████████ 100%
+
+SNI Connection Analysis 🎉  ███████████████████████████████████ 100%
+
+IP Connection Analysis  🎉  ███████████████████████████████████ 100%
+2026-12-16T07:44:56Z INF Finished Analysis! 🎉 analysis_began=1797407095 analysis_finished=1797407096 elapsed_time=1.182699772s
+2026-12-16T07:44:56Z INF Finished Modification! 🎉 elapsed_time=37.00805ms modification_began=1797407096 modification_finished=1797407096
+2026-12-16T07:44:56Z INF Finished Importing Hour Chunk day=0 elapsed_time=1.708496274s hour=0
+2026-12-16T07:44:56Z INF 🎊✨ Finished Import! ✨🎊 elapsed_time=12.2s
+ Container rita-rita-1 Stopping 
+ Container rita-rita-1 Stopped 
+[rita_import] RITA v5 summary for dataset 'branch_lab':
+ Container rita-clickhouse Running 
+ Container rita-syslog-ng Running 
+ Container rita-clickhouse Waiting 
+ Container rita-clickhouse Healthy 
+ Container rita-rita-1 Starting 
+ Container rita-rita-1 Started 
+ Container rita-clickhouse Running 
+ Container rita-syslog-ng Running 
+ Container rita-clickhouse Waiting 
+ Container rita-clickhouse Healthy 
+ Container rita-rita-run-ef6652d3fa1c Creating 
+ Container rita-rita-run-ef6652d3fa1c Created 
+Viewing database: branch_lab
+Severity,Source IP,Destination IP,FQDN,Beacon Score,Strobe,Total Duration,Long Connection Score,Subdomains,C2 Over DNS Score,Threat Intel,Prevalence,First Seen,Missing Host Header,Connection Count,Total Bytes,Port:Proto:Service,Modifiers
+Critical,10.20.0.20,::,updates.corp-lab.example,1,false,3.190503,0,0,0,false,1,24 minutes ago,false,76,141174,"80:tcp:http","mime_type_mismatch:76,rare_signature:Debian APT-HTTP/1.3 (2.7.14)"
+High,10.20.0.10,::,cdn-sync.telemetry-lab.example:8080,1,false,3.8241280000000004,0,0,0,false,1,24 minutes ago,false,86,82272,"8080:tcp:http","rare_signature:SyncAgent/0.1"
+Low,10.20.0.20,::,portal.corp-lab.example,0.655,false,5.142819999999997,0,0,0,false,1,24 minutes ago,false,106,1305062,"80:tcp:http","rare_signature:Mozilla/5.0 (X11; Ubuntu; Linux x86_64; rv:128.0) Gecko/20100101 Firefox/128.0"
+Low,10.20.0.10,::,portal.corp-lab.example,0.654,false,4.896527000000002,0,0,0,false,1,24 minutes ago,false,97,1218556,"80:tcp:http","rare_signature:Mozilla/5.0 (X11; Ubuntu; Linux x86_64; rv:128.0) Gecko/20100101 Firefox/128.0"
+ Container rita-rita-1 Stopping 
+ Container rita-rita-1 Stopped 
+[rita_import] Done.
+[PASS] rita_import.sh succeeded for dataset 'branch_lab'
+[INFO] Running ~/rita-lab/sensor/rita_export.py -> /tmp/e2e_rita_export.json...
+[rita_export] Wrote 4 candidates to /tmp/e2e_rita_export.json
+[PASS] rita_export.py succeeded and wrote /tmp/e2e_rita_export.json
+[INFO] Validating RITA v5 beacon scores for 10.20.0.10->198.51.100.10 and 10.20.0.20->198.51.100.30...
+Total exported candidates: 4
+  10.20.0.10      -> 198.51.100.10    score=1.0000  conns=86  http_hosts=['cdn-sync.telemetry-lab.example:8080']
+  10.20.0.20      -> 198.51.100.30    score=1.0000  conns=76  http_hosts=['updates.corp-lab.example']
+  10.20.0.20      -> 198.51.100.20    score=0.6550  conns=106  http_hosts=['portal.corp-lab.example']
+  10.20.0.10      -> 198.51.100.20    score=0.6540  conns=97  http_hosts=['portal.corp-lab.example']
+OK: simulated_beacon 10.20.0.10 -> 198.51.100.10 scored 1.0000
+OK: benign_periodic_control 10.20.0.20 -> 198.51.100.30 scored 1.0000
+[PASS] RITA v5 produced non-zero beacon scores for both 10.20.0.10->198.51.100.10 and 10.20.0.20->198.51.100.30
+
+--- test_03_rita_scoring Summary: 4 passed, 0 failed ---

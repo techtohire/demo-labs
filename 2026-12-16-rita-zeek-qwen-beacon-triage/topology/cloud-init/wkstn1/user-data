@@ -1,0 +1,34 @@
+#cloud-config
+hostname: wkstn1
+manage_etc_hosts: true
+ssh_pwauth: true
+users:
+  - name: netops
+    gecos: Lab Branch Workstation User
+    groups: [sudo]
+    shell: /bin/bash
+    sudo: ALL=(ALL) NOPASSWD:ALL
+    lock_passwd: false
+    ssh_authorized_keys:
+      - REPLACE_WITH_DEMO_LAB_SSH_PUBKEY
+chpasswd:
+  expire: false
+  users:
+    - name: netops
+      password: ChangeMe-Lab-Passw0rd
+      type: text
+write_files:
+  - path: /etc/ssh/sshd_config.d/99-lab-pwauth.conf
+    content: |
+      PasswordAuthentication yes
+      KbdInteractiveAuthentication yes
+  - path: /etc/systemd/resolved.conf.d/99-lab-dns.conf
+    content: |
+      [Resolve]
+      DNSSEC=no
+runcmd:
+  - systemctl restart systemd-resolved || true
+  - systemctl restart ssh || systemctl reload ssh || true
+  - mkdir -p /home/netops/traffic
+  - chown -R netops:netops /home/netops/traffic
+  - echo "=== WKSTN1 CLOUD-INIT COMPLETE ===" > /dev/ttyS0

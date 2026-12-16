@@ -1,0 +1,125 @@
+# Evidence 01: Live GNS3 Topology, Routing (OSPF + eBGP), DNS & HTTP Reachability
+# Captured live from GNS3 project 'rita-zeek-qwen' (E2E run e2e_20261216T074410Z)
+# Lab-only RFC 1918 (10.0.0.0/8, 192.168.122.0/24) and RFC 5737 (198.51.100.0/24) addressing.
+
+
+=== Test 01: GNS3 Topology, Routing (OSPF/eBGP), DNS & HTTP Reachability ===
+[INFO] Checking GNS3 project 'rita-zeek-qwen' and node states via GNS3 REST API...
+Project: rita-zeek-qwen (status=opened, nodes=9)
+  nat0       type=nat        status=started
+  sensor     type=qemu       status=started
+  ovs-br1    type=docker     status=started
+  vyos-r1    type=qemu       status=started
+  frr-core   type=qemu       status=started
+  vyos-r2    type=qemu       status=started
+  wkstn1     type=qemu       status=started
+  wkstn2     type=qemu       status=started
+  c2srv      type=qemu       status=started
+[PASS] GNS3 project 'rita-zeek-qwen' has all 9 nodes started
+[PASS] SSH to sensor (192.168.122.x) succeeded (hostname=sensor)
+[INFO] Checking vyos-r1 (10.20.0.1) OSPF neighbor & routing table...
+/home/netops/rita-lab/.venv/lib/python3.12/site-packages/netmiko/tplink/tplink_jetstream.py:6: CryptographyDeprecationWarning: DSA is deprecated and support will be removed in a future release. Use a more modern signature algorithm.
+  from cryptography.hazmat.primitives.asymmetric.dsa import DSAParameterNumbers
+--- vyos-r1: show ip ospf neighbor ---
+
+Neighbor ID     Pri State           Up Time         Dead Time Address         Interface                        RXmtL RqstL DBsmL
+10.255.0.2        1 Full/Backup     25m25s            33.030s 10.12.0.2       eth1:10.12.0.1                       0     0     0
+
+--- vyos-r1: show ip route 198.51.100.0/24 ---
+
+Routing entry for 198.51.100.0/24
+  Known via "ospf", distance 110, metric 20, best
+  Last update 00:25:12 ago
+  Flags: Selected 
+  Status: Installed 
+  * 10.12.0.2, via eth1, weight 1
+[PASS] vyos-r1 OSPF neighbor FULL with frr-core and learned 198.51.100.0/24
+[INFO] Checking frr-core (10.12.0.2) OSPF neighbor & eBGP summary...
+Warning: Permanently added '10.12.0.2' (ED25519) to the list of known hosts.
+--- frr-core: show ip ospf neighbor ---
+
+Neighbor ID     Pri State           Up Time         Dead Time Address         Interface                        RXmtL RqstL DBsmL
+10.255.0.1        1 Full/DR         25m30s            30.178s 10.12.0.1       eth0:10.12.0.2                       0     0     0
+
+--- frr-core: show bgp summary ---
+
+IPv4 Unicast Summary (VRF default):
+BGP router identifier 10.255.0.2, local AS number 65001 vrf-id 0
+BGP table version 7
+RIB entries 13, using 2496 bytes of memory
+Peers 1, using 724 KiB of memory
+
+Neighbor        V         AS   MsgRcvd   MsgSent   TblVer  InQ OutQ  Up/Down State/PfxRcd   PfxSnt Desc
+10.23.0.2       4      65002        35        42        0    0    0 00:25:18            2        7 vyos-r2 AS 65002
+
+Total number of neighbors 1
+[PASS] frr-core OSPF FULL and eBGP Established with vyos-r2 (10.23.0.2 AS 65002)
+[INFO] Checking vyos-r2 (10.23.0.2) eBGP summary & advertised prefix 198.51.100.0/24...
+/home/netops/rita-lab/.venv/lib/python3.12/site-packages/netmiko/tplink/tplink_jetstream.py:6: CryptographyDeprecationWarning: DSA is deprecated and support will be removed in a future release. Use a more modern signature algorithm.
+  from cryptography.hazmat.primitives.asymmetric.dsa import DSAParameterNumbers
+--- vyos-r2: show bgp summary ---
+
+
+IPv4 Unicast Summary:
+BGP router identifier 10.255.0.3, local AS number 65002 VRF default vrf-id 0
+BGP table version 7
+RIB entries 7, using 1120 bytes of memory
+Peers 1, using 30 KiB of memory
+
+Neighbor        V         AS   MsgRcvd   MsgSent   TblVer  InQ OutQ  Up/Down State/PfxRcd   PfxSnt Desc
+10.23.0.1       4      65001        42        35        7    0    0 00:25:23            5        7 eBGP peer frr-core
+
+Total number of neighbors 1
+--- vyos-r2: advertised-routes to 10.23.0.1 ---
+
+  Invalid command: show bgp ipv4 unicast [neighbors]
+
+--- vyos-r2: show bgp ipv4 unicast ---
+
+BGP table version is 7, local router ID is 10.255.0.3, vrf id 0
+Default local pref 100, local AS 65002
+Status codes:  s suppressed, d damped, h history, u unsorted, * valid, > best, = multipath,
+               i internal, r RIB-failure, S Stale, R Removed
+Nexthop codes: @NNN nexthop's vrf id, < announce-nh-self
+Origin codes:  i - IGP, e - EGP, ? - incomplete
+RPKI validation codes: V valid, I invalid, N Not found
+
+     Network          Next Hop            Metric LocPrf Weight Path
+ *>  10.12.0.0/30     10.23.0.1                0             0 65001 ?
+ *>  10.20.0.0/24     10.23.0.1               11             0 65001 ?
+ *>  10.23.0.0/30     10.23.0.1                0             0 65001 ?
+ *>  10.255.0.1/32    10.23.0.1               10             0 65001 ?
+ *>  10.255.0.2/32    10.23.0.1                0             0 65001 i
+ *>  10.255.0.3/32    0.0.0.0                  0         32768 i
+ *>  198.51.100.0/24  0.0.0.0                  0         32768 i
+
+Displayed 7 routes and 7 total paths
+[PASS] vyos-r2 eBGP Established with frr-core (AS 65001) and advertising 198.51.100.0/24
+[INFO] Testing DNS & HTTP reachability from wkstn1 (10.20.0.10) to all 3 c2srv RFC 5737 IPs...
+Warning: Permanently added '10.20.0.10' (ED25519) to the list of known hosts.
+DNS cdn-sync.telemetry-lab.example -> 198.51.100.10
+DNS portal.corp-lab.example        -> 198.51.100.20
+DNS updates.corp-lab.example       -> 198.51.100.30
+HTTP 198.51.100.10:8080 (cdn-sync) = 200
+HTTP 198.51.100.20:80   (portal)   = 200
+HTTP 198.51.100.30:80   (updates)  = 200
+[PASS] wkstn1 resolved all 3 lab FQDNs and received HTTP 200 from all 3 RFC 5737 vhosts
+[INFO] Testing DNS & HTTP reachability from wkstn2 (10.20.0.20) to all 3 c2srv RFC 5737 IPs...
+Warning: Permanently added '10.20.0.20' (ED25519) to the list of known hosts.
+DNS cdn-sync.telemetry-lab.example -> 198.51.100.10
+DNS portal.corp-lab.example        -> 198.51.100.20
+DNS updates.corp-lab.example       -> 198.51.100.30
+HTTP 198.51.100.10:8080 (cdn-sync) = 200
+HTTP 198.51.100.20:80   (portal)   = 200
+HTTP 198.51.100.30:80   (updates)  = 200
+[PASS] wkstn2 resolved all 3 lab FQDNs and received HTTP 200 from all 3 RFC 5737 vhosts
+[INFO] Checking systemd services on wkstn1, wkstn2, and c2srv...
+  10.20.0.10     lab-beacon.service           active
+  10.20.0.10     lab-normal.service           active
+  10.20.0.20     lab-benign-periodic.service  active
+  10.20.0.20     lab-normal.service           active
+  198.51.100.20  nginx                        active
+  198.51.100.20  dnsmasq                      active
+[PASS] All traffic generator and server systemd services are active
+
+--- test_01_topology Summary: 8 passed, 0 failed ---

@@ -1,0 +1,21 @@
+#cloud-config
+hostname: host-bake
+manage_etc_hosts: true
+package_update: true
+packages:
+  - curl
+  - dnsutils
+  - iputils-ping
+  - tcpdump
+  - python3
+  - python3-requests
+runcmd:
+  - dpkg-query -W -f='${Package}=${Version}\n' curl bind9-dnsutils python3 python3-requests > /etc/host-package-versions.txt
+  - |
+    echo "=== HOST_BAKE_VERSIONS $(tr '\n' ' ' < /etc/host-package-versions.txt) ===" > /dev/ttyS0
+  - cloud-init clean --logs --machine-id
+  - sync
+power_state:
+  mode: poweroff
+  timeout: 300
+  condition: true

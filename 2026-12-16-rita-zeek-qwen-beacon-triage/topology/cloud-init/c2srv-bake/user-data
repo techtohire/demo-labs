@@ -1,0 +1,20 @@
+#cloud-config
+hostname: c2srv-bake
+manage_etc_hosts: true
+write_files:
+  - path: /etc/dnsmasq.d/00-bind-interfaces.conf
+    content: |
+      bind-interfaces
+runcmd:
+  - apt-get update -qq
+  - DEBIAN_FRONTEND=noninteractive apt-get install -y -qq nginx dnsmasq curl dnsutils iputils-ping tcpdump
+  - systemctl stop dnsmasq || true
+  - dpkg-query -W -f='${Package}=${Version}\n' nginx dnsmasq curl > /etc/c2srv-package-versions.txt
+  - |
+    echo "=== C2SRV_BAKE_VERSIONS $(tr '\n' ' ' < /etc/c2srv-package-versions.txt) ===" > /dev/ttyS0
+  - cloud-init clean --logs --machine-id
+  - sync
+power_state:
+  mode: poweroff
+  timeout: 300
+  condition: true

@@ -1,0 +1,29 @@
+#cloud-config
+hostname: c2srv
+manage_etc_hosts: true
+ssh_pwauth: true
+users:
+  - name: netops
+    gecos: Lab Target Server User
+    groups: [sudo]
+    shell: /bin/bash
+    sudo: ALL=(ALL) NOPASSWD:ALL
+    lock_passwd: false
+    ssh_authorized_keys:
+      - REPLACE_WITH_DEMO_LAB_SSH_PUBKEY
+chpasswd:
+  expire: false
+  users:
+    - name: netops
+      password: ChangeMe-Lab-Passw0rd
+      type: text
+write_files:
+  - path: /etc/ssh/sshd_config.d/99-lab-pwauth.conf
+    content: |
+      PasswordAuthentication yes
+      KbdInteractiveAuthentication yes
+runcmd:
+  - systemctl restart ssh || systemctl reload ssh || true
+  - mkdir -p /home/netops/c2srv
+  - chown -R netops:netops /home/netops/c2srv
+  - echo "=== C2SRV CLOUD-INIT COMPLETE ===" > /dev/ttyS0

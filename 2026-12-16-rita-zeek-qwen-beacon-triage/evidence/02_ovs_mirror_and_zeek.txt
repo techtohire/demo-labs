@@ -1,0 +1,150 @@
+# Evidence 02: Open vSwitch SPAN Mirror (ovs-br1) & Zeek 9.0.2 Live Capture
+# Captured live from ovs-br1 (br0 mirror 'zeek-span') and sensor eth2 (/var/log/zeek-lab/live)
+
+=== ovs-br1: ovs-vsctl show ===
+2b481372-eb3c-4789-884b-07a1f170c6e3
+    Bridge br3
+        datapath_type: netdev
+        Port br3
+            Interface br3
+                type: internal
+    Bridge br1
+        datapath_type: netdev
+        Port br1
+            Interface br1
+                type: internal
+    Bridge br2
+        datapath_type: netdev
+        Port br2
+            Interface br2
+                type: internal
+    Bridge br0
+        datapath_type: netdev
+        Port eth4
+            Interface eth4
+        Port br0
+            Interface br0
+                type: internal
+        Port eth7
+            Interface eth7
+        Port eth0
+            Interface eth0
+        Port eth6
+            Interface eth6
+        Port eth3
+            Interface eth3
+        Port eth5
+            Interface eth5
+        Port eth1
+            Interface eth1
+        Port eth2
+            Interface eth2
+
+=== ovs-br1: ovs-vsctl list mirror ===
+_uuid               : f6528e0c-1184-4abd-9dd4-100fdfc74e73
+external_ids        : {}
+name                : zeek-span
+output_port         : 135b1fad-b6ec-4b46-8a37-7ebc294f2d66
+output_vlan         : []
+select_all          : false
+select_dst_port     : [e3c56d98-44d9-4a70-9f0d-9497c59c16fc, f37a445d-f6e8-4ce4-806e-be0cb7d8355b]
+select_src_port     : [e3c56d98-44d9-4a70-9f0d-9497c59c16fc, f37a445d-f6e8-4ce4-806e-be0cb7d8355b]
+select_vlan         : []
+snaplen             : []
+statistics          : {tx_bytes=7685980, tx_packets=47419}
+
+=== test_02_mirror_zeek.sh Live Output ===
+
+=== Test 02: OVS SPAN Mirror & Zeek Live Capture Verification ===
+[INFO] Inspecting real Open vSwitch mirror on ovs-br1...
+/home/demo/rita-lab/tests/test_02_mirror_zeek.sh: line 55: printf: --: invalid option
+printf: usage: printf [-v var] format [arguments]
+/home/demo/rita-lab/tests/test_02_mirror_zeek.sh: line 56: printf: --: invalid option
+printf: usage: printf [-v var] format [arguments]
+[PASS] Real OVS mirror is active on ovs-br1 (select_src_port, select_dst_port, output_port populated)
+[INFO] Checking sensor eth2 interface state and running Zeek process...
+--- ip -br link show eth2 ---
+eth2             UP             0c:42:00:00:20:02 <BROADCAST,MULTICAST,PROMISC,UP,LOWER_UP> 
+--- ip addr show eth2 ---
+4: eth2: <BROADCAST,MULTICAST,PROMISC,UP,LOWER_UP> mtu 1500 qdisc fq_codel state UP group default qlen 1000
+    link/ether 0c:42:00:00:20:02 brd ff:ff:ff:ff:ff:ff
+    altname enp0s5
+--- Zeek process / service ---
+active
+7179 /opt/zeek/bin/zeek -C -i eth2 /etc/zeek-lab/local.zeek
+25024 bash -c  echo "--- ip -br link show eth2 ---" ip -br link show eth2 echo "--- ip addr show eth2 ---" ip addr show eth2 echo "--- Zeek process / service ---" systemctl is-active zeek-mirror.service 2>/dev/null || true pgrep -af "zeek.*eth2" || pgrep -af "/opt/zeek/bin/zeek" || true 
+[PASS] sensor eth2 is UP in PROMISC mode with no IPv4 address
+[PASS] Zeek is running on sensor eth2
+[INFO] Checking Zeek conn.log, http.log, dns.log in /var/log/zeek-lab/live...
+conn.log files: ['/var/log/zeek-lab/live/conn.log', '/var/log/zeek-lab/snapshots/20261216T072243Z/conn.log', '/var/log/zeek-lab/snapshots/20261216T072453Z/conn.log', '/var/log/zeek-lab/snapshots/20261216T073112Z/conn.log', '/var/log/zeek-lab/snapshots/latest/conn.log'] (3653 records)
+http.log files: ['/var/log/zeek-lab/live/http.log', '/var/log/zeek-lab/snapshots/20261216T072243Z/http.log', '/var/log/zeek-lab/snapshots/20261216T072453Z/http.log', '/var/log/zeek-lab/snapshots/20261216T073112Z/http.log', '/var/log/zeek-lab/snapshots/latest/http.log'] (848 records)
+dns.log  files: ['/var/log/zeek-lab/live/dns.log', '/var/log/zeek-lab/snapshots/20261216T072243Z/dns.log', '/var/log/zeek-lab/snapshots/20261216T072453Z/dns.log', '/var/log/zeek-lab/snapshots/20261216T073112Z/dns.log', '/var/log/zeek-lab/snapshots/latest/dns.log'] (21474 records)
+  conn_beacon_wkstn1_to_10     = 223
+  conn_benign_wkstn2_to_30     = 171
+  conn_normal_to_20            = 3174
+  http_beacon_checkin          = 211
+  http_benign_updates          = 172
+  http_normal_portal           = 453
+  dns_cdn_sync                 = 108
+  dns_updates                  = 102
+  dns_portal                   = 175
+[PASS] Zeek conn.log, http.log, and dns.log contain beacon, benign periodic, and normal traffic
+[PASS] sensor ~/rita-lab/.env exists with strict permissions (600)
+
+--- test_02_mirror_zeek Summary: 5 passed, 0 failed ---
+
+=== Live Zeek Log Samples (conn.log, http.log, dns.log) ===
+--- Zeek conn.log header + samples ---
+#fields	ts	uid	id.orig_h	id.orig_p	id.resp_h	id.resp_p	proto	service	duration	orig_bytes	resp_bytes	conn_state	local_orig	local_resp	missed_bytes	history	orig_pkts	orig_ip_bytes	resp_pkts	resp_ip_bytes	tunnel_parents	ip_proto
+# Beacon (10.20.0.10 -> 198.51.100.10:8080):
+1797407608.565844	C6mdpe7jPwBX6s2V6	10.20.0.10	45356	198.51.100.10	8080	tcp	http	0.039281	194	223	SF	T	T	0	ShADadfF	6	514	5	491	-	6
+1797407624.187295	CGBDMm2Hd07MpHX80i	10.20.0.10	34208	198.51.100.10	8080	tcp	http	0.048230	194	223	SF	T	T	0	ShADadfF	5	462	5	491	-	6
+1797407638.823611	CXI9CY2HeAbT5UTNff	10.20.0.10	60702	198.51.100.10	8080	tcp	http	0.048817	194	223	SF	T	T	0	ShADadfF	5	462	5	491	-	6
+1797407654.035359	C1FqL41yQrPaWIftdb	10.20.0.10	59592	198.51.100.10	8080	tcp	http	0.046364	194	223	SF	T	T	0	ShADadfF	5	462	5	491	-	6
+1797407669.611289	CXodo81yGvlhM0yV9e	10.20.0.10	47812	198.51.100.10	8080	tcp	http	0.041073	194	223	SF	T	T	0	ShADadfF	5	462	5	491	-	6
+# Benign periodic control (10.20.0.20 -> 198.51.100.30:80):
+1797407588.403904	CAOM091TtznO861zKh	10.20.0.20	38852	198.51.100.30	80	tcp	http	0.050480	172	1203	SF	T	T	0	ShADafF	5	440	4	1419	-	6
+1797407608.885618	CUx1Oc2Wwltp7caJK9	10.20.0.20	54154	198.51.100.30	80	tcp	http	0.030797	172	1203	SF	T	T	0	ShADafF	6	492	4	1419	-	6
+1797407628.942249	ClqiWF36Hyyu4o257c	10.20.0.20	56118	198.51.100.30	80	tcp	http	0.053128	172	1203	SF	T	T	0	ShADafF	5	440	4	1419	-	6
+1797407648.779144	CyVREW2bZkrueT6jz	10.20.0.20	38704	198.51.100.30	80	tcp	http	0.030635	172	1203	SF	T	T	0	ShADafF	5	440	4	1419	-	6
+1797407668.418352	CF5ECl4dWkoiEz6BRb	10.20.0.20	55806	198.51.100.30	80	tcp	http	0.047768	172	1203	SF	T	T	0	ShADafF	5	440	4	1419	-	6
+# Normal portal browsing (* -> 198.51.100.20:80):
+1797407630.926193	CNSkBE2nS0S3debxL9	10.20.0.10	33820	198.51.100.20	80	tcp	http	0.035829	277	13406	SF	T	T	0	ShADadfF	9	753	13	14090	-	6
+1797407648.095452	CaH48225tEDJhl3sd9	10.20.0.20	38912	198.51.100.20	80	tcp	http	0.058450	280	35121	SF	T	T	0	ShADadfF	18	1224	28	36585	-	6
+1797407650.337162	C7JPo02CUA2VmBib7g	10.20.0.20	33470	198.51.100.20	80	tcp	http	0.037159	261	875	SF	T	T	0	ShADafF	5	529	4	1091	-	6
+1797407658.153121	C9EI0X1sZsuQqKwgI8	10.20.0.10	36288	198.51.100.20	80	tcp	http	0.060008	280	35121	SF	T	T	0	ShADadfF	16	1120	28	36585	-	6
+1797407670.182006	CZFgYB20JJ5h2ue0W3	10.20.0.20	56308	198.51.100.20	80	tcp	http	0.051474	261	875	SF	T	T	0	ShADafF	5	529	4	1091	-	6
+
+--- Zeek http.log header + samples ---
+#fields	ts	uid	id.orig_h	id.orig_p	id.resp_h	id.resp_p	trans_depth	method	host	uri	referrer	version	user_agent	origin	request_body_len	response_body_len	status_code	status_msg	info_code	info_msg	tags	username	password	proxied	orig_fuids	orig_filenames	orig_mime_types	resp_fuids	resp_filenames	resp_mime_types
+# Beacon HTTP check-ins:
+1797407608.587596	C6mdpe7jPwBX6s2V6	10.20.0.10	45356	198.51.100.10	8080	1	GET	cdn-sync.telemetry-lab.example:8080	/api/v1/checkin?host=wkstn1&seq=131	-	1.1	SyncAgent/0.1	-	0	40	200	OK	-	-	(empty)	-	-	-	-	-	-	FRYV8RvJKHD7d7Z9	-	text/json
+1797407624.206190	CGBDMm2Hd07MpHX80i	10.20.0.10	34208	198.51.100.10	8080	1	GET	cdn-sync.telemetry-lab.example:8080	/api/v1/checkin?host=wkstn1&seq=132	-	1.1	SyncAgent/0.1	-	0	40	200	OK	-	-	(empty)	-	-	-	-	-	-	Fbdamm2teoEfUcanp8	-	text/json
+1797407638.844762	CXI9CY2HeAbT5UTNff	10.20.0.10	60702	198.51.100.10	8080	1	GET	cdn-sync.telemetry-lab.example:8080	/api/v1/checkin?host=wkstn1&seq=133	-	1.1	SyncAgent/0.1	-	0	40	200	OK	-	-	(empty)	-	-	-	-	-	-	FhJOUz3Vo5catHir31	-	text/json
+1797407654.055074	C1FqL41yQrPaWIftdb	10.20.0.10	59592	198.51.100.10	8080	1	GET	cdn-sync.telemetry-lab.example:8080	/api/v1/checkin?host=wkstn1&seq=134	-	1.1	SyncAgent/0.1	-	0	40	200	OK	-	-	(empty)	-	-	-	-	-	-	FmiK3wvcMiWaAnrWh	-	text/json
+1797407669.628259	CXodo81yGvlhM0yV9e	10.20.0.10	47812	198.51.100.10	8080	1	GET	cdn-sync.telemetry-lab.example:8080	/api/v1/checkin?host=wkstn1&seq=135	-	1.1	SyncAgent/0.1	-	0	40	200	OK	-	-	(empty)	-	-	-	-	-	-	FQf9CS2M7EXx0KPoVg	-	text/json
+# Benign periodic APT checks:
+1797407588.426925	CAOM091TtznO861zKh	10.20.0.20	38852	198.51.100.30	80	1	GET	updates.corp-lab.example	/dists/noble/InRelease	-	1.1	Debian APT-HTTP/1.3 (2.7.14)	-	0	960	200	OK	-	-	(empty)	-	-	-	-	-	-	FMf8fi3YTZyXQedVl9	-	text/plain
+1797407608.900184	CUx1Oc2Wwltp7caJK9	10.20.0.20	54154	198.51.100.30	80	1	GET	updates.corp-lab.example	/dists/noble/InRelease	-	1.1	Debian APT-HTTP/1.3 (2.7.14)	-	0	960	200	OK	-	-	(empty)	-	-	-	-	-	-	F9HTuy2KEuqDpXh8O5	-	text/plain
+1797407628.963267	ClqiWF36Hyyu4o257c	10.20.0.20	56118	198.51.100.30	80	1	GET	updates.corp-lab.example	/dists/noble/InRelease	-	1.1	Debian APT-HTTP/1.3 (2.7.14)	-	0	960	200	OK	-	-	(empty)	-	-	-	-	-	-	FujfSG2pn4NwKR2Sxh	-	text/plain
+1797407648.798017	CyVREW2bZkrueT6jz	10.20.0.20	38704	198.51.100.30	80	1	GET	updates.corp-lab.example	/dists/noble/InRelease	-	1.1	Debian APT-HTTP/1.3 (2.7.14)	-	0	960	200	OK	-	-	(empty)	-	-	-	-	-	-	F5uI5w2TTS70JXuFel	-	text/plain
+1797407668.439453	CF5ECl4dWkoiEz6BRb	10.20.0.20	55806	198.51.100.30	80	1	GET	updates.corp-lab.example	/dists/noble/InRelease	-	1.1	Debian APT-HTTP/1.3 (2.7.14)	-	0	960	200	OK	-	-	(empty)	-	-	-	-	-	-	FhP4VI3EzYave7jvQc	-	text/plain
+# Normal intranet portal requests:
+1797407630.943103	CNSkBE2nS0S3debxL9	10.20.0.10	33820	198.51.100.20	80	1	GET	portal.corp-lab.example	/news/weekly.html	-	1.1	Mozilla/5.0 (X11; Ubuntu; Linux x86_64; rv:128.0) Gecko/20100101 Firefox/128.0	-	0	13161	200	OK	-	-	(empty)	-	-	-	-	-	-	F2CFnY2NRRgFDO8NZ7	-	text/html
+1797407648.112700	CaH48225tEDJhl3sd9	10.20.0.20	38912	198.51.100.20	80	1	GET	portal.corp-lab.example	/assets/handbook.txt	-	1.1	Mozilla/5.0 (X11; Ubuntu; Linux x86_64; rv:128.0) Gecko/20100101 Firefox/128.0	-	0	34875	200	OK	-	-	(empty)	-	-	-	-	-	-	FsTwpa1vxTieOiLDS2	-	text/plain
+1797407650.354293	C7JPo02CUA2VmBib7g	10.20.0.20	33470	198.51.100.20	80	1	GET	portal.corp-lab.example	/	-	1.1	Mozilla/5.0 (X11; Ubuntu; Linux x86_64; rv:128.0) Gecko/20100101 Firefox/128.0	-	0	633	200	OK	-	-	(empty)	-	-	-	-	-	-	FyqX8A2krpGBo21Oqk	-	text/html
+1797407658.169389	C9EI0X1sZsuQqKwgI8	10.20.0.10	36288	198.51.100.20	80	1	GET	portal.corp-lab.example	/assets/handbook.txt	-	1.1	Mozilla/5.0 (X11; Ubuntu; Linux x86_64; rv:128.0) Gecko/20100101 Firefox/128.0	-	0	34875	200	OK	-	-	(empty)	-	-	-	-	-	-	Ffmq7m4uKNdhoThjdk	-	text/plain
+1797407670.205229	CZFgYB20JJ5h2ue0W3	10.20.0.20	56308	198.51.100.20	80	1	GET	portal.corp-lab.example	/	-	1.1	Mozilla/5.0 (X11; Ubuntu; Linux x86_64; rv:128.0) Gecko/20100101 Firefox/128.0	-	0	633	200	OK	-	-	(empty)	-	-	-	-	-	-	FG0xWs3QLL0ojpPKO	-	text/html
+
+--- Zeek dns.log header + samples ---
+#fields	ts	uid	id.orig_h	id.orig_p	id.resp_h	id.resp_p	proto	trans_id	rtt	query	qclass	qclass_name	qtype	qtype_name	rcode	rcode_name	AA	TC	RD	RA	Z	answers	TTLs	rejected	opcode	opcode_name
+1797407584.383010	CMvfsH1SAIEON52uQb	10.20.0.10	40660	198.51.100.20	53	tcp	1177	0.015414	portal.corp-lab.example	1	C_INTERNET	1	A	0	NOERROR	T	F	T	T	0	198.51.100.20	30.000000	F	0	query
+1797407589.376198	CISmfK1p3H0tljrhn7	10.20.0.20	60574	198.51.100.20	53	tcp	45828	0.019196	portal.corp-lab.example	1	C_INTERNET	1	A	0	NOERROR	T	F	T	T	0	198.51.100.20	30.000000	F	0	query
+1797407608.824498	C78R9I3bjfFUxObMX7	10.20.0.20	44482	198.51.100.20	53	tcp	46707	0.034385	updates.corp-lab.example	1	C_INTERNET	1	A	0	NOERROR	T	F	T	T	0	198.51.100.30	30.000000	F	0	query
+1797407617.846126	C157an34INK3Gimr34	10.20.0.10	38582	198.51.100.20	53	tcp	31558	0.011918	portal.corp-lab.example	1	C_INTERNET	1	A	0	NOERROR	T	F	T	T	0	198.51.100.20	30.000000	F	0	query
+1797407620.495468	C78R9I3bjfFUxObMX7	10.20.0.20	44482	198.51.100.20	53	tcp	6383	0.014753	portal.corp-lab.example	1	C_INTERNET	1	A	0	NOERROR	T	F	T	T	0	198.51.100.20	30.000000	F	0	query
+1797407624.148926	C157an34INK3Gimr34	10.20.0.10	38582	198.51.100.20	53	tcp	14106	0.019501	cdn-sync.telemetry-lab.example	1	C_INTERNET	1	A	0	NOERROR	T	F	T	T	0	198.51.100.10	30.000000	F	0	query
+1797407648.744440	Ct3MWe1r7ORxANQkD6	10.20.0.20	39004	198.51.100.20	53	tcp	28962	0.015629	updates.corp-lab.example	1	C_INTERNET	1	A	0	NOERROR	T	F	T	T	0	198.51.100.30	30.000000	F	0	query
+1797407658.106217	CSxQbh4ukOWDlzw8b9	10.20.0.10	38202	198.51.100.20	53	tcp	38551	0.028884	portal.corp-lab.example	1	C_INTERNET	1	A	0	NOERROR	T	F	T	T	0	198.51.100.20	30.000000	F	0	query
+1797407669.574739	ChhDfE2wssTVoH74y7	10.20.0.10	52360	198.51.100.20	53	tcp	49729	0.029853	cdn-sync.telemetry-lab.example	1	C_INTERNET	1	A	0	NOERROR	T	F	T	T	0	198.51.100.10	30.000000	F	0	query
+1797407670.136176	CCDgJP2MBEDzPRwr46	10.20.0.20	58284	198.51.100.20	53	tcp	39548	0.028870	portal.corp-lab.example	1	C_INTERNET	1	A	0	NOERROR	T	F	T	T	0	198.51.100.20	30.000000	F	0	query

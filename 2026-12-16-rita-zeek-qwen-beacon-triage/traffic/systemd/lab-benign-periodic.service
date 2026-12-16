@@ -1,0 +1,16 @@
+[Unit]
+Description=Lab-only benign periodic APT-like control poller (wkstn2 -> updates.corp-lab.example)
+After=network-online.target
+Wants=network-online.target
+
+[Service]
+Type=simple
+User=netops
+ExecStart=/usr/bin/python3 /opt/lab-traffic/benign_periodic.py --host updates.corp-lab.example --port 80 --path /dists/noble/InRelease --interval 20 --jitter 0.5 --timeout 5.0
+Restart=always
+RestartSec=3
+StandardOutput=journal
+StandardError=journal
+
+[Install]
+WantedBy=multi-user.target

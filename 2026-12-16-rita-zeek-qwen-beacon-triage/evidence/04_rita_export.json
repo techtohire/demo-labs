@@ -1,0 +1,551 @@
+{
+  "schema_version": "1.0",
+  "generated_at_utc": "2026-12-16T07:45:03Z",
+  "dataset": "branch_lab",
+  "zeek_log_dir": "/var/log/zeek-lab/snapshots/20261216T074442Z",
+  "rita_version": "RITA version v5.1.2",
+  "capture_window": {
+    "first_ts": 1797405525.446,
+    "last_ts": 1797407076.008,
+    "duration_seconds": 1550.56,
+    "total_conn_records": 1016,
+    "total_http_records": 371,
+    "total_dns_records": 8334
+  },
+  "candidates": [
+    {
+      "src_ip": "10.20.0.10",
+      "dst_ip": "198.51.100.10",
+      "fqdn": "cdn-sync.telemetry-lab.example:8080",
+      "beacon_score": 1.0,
+      "connection_count": 86,
+      "total_bytes": 82272,
+      "avg_bytes": 956.65,
+      "ts_score": 1.0,
+      "ds_score": 1.0,
+      "dur_score": 1.0,
+      "hist_score": 1.0,
+      "interval_stats": {
+        "count": 97,
+        "min": 3.928,
+        "median": 15.196,
+        "mean": 15.197,
+        "max": 19.029,
+        "stdev": 2.032,
+        "mad": 0.607
+      },
+      "rita": {
+        "severity": "high",
+        "raw_dst_ip": "::",
+        "server_ips": [
+          "198.51.100.10"
+        ],
+        "beacon_score": 1.0,
+        "ts_score": 1.0,
+        "ds_score": 1.0,
+        "dur_score": 1.0,
+        "hist_score": 1.0,
+        "strobe": false,
+        "strobe_score": 0.0,
+        "long_conn_score": 0.0,
+        "c2_over_dns_score": 0.0,
+        "threat_intel": false,
+        "prevalence": 1.0,
+        "first_seen": "24 minutes ago",
+        "missing_host_header": false,
+        "connection_count": 86,
+        "total_bytes": 82272,
+        "total_duration": 3.824,
+        "port_proto_service": [
+          "8080:tcp:http"
+        ],
+        "modifiers": [
+          "rare_signature:SyncAgent/0.1"
+        ]
+      },
+      "zeek_conn": {
+        "count": 98,
+        "first_ts": 1797405597.051,
+        "last_ts": 1797407071.17,
+        "span_seconds": 1474.12,
+        "dst_ports": [
+          8080
+        ],
+        "protos": [
+          "tcp"
+        ],
+        "services": [
+          "http"
+        ],
+        "conn_states": {
+          "SF": 86,
+          "S0": 12
+        },
+        "interval_seconds": {
+          "count": 97,
+          "min": 3.928,
+          "median": 15.196,
+          "mean": 15.197,
+          "max": 19.029,
+          "stdev": 2.032,
+          "mad": 0.607
+        },
+        "orig_bytes": {
+          "total": 42154,
+          "min": 180,
+          "median": 461,
+          "max": 525
+        },
+        "resp_bytes": {
+          "total": 42278,
+          "min": 0,
+          "median": 491,
+          "max": 543
+        }
+      },
+      "zeek_http": {
+        "request_count": 87,
+        "methods": {
+          "GET": 87
+        },
+        "hosts": [
+          "cdn-sync.telemetry-lab.example:8080"
+        ],
+        "user_agents": [
+          "SyncAgent/0.1",
+          "curl/8.5.0"
+        ],
+        "status_codes": {
+          "200": 87
+        },
+        "sample_uris": [
+          "/api/v1/checkin?host=wkstn1&seq=1",
+          "/api/v1/checkin?host=verify&seq=0",
+          "/api/v1/checkin?host=wkstn1&seq=2",
+          "/api/v1/checkin?host=wkstn1&seq=3",
+          "/api/v1/checkin?host=wkstn1&seq=4"
+        ],
+        "unique_uri_count": 87,
+        "response_body_len_min": 40,
+        "response_body_len_median": 40,
+        "response_body_len_max": 40
+      },
+      "zeek_dns": {
+        "query_count": 43,
+        "queries": [
+          "cdn-sync.telemetry-lab.example"
+        ],
+        "qtypes": [
+          "A",
+          "AAAA"
+        ],
+        "rcodes": {
+          "NOERROR": 41,
+          "REFUSED": 2
+        },
+        "resolved_answers": [
+          "198.51.100.10"
+        ]
+      }
+    },
+    {
+      "src_ip": "10.20.0.20",
+      "dst_ip": "198.51.100.30",
+      "fqdn": "updates.corp-lab.example",
+      "beacon_score": 1.0,
+      "connection_count": 76,
+      "total_bytes": 141174,
+      "avg_bytes": 1857.55,
+      "ts_score": 1.0,
+      "ds_score": 1.0,
+      "dur_score": 1.0,
+      "hist_score": 1.0,
+      "interval_stats": {
+        "count": 75,
+        "min": 1.772,
+        "median": 20.051,
+        "mean": 19.644,
+        "max": 20.579,
+        "stdev": 2.509,
+        "mad": 0.267
+      },
+      "rita": {
+        "severity": "critical",
+        "raw_dst_ip": "::",
+        "server_ips": [
+          "198.51.100.30"
+        ],
+        "beacon_score": 1.0,
+        "ts_score": 1.0,
+        "ds_score": 1.0,
+        "dur_score": 1.0,
+        "hist_score": 1.0,
+        "strobe": false,
+        "strobe_score": 0.0,
+        "long_conn_score": 0.0,
+        "c2_over_dns_score": 0.0,
+        "threat_intel": false,
+        "prevalence": 1.0,
+        "first_seen": "24 minutes ago",
+        "missing_host_header": false,
+        "connection_count": 76,
+        "total_bytes": 141174,
+        "total_duration": 3.191,
+        "port_proto_service": [
+          "80:tcp:http"
+        ],
+        "modifiers": [
+          "mime_type_mismatch:76",
+          "rare_signature:Debian APT-HTTP/1.3 (2.7.14)"
+        ]
+      },
+      "zeek_conn": {
+        "count": 76,
+        "first_ts": 1797405600.436,
+        "last_ts": 1797407073.726,
+        "span_seconds": 1473.29,
+        "dst_ports": [
+          80
+        ],
+        "protos": [
+          "tcp"
+        ],
+        "services": [
+          "http"
+        ],
+        "conn_states": {
+          "SF": 76
+        },
+        "interval_seconds": {
+          "count": 75,
+          "min": 1.772,
+          "median": 20.051,
+          "mean": 19.644,
+          "max": 20.579,
+          "stdev": 2.509,
+          "mad": 0.267
+        },
+        "orig_bytes": {
+          "total": 33330,
+          "min": 376,
+          "median": 440,
+          "max": 440
+        },
+        "resp_bytes": {
+          "total": 107844,
+          "min": 1419,
+          "median": 1419,
+          "max": 1419
+        }
+      },
+      "zeek_http": {
+        "request_count": 76,
+        "methods": {
+          "GET": 76
+        },
+        "hosts": [
+          "updates.corp-lab.example"
+        ],
+        "user_agents": [
+          "Debian APT-HTTP/1.3 (2.7.14)",
+          "curl/8.5.0"
+        ],
+        "status_codes": {
+          "200": 76
+        },
+        "sample_uris": [
+          "/dists/noble/InRelease"
+        ],
+        "unique_uri_count": 1,
+        "response_body_len_min": 960,
+        "response_body_len_median": 960,
+        "response_body_len_max": 960
+      },
+      "zeek_dns": {
+        "query_count": 39,
+        "queries": [
+          "updates.corp-lab.example"
+        ],
+        "qtypes": [
+          "A",
+          "AAAA"
+        ],
+        "rcodes": {
+          "NOERROR": 37,
+          "REFUSED": 2
+        },
+        "resolved_answers": [
+          "198.51.100.30"
+        ]
+      }
+    },
+    {
+      "src_ip": "10.20.0.20",
+      "dst_ip": "198.51.100.20",
+      "fqdn": "portal.corp-lab.example",
+      "beacon_score": 0.655,
+      "connection_count": 106,
+      "total_bytes": 1305062,
+      "avg_bytes": 12311.91,
+      "ts_score": 0.571,
+      "ds_score": 0.466,
+      "dur_score": 1.0,
+      "hist_score": 0.582,
+      "interval_stats": {
+        "count": 105,
+        "min": 0.033,
+        "median": 13.177,
+        "mean": 14.031,
+        "max": 34.916,
+        "stdev": 11.156,
+        "mad": 10.609
+      },
+      "rita": {
+        "severity": "low",
+        "raw_dst_ip": "::",
+        "server_ips": [
+          "198.51.100.20"
+        ],
+        "beacon_score": 0.655,
+        "ts_score": 0.571,
+        "ds_score": 0.466,
+        "dur_score": 1.0,
+        "hist_score": 0.582,
+        "strobe": false,
+        "strobe_score": 0.0,
+        "long_conn_score": 0.0,
+        "c2_over_dns_score": 0.0,
+        "threat_intel": false,
+        "prevalence": 1.0,
+        "first_seen": "24 minutes ago",
+        "missing_host_header": false,
+        "connection_count": 106,
+        "total_bytes": 1305062,
+        "total_duration": 5.143,
+        "port_proto_service": [
+          "80:tcp:http"
+        ],
+        "modifiers": [
+          "rare_signature:Mozilla/5.0 (X11; Ubuntu; Linux x86_64; rv:128.0) Gecko/20100101 Firefox/128.0"
+        ]
+      },
+      "zeek_conn": {
+        "count": 106,
+        "first_ts": 1797405600.45,
+        "last_ts": 1797407073.666,
+        "span_seconds": 1473.22,
+        "dst_ports": [
+          80
+        ],
+        "protos": [
+          "tcp"
+        ],
+        "services": [
+          "http"
+        ],
+        "conn_states": {
+          "SF": 106
+        },
+        "interval_seconds": {
+          "count": 105,
+          "min": 0.033,
+          "median": 13.177,
+          "mean": 14.031,
+          "max": 34.916,
+          "stdev": 11.156,
+          "mad": 10.609
+        },
+        "orig_bytes": {
+          "total": 75823,
+          "min": 354,
+          "median": 601,
+          "max": 1380
+        },
+        "resp_bytes": {
+          "total": 1229239,
+          "min": 1091,
+          "median": 7434,
+          "max": 36585
+        }
+      },
+      "zeek_http": {
+        "request_count": 107,
+        "methods": {
+          "GET": 107
+        },
+        "hosts": [
+          "portal.corp-lab.example"
+        ],
+        "user_agents": [
+          "Mozilla/5.0 (X11; Ubuntu; Linux x86_64; rv:128.0) Gecko/20100101 Firefox/128.0",
+          "curl/8.5.0"
+        ],
+        "status_codes": {
+          "200": 107
+        },
+        "sample_uris": [
+          "/docs/onboarding.html",
+          "/",
+          "/news/weekly.html",
+          "/assets/handbook.txt",
+          "/api/catalog.json"
+        ],
+        "unique_uri_count": 5,
+        "response_body_len_min": 633,
+        "response_body_len_median": 6766,
+        "response_body_len_max": 34875
+      },
+      "zeek_dns": {
+        "query_count": 38,
+        "queries": [
+          "portal.corp-lab.example"
+        ],
+        "qtypes": [
+          "A",
+          "AAAA"
+        ],
+        "rcodes": {
+          "NOERROR": 36,
+          "REFUSED": 2
+        },
+        "resolved_answers": [
+          "198.51.100.20"
+        ]
+      }
+    },
+    {
+      "src_ip": "10.20.0.10",
+      "dst_ip": "198.51.100.20",
+      "fqdn": "portal.corp-lab.example",
+      "beacon_score": 0.654,
+      "connection_count": 97,
+      "total_bytes": 1218556,
+      "avg_bytes": 12562.43,
+      "ts_score": 0.6,
+      "ds_score": 0.459,
+      "dur_score": 1.0,
+      "hist_score": 0.557,
+      "interval_stats": {
+        "count": 96,
+        "min": 1.07,
+        "median": 14.613,
+        "mean": 15.356,
+        "max": 33.909,
+        "stdev": 11.766,
+        "mad": 11.912
+      },
+      "rita": {
+        "severity": "low",
+        "raw_dst_ip": "::",
+        "server_ips": [
+          "198.51.100.20"
+        ],
+        "beacon_score": 0.654,
+        "ts_score": 0.6,
+        "ds_score": 0.459,
+        "dur_score": 1.0,
+        "hist_score": 0.557,
+        "strobe": false,
+        "strobe_score": 0.0,
+        "long_conn_score": 0.0,
+        "c2_over_dns_score": 0.0,
+        "threat_intel": false,
+        "prevalence": 1.0,
+        "first_seen": "24 minutes ago",
+        "missing_host_header": false,
+        "connection_count": 97,
+        "total_bytes": 1218556,
+        "total_duration": 4.897,
+        "port_proto_service": [
+          "80:tcp:http"
+        ],
+        "modifiers": [
+          "rare_signature:Mozilla/5.0 (X11; Ubuntu; Linux x86_64; rv:128.0) Gecko/20100101 Firefox/128.0"
+        ]
+      },
+      "zeek_conn": {
+        "count": 97,
+        "first_ts": 1797405597.053,
+        "last_ts": 1797407071.223,
+        "span_seconds": 1474.17,
+        "dst_ports": [
+          80
+        ],
+        "protos": [
+          "tcp"
+        ],
+        "services": [
+          "http"
+        ],
+        "conn_states": {
+          "SF": 97
+        },
+        "interval_seconds": {
+          "count": 96,
+          "min": 1.07,
+          "median": 14.613,
+          "mean": 15.356,
+          "max": 33.909,
+          "stdev": 11.766,
+          "mad": 11.912
+        },
+        "orig_bytes": {
+          "total": 70363,
+          "min": 354,
+          "median": 601,
+          "max": 1380
+        },
+        "resp_bytes": {
+          "total": 1148193,
+          "min": 1091,
+          "median": 7434,
+          "max": 36585
+        }
+      },
+      "zeek_http": {
+        "request_count": 97,
+        "methods": {
+          "GET": 97
+        },
+        "hosts": [
+          "portal.corp-lab.example"
+        ],
+        "user_agents": [
+          "Mozilla/5.0 (X11; Ubuntu; Linux x86_64; rv:128.0) Gecko/20100101 Firefox/128.0",
+          "curl/8.5.0"
+        ],
+        "status_codes": {
+          "200": 97
+        },
+        "sample_uris": [
+          "/api/catalog.json",
+          "/docs/onboarding.html",
+          "/assets/handbook.txt",
+          "/news/weekly.html",
+          "/"
+        ],
+        "unique_uri_count": 5,
+        "response_body_len_min": 633,
+        "response_body_len_median": 6766,
+        "response_body_len_max": 34875
+      },
+      "zeek_dns": {
+        "query_count": 38,
+        "queries": [
+          "portal.corp-lab.example"
+        ],
+        "qtypes": [
+          "A",
+          "AAAA"
+        ],
+        "rcodes": {
+          "NOERROR": 36,
+          "REFUSED": 2
+        },
+        "resolved_answers": [
+          "198.51.100.20"
+        ]
+      }
+    }
+  ]
+}

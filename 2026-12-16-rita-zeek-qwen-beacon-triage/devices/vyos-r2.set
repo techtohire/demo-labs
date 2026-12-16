@@ -1,0 +1,26 @@
+# VyOS 1.5 rolling (2026.12.15-0019-rolling) baseline configuration for vyos-r2
+# Role: Far-side edge router (core 10.23.0.0/30 <-> RFC 5737 server LAN 198.51.100.0/24)
+# Lab-only RFC 1918 / RFC 5737 addressing
+
+set system host-name vyos-r2
+set service ssh port 22
+
+# Interfaces
+set interfaces ethernet eth0 address 10.23.0.2/30
+set interfaces ethernet eth0 description 'Core link to frr-core eth1'
+set interfaces ethernet eth1 address 198.51.100.1/24
+set interfaces ethernet eth1 description 'Server LAN to c2srv eth0 (RFC 5737)'
+set interfaces loopback lo address 10.255.0.3/32
+
+# Explicit eBGP import/export policy (RFC 8212 compliant)
+set policy route-map EBGP-ALL rule 10 action permit
+
+# eBGP AS 65002 <-> frr-core AS 65001
+set protocols bgp system-as 65002
+set protocols bgp parameters router-id 10.255.0.3
+set protocols bgp neighbor 10.23.0.1 remote-as 65001
+set protocols bgp neighbor 10.23.0.1 description 'eBGP peer frr-core AS 65001'
+set protocols bgp neighbor 10.23.0.1 address-family ipv4-unicast route-map import EBGP-ALL
+set protocols bgp neighbor 10.23.0.1 address-family ipv4-unicast route-map export EBGP-ALL
+set protocols bgp address-family ipv4-unicast network 198.51.100.0/24
+set protocols bgp address-family ipv4-unicast network 10.255.0.3/32

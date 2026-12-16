@@ -1,0 +1,16 @@
+[Unit]
+Description=Lab-only randomized intranet browsing generator (portal.corp-lab.example)
+After=network-online.target
+Wants=network-online.target
+
+[Service]
+Type=simple
+User=netops
+ExecStart=/usr/bin/python3 /opt/lab-traffic/normal_browse.py --host portal.corp-lab.example --port 80 --min-sleep 8 --max-sleep 35 --timeout 5.0
+Restart=always
+RestartSec=3
+StandardOutput=journal
+StandardError=journal
+
+[Install]
+WantedBy=multi-user.target

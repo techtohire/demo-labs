@@ -1,0 +1,301 @@
+# Evidence 06: Live AI Triage, VyOS 1.5 Containment, Verification & Rollback
+# Captured live from E2E run e2e_20261216T074410Z (LLM URL/API key redacted)
+
+
+=== Test 04: Live AI Triage (qwen4-35b-a3b), VyOS Apply, Verify & Rollback ===
+[INFO] Checking LLM endpoint health (redacted) via triage/triage.py health...
+╭──────────────────── LLM Healthcheck (URL & key redacted) ────────────────────╮
+│ LLM endpoint reachable                                                       │
+│ Configured model: qwen4-35b-a3b                                              │
+│ Served models: qwen4-35b-a3b                                                 │
+╰──────────────────────────────────────────────────────────────────────────────╯
+[PASS] LLM endpoint healthcheck succeeded (qwen4-35b-a3b reachable)
+[INFO] Running live triage/triage.py analyze against qwen4-35b-a3b...
+Sending 4 RITA+Zeek candidate flow(s) to qwen4-35b-a3b 
+(enable_thinking=false)...
+╭──────────── AI Beacon Triage Report (Zeek + RITA v5 + Local LLM) ────────────╮
+│ Dataset: branch_lab   Model: qwen4-35b-a3b   Latency: 52.73s   Tokens: 5455  │
+│ in / 1774 out                                                                │
+│                                                                              │
+│ Executive Summary: Four RITA v5 beacon candidates were triaged against Zeek  │
+│ HTTP/DNS/conn telemetry. One flow (10.20.0.10 → 198.51.100.10) exhibits      │
+│ strong C2 beaconing characteristics with a custom User-Agent, check-in API   │
+│ URIs, and fixed-size responses. One flow (10.20.0.20 → 198.51.100.30) is     │
+│ benign APT package repository traffic. Two flows to portal.corp-lab.example  │
+│ represent normal web browsing with high interval variance and diverse URIs.  │
+╰──────────────────────────────────────────────────────────────────────────────╯
+╭───────────────────── LLM Output Formatting Observations ─────────────────────╮
+│ - Model wrapped JSON in markdown code fences despite strict-JSON             │
+│ instruction.                                                                 │
+╰──────────────────────────────────────────────────────────────────────────────╯
+                  Flow Verdicts & VyOS 1.5 Command Validation                   
+                                                                                
+  Flow (src -> dst)      Verdict           Conf   ATT&CK      VyOS 1.5 Check    
+ ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━ 
+  10.20.0.10 ->          LIKELY_BEACON     0.95   T1071.001   VALID (rule 100)  
+  198.51.100.10                                                                 
+                                                                                
+  10.20.0.20 ->          BENIGN_PERIODIC   0.92   NONE        OK (no block)     
+  198.51.100.30                                                                 
+                                                                                
+  10.20.0.20 ->          BENIGN_PERIODIC   0.88   NONE        OK (no block)     
+  198.51.100.20                                                                 
+                                                                                
+  10.20.0.10 ->          BENIGN_PERIODIC   0.87   NONE        OK (no block)     
+  198.51.100.20                                                                 
+                                                                                
+╭── 10.20.0.10 -> 198.51.100.10  LIKELY_BEACON  conf=0.95  ATT&CK=T1071.001 ───╮
+│   • User-Agent 'SyncAgent/0.1' is a non-standard custom signature flagged by │
+│ RITA rare_signature modifier                                                 │
+│   • All 87 HTTP GET requests target /api/v1/checkin?host=wkstn1&seq=N —      │
+│ classic C2 check-in pattern with sequential tasking                          │
+│   • Response body length is fixed at exactly 40 bytes (min=median=max=40),   │
+│ indicating uniform command/response payloads                                 │
+│   • Interval MAD of 0.607s against median 15.196s yields jitter ratio ~4%,   │
+│ consistent with automated beaconing                                          │
+│   • Non-standard port 8080 with 12 S0 (SYN-SENT) connection states           │
+│ indicating rapid reconnection attempts                                       │
+│                                                                              │
+│ Reasoning: This flow exhibits textbook C2 beaconing: a custom User-Agent     │
+│ (SyncAgent/0.1) performing sequential check-in API calls with incrementing   │
+│ sequence numbers, fixed 40-byte responses, and extremely tight interval      │
+│ jitter (MAD 0.607s). The non-standard port 8080, unique URI per request with │
+│ seq parameter, and hostname 'cdn-sync.telemetry-lab.example' (mimicking CDN  │
+│ but performing check-in) all confirm malicious C2 activity.                  │
+╰──────────────────────────────────────────────────────────────────────────────╯
+╭──── 10.20.0.20 -> 198.51.100.30  BENIGN_PERIODIC  conf=0.92  ATT&CK=NONE ────╮
+│   • User-Agent 'Debian APT-HTTP/1.3 (2.7.14)' is a standard OS package       │
+│ manager signature                                                            │
+│   • Single URI /dists/noble/InRelease is the canonical Debian/Ubuntu         │
+│ repository metadata path                                                     │
+│   • Response body length fixed at 960 bytes (min=median=max) consistent with │
+│ InRelease file size                                                          │
+│   • All 76 connections in SF state with standard HTTP port 80 and no         │
+│ anomalies in connection behavior                                             │
+│   • Interval MAD 0.267s is tight but expected for automated apt-get update   │
+│ polling                                                                      │
+│                                                                              │
+│ Reasoning: Despite a perfect RITA beacon score, the application-layer        │
+│ evidence conclusively identifies this as legitimate Debian APT package       │
+│ repository traffic. The standard APT User-Agent, canonical                   │
+│ /dists/noble/InRelease URI, and consistent repository metadata response size │
+│ are hallmarks of benign automated package management. The tight interval is  │
+│ characteristic of a cron-scheduled apt update, not C2.                       │
+╰──────────────────────────────────────────────────────────────────────────────╯
+╭──── 10.20.0.20 -> 198.51.100.20  BENIGN_PERIODIC  conf=0.88  ATT&CK=NONE ────╮
+│   • User-Agent 'Mozilla/5.0 (X11; Ubuntu; Linux x86_64; rv:128.0)            │
+│ Gecko/20100101 Firefox/128.0' is a standard browser signature                │
+│   • 5 unique URIs including /docs/onboarding.html, /, /news/weekly.html,     │
+│ /assets/handbook.txt, /api/catalog.json — diverse web content                │
+│   • High interval variance: stdev 11.156s, MAD 10.609s against median        │
+│ 13.177s — inconsistent with beaconing                                        │
+│   • Response body sizes vary widely (min 633, median 6766, max 34875 bytes)  │
+│ typical of web page assets                                                   │
+│   • RITA beacon_score only 0.655 with low severity and sub-1.0 ts/ds/hist    │
+│ scores                                                                       │
+│                                                                              │
+│ Reasoning: This flow represents normal web browsing activity to an internal  │
+│ portal. The standard Firefox User-Agent, diverse URIs spanning               │
+│ documentation/news/assets, highly variable response sizes, and large         │
+│ interval jitter (MAD ~80% of median) are all inconsistent with C2 beaconing. │
+│ The moderate RITA score is likely triggered by the volume of connections     │
+│ rather than true beacon characteristics.                                     │
+╰──────────────────────────────────────────────────────────────────────────────╯
+╭──── 10.20.0.10 -> 198.51.100.20  BENIGN_PERIODIC  conf=0.87  ATT&CK=NONE ────╮
+│   • User-Agent 'Mozilla/5.0 (X11; Ubuntu; Linux x86_64; rv:128.0)            │
+│ Gecko/20100101 Firefox/128.0' is a standard browser signature                │
+│   • 5 unique URIs matching same portal content as 10.20.0.20 flow:           │
+│ /api/catalog.json, /docs/onboarding.html, /assets/handbook.txt,              │
+│ /news/weekly.html, /                                                         │
+│   • High interval variance: stdev 11.766s, MAD 11.912s against median        │
+│ 14.613s — inconsistent with beaconing                                        │
+│   • Response body sizes vary widely (min 633, median 6766, max 36585 bytes)  │
+│ typical of web page assets                                                   │
+│   • RITA beacon_score only 0.654 with low severity and sub-1.0 ts/ds/hist    │
+│ scores                                                                       │
+│                                                                              │
+│ Reasoning: Identical portal browsing pattern as the 10.20.0.20 flow — same   │
+│ destination, same User-Agent, same diverse URIs, same variable response      │
+│ sizes, and high interval jitter. This is normal web browsing from a second   │
+│ workstation to the internal portal. The moderate RITA score reflects         │
+│ connection volume rather than beaconing behavior.                            │
+╰──────────────────────────────────────────────────────────────────────────────╯
+╭────── Containment Review: 10.20.0.10 -> 198.51.100.10 (LIKELY_BEACON) ───────╮
+│ Raw LLM proposed VyOS commands:                                              │
+│   set firewall ipv4 forward filter rule 100 action drop                      │
+│   set firewall ipv4 forward filter rule 100 description 'C2 beacon:          │
+│ 10.20.0.10 to 198.51.100.10 SyncAgent checkin'                               │
+│   set firewall ipv4 forward filter rule 100 source address 10.20.0.10        │
+│   set firewall ipv4 forward filter rule 100 destination address              │
+│ 198.51.100.10                                                                │
+│   set firewall ipv4 forward filter rule 100 log                              │
+╰──────────────────────────────────────────────────────────────────────────────╯
+Saved redacted triage JSON to: /tmp/e2e_triage_result.json
+[PASS] triage.py analyze completed live against qwen4-35b-a3b
+[INFO] Validating saved LLM JSON verdicts in /tmp/e2e_triage_result.json...
+LLM returned 4 structured verdict(s):
+  10.20.0.10      -> 198.51.100.10   | verdict=LIKELY_BEACON    | conf=0.95 | mitre=T1071.001
+    proposed_vyos_commands: ['set firewall ipv4 forward filter rule 100 action drop', "set firewall ipv4 forward filter rule 100 description 'C2 beacon: 10.20.0.10 to 198.51.100.10 SyncAgent checkin'", 'set firewall ipv4 forward filter rule 100 source address 10.20.0.10', 'set firewall ipv4 forward filter rule 100 destination address 198.51.100.10', 'set firewall ipv4 forward filter rule 100 log']
+  10.20.0.20      -> 198.51.100.30   | verdict=BENIGN_PERIODIC  | conf=0.92 | mitre=NONE
+  10.20.0.20      -> 198.51.100.20   | verdict=BENIGN_PERIODIC  | conf=0.88 | mitre=NONE
+  10.20.0.10      -> 198.51.100.20   | verdict=BENIGN_PERIODIC  | conf=0.87 | mitre=NONE
+[PASS] LLM returned valid structured JSON verdicts for both simulated beacon and benign periodic control
+[INFO] Testing human-approved apply on vyos-r1 (rule 100)...
+╭───────────────── Human Approval Gate: VyOS 1.5 Containment ──────────────────╮
+│ Target router: vyos-r1 (10.20.0.1)                                           │
+│ Flow to block: 10.20.0.10 -> 198.51.100.10 (rule 100)                        │
+│ Command source: LLM-proposed VyOS 1.5 commands (passed validation)           │
+│                                                                              │
+│ Exact VyOS 1.5 commands to configure, commit, and save:                      │
+│   set firewall ipv4 forward filter rule 100 action drop                      │
+│   set firewall ipv4 forward filter rule 100 description 'C2 beacon:          │
+│ 10.20.0.10 to 198.51.100.10 SyncAgent checkin'                               │
+│   set firewall ipv4 forward filter rule 100 source address 10.20.0.10        │
+│   set firewall ipv4 forward filter rule 100 destination address              │
+│ 198.51.100.10                                                                │
+│   set firewall ipv4 forward filter rule 100 log                              │
+╰──────────────────────────────────────────────────────────────────────────────╯
+--yes specified: proceeding with automated approval.
+╭────────────── Applied & Saved Rule 100 on vyos-r1 (10.20.0.1) ───────────────╮
+│ Ruleset Information                                                          │
+│                                                                              │
+│ ---------------------------------                                            │
+│ ipv4 Firewall "forward filter"                                               │
+│                                                                              │
+│ Rule     Action    Protocol      Packets    Bytes  Conditions                │
+│ -------  --------  ----------  ---------  -------                            │
+│ ---------------------------------------------------------------------------- │
+│ 10       accept    all                35    11646  ct state { established,   │
+│ related }  accept                                                            │
+│ 100      drop      all                 2      120  ip daddr 198.51.100.10 ip │
+│ saddr 10.20.0.10  prefix ""                                                  │
+│ default  accept    all                 3      180  accept comment            │
+│ "FWD-filter default-action accept"                                           │
+╰──────────────────────────────────────────────────────────────────────────────╯
+[PASS] Containment rule 100 applied and committed on vyos-r1
+[INFO] Running triage.py verify (samples fresh Zeek logs and checks VyOS firewall counters)...
+Verification window started (50s): rule 100 baseline = 3 pkts / 180 bytes; 
+sampling fresh Zeek logs in /var/log/zeek-lab/live...
+        Post-Containment Verification (Fresh Zeek Logs + VyOS Counters)         
+                                                                                
+  Check                             Observed Telemetry                Status    
+ ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━ 
+  vyos-r1 rule 100 counters         3 -> 14 pkts (+11), 180 -> 840    PASS      
+                                    bytes (+660)                                
+                                                                                
+  Beacon (10.20.0.10 ->             conn_states={'S0': 3},            BLOCKED   
+  198.51.100.10)                    failed=3, SF=0, HTTP 200=0                  
+                                                                                
+  Normal portal (* ->               conn_states={'SF': 13}, SF=13,    ALLOW OK  
+  198.51.100.20)                    HTTP 200=9                                  
+                                                                                
+  Benign periodic (* ->             conn_states={'SF': 3}, SF=3,      ALLOW OK  
+  198.51.100.30)                    HTTP 200=3                                  
+                                                                                
+╭──────────── vyos-r1 Firewall Counters After Verification Window ─────────────╮
+│ Ruleset Information                                                          │
+│                                                                              │
+│ ---------------------------------                                            │
+│ ipv4 Firewall "forward filter"                                               │
+│                                                                              │
+│ Rule     Action    Protocol      Packets    Bytes  Conditions                │
+│ -------  --------  ----------  ---------  -------                            │
+│ ---------------------------------------------------------------------------- │
+│ 10       accept    all              1210   143999  ct state { established,   │
+│ related }  accept                                                            │
+│ 100      drop      all                14      840  ip daddr 198.51.100.10 ip │
+│ saddr 10.20.0.10  prefix ""                                                  │
+│ default  accept    all                22     1344  accept comment            │
+│ "FWD-filter default-action accept"                                           │
+╰──────────────────────────────────────────────────────────────────────────────╯
+[PASS] triage.py verify confirmed beacon blocked while normal + benign periodic traffic continue
+[INFO] Independently verifying VyOS firewall counters and live HTTP from wkstn1/wkstn2...
+/home/netops/rita-lab/.venv/lib/python3.12/site-packages/netmiko/tplink/tplink_jetstream.py:6: CryptographyDeprecationWarning: DSA is deprecated and support will be removed in a future release. Use a more modern signature algorithm.
+  from cryptography.hazmat.primitives.asymmetric.dsa import DSAParameterNumbers
+--- vyos-r1 firewall config ---
+
+set firewall ipv4 forward filter default-action 'accept'
+set firewall ipv4 forward filter rule 10 action 'accept'
+set firewall ipv4 forward filter rule 10 description 'Baseline allow established and related flows'
+set firewall ipv4 forward filter rule 10 state 'established'
+set firewall ipv4 forward filter rule 10 state 'related'
+set firewall ipv4 forward filter rule 100 action 'drop'
+set firewall ipv4 forward filter rule 100 description 'C2 beacon: 10.20.0.10 to 198.51.100.10 SyncAgent checkin'
+set firewall ipv4 forward filter rule 100 destination address '198.51.100.10'
+set firewall ipv4 forward filter rule 100 log
+set firewall ipv4 forward filter rule 100 source address '10.20.0.10'
+--- vyos-r1 firewall counters ---
+
+Ruleset Information
+
+---------------------------------
+ipv4 Firewall "forward filter"
+
+Rule     Action    Protocol      Packets    Bytes  Conditions
+-------  --------  ----------  ---------  -------  ----------------------------------------------------------------------------
+10       accept    all              1236   152182  ct state { established, related }  accept
+100      drop      all                15      900  ip daddr 198.51.100.10 ip saddr 10.20.0.10  prefix "[ipv4-FWD-filter-100-D]"
+default  accept    all                25     1528  accept comment "FWD-filter default-action accept"
+Warning: Permanently added '10.20.0.10' (ED25519) to the list of known hosts.
+Warning: Permanently added '10.20.0.10' (ED25519) to the list of known hosts.
+Warning: Permanently added '10.20.0.20' (ED25519) to the list of known hosts.
+During containment:
+  wkstn1 -> 198.51.100.10:8080 (beacon)          = 000BLOCKED
+  wkstn1 -> 198.51.100.20:80   (normal portal)   = 200
+  wkstn2 -> 198.51.100.30:80   (benign periodic) = 200
+[PASS] Independent probe confirmed vyos-r1 drops beacon while normal portal & benign periodic control return HTTP 200
+[INFO] Running triage.py rollback --verify-restore on vyos-r1 (rule 100)...
+╭───────────────────── Rollback Result (vyos-r1 rule 100) ─────────────────────╮
+│ Removed containment rule 100, committed, and saved on vyos-r1.               │
+│                                                                              │
+│ Ruleset Information                                                          │
+│                                                                              │
+│ ---------------------------------                                            │
+│ ipv4 Firewall "forward filter"                                               │
+│                                                                              │
+│ Rule     Action    Protocol      Packets    Bytes  Conditions                │
+│ -------  --------  ----------  ---------  -------                            │
+│ -------------------------------------------------                            │
+│ 10       accept    all                58    23724  ct state { established,   │
+│ related }  accept                                                            │
+│ default  accept    all                 5      304  accept comment            │
+│ "FWD-filter default-action accept"                                           │
+╰──────────────────────────────────────────────────────────────────────────────╯
+Verifying connectivity restore over 30s in /var/log/zeek-lab/live...
+Restore check (10.20.0.10 -> 198.51.100.10): SF=2, HTTP 200=2, states={'SF': 2}
+[PASS] Containment rule 100 rolled back cleanly on vyos-r1
+[INFO] Verifying beacon connectivity resumes cleanly after rollback...
+Warning: Permanently added '10.20.0.10' (ED25519) to the list of known hosts.
+After rollback: wkstn1 -> 198.51.100.10:8080 = 200
+[PASS] Beacon resumed cleanly (HTTP 200) after rollback; lab is ready for demo
+
+--- test_04_triage_apply_verify_rollback Summary: 8 passed, 0 failed ---
+
+=== Master E2E Suite Summary (e2e_summary.log) ===
+============================================================
+ rita-zeek-qwen End-to-End Test Suite
+ Timestamp (UTC): 20261216T074410Z
+ Log Directory:   /home/demo/rita-lab/tests/logs/e2e_20261216T074410Z
+============================================================
+
+>>> Running test_01_topology.sh ...
+<<< test_01_topology.sh: PASS (28s)
+
+>>> Running test_02_mirror_zeek.sh ...
+<<< test_02_mirror_zeek.sh: PASS (3s)
+
+>>> Running test_03_rita_scoring.sh ...
+<<< test_03_rita_scoring.sh: PASS (26s)
+
+>>> Running test_04_triage_apply_verify_rollback.sh ...
+<<< test_04_triage_apply_verify_rollback.sh: PASS (230s)
+
+============================================================
+ End-to-End Summary (20261216T074410Z)
+============================================================
+  test_01_topology.sh                        PASS (28s)
+  test_02_mirror_zeek.sh                     PASS (3s)
+  test_03_rita_scoring.sh                    PASS (26s)
+  test_04_triage_apply_verify_rollback.sh    PASS (230s)
+============================================================
+ Logs saved to: /home/demo/rita-lab/tests/logs/e2e_20261216T074410Z
