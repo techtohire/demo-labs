@@ -1,7 +1,7 @@
 # AI-Assisted Policy-as-Code Compliance Gate for Real Routers (OPA + Conftest + Qwen)
 
 
-**Video:** Video not yet published
+**Video:** [YouTube](https://youtu.be/5PrrLhUUsHk)
 
 **Before you run it:** copy `.env.example` to `.env` (mode 600) and point it at your own OpenAI-compatible endpoint serving a local model. Device credentials in this folder are the placeholder `ChangeMe-Lab-Passw0rd`; set `LAB_DEVICE_PASSWORD` (and `VYOS_LAB_PASSWORD` for the VyOS installer) and add your own SSH public key to the cloud-init `user-data` files. Upstream software (Open Policy Agent, Conftest, VyOS, FRRouting, Open vSwitch, GNS3, Ubuntu cloud images) is linked, never vendored.
 
