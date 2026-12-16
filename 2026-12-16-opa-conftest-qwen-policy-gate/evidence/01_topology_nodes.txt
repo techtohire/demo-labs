@@ -1,0 +1,29 @@
+# Observed Live GNS3 Topology State (demo-lab)
+
+GNS3 Server: 2.2.63
+GNS3 Project: opa-conftest-qwen (id=2f7ada62-72f2-4165-b638-45af90e348df, status=opened)
+Nodes: 8 | Links: 7
+
+NODE         TYPE             STATUS     RAM_MB   VCPU   ADAPTERS  CONSOLE
+--------------------------------------------------------------------------
+ci           qemu             started    2048     2      2         5001
+client1      qemu             started    768      1      1         5005
+far-sw1      ethernet_switch  started    -        -      8         5013
+frr-core     qemu             started    768      1      2         5009
+nat0         nat              started    -        -      1         None
+ovs-br1      docker           started    -        -      8         5003
+vyos-r1      qemu             started    1280     2      2         5007
+vyos-r2      qemu             started    1280     1      2         5011
+
+=== demo-lab Memory Usage (free -h) ===
+               total        used        free      shared  buff/cache   available
+Mem:            15Gi       6.1Gi       1.0Gi        34Mi       8.8Gi       9.5Gi
+Swap:          4.0Gi          0B       4.0Gi
+
+=== Key Node Addressing (RFC 1918 / RFC 5737 Lab Only) ===
+ci       : eth0 DHCP (192.168.122.66/24 via nat0), eth1 10.20.0.50/24
+vyos-r1  : eth0 10.20.0.1/24, eth1 10.12.0.1/30, lo 10.255.0.1/32 (OSPF Area 0)
+frr-core : eth0 10.12.0.2/30, eth1 10.23.0.1/30, lo 10.255.0.2/32 (OSPF Area 0 + eBGP AS 65001)
+vyos-r2  : eth0 10.23.0.2/30, eth1 198.51.100.1/24, lo 10.255.0.3/32 (eBGP AS 65002)
+client1  : eth0 10.20.0.10/24, default gw 10.20.0.1
+ovs-br1  : L2 bridge br0 (vyos-r1 eth0 <-> client1 eth0 <-> ci eth1)

@@ -1,0 +1,103 @@
+# Observed AI-Assisted Policy Generation Rounds (OPA as the Judge)
+
+Source: policy/policygen_log.json (sanitized; endpoint URL and API key redacted)
+Timestamp (UTC): 2026-12-16T10:12:48.924763+00:00
+Model: qwen4-35b-a3b (chat_template_kwargs: {"enable_thinking": false})
+OPA Version: 1.23.2 (Rego v1)
+Baseline Input: /home/netops/opa-lab/docs/baseline.md
+Live Sample Inputs:
+  - /home/netops/opa-lab/configs/live/vyos-r1.json
+  - /home/netops/opa-lab/configs/live/frr-core.json
+  - /home/netops/opa-lab/configs/live/vyos-r2.json
+Rounds Executed: 3 / 5
+Final Result: SUCCEEDED (opa fmt PASS, opa check PASS, opa test 26/26 PASS)
+
+======================================================================
+ROUND 1 — FAIL (OPA caught 2 Rego syntax/parse errors)
+======================================================================
+LLM latency : 94.24s | Tokens: 6,084 (prompt=2,389, completion=3,695)
+Output size : router_baseline.rego (137 lines), router_baseline_test.rego (191 lines)
+opa fmt     : FAIL (exit 2)
+opa check   : FAIL (exit 1)
+opa test -v : FAIL (exit 1, 0 passed)
+
+Verbatim OPA stderr:
+  router_baseline.rego:134: rego_parse_error: unexpected some keyword: illegal negation of 'some'
+      not some rule in input.firewall.wan_input_rules
+          ^
+  router_baseline_test.rego:78: rego_parse_error: unexpected with keyword: expected "," or ")"
+      count(deny with input as default_compliant_edge) == 0
+                 ^
+
+What OPA caught:
+  1. Rego does not allow `not some x in ...`; existential negation requires a helper rule.
+  2. Rego does not allow `with input as ...` nested inside `count(...)`; it must be bound first.
+
+======================================================================
+ROUND 2 — FAIL (opa fmt PASSED; OPA caught hallucinated helper function)
+======================================================================
+LLM latency : 104.72s | Tokens: 12,873 (prompt=9,170, completion=3,703)
+Output size : router_baseline.rego (141 lines), router_baseline_test.rego (217 lines)
+opa fmt     : PASS (exit 0, empty diff)
+opa check   : FAIL (exit 1)
+opa test -v : FAIL (exit 1, 0 passed)
+
+Verbatim OPA stderr:
+  11 errors occurred:
+  router_baseline_test.rego:90: rego_type_error: undefined function merge_objects
+  router_baseline_test.rego:95: rego_type_error: undefined function merge_objects
+  router_baseline_test.rego:100: rego_type_error: undefined function merge_objects
+  router_baseline_test.rego:105: rego_type_error: undefined function merge_objects
+  router_baseline_test.rego:110: rego_type_error: undefined function merge_objects
+  router_baseline_test.rego:115: rego_type_error: undefined function merge_objects
+  router_baseline_test.rego:122: rego_type_error: undefined function merge_objects
+  router_baseline_test.rego:127: rego_type_error: undefined function merge_objects
+  router_baseline_test.rego:132: rego_type_error: undefined function merge_objects
+  router_baseline_test.rego:139: rego_type_error: undefined function merge_objects
+  rego_compile_error: error limit reached
+
+What OPA caught:
+  The model fixed both Round 1 parse errors (adding `has_wan_accept_rule` and binding
+  `msgs := deny with input as ...`) and passed `opa fmt`, but hallucinated a non-existent
+  Rego built-in `merge_objects` across its test cases instead of using `object.union`.
+
+======================================================================
+ROUND 3 — PASS (opa fmt + opa check + opa test 26/26 PASS)
+======================================================================
+LLM latency : 100.83s | Tokens: 10,481 (prompt=6,778, completion=3,703)
+Output size : router_baseline.rego (141 lines, 19 deny rules), router_baseline_test.rego (217 lines, 26 unit tests)
+opa fmt     : PASS (exit 0, empty diff)
+opa check   : PASS (exit 0)
+opa test -v : PASS (26/26 tests passed, 0 failed)
+
+Passing unit tests (26/26):
+  data.main.test_compliant_edge_no_denies: PASS (791.509us)
+  data.main.test_compliant_core_no_denies: PASS (1.579776ms)
+  data.main.test_ssh_disabled: PASS (1.151179ms)
+  data.main.test_ssh_empty_listen_addresses: PASS (1.375956ms)
+  data.main.test_ssh_missing_management_ip: PASS (1.868749ms)
+  data.main.test_ssh_wildcard_0000: PASS (1.493182ms)
+  data.main.test_ssh_wildcard_ipv6: PASS (753.413us)
+  data.main.test_ssh_extra_address: PASS (761.617us)
+  data.main.test_telnet_enabled: PASS (762.807us)
+  data.main.test_http_api_enabled: PASS (635.781us)
+  data.main.test_http_mgmt_enabled: PASS (1.151548ms)
+  data.main.test_no_syslog_hosts: PASS (778.865us)
+  data.main.test_no_ntp_servers: PASS (1.723394ms)
+  data.main.test_bgp_neighbor_no_password: PASS (1.174229ms)
+  data.main.test_bgp_neighbor_max_prefix_null: PASS (1.069081ms)
+  data.main.test_bgp_neighbor_max_prefix_zero: PASS (2.401927ms)
+  data.main.test_bgp_neighbor_max_prefix_negative: PASS (3.157484ms)
+  data.main.test_bgp_neighbor_max_prefix_too_high: PASS (1.818591ms)
+  data.main.test_bgp_neighbor_empty_description: PASS (1.726817ms)
+  data.main.test_bgp_neighbor_whitespace_description: PASS (1.61526ms)
+  data.main.test_bgp_disabled_no_neighbor_checks: PASS (922.258us)
+  data.main.test_wan_default_action_not_drop: PASS (733.888us)
+  data.main.test_wan_default_action_null: PASS (759.139us)
+  data.main.test_wan_no_accept_rules: PASS (701.321us)
+  data.main.test_wan_empty_rules: PASS (770.189us)
+  data.main.test_core_exempt_from_wan_rules: PASS (1.349842ms)
+  --------------------------------------------------------------------------------
+  PASS: 26/26
+
+Total across 3 rounds: 299.79s LLM time, 29,438 total tokens.

@@ -1,0 +1,272 @@
+# Observed Rollback to Baseline (8/8 Routing Health + 20 Baseline Failures Restored) & Verification
+# Source: tests/observed_run.log (lines 886-1154, sanitized live E2E run)
+
+========================================================================
+[2026-12-16T10:42:19Z] STAGE 6: Rollback to baseline + verify 8/8 routing health + verify 20 violations return + re-sync CI repo
+========================================================================
+
+$ python3 devices/rollback.py --target baseline
+=== Initiating router rollback using snapshot: /home/netops/opa-lab/devices/baseline ===
+=== Deploying approved router configs from /home/netops/opa-lab/devices/baseline ===
+
+=== Applying VyOS 1.5 config to vyos-r1 (10.20.0.1) from /home/netops/opa-lab/devices/baseline/vyos-r1.set ===
+Configuration path: [system host-name vyos-r1] already exists
+
+
+  Configuration path: [interfaces ethernet eth0 address 10.20.0.1/24] already exists
+
+
+  Configuration path: [interfaces ethernet eth0 description Branch LAN (ovs-br1 eth0)] already exists
+
+
+  Configuration path: [interfaces ethernet eth1 address 10.12.0.1/30] already exists
+
+
+  Configuration path: [interfaces ethernet eth1 description Core link to frr-core eth0] already exists
+
+
+  Configuration path: [interfaces loopback lo address 10.255.0.1/32] already exists
+
+
+  Configuration path: [service ssh port 22] already exists
+
+
+  Configuration path: [protocols ospf parameters router-id 10.255.0.1] already exists
+
+
+  Configuration path: [protocols ospf area 0 network 10.12.0.0/30] already exists
+
+
+  Configuration path: [protocols ospf area 0 network 10.20.0.0/24] already exists
+
+
+  Configuration path: [protocols ospf area 0 network 10.255.0.1/32] already exists
+
+
+  Configuration path: [protocols ospf interface eth0 passive] already exists
+
+
+  Configuration path: [firewall ipv4 forward filter default-action accept] already exists
+
+
+  Configuration path: [firewall ipv4 forward filter rule 10 action accept] already exists
+
+
+  Configuration path: [firewall ipv4 forward filter rule 10 state established] already exists
+
+
+  Configuration path: [firewall ipv4 forward filter rule 10 state related] already exists
+
+
+  Configuration path: [firewall ipv4 forward filter rule 10 description Allow established and related transit flows] already exists
+
+[ service https ]
+
+WARNING: No certificate specified, using build-in self-signed
+certificates. Do not use them in a production environment!
+
+=== Applying FRR + host config to frr-core (10.12.0.2) from /home/netops/opa-lab/devices/baseline/frr-core ===
+active
+frr-core host settings applied: ssh=['0.0.0.0'] syslog=[] ntp=[]
+
+=== Applying VyOS 1.5 config to vyos-r2 (10.23.0.2 via netops@10.12.0.2) from /home/netops/opa-lab/devices/baseline/vyos-r2.set ===
+Configuration path: [system host-name vyos-r2] already exists
+
+
+  Configuration path: [interfaces ethernet eth0 address 10.23.0.2/30] already exists
+
+
+  Configuration path: [interfaces ethernet eth0 description Core link to frr-core eth1] already exists
+
+
+  Configuration path: [interfaces ethernet eth1 address 198.51.100.1/24] already exists
+
+
+  Configuration path: [interfaces ethernet eth1 description Far-side external LAN (RFC 5737)] already exists
+
+
+  Configuration path: [interfaces loopback lo address 10.255.0.3/32] already exists
+
+
+  Configuration path: [protocols static route 10.20.0.0/24 next-hop 10.23.0.1 distance 200] already exists
+
+
+  Configuration path: [service ssh port 22] already exists
+
+
+  Nothing to delete (the specified node does not exist)
+
+
+  Configuration path: [policy route-map EBGP-ALL rule 10 action permit] already exists
+
+
+  Configuration path: [protocols bgp system-as 65002] already exists
+
+
+  Configuration path: [protocols bgp parameters router-id 10.255.0.3] already exists
+
+
+  Configuration path: [protocols bgp neighbor 10.23.0.1 remote-as 65001] already exists
+
+
+  Configuration path: [protocols bgp neighbor 10.23.0.1 address-family ipv4-unicast route-map import EBGP-ALL] already exists
+
+
+  Configuration path: [protocols bgp neighbor 10.23.0.1 address-family ipv4-unicast route-map export EBGP-ALL] already exists
+
+
+  Configuration path: [protocols bgp address-family ipv4-unicast network 198.51.100.0/24] already exists
+
+
+  Configuration path: [protocols bgp address-family ipv4-unicast network 10.255.0.3/32] already exists
+
+
+  Configuration path: [firewall ipv4 forward filter default-action accept] already exists
+
+
+  Configuration path: [firewall ipv4 forward filter rule 10 action accept] already exists
+
+
+  Configuration path: [firewall ipv4 forward filter rule 10 state established] already exists
+
+
+  Configuration path: [firewall ipv4 forward filter rule 10 state related] already exists
+
+
+  Configuration path: [firewall ipv4 forward filter rule 10 description Allow established and related transit flows] already exists
+
+=== Waiting for OSPF FULL and eBGP Established (up to 75s) ===
+Routing converged on frr-core!
+--- frr-core OSPF neighbors ---
+Neighbor ID     Pri State           Up Time         Dead Time Address         Interface                        RXmtL RqstL DBsmL
+10.255.0.1        1 Full/DR         9.644s            30.343s 10.12.0.1       eth0:10.12.0.2                       2     0     0
+--- frr-core BGP summary ---
+IPv4 Unicast Summary (VRF default):
+BGP router identifier 10.255.0.2, local AS number 65001 vrf-id 0
+BGP table version 7
+RIB entries 13, using 2496 bytes of memory
+Peers 1, using 724 KiB of memory
+
+Neighbor        V         AS   MsgRcvd   MsgSent   TblVer  InQ OutQ  Up/Down State/PfxRcd   PfxSnt Desc
+10.23.0.2       4      65002         6         9        0    0    0 00:00:03            2        7 N/A
+
+Total number of neighbors 1
+=== Deploy complete (3 routers updated) ===
+=== Rollback succeeded; OSPF and eBGP verified UP ===
+[exit_code=0]
+
+$ python3 ci/post_checks.py
+=== Post-Deploy Routing & Reachability Verification (timeout=45s) ===
+[post_checks] Routing checks converged on attempt 1.
+
++-------+----------+--------------------------------+--------+---------------------------------------------------+
+| CHECK | NODE     | TARGET                         | STATUS | DETAIL                                            |
++-------+----------+--------------------------------+--------+---------------------------------------------------+
+| OSPF  | vyos-r1  | 10.255.0.2 (10.12.0.2)         | PASS   | state=Full/Backup                                 |
+| OSPF  | frr-core | 10.255.0.1 (10.12.0.1)         | PASS   | state=Full/DR                                     |
+| BGP   | frr-core | 10.23.0.2 (AS 65002)           | PASS   | state=Established, pfxRcd=2                       |
+| BGP   | vyos-r2  | 10.23.0.1 (AS 65001)           | PASS   | state=Established, pfxRcd=5                       |
+| PING  | client1  | 10.20.0.1 (vyos-r1 LAN)        | PASS   | 0% packet loss, rtt=8.182/8.574/9.198/0.445 ms    |
+| PING  | client1  | 10.255.0.2 (frr-core lo)       | PASS   | 0% packet loss, rtt=11.774/13.897/16.751/2.096 ms |
+| PING  | client1  | 10.255.0.3 (vyos-r2 lo)        | PASS   | 0% packet loss, rtt=18.241/18.805/19.503/0.523 ms |
+| PING  | client1  | 198.51.100.1 (vyos-r2 far LAN) | PASS   | 0% packet loss, rtt=16.555/16.875/17.449/0.406 ms |
++-------+----------+--------------------------------+--------+---------------------------------------------------+
+
+[POST-CHECKS PASSED] 8/8 checks succeeded.
+[exit_code=0]
+
+$ python3 devices/export_configs.py --out-dir /home/netops/opa-lab/tests/out/live_rollback
+Exporting live config from vyos-r1...
+  Wrote /home/netops/opa-lab/tests/out/live_rollback/vyos-r1.json
+Exporting live config from frr-core...
+  Wrote /home/netops/opa-lab/tests/out/live_rollback/frr-core.json
+Exporting live config from vyos-r2...
+  Wrote /home/netops/opa-lab/tests/out/live_rollback/vyos-r2.json
+Live export complete (3 devices).
+[exit_code=0]
+
+$ conftest test --no-color -p policy/ /home/netops/opa-lab/tests/out/live_rollback/vyos-r1.json /home/netops/opa-lab/tests/out/live_rollback/frr-core.json /home/netops/opa-lab/tests/out/live_rollback/vyos-r2.json
+FAIL - /home/netops/opa-lab/tests/out/live_rollback/vyos-r1.json - main - vyos-r1: WAN input firewall default action must be "drop" on edge routers
+FAIL - /home/netops/opa-lab/tests/out/live_rollback/vyos-r1.json - main - vyos-r1: logging.remote_syslog_hosts must contain at least one remote syslog collector
+FAIL - /home/netops/opa-lab/tests/out/live_rollback/vyos-r1.json - main - vyos-r1: ntp.servers must contain at least one NTP server for time synchronization
+FAIL - /home/netops/opa-lab/tests/out/live_rollback/vyos-r1.json - main - vyos-r1: ssh.listen_addresses must be non-empty and contain the management_ip
+FAIL - /home/netops/opa-lab/tests/out/live_rollback/vyos-r1.json - main - vyos-r1: unauthenticated HTTP API management must be disabled (insecure_services.http_api_enabled must be false)
+FAIL - /home/netops/opa-lab/tests/out/live_rollback/vyos-r1.json - main - vyos-r1: unencrypted HTTP management must be disabled (insecure_services.http_mgmt_enabled must be false)
+FAIL - /home/netops/opa-lab/tests/out/live_rollback/frr-core.json - main - frr-core: BGP neighbor 10.23.0.2 must have a non-empty description
+FAIL - /home/netops/opa-lab/tests/out/live_rollback/frr-core.json - main - frr-core: BGP neighbor 10.23.0.2 must have maximum_prefix configured as an integer
+FAIL - /home/netops/opa-lab/tests/out/live_rollback/frr-core.json - main - frr-core: BGP neighbor 10.23.0.2 must have session authentication enabled (has_password must be true)
+FAIL - /home/netops/opa-lab/tests/out/live_rollback/frr-core.json - main - frr-core: logging.remote_syslog_hosts must contain at least one remote syslog collector
+FAIL - /home/netops/opa-lab/tests/out/live_rollback/frr-core.json - main - frr-core: ntp.servers must contain at least one NTP server for time synchronization
+FAIL - /home/netops/opa-lab/tests/out/live_rollback/frr-core.json - main - frr-core: ssh.listen_addresses must contain the management_ip 10.12.0.2
+FAIL - /home/netops/opa-lab/tests/out/live_rollback/frr-core.json - main - frr-core: ssh.listen_addresses must not contain wildcard address 0.0.0.0
+FAIL - /home/netops/opa-lab/tests/out/live_rollback/vyos-r2.json - main - vyos-r2: BGP neighbor 10.23.0.1 must have a non-empty description
+FAIL - /home/netops/opa-lab/tests/out/live_rollback/vyos-r2.json - main - vyos-r2: BGP neighbor 10.23.0.1 must have maximum_prefix configured as an integer
+FAIL - /home/netops/opa-lab/tests/out/live_rollback/vyos-r2.json - main - vyos-r2: BGP neighbor 10.23.0.1 must have session authentication enabled (has_password must be true)
+FAIL - /home/netops/opa-lab/tests/out/live_rollback/vyos-r2.json - main - vyos-r2: WAN input firewall default action must be "drop" on edge routers
+FAIL - /home/netops/opa-lab/tests/out/live_rollback/vyos-r2.json - main - vyos-r2: logging.remote_syslog_hosts must contain at least one remote syslog collector
+FAIL - /home/netops/opa-lab/tests/out/live_rollback/vyos-r2.json - main - vyos-r2: ntp.servers must contain at least one NTP server for time synchronization
+FAIL - /home/netops/opa-lab/tests/out/live_rollback/vyos-r2.json - main - vyos-r2: ssh.listen_addresses must be non-empty and contain the management_ip
+
+57 tests, 37 passed, 0 warnings, 20 failures, 0 exceptions
+[exit_code=1]
+
+$ python3 devices/export_configs.py
+Exporting live config from vyos-r1...
+  Wrote /home/netops/opa-lab/configs/live/vyos-r1.json
+Exporting live config from frr-core...
+  Wrote /home/netops/opa-lab/configs/live/frr-core.json
+Exporting live config from vyos-r2...
+  Wrote /home/netops/opa-lab/configs/live/vyos-r2.json
+Live export complete (3 devices).
+[exit_code=0]
+
+$ bash ci/setup_ci_repo.sh --force
+=== [1/5] Checking prerequisites ===
+=== [2/5] Preparing /srv/git and /srv/deploy ===
+=== [3/5] Initializing bare repo /srv/git/netops.git and seeding baseline commit ===
+Initialized empty Git repository in /srv/git/netops.git/
+[main (root-commit) aafef18] Seed initial baseline router configs and approved OPA policies
+ 8 files changed, 550 insertions(+)
+ create mode 100644 README.md
+ create mode 100644 devices/frr-core/daemons
+ create mode 100644 devices/frr-core/frr.conf
+ create mode 100644 devices/frr-core/host.json
+ create mode 100644 devices/vyos-r1.set
+ create mode 100644 devices/vyos-r2.set
+ create mode 100644 policy/router_baseline.rego
+ create mode 100644 policy/router_baseline_test.rego
+To /srv/git/netops.git
+ * [new branch]      main -> main
+branch 'main' set up to track 'origin/main'.
+=== [4/5] Installing pre-receive and post-receive hooks ===
+=== [5/5] Creating working clone at /home/netops/netops-work ===
+Cloning into '/home/netops/netops-work'...
+done.
+aafef18 Seed initial baseline router configs and approved OPA policies
+
+=== CI repository ready ===
+Bare repo:    /srv/git/netops.git
+Hooks:        /srv/git/netops.git/hooks/pre-receive, /srv/git/netops.git/hooks/post-receive
+Working tree: /home/netops/netops-work
+Deploy root:  /srv/deploy
+[exit_code=0]
+
+========================================================================
+[2026-12-16T10:43:12Z] STAGE 7: Run tests/test_pipeline.py (schema, parity, outputs, secret redaction)
+========================================================================
+
+$ python3 tests/test_pipeline.py --lab-dir /home/netops/opa-lab --out-dir /home/netops/opa-lab/tests/out --log-file /home/netops/opa-lab/tests/observed_run.log
+=== Running Python E2E Pipeline Verification Suite ===
+[PASS] 1/4 Live export schema v1.0, baseline/compliant/rollback parity verified
+[PASS] 2/4 policygen_log.json verified (rounds=3, opa=1.23.2, tests=26/26)
+[PASS] 3/4 Audit report verified (20/20 violations explained, flags={'OK': 22, 'BLOCKED': 0, 'SYNTAX_WARNING': 4, 'OPERATIONAL_WARNING': 4})
+[PASS] 4/4 Secret & host redaction verified (14 files scanned, 4 secret patterns checked, 0 leaks)
+[REPORT] Wrote E2E verification summary: /home/netops/opa-lab/tests/out/e2e_summary.json
+=== ALL PYTHON VERIFICATION ASSERTIONS PASSED (4/4) ===
+[exit_code=0]
+
+========================================================================
+[2026-12-16T10:43:12Z] E2E TEST SUITE COMPLETE: ALL STAGES PASSED
+========================================================================
+Finished (UTC): 2026-12-16T10:43:12Z
+Final lab state: routers, configs/live, /srv/git/netops.git, and /home/netops/netops-work cleanly aligned at seeded baseline.

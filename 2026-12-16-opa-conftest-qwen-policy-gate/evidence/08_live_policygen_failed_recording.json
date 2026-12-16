@@ -1,0 +1,255 @@
+{
+  "timestamp_utc": "2026-12-16T11:17:11.528793+00:00",
+  "model": "qwen4-35b-a3b",
+  "opa_version": "1.23.2",
+  "baseline_file": "docs/baseline.md",
+  "sample_files": [
+    "configs/live/vyos-r1.json",
+    "configs/live/frr-core.json",
+    "configs/live/vyos-r2.json"
+  ],
+  "max_rounds": 5,
+  "rounds_executed": 5,
+  "succeeded": false,
+  "approved": false,
+  "approval_mode": "interactive",
+  "rounds": [
+    {
+      "round": 1,
+      "llm": {
+        "model": "qwen4-35b-a3b",
+        "latency_seconds": 112.21,
+        "prompt_tokens": 2389,
+        "completion_tokens": 3952,
+        "total_tokens": 6341,
+        "finish_reason": "stop",
+        "attempts": 1
+      },
+      "policy_lines": 137,
+      "test_lines": 221,
+      "checks": {
+        "opa_fmt": {
+          "passed": false,
+          "returncode": 2,
+          "stdout": "",
+          "stderr": "failed to format Rego source file: 1 error occurred: router_baseline.rego:134: rego_parse_error: unexpected some keyword: illegal negation of 'some'\n\tnot some rule in input.firewall.wan_input_rules\n\t    ^\n"
+        },
+        "opa_check": {
+          "passed": false,
+          "returncode": 1,
+          "stdout": "",
+          "stderr": "1 error occurred during loading: router_baseline.rego:134: rego_parse_error: unexpected some keyword: illegal negation of 'some'\n\tnot some rule in input.firewall.wan_input_rules\n\t    ^\n"
+        },
+        "opa_test": {
+          "passed": false,
+          "returncode": 1,
+          "test_count": 0,
+          "pass_count": 0,
+          "fail_count": 0,
+          "stdout": "",
+          "stderr": "1 error occurred during loading: router_baseline.rego:134: rego_parse_error: unexpected some keyword: illegal negation of 'some'\n\tnot some rule in input.firewall.wan_input_rules\n\t    ^\n"
+        },
+        "all_passed": false,
+        "errors_summary": [
+          "opa fmt exited 2 (parse or formatting error)",
+          "opa check caught rego_parse_error",
+          "opa test failed (0 passed, 0 failed/errored, exit 1)"
+        ]
+      },
+      "all_passed": false,
+      "errors_summary": [
+        "opa fmt exited 2 (parse or formatting error)",
+        "opa check caught rego_parse_error",
+        "opa test failed (0 passed, 0 failed/errored, exit 1)"
+      ]
+    },
+    {
+      "round": 2,
+      "llm": {
+        "model": "qwen4-35b-a3b",
+        "latency_seconds": 108.02,
+        "prompt_tokens": 8919,
+        "completion_tokens": 3816,
+        "total_tokens": 12735,
+        "finish_reason": "stop",
+        "attempts": 1
+      },
+      "policy_lines": 141,
+      "test_lines": 221,
+      "checks": {
+        "opa_fmt": {
+          "passed": true,
+          "returncode": 0,
+          "stdout": "",
+          "stderr": ""
+        },
+        "opa_check": {
+          "passed": false,
+          "returncode": 1,
+          "stdout": "",
+          "stderr": "1 error occurred: router_baseline_test.rego:220: rego_compile_error: cannot assign to ref\n"
+        },
+        "opa_test": {
+          "passed": false,
+          "returncode": 1,
+          "test_count": 0,
+          "pass_count": 0,
+          "fail_count": 0,
+          "stdout": "",
+          "stderr": "1 error occurred: router_baseline_test.rego:220: rego_compile_error: cannot assign to ref\n"
+        },
+        "all_passed": false,
+        "errors_summary": [
+          "opa check caught Rego compile/unsafe-variable error",
+          "opa test failed (0 passed, 0 failed/errored, exit 1)"
+        ]
+      },
+      "all_passed": false,
+      "errors_summary": [
+        "opa check caught Rego compile/unsafe-variable error",
+        "opa test failed (0 passed, 0 failed/errored, exit 1)"
+      ]
+    },
+    {
+      "round": 3,
+      "llm": {
+        "model": "qwen4-35b-a3b",
+        "latency_seconds": 99.21,
+        "prompt_tokens": 6481,
+        "completion_tokens": 3658,
+        "total_tokens": 10139,
+        "finish_reason": "stop",
+        "attempts": 1
+      },
+      "policy_lines": 141,
+      "test_lines": 250,
+      "checks": {
+        "opa_fmt": {
+          "passed": true,
+          "returncode": 0,
+          "stdout": "",
+          "stderr": ""
+        },
+        "opa_check": {
+          "passed": false,
+          "returncode": 1,
+          "stdout": "",
+          "stderr": "4 errors occurred:\nrouter_baseline_test.rego:88: rego_compile_error: cannot assign to ref\nrouter_baseline_test.rego:90: rego_compile_error: cannot assign to ref\nrouter_baseline_test.rego:97: rego_compile_error: cannot assign to ref\nrouter_baseline_test.rego:113: rego_compile_error: cannot assign to ref\n"
+        },
+        "opa_test": {
+          "passed": false,
+          "returncode": 1,
+          "test_count": 0,
+          "pass_count": 0,
+          "fail_count": 0,
+          "stdout": "",
+          "stderr": "4 errors occurred:\nrouter_baseline_test.rego:88: rego_compile_error: cannot assign to ref\nrouter_baseline_test.rego:90: rego_compile_error: cannot assign to ref\nrouter_baseline_test.rego:97: rego_compile_error: cannot assign to ref\nrouter_baseline_test.rego:113: rego_compile_error: cannot assign to ref\n"
+        },
+        "all_passed": false,
+        "errors_summary": [
+          "opa check caught Rego compile/unsafe-variable error",
+          "opa test failed (0 passed, 0 failed/errored, exit 1)"
+        ]
+      },
+      "all_passed": false,
+      "errors_summary": [
+        "opa check caught Rego compile/unsafe-variable error",
+        "opa test failed (0 passed, 0 failed/errored, exit 1)"
+      ]
+    },
+    {
+      "round": 4,
+      "llm": {
+        "model": "qwen4-35b-a3b",
+        "latency_seconds": 98.63,
+        "prompt_tokens": 6474,
+        "completion_tokens": 3661,
+        "total_tokens": 10135,
+        "finish_reason": "stop",
+        "attempts": 1
+      },
+      "policy_lines": 141,
+      "test_lines": 250,
+      "checks": {
+        "opa_fmt": {
+          "passed": true,
+          "returncode": 0,
+          "stdout": "",
+          "stderr": ""
+        },
+        "opa_check": {
+          "passed": false,
+          "returncode": 1,
+          "stdout": "",
+          "stderr": "4 errors occurred:\nrouter_baseline_test.rego:89: rego_compile_error: cannot assign to ref\nrouter_baseline_test.rego:96: rego_compile_error: cannot assign to ref\nrouter_baseline_test.rego:112: rego_compile_error: cannot assign to ref\nrouter_baseline_test.rego:113: rego_compile_error: cannot assign to ref\n"
+        },
+        "opa_test": {
+          "passed": false,
+          "returncode": 1,
+          "test_count": 0,
+          "pass_count": 0,
+          "fail_count": 0,
+          "stdout": "",
+          "stderr": "4 errors occurred:\nrouter_baseline_test.rego:89: rego_compile_error: cannot assign to ref\nrouter_baseline_test.rego:96: rego_compile_error: cannot assign to ref\nrouter_baseline_test.rego:112: rego_compile_error: cannot assign to ref\nrouter_baseline_test.rego:113: rego_compile_error: cannot assign to ref\n"
+        },
+        "all_passed": false,
+        "errors_summary": [
+          "opa check caught Rego compile/unsafe-variable error",
+          "opa test failed (0 passed, 0 failed/errored, exit 1)"
+        ]
+      },
+      "all_passed": false,
+      "errors_summary": [
+        "opa check caught Rego compile/unsafe-variable error",
+        "opa test failed (0 passed, 0 failed/errored, exit 1)"
+      ]
+    },
+    {
+      "round": 5,
+      "llm": {
+        "model": "qwen4-35b-a3b",
+        "latency_seconds": 99.99,
+        "prompt_tokens": 6514,
+        "completion_tokens": 3661,
+        "total_tokens": 10175,
+        "finish_reason": "stop",
+        "attempts": 1
+      },
+      "policy_lines": 141,
+      "test_lines": 250,
+      "checks": {
+        "opa_fmt": {
+          "passed": true,
+          "returncode": 0,
+          "stdout": "",
+          "stderr": ""
+        },
+        "opa_check": {
+          "passed": false,
+          "returncode": 1,
+          "stdout": "",
+          "stderr": "4 errors occurred:\nrouter_baseline_test.rego:89: rego_compile_error: cannot assign to ref\nrouter_baseline_test.rego:96: rego_compile_error: cannot assign to ref\nrouter_baseline_test.rego:112: rego_compile_error: cannot assign to ref\nrouter_baseline_test.rego:113: rego_compile_error: cannot assign to ref\n"
+        },
+        "opa_test": {
+          "passed": false,
+          "returncode": 1,
+          "test_count": 0,
+          "pass_count": 0,
+          "fail_count": 0,
+          "stdout": "",
+          "stderr": "4 errors occurred:\nrouter_baseline_test.rego:89: rego_compile_error: cannot assign to ref\nrouter_baseline_test.rego:96: rego_compile_error: cannot assign to ref\nrouter_baseline_test.rego:112: rego_compile_error: cannot assign to ref\nrouter_baseline_test.rego:113: rego_compile_error: cannot assign to ref\n"
+        },
+        "all_passed": false,
+        "errors_summary": [
+          "opa check caught Rego compile/unsafe-variable error",
+          "opa test failed (0 passed, 0 failed/errored, exit 1)"
+        ]
+      },
+      "all_passed": false,
+      "errors_summary": [
+        "opa check caught Rego compile/unsafe-variable error",
+        "opa test failed (0 passed, 0 failed/errored, exit 1)"
+      ]
+    }
+  ]
+}

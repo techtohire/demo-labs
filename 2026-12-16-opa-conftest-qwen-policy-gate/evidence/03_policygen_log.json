@@ -1,0 +1,162 @@
+{
+  "timestamp_utc": "2026-12-16T10:12:48.924763+00:00",
+  "model": "qwen4-35b-a3b",
+  "opa_version": "1.23.2",
+  "baseline_file": "/home/netops/opa-lab/docs/baseline.md",
+  "sample_files": [
+    "/home/netops/opa-lab/configs/live/vyos-r1.json",
+    "/home/netops/opa-lab/configs/live/frr-core.json",
+    "/home/netops/opa-lab/configs/live/vyos-r2.json"
+  ],
+  "max_rounds": 5,
+  "rounds_executed": 3,
+  "succeeded": true,
+  "approved": true,
+  "approval_mode": "auto-approve",
+  "rounds": [
+    {
+      "round": 1,
+      "llm": {
+        "model": "qwen4-35b-a3b",
+        "latency_seconds": 94.24,
+        "prompt_tokens": 2389,
+        "completion_tokens": 3695,
+        "total_tokens": 6084,
+        "finish_reason": "stop",
+        "attempts": 1
+      },
+      "policy_lines": 137,
+      "test_lines": 191,
+      "checks": {
+        "opa_fmt": {
+          "passed": false,
+          "returncode": 2,
+          "stdout": "",
+          "stderr": "failed to format Rego source file: 1 error occurred: router_baseline.rego:134: rego_parse_error: unexpected some keyword: illegal negation of 'some'\n\tnot some rule in input.firewall.wan_input_rules\n\t    ^\n"
+        },
+        "opa_check": {
+          "passed": false,
+          "returncode": 1,
+          "stdout": "",
+          "stderr": "2 errors occurred during loading:\nrouter_baseline.rego:134: rego_parse_error: unexpected some keyword: illegal negation of 'some'\n\tnot some rule in input.firewall.wan_input_rules\n\t    ^\nrouter_baseline_test.rego:78: rego_parse_error: unexpected with keyword: expected \",\" or \")\"\n\tcount(deny with input as default_compliant_edge) == 0\n\t           ^\n"
+        },
+        "opa_test": {
+          "passed": false,
+          "returncode": 1,
+          "test_count": 0,
+          "pass_count": 0,
+          "fail_count": 0,
+          "stdout": "",
+          "stderr": "2 errors occurred during loading:\nrouter_baseline.rego:134: rego_parse_error: unexpected some keyword: illegal negation of 'some'\n\tnot some rule in input.firewall.wan_input_rules\n\t    ^\nrouter_baseline_test.rego:78: rego_parse_error: unexpected with keyword: expected \",\" or \")\"\n\tcount(deny with input as default_compliant_edge) == 0\n\t           ^\n"
+        },
+        "all_passed": false,
+        "errors_summary": [
+          "opa fmt exited 2 (parse or formatting error)",
+          "opa check caught rego_parse_error",
+          "opa test failed (0 passed, 0 failed/errored, exit 1)"
+        ]
+      },
+      "all_passed": false,
+      "errors_summary": [
+        "opa fmt exited 2 (parse or formatting error)",
+        "opa check caught rego_parse_error",
+        "opa test failed (0 passed, 0 failed/errored, exit 1)"
+      ]
+    },
+    {
+      "round": 2,
+      "llm": {
+        "model": "qwen4-35b-a3b",
+        "latency_seconds": 104.72,
+        "prompt_tokens": 9170,
+        "completion_tokens": 3703,
+        "total_tokens": 12873,
+        "finish_reason": "stop",
+        "attempts": 1
+      },
+      "policy_lines": 141,
+      "test_lines": 217,
+      "checks": {
+        "opa_fmt": {
+          "passed": true,
+          "returncode": 0,
+          "stdout": "",
+          "stderr": ""
+        },
+        "opa_check": {
+          "passed": false,
+          "returncode": 1,
+          "stdout": "",
+          "stderr": "11 errors occurred:\nrouter_baseline_test.rego:90: rego_type_error: undefined function merge_objects\nrouter_baseline_test.rego:95: rego_type_error: undefined function merge_objects\nrouter_baseline_test.rego:100: rego_type_error: undefined function merge_objects\nrouter_baseline_test.rego:105: rego_type_error: undefined function merge_objects\nrouter_baseline_test.rego:110: rego_type_error: undefined function merge_objects\nrouter_baseline_test.rego:115: rego_type_error: undefined function merge_objects\nrouter_baseline_test.rego:122: rego_type_error: undefined function merge_objects\nrouter_baseline_test.rego:127: rego_type_error: undefined function merge_objects\nrouter_baseline_test.rego:132: rego_type_error: undefined function merge_objects\nrouter_baseline_test.rego:139: rego_type_error: undefined function merge_objects\nrego_compile_error: error limit reached\n"
+        },
+        "opa_test": {
+          "passed": false,
+          "returncode": 1,
+          "test_count": 0,
+          "pass_count": 0,
+          "fail_count": 0,
+          "stdout": "",
+          "stderr": "11 errors occurred:\nrouter_baseline_test.rego:90: rego_type_error: undefined function merge_objects\nrouter_baseline_test.rego:95: rego_type_error: undefined function merge_objects\nrouter_baseline_test.rego:100: rego_type_error: undefined function merge_objects\nrouter_baseline_test.rego:105: rego_type_error: undefined function merge_objects\nrouter_baseline_test.rego:110: rego_type_error: undefined function merge_objects\nrouter_baseline_test.rego:115: rego_type_error: undefined function merge_objects\nrouter_baseline_test.rego:122: rego_type_error: undefined function merge_objects\nrouter_baseline_test.rego:127: rego_type_error: undefined function merge_objects\nrouter_baseline_test.rego:132: rego_type_error: undefined function merge_objects\nrouter_baseline_test.rego:139: rego_type_error: undefined function merge_objects\nrego_compile_error: error limit reached\n"
+        },
+        "all_passed": false,
+        "errors_summary": [
+          "opa check caught rego_type_error",
+          "opa test failed (0 passed, 0 failed/errored, exit 1)"
+        ]
+      },
+      "all_passed": false,
+      "errors_summary": [
+        "opa check caught rego_type_error",
+        "opa test failed (0 passed, 0 failed/errored, exit 1)"
+      ]
+    },
+    {
+      "round": 3,
+      "llm": {
+        "model": "qwen4-35b-a3b",
+        "latency_seconds": 100.83,
+        "prompt_tokens": 6778,
+        "completion_tokens": 3703,
+        "total_tokens": 10481,
+        "finish_reason": "stop",
+        "attempts": 1
+      },
+      "policy_lines": 141,
+      "test_lines": 217,
+      "checks": {
+        "opa_fmt": {
+          "passed": true,
+          "returncode": 0,
+          "stdout": "",
+          "stderr": ""
+        },
+        "opa_check": {
+          "passed": true,
+          "returncode": 0,
+          "stdout": "",
+          "stderr": ""
+        },
+        "opa_test": {
+          "passed": true,
+          "returncode": 0,
+          "test_count": 26,
+          "pass_count": 26,
+          "fail_count": 0,
+          "stdout": "router_baseline_test.rego:131:\ndata.main.test_http_mgmt_enabled: PASS (1.151548ms)\nrouter_baseline_test.rego:214:\ndata.main.test_core_exempt_from_wan_rules: PASS (1.349842ms)\nrouter_baseline_test.rego:77:\ndata.main.test_compliant_edge_no_denies: PASS (791.509\u00b5s)\nrouter_baseline_test.rego:138:\ndata.main.test_no_syslog_hosts: PASS (778.865\u00b5s)\nrouter_baseline_test.rego:82:\ndata.main.test_compliant_core_no_denies: PASS (1.579776ms)\nrouter_baseline_test.rego:145:\ndata.main.test_no_ntp_servers: PASS (1.723394ms)\nrouter_baseline_test.rego:89:\ndata.main.test_ssh_disabled: PASS (1.151179ms)\nrouter_baseline_test.rego:94:\ndata.main.test_ssh_empty_listen_addresses: PASS (1.375956ms)\nrouter_baseline_test.rego:99:\ndata.main.test_ssh_missing_management_ip: PASS (1.868749ms)\nrouter_baseline_test.rego:104:\ndata.main.test_ssh_wildcard_0000: PASS (1.493182ms)\nrouter_baseline_test.rego:109:\ndata.main.test_ssh_wildcard_ipv6: PASS (753.413\u00b5s)\nrouter_baseline_test.rego:114:\ndata.main.test_ssh_extra_address: PASS (761.617\u00b5s)\nrouter_baseline_test.rego:126:\ndata.main.test_http_api_enabled: PASS (635.781\u00b5s)\nrouter_baseline_test.rego:121:\ndata.main.test_telnet_enabled: PASS (762.807\u00b5s)\nrouter_baseline_test.rego:187:\ndata.main.test_bgp_disabled_no_neighbor_checks: PASS (922.258\u00b5s)\nrouter_baseline_test.rego:152:\ndata.main.test_bgp_neighbor_no_password: PASS (1.174229ms)\nrouter_baseline_test.rego:157:\ndata.main.test_bgp_neighbor_max_prefix_null: PASS (1.069081ms)\nrouter_baseline_test.rego:162:\ndata.main.test_bgp_neighbor_max_prefix_zero: PASS (2.401927ms)\nrouter_baseline_test.rego:167:\ndata.main.test_bgp_neighbor_max_prefix_negative: PASS (3.157484ms)\nrouter_baseline_test.rego:172:\ndata.main.test_bgp_neighbor_max_prefix_too_high: PASS (1.818591ms)\nrouter_baseline_test.rego:177:\ndata.main.test_bgp_neighbor_empty_description: PASS (1.726817ms)\nrouter_baseline_test.rego:182:\ndata.main.test_bgp_neighbor_whitespace_description: PASS (1.61526ms)\nrouter_baseline_test.rego:209:\ndata.main.test_wan_empty_rules: PASS (770.189\u00b5s)\nrouter_baseline_test.rego:194:\ndata.main.test_wan_default_action_not_drop: PASS (733.888\u00b5s)\nrouter_baseline_test.rego:199:\ndata.main.test_wan_default_action_null: PASS (759.139\u00b5s)\nrouter_baseline_test.rego:204:\ndata.main.test_wan_no_accept_rules: PASS (701.321\u00b5s)\n--------------------------------------------------------------------------------\nPASS: 26/26\n",
+          "stderr": ""
+        },
+        "all_passed": true,
+        "errors_summary": []
+      },
+      "all_passed": true,
+      "errors_summary": []
+    }
+  ],
+  "final_verification": {
+    "opa_fmt_passed": true,
+    "opa_check_passed": true,
+    "opa_test_passed": true,
+    "test_count": 26,
+    "pass_count": 26
+  }
+}

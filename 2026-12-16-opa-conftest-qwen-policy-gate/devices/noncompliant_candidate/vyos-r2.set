@@ -1,0 +1,58 @@
+# VyOS 1.5 rolling (2026.12.15-0019-rolling) NON-COMPLIANT CANDIDATE config for vyos-r2
+# Partially remediated (fixes SSH listen-address, syslog, NTP, BGP description & max-prefix),
+# but intentionally omits BGP password and leaves input firewall default-action accept.
+
+set system host-name vyos-r2
+
+# Interfaces
+set interfaces ethernet eth0 address 10.23.0.2/30
+set interfaces ethernet eth0 description 'Core link to frr-core eth1'
+set interfaces ethernet eth1 address 198.51.100.1/24
+set interfaces ethernet eth1 description 'Far-side external LAN (RFC 5737)'
+set interfaces loopback lo address 10.255.0.3/32
+
+# Floating static return route to management LAN
+set protocols static route 10.20.0.0/24 next-hop 10.23.0.1 distance 200
+
+# Fixed: SSH bound explicitly to management IP
+delete service ssh listen-address
+set service ssh port 22
+set service ssh listen-address 10.23.0.2
+
+delete service https
+
+# Fixed: remote syslog and NTP configured
+delete system syslog remote
+set system syslog remote 10.20.0.50 facility all level info
+delete service ntp server
+set service ntp server 10.20.0.50
+
+# Explicit eBGP import/export policy (RFC 8212 compliant)
+set policy route-map EBGP-ALL rule 10 action permit
+
+# eBGP: STILL missing neighbor password (violation)
+delete protocols bgp neighbor 10.23.0.1 password
+set protocols bgp system-as 65002
+set protocols bgp parameters router-id 10.255.0.3
+set protocols bgp neighbor 10.23.0.1 remote-as 65001
+set protocols bgp neighbor 10.23.0.1 description 'eBGP peer frr-core AS 65001'
+set protocols bgp neighbor 10.23.0.1 address-family ipv4-unicast maximum-prefix 100
+set protocols bgp neighbor 10.23.0.1 address-family ipv4-unicast route-map import EBGP-ALL
+set protocols bgp neighbor 10.23.0.1 address-family ipv4-unicast route-map export EBGP-ALL
+set protocols bgp address-family ipv4-unicast network 198.51.100.0/24
+set protocols bgp address-family ipv4-unicast network 10.255.0.3/32
+
+# Firewall: STILL permissive default-action accept (violation)
+delete firewall ipv4 input filter
+set firewall ipv4 input filter default-action accept
+set firewall ipv4 input filter rule 10 action accept
+set firewall ipv4 input filter rule 10 state established
+set firewall ipv4 input filter rule 10 state related
+set firewall ipv4 input filter rule 10 description 'Allow established and related flows'
+
+# Transit forward filter
+set firewall ipv4 forward filter default-action accept
+set firewall ipv4 forward filter rule 10 action accept
+set firewall ipv4 forward filter rule 10 state established
+set firewall ipv4 forward filter rule 10 state related
+set firewall ipv4 forward filter rule 10 description 'Allow established and related transit flows'

@@ -1,0 +1,53 @@
+# Observed Git Pre-Receive CI Gate Rejection (Non-Compliant Candidate, 5 Failures)
+# Source: tests/observed_run.log (lines 550-599, sanitized live E2E run)
+
+========================================================================
+[2026-12-16T10:41:06Z] STAGE 4: CI Gate REJECT test (push noncompliant_candidate -> expect BLOCKED)
+========================================================================
+Bare repo refs/heads/main BEFORE push: 35c28f0dc9a62f0737a59afd8e65a79368f4c52a
+
+$ cp devices/noncompliant_candidate/* -> /home/netops/netops-work/devices/ && git commit && git push origin main
+M  devices/frr-core/frr.conf
+M  devices/frr-core/host.json
+M  devices/vyos-r1.set
+M  devices/vyos-r2.set
+[main 407dc76] Test non-compliant candidate change (should be rejected by CI gate)
+ 4 files changed, 29 insertions(+), 23 deletions(-)
+remote: ============================================================        
+remote: [CI GATE] Evaluating refs/heads/main @ 407dc76e        
+remote: ============================================================        
+remote: [CI GATE] Checking Rego policies (pushed commit (407dc76e:policy/))...        
+remote: [CI GATE] Running OPA unit tests...        
+remote: PASS: 26/26        
+remote: [CI GATE] Rendering pushed device configs to normalized JSON...        
+remote: Rendered /tmp/netops-pre-receive.IyrMsb/rendered/vyos-r1.json        
+remote: Rendered /tmp/netops-pre-receive.IyrMsb/rendered/vyos-r2.json        
+remote: Rendered /tmp/netops-pre-receive.IyrMsb/rendered/frr-core.json        
+remote: [CI GATE] Running Conftest compliance checks against 3 rendered device(s)...        
+remote: 
+remote: ============================================================        
+remote: [CI GATE REJECTED] Policy compliance violations detected!        
+remote: Ref:    refs/heads/main (407dc76e)        
+remote: Policy: pushed commit (407dc76e:policy/)        
+remote: ============================================================        
+remote: FAIL - /tmp/netops-pre-receive.IyrMsb/rendered/vyos-r1.json - main - vyos-r1: WAN input firewall default action must be "drop" on edge routers        
+remote: FAIL - /tmp/netops-pre-receive.IyrMsb/rendered/vyos-r1.json - main - vyos-r1: ssh.listen_addresses must be non-empty and contain the management_ip        
+remote: FAIL - /tmp/netops-pre-receive.IyrMsb/rendered/vyos-r2.json - main - vyos-r2: BGP neighbor 10.23.0.1 must have session authentication enabled (has_password must be true)        
+remote: FAIL - /tmp/netops-pre-receive.IyrMsb/rendered/vyos-r2.json - main - vyos-r2: WAN input firewall default action must be "drop" on edge routers        
+remote: FAIL - /tmp/netops-pre-receive.IyrMsb/rendered/frr-core.json - main - frr-core: BGP neighbor 10.23.0.2 must have session authentication enabled (has_password must be true)        
+remote: 
+remote: 57 tests, 52 passed, 0 warnings, 5 failures, 0 exceptions        
+remote: ============================================================        
+remote: Push BLOCKED. Fix the violations above and push again.        
+remote: ============================================================        
+To /srv/git/netops.git
+ ! [remote rejected] main -> main (pre-receive hook declined)
+error: failed to push some refs to '/srv/git/netops.git'
+[exit_code=1]
+Bare repo refs/heads/main AFTER rejected push: 35c28f0dc9a62f0737a59afd8e65a79368f4c52a
+[OK] Bare repo HEAD unchanged (35c28f0dc9a62f0737a59afd8e65a79368f4c52a).
+
+$ git -C /home/netops/netops-work reset --hard origin/main
+HEAD is now at 35c28f0 Seed initial baseline router configs and approved OPA policies
+[exit_code=0]
+

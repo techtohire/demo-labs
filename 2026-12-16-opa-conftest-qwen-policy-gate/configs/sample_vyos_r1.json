@@ -1,0 +1,52 @@
+{
+  "schema_version": "1.0",
+  "device": "vyos-r1",
+  "platform": "vyos",
+  "role": "branch-edge",
+  "management_ip": "10.20.0.1",
+  "wan_interface": "eth1",
+  "ssh": {
+    "enabled": true,
+    "port": 22,
+    "listen_addresses": [],
+    "disable_password_auth": false
+  },
+  "insecure_services": {
+    "telnet_enabled": false,
+    "http_api_enabled": true,
+    "http_mgmt_enabled": true
+  },
+  "logging": {
+    "remote_syslog_hosts": []
+  },
+  "ntp": {
+    "servers": []
+  },
+  "bgp": {
+    "enabled": false,
+    "local_as": null,
+    "neighbors": []
+  },
+  "ospf": {
+    "enabled": true,
+    "router_id": "10.255.0.1",
+    "passive_interfaces": [
+      "eth0"
+    ]
+  },
+  "firewall": {
+    "wan_input_default_action": "accept",
+    "wan_input_rules": [
+      {
+        "id": 10,
+        "action": "accept",
+        "state": [
+          "established",
+          "related"
+        ],
+        "protocol": null,
+        "description": "Allow established and related flows"
+      }
+    ]
+  }
+}

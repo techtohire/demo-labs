@@ -1,0 +1,143 @@
+{
+  "timestamp_utc": "2026-12-16T10:43:38.015625+00:00",
+  "status": "PASS",
+  "exports": {
+    "devices": {
+      "vyos-r1": {
+        "platform": "vyos",
+        "role": "branch-edge",
+        "management_ip": "10.20.0.1",
+        "baseline_rollback_identical": true,
+        "compliant_verified": true
+      },
+      "frr-core": {
+        "platform": "frr",
+        "role": "core",
+        "management_ip": "10.12.0.2",
+        "baseline_rollback_identical": true,
+        "compliant_verified": true
+      },
+      "vyos-r2": {
+        "platform": "vyos",
+        "role": "far-edge",
+        "management_ip": "10.23.0.2",
+        "baseline_rollback_identical": true,
+        "compliant_verified": true
+      }
+    }
+  },
+  "policygen": {
+    "model": "qwen4-35b-a3b",
+    "opa_version": "1.23.2",
+    "rounds_executed": 3,
+    "final_pass_count": 26,
+    "final_test_count": 26
+  },
+  "audit": {
+    "model": "qwen4-35b-a3b",
+    "conftest_version": "Conftest: 0.71.1",
+    "total_violations": 20,
+    "total_explained": 20,
+    "validation_totals": {
+      "OK": 22,
+      "BLOCKED": 0,
+      "SYNTAX_WARNING": 4,
+      "OPERATIONAL_WARNING": 4
+    },
+    "per_device": {
+      "vyos-r1": {
+        "violations": 6,
+        "explained": 6,
+        "validation_summary": {
+          "OK": 7,
+          "BLOCKED": 0,
+          "SYNTAX_WARNING": 2,
+          "OPERATIONAL_WARNING": 1
+        },
+        "llm_latency_seconds": 33.17,
+        "llm_total_tokens": 2851
+      },
+      "frr-core": {
+        "violations": 7,
+        "explained": 7,
+        "validation_summary": {
+          "OK": 10,
+          "BLOCKED": 0,
+          "SYNTAX_WARNING": 1,
+          "OPERATIONAL_WARNING": 2
+        },
+        "llm_latency_seconds": 47.29,
+        "llm_total_tokens": 3496
+      },
+      "vyos-r2": {
+        "violations": 7,
+        "explained": 7,
+        "validation_summary": {
+          "OK": 5,
+          "BLOCKED": 0,
+          "SYNTAX_WARNING": 1,
+          "OPERATIONAL_WARNING": 1
+        },
+        "llm_latency_seconds": 39.22,
+        "llm_total_tokens": 3209
+      }
+    }
+  },
+  "redaction": {
+    "env_checked": true,
+    "env_mode": "0o600",
+    "secret_patterns_checked": 4,
+    "files_scanned": 15,
+    "leaks_found": 0
+  },
+  "stages": [
+    {
+      "timestamp_utc": "2026-12-16T10:39:00.270833+00:00",
+      "stage": "stage_0_reset",
+      "status": "PASS",
+      "detail": "Routers restored to baseline and CI repo cleanly reset"
+    },
+    {
+      "timestamp_utc": "2026-12-16T10:39:04.077176+00:00",
+      "stage": "stage_1_live_export",
+      "status": "PASS",
+      "detail": "All 3 live routers exported valid schema v1.0 baseline JSON"
+    },
+    {
+      "timestamp_utc": "2026-12-16T10:39:05.870398+00:00",
+      "stage": "stage_2_policy_llm_health",
+      "status": "PASS",
+      "detail": "OPA 26/26 pass, 3-round policygen log verified, LLM live ping OK"
+    },
+    {
+      "timestamp_utc": "2026-12-16T10:41:06.057110+00:00",
+      "stage": "stage_3_baseline_audit_llm",
+      "status": "PASS",
+      "detail": "Baseline conftest reported 20 failures (6+7+7); LLM explained all 20 with validator flags"
+    },
+    {
+      "timestamp_utc": "2026-12-16T10:41:06.451615+00:00",
+      "stage": "stage_4_ci_gate_reject",
+      "status": "PASS",
+      "detail": "Non-compliant push rejected with 5 failures; bare repo HEAD unchanged"
+    },
+    {
+      "timestamp_utc": "2026-12-16T10:42:19.233309+00:00",
+      "stage": "stage_5_ci_gate_accept_deploy",
+      "status": "PASS",
+      "detail": "Compliant push accepted & deployed; 8/8 post-checks PASS; 57/57 live Conftest PASS; remote syslog verified"
+    },
+    {
+      "timestamp_utc": "2026-12-16T10:43:12.440503+00:00",
+      "stage": "stage_6_rollback",
+      "status": "PASS",
+      "detail": "Rollback restored 20 baseline violations with 8/8 routing/ping health intact; CI repo re-synced to baseline"
+    },
+    {
+      "timestamp_utc": "2026-12-16T10:43:12.587243+00:00",
+      "stage": "stage_7_python_verification",
+      "status": "PASS",
+      "detail": "All Python verification assertions and zero-secret checks passed"
+    }
+  ]
+}

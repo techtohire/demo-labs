@@ -1,0 +1,48 @@
+# VyOS 1.5 rolling (2026.12.15-0019-rolling) NON-COMPLIANT CANDIDATE config for vyos-r1
+# Partially remediated (fixes remote syslog, NTP, and disables HTTP API),
+# but intentionally leaves SSH unrestricted and WAN input firewall default-action accept
+# so the CI pre-receive gate rejects this push with clear Conftest violations.
+
+set system host-name vyos-r1
+
+# Interfaces
+set interfaces ethernet eth0 address 10.20.0.1/24
+set interfaces ethernet eth0 description 'Branch LAN (ovs-br1 eth0)'
+set interfaces ethernet eth1 address 10.12.0.1/30
+set interfaces ethernet eth1 description 'Core link to frr-core eth0'
+set interfaces loopback lo address 10.255.0.1/32
+
+# SSH: STILL unrestricted (violation)
+delete service ssh listen-address
+set service ssh port 22
+
+# Fixed: insecure HTTP API / management disabled
+delete service https
+
+# Fixed: remote syslog and NTP configured
+delete system syslog remote
+set system syslog remote 10.20.0.50 facility all level info
+delete service ntp server
+set service ntp server 10.20.0.50
+
+# OSPF Area 0
+set protocols ospf parameters router-id 10.255.0.1
+set protocols ospf area 0 network 10.12.0.0/30
+set protocols ospf area 0 network 10.20.0.0/24
+set protocols ospf area 0 network 10.255.0.1/32
+set protocols ospf interface eth0 passive
+
+# Firewall: STILL permissive default-action accept (violation)
+delete firewall ipv4 input filter
+set firewall ipv4 input filter default-action accept
+set firewall ipv4 input filter rule 10 action accept
+set firewall ipv4 input filter rule 10 state established
+set firewall ipv4 input filter rule 10 state related
+set firewall ipv4 input filter rule 10 description 'Allow established and related flows'
+
+# Transit forward filter
+set firewall ipv4 forward filter default-action accept
+set firewall ipv4 forward filter rule 10 action accept
+set firewall ipv4 forward filter rule 10 state established
+set firewall ipv4 forward filter rule 10 state related
+set firewall ipv4 forward filter rule 10 description 'Allow established and related transit flows'

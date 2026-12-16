@@ -1,0 +1,148 @@
+#!/usr/bin/env bash
+# Git pre-receive compliance gate for /srv/git/netops.git on `ci`.
+#
+# For every pushed ref:
+#   1. Extracts the pushed commit tree into a clean temporary directory.
+#   2. Renders pushed router configs into normalized JSON via devices/normalize.py.
+#   3. Validates policy syntax/tests with `opa check` and evaluates the rendered
+#      configs with `conftest test`.
+#   4. Rejects the push (exit 1) if ANY compliance violation exists.
+set -euo pipefail
+
+export PATH="/usr/local/bin:/usr/bin:/bin:${PATH:-}"
+
+LAB_DIR="${OPA_LAB_DIR:-/home/netops/opa-lab}"
+NORMALIZE_BIN="${LAB_DIR}/devices/normalize.py"
+FALLBACK_POLICY_DIR="${LAB_DIR}/policy"
+ZERO_REV="0000000000000000000000000000000000000000"
+
+TMPDIRS=()
+cleanup() {
+    for d in "${TMPDIRS[@]:-}"; do
+        [[ -n "${d}" && -d "${d}" ]] && rm -rf "${d}"
+    done
+}
+trap cleanup EXIT
+
+if [[ ! -f "${NORMALIZE_BIN}" ]]; then
+    echo "============================================================"
+    echo "[CI GATE REJECTED] Missing normalizer: ${NORMALIZE_BIN}"
+    echo "============================================================"
+    exit 1
+fi
+
+while read -r oldrev newrev refname; do
+    [[ -z "${refname:-}" ]] && continue
+
+    if [[ "${newrev}" == "${ZERO_REV}" ]]; then
+        if [[ "${refname}" == "refs/heads/main" ]]; then
+            echo "============================================================"
+            echo "[CI GATE REJECTED] Deleting protected branch ${refname} is not allowed."
+            echo "============================================================"
+            exit 1
+        fi
+        continue
+    fi
+
+    SHORT_REV="${newrev:0:8}"
+    TMPDIR="$(mktemp -d /tmp/netops-pre-receive.XXXXXX)"
+    TMPDIRS+=("${TMPDIR}")
+    RENDER_DIR="${TMPDIR}/rendered"
+    mkdir -p "${RENDER_DIR}"
+
+    echo "============================================================"
+    echo "[CI GATE] Evaluating ${refname} @ ${SHORT_REV}"
+    echo "============================================================"
+
+    if ! git archive "${newrev}" | tar -x -C "${TMPDIR}"; then
+        echo "[CI GATE REJECTED] Failed to extract pushed tree ${SHORT_REV}."
+        exit 1
+    fi
+
+    # Select policy directory: prefer pushed policy/ if it contains .rego files.
+    if [[ -d "${TMPDIR}/policy" ]] && compgen -G "${TMPDIR}/policy/*.rego" >/dev/null; then
+        POLICY_DIR="${TMPDIR}/policy"
+        POLICY_SRC="pushed commit (${SHORT_REV}:policy/)"
+    else
+        POLICY_DIR="${FALLBACK_POLICY_DIR}"
+        POLICY_SRC="lab default (${FALLBACK_POLICY_DIR})"
+    fi
+
+    shopt -s nullglob
+    REGO_FILES=("${POLICY_DIR}"/*.rego)
+    TEST_REGO_FILES=("${POLICY_DIR}"/*_test.rego)
+    shopt -u nullglob
+
+    if [[ "${#REGO_FILES[@]}" -eq 0 ]]; then
+        echo "[CI GATE REJECTED] No Rego policy files found in ${POLICY_DIR}."
+        exit 1
+    fi
+
+    echo "[CI GATE] Checking Rego policies (${POLICY_SRC})..."
+    if ! OPA_CHECK_OUT="$(opa check "${REGO_FILES[@]}" 2>&1)"; then
+        echo "============================================================"
+        echo "[CI GATE REJECTED] OPA policy check failed!"
+        echo "============================================================"
+        echo "${OPA_CHECK_OUT}"
+        exit 1
+    fi
+
+    if [[ "${#TEST_REGO_FILES[@]}" -gt 0 ]]; then
+        echo "[CI GATE] Running OPA unit tests..."
+        if ! OPA_TEST_OUT="$(opa test "${REGO_FILES[@]}" 2>&1)"; then
+            echo "============================================================"
+            echo "[CI GATE REJECTED] OPA policy unit tests failed!"
+            echo "============================================================"
+            echo "${OPA_TEST_OUT}"
+            exit 1
+        fi
+        echo "${OPA_TEST_OUT}"
+    fi
+
+    echo "[CI GATE] Rendering pushed device configs to normalized JSON..."
+    if ! RENDER_OUT="$(python3 "${NORMALIZE_BIN}" --repo-dir "${TMPDIR}" --out-dir "${RENDER_DIR}" 2>&1)"; then
+        echo "============================================================"
+        echo "[CI GATE REJECTED] Failed to normalize pushed router configs!"
+        echo "============================================================"
+        echo "${RENDER_OUT}"
+        exit 1
+    fi
+    [[ -n "${RENDER_OUT}" ]] && echo "${RENDER_OUT}"
+
+    shopt -s nullglob
+    JSON_FILES=("${RENDER_DIR}"/*.json)
+    shopt -u nullglob
+    if [[ "${#JSON_FILES[@]}" -eq 0 ]]; then
+        echo "============================================================"
+        echo "[CI GATE REJECTED] Normalizer produced zero JSON files in ${RENDER_DIR}."
+        echo "============================================================"
+        exit 1
+    fi
+
+    echo "[CI GATE] Running Conftest compliance checks against ${#JSON_FILES[@]} rendered device(s)..."
+    set +e
+    CONFTEST_OUT="$(conftest test --no-color -p "${POLICY_DIR}" "${JSON_FILES[@]}" 2>&1)"
+    CONFTEST_RC=$?
+    set -e
+
+    if [[ "${CONFTEST_RC}" -ne 0 ]]; then
+        echo ""
+        echo "============================================================"
+        echo "[CI GATE REJECTED] Policy compliance violations detected!"
+        echo "Ref:    ${refname} (${SHORT_REV})"
+        echo "Policy: ${POLICY_SRC}"
+        echo "============================================================"
+        echo "${CONFTEST_OUT}"
+        echo "============================================================"
+        echo "Push BLOCKED. Fix the violations above and push again."
+        echo "============================================================"
+        exit 1
+    fi
+
+    echo "${CONFTEST_OUT}"
+    echo "============================================================"
+    echo "[CI GATE PASSED] All ${#JSON_FILES[@]} device configs comply with policy."
+    echo "============================================================"
+done
+
+exit 0

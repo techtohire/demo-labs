@@ -1,0 +1,289 @@
+# Observed Git CI Gate Accept, Live Router Deploy, 8/8 Post-Checks, 57/57 Conftest & Remote Syslog
+# Source: tests/observed_run.log (lines 600-885, sanitized live E2E run)
+
+========================================================================
+[2026-12-16T10:41:06Z] STAGE 5: CI Gate ACCEPT + Live Deploy + Post-Checks + Live Conftest + Syslog
+========================================================================
+Bare repo refs/heads/main BEFORE compliant push: 35c28f0dc9a62f0737a59afd8e65a79368f4c52a
+
+$ cp devices/compliant/* -> /home/netops/netops-work/devices/ && git commit && git push origin main
+M  devices/frr-core/frr.conf
+M  devices/frr-core/host.json
+M  devices/vyos-r1.set
+M  devices/vyos-r2.set
+[main 9759a0e] Apply compliant security baseline across vyos-r1, frr-core, vyos-r2
+ 4 files changed, 70 insertions(+), 25 deletions(-)
+remote: ============================================================        
+remote: [CI GATE] Evaluating refs/heads/main @ 9759a0e9        
+remote: ============================================================        
+remote: [CI GATE] Checking Rego policies (pushed commit (9759a0e9:policy/))...        
+remote: [CI GATE] Running OPA unit tests...        
+remote: PASS: 26/26        
+remote: [CI GATE] Rendering pushed device configs to normalized JSON...        
+remote: Rendered /tmp/netops-pre-receive.gYXyNM/rendered/vyos-r1.json        
+remote: Rendered /tmp/netops-pre-receive.gYXyNM/rendered/vyos-r2.json        
+remote: Rendered /tmp/netops-pre-receive.gYXyNM/rendered/frr-core.json        
+remote: [CI GATE] Running Conftest compliance checks against 3 rendered device(s)...        
+remote: 
+remote: 57 tests, 57 passed, 0 warnings, 0 failures, 0 exceptions        
+remote: ============================================================        
+remote: [CI GATE PASSED] All 3 device configs comply with policy.        
+remote: ============================================================        
+remote: 
+remote: ============================================================        
+remote: [CI DEPLOY] Accepted commit 9759a0e9 on refs/heads/main        
+remote: ============================================================        
+remote: [CI DEPLOY] Checked out 9759a0e9 to /srv/deploy/current        
+remote: 
+remote: [CI DEPLOY] Step 1/4: Applying approved configs to real routers...        
+remote: === Deploying approved router configs from /srv/deploy/current/devices ===        
+remote: 
+remote: === Applying VyOS 1.5 config to vyos-r1 (10.20.0.1) from /srv/deploy/current/devices/vyos-r1.set ===        
+remote: Configuration path: [system host-name vyos-r1] already exists        
+remote: 
+remote: 
+remote:   Configuration path: [interfaces ethernet eth0 address 10.20.0.1/24] already exists        
+remote: 
+remote: 
+remote:   Configuration path: [interfaces ethernet eth0 description Branch LAN (ovs-br1 eth0)] already exists        
+remote: 
+remote: 
+remote:   Configuration path: [interfaces ethernet eth1 address 10.12.0.1/30] already exists        
+remote: 
+remote: 
+remote:   Configuration path: [interfaces ethernet eth1 description Core link to frr-core eth0] already exists        
+remote: 
+remote: 
+remote:   Configuration path: [interfaces loopback lo address 10.255.0.1/32] already exists        
+remote: 
+remote: 
+remote:   Nothing to delete (the specified node does not exist)        
+remote: 
+remote: 
+remote:   Configuration path: [service ssh port 22] already exists        
+remote: 
+remote: 
+remote:   Nothing to delete (the specified node does not exist)        
+remote: 
+remote: 
+remote:   Nothing to delete (the specified node does not exist)        
+remote: 
+remote: 
+remote:   Configuration path: [protocols ospf parameters router-id 10.255.0.1] already exists        
+remote: 
+remote: 
+remote:   Configuration path: [protocols ospf area 0 network 10.12.0.0/30] already exists        
+remote: 
+remote: 
+remote:   Configuration path: [protocols ospf area 0 network 10.20.0.0/24] already exists        
+remote: 
+remote: 
+remote:   Configuration path: [protocols ospf area 0 network 10.255.0.1/32] already exists        
+remote: 
+remote: 
+remote:   Configuration path: [protocols ospf interface eth0 passive] already exists        
+remote: 
+remote: 
+remote:   Configuration path: [firewall ipv4 forward filter default-action accept] already exists        
+remote: 
+remote: 
+remote:   Configuration path: [firewall ipv4 forward filter rule 10 action accept] already exists        
+remote: 
+remote: 
+remote:   Configuration path: [firewall ipv4 forward filter rule 10 state established] already exists        
+remote: 
+remote: 
+remote:   Configuration path: [firewall ipv4 forward filter rule 10 state related] already exists        
+remote: 
+remote: 
+remote:   Configuration path: [firewall ipv4 forward filter rule 10 description Allow established and related transit flows] already exists        
+remote: 
+remote: === Applying FRR + host config to frr-core (10.12.0.2) from /srv/deploy/current/devices/frr-core ===        
+remote: active        
+remote: frr-core host settings applied: ssh=['10.12.0.2'] syslog=['10.20.0.50'] ntp=['10.20.0.50']        
+remote: 
+remote: === Applying VyOS 1.5 config to vyos-r2 (10.23.0.2 via netops@10.12.0.2) from /srv/deploy/current/devices/vyos-r2.set ===        
+remote: Configuration path: [system host-name vyos-r2] already exists        
+remote: 
+remote: 
+remote:   Configuration path: [interfaces ethernet eth0 address 10.23.0.2/30] already exists        
+remote: 
+remote: 
+remote:   Configuration path: [interfaces ethernet eth0 description Core link to frr-core eth1] already exists        
+remote: 
+remote: 
+remote:   Configuration path: [interfaces ethernet eth1 address 198.51.100.1/24] already exists        
+remote: 
+remote: 
+remote:   Configuration path: [interfaces ethernet eth1 description Far-side external LAN (RFC 5737)] already exists        
+remote: 
+remote: 
+remote:   Configuration path: [interfaces loopback lo address 10.255.0.3/32] already exists        
+remote: 
+remote: 
+remote:   Configuration path: [protocols static route 10.20.0.0/24 next-hop 10.23.0.1 distance 200] already exists        
+remote: 
+remote: 
+remote:   Nothing to delete (the specified node does not exist)        
+remote: 
+remote: 
+remote:   Configuration path: [service ssh port 22] already exists        
+remote: 
+remote: 
+remote:   Nothing to delete (the specified node does not exist)        
+remote: 
+remote: 
+remote:   Nothing to delete (the specified node does not exist)        
+remote: 
+remote: 
+remote:   Nothing to delete (the specified node does not exist)        
+remote: 
+remote: 
+remote:   Configuration path: [policy route-map EBGP-ALL rule 10 action permit] already exists        
+remote: 
+remote: 
+remote:   Configuration path: [protocols bgp system-as 65002] already exists        
+remote: 
+remote: 
+remote:   Configuration path: [protocols bgp parameters router-id 10.255.0.3] already exists        
+remote: 
+remote: 
+remote:   Configuration path: [protocols bgp neighbor 10.23.0.1 remote-as 65001] already exists        
+remote: 
+remote: 
+remote:   Configuration path: [protocols bgp neighbor 10.23.0.1 address-family ipv4-unicast route-map import EBGP-ALL] already exists        
+remote: 
+remote: 
+remote:   Configuration path: [protocols bgp neighbor 10.23.0.1 address-family ipv4-unicast route-map export EBGP-ALL] already exists        
+remote: 
+remote: 
+remote:   Configuration path: [protocols bgp address-family ipv4-unicast network 198.51.100.0/24] already exists        
+remote: 
+remote: 
+remote:   Configuration path: [protocols bgp address-family ipv4-unicast network 10.255.0.3/32] already exists        
+remote: 
+remote: 
+remote:   Configuration path: [firewall ipv4 forward filter default-action accept] already exists        
+remote: 
+remote: 
+remote:   Configuration path: [firewall ipv4 forward filter rule 10 action accept] already exists        
+remote: 
+remote: 
+remote:   Configuration path: [firewall ipv4 forward filter rule 10 state established] already exists        
+remote: 
+remote: 
+remote:   Configuration path: [firewall ipv4 forward filter rule 10 state related] already exists        
+remote: 
+remote: 
+remote:   Configuration path: [firewall ipv4 forward filter rule 10 description Allow established and related transit flows] already exists        
+remote: 
+remote: === Waiting for OSPF FULL and eBGP Established (up to 75s) ===        
+remote: Routing converged on frr-core!        
+remote: --- frr-core OSPF neighbors ---        
+remote: Neighbor ID     Pri State           Up Time         Dead Time Address         Interface                        RXmtL RqstL DBsmL        
+remote: 10.255.0.1        1 Full/DR         12.349s           37.651s 10.12.0.1       eth0:10.12.0.2                       0     0     0        
+remote: --- frr-core BGP summary ---        
+remote: IPv4 Unicast Summary (VRF default):        
+remote: BGP router identifier 10.255.0.2, local AS number 65001 vrf-id 0        
+remote: BGP table version 7        
+remote: RIB entries 13, using 2496 bytes of memory        
+remote: Peers 1, using 724 KiB of memory        
+remote: 
+remote: Neighbor        V         AS   MsgRcvd   MsgSent   TblVer  InQ OutQ  Up/Down State/PfxRcd   PfxSnt Desc        
+remote: 10.23.0.2       4      65002         6         9        0    0    0 00:00:03            2        7 eBGP peer vyos-r2        
+remote: 
+remote: Total number of neighbors 1        
+remote: === Deploy complete (3 routers updated) ===        
+remote: 
+remote: [CI DEPLOY] Step 2/4: Running live routing & reachability post-checks...        
+remote: === Post-Deploy Routing & Reachability Verification (timeout=45s) ===        
+remote: [post_checks] Routing checks converged on attempt 1.        
+remote: 
+remote: +-------+----------+--------------------------------+--------+---------------------------------------------------+        
+remote: | CHECK | NODE     | TARGET                         | STATUS | DETAIL                                            |        
+remote: +-------+----------+--------------------------------+--------+---------------------------------------------------+        
+remote: | OSPF  | vyos-r1  | 10.255.0.2 (10.12.0.2)         | PASS   | state=Full/Backup                                 |        
+remote: | OSPF  | frr-core | 10.255.0.1 (10.12.0.1)         | PASS   | state=Full/DR                                     |        
+remote: | BGP   | frr-core | 10.23.0.2 (AS 65002)           | PASS   | state=Established, pfxRcd=2                       |        
+remote: | BGP   | vyos-r2  | 10.23.0.1 (AS 65001)           | PASS   | state=Established, pfxRcd=5                       |        
+remote: | PING  | client1  | 10.20.0.1 (vyos-r1 LAN)        | PASS   | 0% packet loss, rtt=7.411/9.629/11.167/1.607 ms   |        
+remote: | PING  | client1  | 10.255.0.2 (frr-core lo)       | PASS   | 0% packet loss, rtt=10.942/12.323/14.148/1.345 ms |        
+remote: | PING  | client1  | 10.255.0.3 (vyos-r2 lo)        | PASS   | 0% packet loss, rtt=14.659/16.181/18.090/1.427 ms |        
+remote: | PING  | client1  | 198.51.100.1 (vyos-r2 far LAN) | PASS   | 0% packet loss, rtt=14.940/16.239/17.787/1.175 ms |        
+remote: +-------+----------+--------------------------------+--------+---------------------------------------------------+        
+remote: 
+remote: [POST-CHECKS PASSED] 8/8 checks succeeded.        
+remote: 
+remote: [CI DEPLOY] Step 3/4: Exporting fresh live running configs from routers...        
+remote: Exporting live config from vyos-r1...        
+remote:   Wrote /home/netops/opa-lab/configs/live/vyos-r1.json        
+remote: Exporting live config from frr-core...        
+remote:   Wrote /home/netops/opa-lab/configs/live/frr-core.json        
+remote: Exporting live config from vyos-r2...        
+remote:   Wrote /home/netops/opa-lab/configs/live/vyos-r2.json        
+remote: Live export complete (3 devices).        
+remote: 
+remote: [CI DEPLOY] Step 4/4: Verifying live exported configs with Conftest...        
+remote: 
+remote: 57 tests, 57 passed, 0 warnings, 0 failures, 0 exceptions        
+remote: 
+remote: ============================================================        
+remote: [CI DEPLOY PASSED] Live routers deployed, verified, and compliant (9759a0e9).        
+remote: ============================================================        
+To /srv/git/netops.git
+   35c28f0..9759a0e  main -> main
+[exit_code=0]
+Bare repo refs/heads/main AFTER compliant push: 9759a0e9c7c2123f3bf558c72c6896e3743f78fc
+[OK] Bare repo HEAD advanced (35c28f0d -> 9759a0e9).
+
+$ python3 ci/post_checks.py
+=== Post-Deploy Routing & Reachability Verification (timeout=45s) ===
+[post_checks] Routing checks converged on attempt 1.
+
++-------+----------+--------------------------------+--------+---------------------------------------------------+
+| CHECK | NODE     | TARGET                         | STATUS | DETAIL                                            |
++-------+----------+--------------------------------+--------+---------------------------------------------------+
+| OSPF  | vyos-r1  | 10.255.0.2 (10.12.0.2)         | PASS   | state=Full/Backup                                 |
+| OSPF  | frr-core | 10.255.0.1 (10.12.0.1)         | PASS   | state=Full/DR                                     |
+| BGP   | frr-core | 10.23.0.2 (AS 65002)           | PASS   | state=Established, pfxRcd=2                       |
+| BGP   | vyos-r2  | 10.23.0.1 (AS 65001)           | PASS   | state=Established, pfxRcd=5                       |
+| PING  | client1  | 10.20.0.1 (vyos-r1 LAN)        | PASS   | 0% packet loss, rtt=8.745/10.027/10.910/0.927 ms  |
+| PING  | client1  | 10.255.0.2 (frr-core lo)       | PASS   | 0% packet loss, rtt=9.785/11.656/14.747/2.201 ms  |
+| PING  | client1  | 10.255.0.3 (vyos-r2 lo)        | PASS   | 0% packet loss, rtt=15.541/20.379/28.663/5.884 ms |
+| PING  | client1  | 198.51.100.1 (vyos-r2 far LAN) | PASS   | 0% packet loss, rtt=12.540/13.991/16.098/1.524 ms |
++-------+----------+--------------------------------+--------+---------------------------------------------------+
+
+[POST-CHECKS PASSED] 8/8 checks succeeded.
+[exit_code=0]
+
+$ python3 devices/export_configs.py --out-dir /home/netops/opa-lab/tests/out/live_compliant
+Exporting live config from vyos-r1...
+  Wrote /home/netops/opa-lab/tests/out/live_compliant/vyos-r1.json
+Exporting live config from frr-core...
+  Wrote /home/netops/opa-lab/tests/out/live_compliant/frr-core.json
+Exporting live config from vyos-r2...
+  Wrote /home/netops/opa-lab/tests/out/live_compliant/vyos-r2.json
+Live export complete (3 devices).
+[exit_code=0]
+
+$ conftest test --no-color -p policy/ /home/netops/opa-lab/tests/out/live_compliant/vyos-r1.json /home/netops/opa-lab/tests/out/live_compliant/frr-core.json /home/netops/opa-lab/tests/out/live_compliant/vyos-r2.json
+
+57 tests, 57 passed, 0 warnings, 0 failures, 0 exceptions
+[exit_code=0]
+
+$ Verify remote syslog entries in /var/log/network-devices.log
+Syslog file size: 1486 lines
+--- Recent remote syslog entries (vyos-r1 / frr-core / vyos-r2) ---
+[vyos-r1]
+2026-12-16T10:42:15+00:00 vyos-r1 sshd[14342]: pam_unix(sshd:session): session closed for user vyos
+2026-12-16T10:42:15+00:00 vyos-r1 systemd-logind[903]: Session 32 logged out. Waiting for processes to exit.
+2026-12-16T10:42:15+00:00 vyos-r1 systemd-logind[903]: Removed session 32.
+[frr-core]
+2026-12-16T10:42:17+00:00 frr-core systemd[1]: session-145.scope: Deactivated successfully.
+2026-12-16T10:42:17+00:00 frr-core systemd-logind[722]: Session 145 logged out. Waiting for processes to exit.
+2026-12-16T10:42:17+00:00 frr-core systemd-logind[722]: Removed session 145.
+[vyos-r2]
+2026-12-16T10:42:17+00:00 vyos-r2 systemd-logind[851]: New session 30 of user vyos.
+2026-12-16T10:42:17+00:00 vyos-r2 systemd[1]: Started Session 30 of User vyos.
+2026-12-16T10:42:18+00:00 vyos-r2 systemd[1]: opt-vyatta-config-tmp-new_config_14247.mount: Deactivated successfully.
+

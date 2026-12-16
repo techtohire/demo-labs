@@ -1,0 +1,58 @@
+{
+  "schema_version": "1.0",
+  "device": "vyos-r2",
+  "platform": "vyos",
+  "role": "far-edge",
+  "management_ip": "10.23.0.2",
+  "wan_interface": "eth1",
+  "ssh": {
+    "enabled": true,
+    "port": 22,
+    "listen_addresses": [],
+    "disable_password_auth": false
+  },
+  "insecure_services": {
+    "telnet_enabled": false,
+    "http_api_enabled": false,
+    "http_mgmt_enabled": false
+  },
+  "logging": {
+    "remote_syslog_hosts": []
+  },
+  "ntp": {
+    "servers": []
+  },
+  "bgp": {
+    "enabled": true,
+    "local_as": 65002,
+    "neighbors": [
+      {
+        "ip": "10.23.0.1",
+        "remote_as": 65001,
+        "description": "",
+        "has_password": false,
+        "maximum_prefix": null
+      }
+    ]
+  },
+  "ospf": {
+    "enabled": false,
+    "router_id": null,
+    "passive_interfaces": []
+  },
+  "firewall": {
+    "wan_input_default_action": "accept",
+    "wan_input_rules": [
+      {
+        "id": 10,
+        "action": "accept",
+        "state": [
+          "established",
+          "related"
+        ],
+        "protocol": null,
+        "description": "Allow established and related flows"
+      }
+    ]
+  }
+}

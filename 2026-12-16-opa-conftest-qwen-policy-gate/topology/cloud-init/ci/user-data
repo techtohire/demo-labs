@@ -1,0 +1,39 @@
+#cloud-config
+hostname: ci
+manage_etc_hosts: true
+ssh_pwauth: true
+users:
+  - name: netops
+    gecos: Lab NetOps CI Gate User
+    groups: [sudo]
+    shell: /bin/bash
+    sudo: ALL=(ALL) NOPASSWD:ALL
+    lock_passwd: false
+    ssh_authorized_keys:
+      - REPLACE_WITH_DEMO_LAB_SSH_PUBKEY
+chpasswd:
+  expire: false
+  users:
+    - name: netops
+      password: ChangeMe-Lab-Passw0rd
+      type: text
+write_files:
+  - path: /etc/ssh/sshd_config.d/99-lab-pwauth.conf
+    content: |
+      PasswordAuthentication yes
+      KbdInteractiveAuthentication yes
+  - path: /etc/rsyslog.d/50-remote-routers.conf
+    content: |
+      module(load="imudp")
+      input(type="imudp" port="514")
+      if $fromhost-ip != '127.0.0.1' then /var/log/network-devices.log
+      & stop
+runcmd:
+  - touch /var/log/network-devices.log
+  - chown syslog:adm /var/log/network-devices.log || true
+  - systemctl restart rsyslog || true
+  - systemctl restart ssh || systemctl reload ssh || true
+  - mkdir -p /home/netops/opa-lab /home/netops/.ssh
+  - chown -R netops:netops /home/netops/opa-lab /home/netops/.ssh
+  - chmod 700 /home/netops/opa-lab /home/netops/.ssh
+  - echo "=== CI CLOUD-INIT COMPLETE ===" > /dev/ttyS0

@@ -1,0 +1,163 @@
+{
+  "vyos-r1": {
+    "schema_version": "1.0",
+    "device": "vyos-r1",
+    "platform": "vyos",
+    "role": "branch-edge",
+    "management_ip": "10.20.0.1",
+    "wan_interface": "eth1",
+    "ssh": {
+      "enabled": true,
+      "port": 22,
+      "listen_addresses": [],
+      "disable_password_auth": false
+    },
+    "insecure_services": {
+      "telnet_enabled": false,
+      "http_api_enabled": true,
+      "http_mgmt_enabled": true
+    },
+    "logging": {
+      "remote_syslog_hosts": []
+    },
+    "ntp": {
+      "servers": []
+    },
+    "bgp": {
+      "enabled": false,
+      "local_as": null,
+      "neighbors": []
+    },
+    "ospf": {
+      "enabled": true,
+      "router_id": "10.255.0.1",
+      "passive_interfaces": [
+        "eth0"
+      ]
+    },
+    "firewall": {
+      "wan_input_default_action": "accept",
+      "wan_input_rules": [
+        {
+          "id": 10,
+          "action": "accept",
+          "state": [
+            "established",
+            "related"
+          ],
+          "protocol": null,
+          "description": "Allow established and related flows"
+        }
+      ]
+    }
+  },
+  "frr-core": {
+    "schema_version": "1.0",
+    "device": "frr-core",
+    "platform": "frr",
+    "role": "core",
+    "management_ip": "10.12.0.2",
+    "wan_interface": null,
+    "ssh": {
+      "enabled": true,
+      "port": 22,
+      "listen_addresses": [
+        "0.0.0.0"
+      ],
+      "disable_password_auth": false
+    },
+    "insecure_services": {
+      "telnet_enabled": false,
+      "http_api_enabled": false,
+      "http_mgmt_enabled": false
+    },
+    "logging": {
+      "remote_syslog_hosts": []
+    },
+    "ntp": {
+      "servers": []
+    },
+    "bgp": {
+      "enabled": true,
+      "local_as": 65001,
+      "neighbors": [
+        {
+          "ip": "10.23.0.2",
+          "remote_as": 65002,
+          "description": "",
+          "has_password": false,
+          "maximum_prefix": null
+        }
+      ]
+    },
+    "ospf": {
+      "enabled": true,
+      "router_id": "10.255.0.2",
+      "passive_interfaces": [
+        "eth1"
+      ]
+    },
+    "firewall": {
+      "wan_input_default_action": null,
+      "wan_input_rules": []
+    }
+  },
+  "vyos-r2": {
+    "schema_version": "1.0",
+    "device": "vyos-r2",
+    "platform": "vyos",
+    "role": "far-edge",
+    "management_ip": "10.23.0.2",
+    "wan_interface": "eth1",
+    "ssh": {
+      "enabled": true,
+      "port": 22,
+      "listen_addresses": [],
+      "disable_password_auth": false
+    },
+    "insecure_services": {
+      "telnet_enabled": false,
+      "http_api_enabled": false,
+      "http_mgmt_enabled": false
+    },
+    "logging": {
+      "remote_syslog_hosts": []
+    },
+    "ntp": {
+      "servers": []
+    },
+    "bgp": {
+      "enabled": true,
+      "local_as": 65002,
+      "neighbors": [
+        {
+          "ip": "10.23.0.1",
+          "remote_as": 65001,
+          "description": "",
+          "has_password": false,
+          "maximum_prefix": null
+        }
+      ]
+    },
+    "ospf": {
+      "enabled": false,
+      "router_id": null,
+      "passive_interfaces": []
+    },
+    "firewall": {
+      "wan_input_default_action": "accept",
+      "wan_input_rules": [
+        {
+          "id": 10,
+          "action": "accept",
+          "state": [
+            "established",
+            "related"
+          ],
+          "protocol": null,
+          "description": "Allow established and related flows"
+        }
+      ]
+    }
+  }
+}

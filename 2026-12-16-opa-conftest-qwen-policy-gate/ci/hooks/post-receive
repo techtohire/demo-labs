@@ -1,0 +1,113 @@
+#!/usr/bin/env bash
+# Git post-receive deploy & live verification hook for /srv/git/netops.git on `ci`.
+#
+# When an accepted push lands on refs/heads/main:
+#   1. Extracts the approved commit tree into /srv/deploy/current.
+#   2. Applies configs to the real routers over SSH via devices/deploy.py.
+#   3. Verifies OSPF, eBGP, and client1 end-to-end reachability via ci/post_checks.py.
+#   4. Runs a fresh live config export (devices/export_configs.py) and evaluates
+#      the live JSON with `conftest test` to prove post-deploy compliance.
+set -euo pipefail
+
+export PATH="/usr/local/bin:/usr/bin:/bin:${PATH:-}"
+
+LAB_DIR="${OPA_LAB_DIR:-/home/netops/opa-lab}"
+DEPLOY_ROOT="${OPA_DEPLOY_ROOT:-/srv/deploy}"
+CURRENT_DIR="${DEPLOY_ROOT}/current"
+PREVIOUS_DIR="${DEPLOY_ROOT}/previous"
+LIVE_DIR="${LAB_DIR}/configs/live"
+ZERO_REV="0000000000000000000000000000000000000000"
+
+REPO_DIR="$(pwd)"
+
+while read -r oldrev newrev refname; do
+    [[ -z "${refname:-}" ]] && continue
+
+    if [[ "${refname}" != "refs/heads/main" ]]; then
+        echo "[CI DEPLOY] Skipping non-main ref ${refname}."
+        continue
+    fi
+
+    if [[ "${newrev}" == "${ZERO_REV}" ]]; then
+        continue
+    fi
+
+    SHORT_REV="${newrev:0:8}"
+    echo ""
+    echo "============================================================"
+    echo "[CI DEPLOY] Accepted commit ${SHORT_REV} on ${refname}"
+    echo "============================================================"
+
+    mkdir -p "${DEPLOY_ROOT}"
+    STAGE_DIR="$(mktemp -d "${DEPLOY_ROOT}/staging.XXXXXX")"
+    if ! git --git-dir="${REPO_DIR}" archive "${newrev}" | tar -x -C "${STAGE_DIR}"; then
+        rm -rf "${STAGE_DIR}"
+        echo "[CI DEPLOY FAILED] Could not extract commit ${SHORT_REV} into ${STAGE_DIR}."
+        exit 1
+    fi
+
+    rm -rf "${PREVIOUS_DIR}"
+    if [[ -d "${CURRENT_DIR}" ]]; then
+        mv "${CURRENT_DIR}" "${PREVIOUS_DIR}"
+    fi
+    mv "${STAGE_DIR}" "${CURRENT_DIR}"
+    echo "[CI DEPLOY] Checked out ${SHORT_REV} to ${CURRENT_DIR}"
+
+    # Clear git hook env vars before invoking external Python scripts.
+    (
+        unset GIT_DIR GIT_WORK_TREE GIT_INDEX_FILE GIT_OBJECT_DIRECTORY GIT_ALTERNATE_OBJECT_DIRECTORIES
+
+        echo ""
+        echo "[CI DEPLOY] Step 1/4: Applying approved configs to real routers..."
+        if ! python3 "${LAB_DIR}/devices/deploy.py" --config-dir "${CURRENT_DIR}"; then
+            echo "[CI DEPLOY FAILED] Router deployment failed."
+            echo "Rollback command: python3 ${LAB_DIR}/devices/rollback.py"
+            exit 1
+        fi
+
+        echo ""
+        echo "[CI DEPLOY] Step 2/4: Running live routing & reachability post-checks..."
+        if ! python3 "${LAB_DIR}/ci/post_checks.py"; then
+            echo "[CI DEPLOY FAILED] Post-deploy routing/reachability checks failed."
+            echo "Rollback command: python3 ${LAB_DIR}/devices/rollback.py"
+            exit 1
+        fi
+
+        echo ""
+        echo "[CI DEPLOY] Step 3/4: Exporting fresh live running configs from routers..."
+        if ! python3 "${LAB_DIR}/devices/export_configs.py"; then
+            echo "[CI DEPLOY FAILED] Live config export failed."
+            echo "Rollback command: python3 ${LAB_DIR}/devices/rollback.py"
+            exit 1
+        fi
+
+        if [[ -d "${CURRENT_DIR}/policy" ]] && compgen -G "${CURRENT_DIR}/policy/*.rego" >/dev/null; then
+            POLICY_DIR="${CURRENT_DIR}/policy"
+        else
+            POLICY_DIR="${LAB_DIR}/policy"
+        fi
+
+        echo ""
+        echo "[CI DEPLOY] Step 4/4: Verifying live exported configs with Conftest..."
+        shopt -s nullglob
+        LIVE_JSONS=("${LIVE_DIR}"/*.json)
+        shopt -u nullglob
+        if [[ "${#LIVE_JSONS[@]}" -eq 0 ]]; then
+            echo "[CI DEPLOY FAILED] No live exported JSON files found in ${LIVE_DIR}."
+            exit 1
+        fi
+
+        if ! conftest test --no-color -p "${POLICY_DIR}" "${LIVE_JSONS[@]}"; then
+            echo "[CI DEPLOY FAILED] Live exported configs failed Conftest compliance verification!"
+            echo "Rollback command: python3 ${LAB_DIR}/devices/rollback.py"
+            exit 1
+        fi
+    )
+
+    echo ""
+    echo "============================================================"
+    echo "[CI DEPLOY PASSED] Live routers deployed, verified, and compliant (${SHORT_REV})."
+    echo "============================================================"
+done
+
+exit 0

@@ -1,0 +1,51 @@
+{
+  "schema_version": "1.0",
+  "device": "frr-core",
+  "platform": "frr",
+  "role": "core",
+  "management_ip": "10.12.0.2",
+  "wan_interface": null,
+  "ssh": {
+    "enabled": true,
+    "port": 22,
+    "listen_addresses": [
+      "0.0.0.0"
+    ],
+    "disable_password_auth": false
+  },
+  "insecure_services": {
+    "telnet_enabled": false,
+    "http_api_enabled": false,
+    "http_mgmt_enabled": false
+  },
+  "logging": {
+    "remote_syslog_hosts": []
+  },
+  "ntp": {
+    "servers": []
+  },
+  "bgp": {
+    "enabled": true,
+    "local_as": 65001,
+    "neighbors": [
+      {
+        "ip": "10.23.0.2",
+        "remote_as": 65002,
+        "description": "",
+        "has_password": false,
+        "maximum_prefix": null
+      }
+    ]
+  },
+  "ospf": {
+    "enabled": true,
+    "router_id": "10.255.0.2",
+    "passive_interfaces": [
+      "eth1"
+    ]
+  },
+  "firewall": {
+    "wan_input_default_action": null,
+    "wan_input_rules": []
+  }
+}
