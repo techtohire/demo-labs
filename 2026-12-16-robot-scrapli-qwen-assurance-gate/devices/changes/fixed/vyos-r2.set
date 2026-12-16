@@ -1,0 +1,86 @@
+# VyOS 1.5 rolling (2026.12.15-0019-rolling) FIXED change config for vyos-r2
+# Removes accidental BGP drop rules 5 & 6 while preserving the GOOD change
+# (BGP neighbor descriptions + 10.255.0.33/32 loopback advertisement).
+
+set system host-name vyos-r2
+
+# Interfaces
+set interfaces ethernet eth0 address 10.23.0.2/30
+set interfaces ethernet eth0 description 'Core link to frr-core eth1'
+set interfaces ethernet eth1 address 198.51.100.1/24
+set interfaces ethernet eth1 description 'Far-side external LAN (RFC 5737)'
+set interfaces loopback lo address 10.255.0.3/32
+set interfaces loopback lo address 10.255.0.33/32
+
+# Floating static return route to management LAN (AD 200; keeps SSH mgmt reachable during BGP flaps)
+set protocols static route 10.20.0.0/24 next-hop 10.23.0.1 distance 200
+
+# Management SSH strictly on management address 10.23.0.2
+delete service ssh listen-address
+set service ssh listen-address 10.23.0.2
+set service ssh port 22
+
+# Ensure HTTPS management/API is disabled
+delete service https
+
+# Explicit eBGP import/export policy (RFC 8212 compliant)
+set policy route-map EBGP-ALL rule 10 action permit
+
+# eBGP AS 65002 <-> frr-core AS 65001 (retains neighbor description + 10.255.0.33/32)
+set protocols bgp system-as 65002
+set protocols bgp parameters router-id 10.255.0.3
+set protocols bgp neighbor 10.23.0.1 remote-as 65001
+set protocols bgp neighbor 10.23.0.1 description 'eBGP peer to frr-core AS65001'
+set protocols bgp neighbor 10.23.0.1 timers keepalive 3
+set protocols bgp neighbor 10.23.0.1 timers holdtime 9
+set protocols bgp neighbor 10.23.0.1 address-family ipv4-unicast route-map import EBGP-ALL
+set protocols bgp neighbor 10.23.0.1 address-family ipv4-unicast route-map export EBGP-ALL
+set protocols bgp address-family ipv4-unicast network 198.51.100.0/24
+set protocols bgp address-family ipv4-unicast network 10.255.0.3/32
+set protocols bgp address-family ipv4-unicast network 10.255.0.33/32
+
+# Fixed stateful input firewall (rules 5 & 6 removed; eBGP TCP/179 permitted in rule 20)
+delete firewall ipv4 input filter
+set firewall ipv4 input filter default-action drop
+set firewall ipv4 input filter rule 1 action accept
+set firewall ipv4 input filter rule 1 inbound-interface name lo
+set firewall ipv4 input filter rule 1 description 'Allow loopback internal traffic'
+set firewall ipv4 input filter rule 10 action accept
+set firewall ipv4 input filter rule 10 state established
+set firewall ipv4 input filter rule 10 state related
+set firewall ipv4 input filter rule 10 description 'Allow established and related traffic'
+set firewall ipv4 input filter rule 20 action accept
+set firewall ipv4 input filter rule 20 inbound-interface name eth0
+set firewall ipv4 input filter rule 20 protocol tcp
+set firewall ipv4 input filter rule 20 destination port 179
+set firewall ipv4 input filter rule 20 source address 10.23.0.1
+set firewall ipv4 input filter rule 20 description 'Allow eBGP TCP/179 from frr-core (fixed)'
+set firewall ipv4 input filter rule 30 action accept
+set firewall ipv4 input filter rule 30 protocol icmp
+set firewall ipv4 input filter rule 30 description 'Allow ICMP diagnostics'
+set firewall ipv4 input filter rule 40 action accept
+set firewall ipv4 input filter rule 40 inbound-interface name eth0
+set firewall ipv4 input filter rule 40 protocol tcp
+set firewall ipv4 input filter rule 40 destination port 22
+set firewall ipv4 input filter rule 40 source address 10.20.0.0/24
+set firewall ipv4 input filter rule 40 description 'Allow SSH from management LAN'
+set firewall ipv4 input filter rule 50 action accept
+set firewall ipv4 input filter rule 50 inbound-interface name eth0
+set firewall ipv4 input filter rule 50 protocol tcp
+set firewall ipv4 input filter rule 50 destination port 22
+set firewall ipv4 input filter rule 50 source address 10.12.0.2
+set firewall ipv4 input filter rule 50 description 'Allow SSH from frr-core management IP'
+set firewall ipv4 input filter rule 51 action accept
+set firewall ipv4 input filter rule 51 inbound-interface name eth0
+set firewall ipv4 input filter rule 51 protocol tcp
+set firewall ipv4 input filter rule 51 destination port 22
+set firewall ipv4 input filter rule 51 source address 10.23.0.1
+set firewall ipv4 input filter rule 51 description 'Allow SSH from frr-core transit jump IP'
+
+# Transit forward filter
+delete firewall ipv4 forward filter
+set firewall ipv4 forward filter default-action accept
+set firewall ipv4 forward filter rule 10 action accept
+set firewall ipv4 forward filter rule 10 state established
+set firewall ipv4 forward filter rule 10 state related
+set firewall ipv4 forward filter rule 10 description 'Allow established and related transit flows'

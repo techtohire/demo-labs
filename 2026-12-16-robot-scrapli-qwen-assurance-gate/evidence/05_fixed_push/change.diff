@@ -1,0 +1,65 @@
+diff --git a/devices/vyos-r1.set b/devices/vyos-r1.set
+index a75dc65..c5de7c8 100644
+--- a/devices/vyos-r1.set
++++ b/devices/vyos-r1.set
+@@ -1,4 +1,4 @@
+-# VyOS 1.5 rolling (2026.12.15-0019-rolling) BROKEN change config for vyos-r1
++# VyOS 1.5 rolling (2026.12.15-0019-rolling) FIXED change config for vyos-r1
+ # Role: Branch edge router (unchanged from good)
+ 
+ set system host-name vyos-r1
+diff --git a/devices/vyos-r2.set b/devices/vyos-r2.set
+index dbff97a..8b9a927 100644
+--- a/devices/vyos-r2.set
++++ b/devices/vyos-r2.set
+@@ -1,6 +1,6 @@
+-# VyOS 1.5 rolling (2026.12.15-0019-rolling) BROKEN change config for vyos-r2
+-# Built on top of GOOD, deliberately introduces firewall rules 5 and 6 BEFORE
+-# rule 10 (established/related) dropping TCP port 179 (BGP) while keeping SSH reachable.
++# VyOS 1.5 rolling (2026.12.15-0019-rolling) FIXED change config for vyos-r2
++# Removes accidental BGP drop rules 5 & 6 while preserving the GOOD change
++# (BGP neighbor descriptions + 10.255.0.33/32 loopback advertisement).
+ 
+ set system host-name vyos-r2
+ 
+@@ -26,7 +26,7 @@ delete service https
+ # Explicit eBGP import/export policy (RFC 8212 compliant)
+ set policy route-map EBGP-ALL rule 10 action permit
+ 
+-# eBGP AS 65002 <-> frr-core AS 65001
++# eBGP AS 65002 <-> frr-core AS 65001 (retains neighbor description + 10.255.0.33/32)
+ set protocols bgp system-as 65002
+ set protocols bgp parameters router-id 10.255.0.3
+ set protocols bgp neighbor 10.23.0.1 remote-as 65001
+@@ -39,21 +39,12 @@ set protocols bgp address-family ipv4-unicast network 198.51.100.0/24
+ set protocols bgp address-family ipv4-unicast network 10.255.0.3/32
+ set protocols bgp address-family ipv4-unicast network 10.255.0.33/32
+ 
+-# DELIBERATE BREAKAGE: rules 5 & 6 drop TCP/179 BEFORE established/related (rule 10),
+-# causing eBGP keepalives to fail within the 9s holdtime while SSH stays up.
++# Fixed stateful input firewall (rules 5 & 6 removed; eBGP TCP/179 permitted in rule 20)
+ delete firewall ipv4 input filter
+ set firewall ipv4 input filter default-action drop
+ set firewall ipv4 input filter rule 1 action accept
+ set firewall ipv4 input filter rule 1 inbound-interface name lo
+ set firewall ipv4 input filter rule 1 description 'Allow loopback internal traffic'
+-set firewall ipv4 input filter rule 5 action drop
+-set firewall ipv4 input filter rule 5 protocol tcp
+-set firewall ipv4 input filter rule 5 destination port 179
+-set firewall ipv4 input filter rule 5 description 'Accidental BGP drop rule (dst TCP/179)'
+-set firewall ipv4 input filter rule 6 action drop
+-set firewall ipv4 input filter rule 6 protocol tcp
+-set firewall ipv4 input filter rule 6 source port 179
+-set firewall ipv4 input filter rule 6 description 'Accidental BGP drop rule (src TCP/179)'
+ set firewall ipv4 input filter rule 10 action accept
+ set firewall ipv4 input filter rule 10 state established
+ set firewall ipv4 input filter rule 10 state related
+@@ -63,7 +54,7 @@ set firewall ipv4 input filter rule 20 inbound-interface name eth0
+ set firewall ipv4 input filter rule 20 protocol tcp
+ set firewall ipv4 input filter rule 20 destination port 179
+ set firewall ipv4 input filter rule 20 source address 10.23.0.1
+-set firewall ipv4 input filter rule 20 description 'Allow eBGP TCP/179 from frr-core'
++set firewall ipv4 input filter rule 20 description 'Allow eBGP TCP/179 from frr-core (fixed)'
+ set firewall ipv4 input filter rule 30 action accept
+ set firewall ipv4 input filter rule 30 protocol icmp
+ set firewall ipv4 input filter rule 30 description 'Allow ICMP diagnostics'

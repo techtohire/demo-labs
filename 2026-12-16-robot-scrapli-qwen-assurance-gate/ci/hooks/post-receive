@@ -1,0 +1,51 @@
+#!/usr/bin/env bash
+# Git post-receive wrapper for /srv/git/netops.git on `ci`.
+# Invokes ci/pipeline.py for every push to refs/heads/main using the pinned venv.
+set -euo pipefail
+
+export PATH="/usr/local/bin:/usr/bin:/bin:${PATH:-}"
+export PYTHONUNBUFFERED=1
+export NO_COLOR=1
+export TERM=dumb
+
+LAB_DIR="${RF_LAB_DIR:-/home/netops/rf-lab}"
+VENV_PYTHON="${RF_VENV_PYTHON:-${LAB_DIR}/.venv/bin/python}"
+PIPELINE_SCRIPT="${LAB_DIR}/ci/pipeline.py"
+ZERO_REV="0000000000000000000000000000000000000000"
+
+REPO_DIR="$(pwd)"
+
+if [[ ! -x "${VENV_PYTHON}" ]]; then
+    echo "[CI PIPELINE ERROR] Venv python not found: ${VENV_PYTHON}" >&2
+    exit 1
+fi
+
+if [[ ! -f "${PIPELINE_SCRIPT}" ]]; then
+    echo "[CI PIPELINE ERROR] Pipeline script not found: ${PIPELINE_SCRIPT}" >&2
+    exit 1
+fi
+
+while read -r oldrev newrev refname; do
+    [[ -z "${refname:-}" ]] && continue
+
+    if [[ "${refname}" != "refs/heads/main" ]]; then
+        echo "[CI PIPELINE] Skipping non-main ref ${refname}."
+        continue
+    fi
+
+    if [[ "${newrev}" == "${ZERO_REV}" ]]; then
+        echo "[CI PIPELINE] Skipping branch deletion on ${refname}."
+        continue
+    fi
+
+    (
+        unset GIT_DIR GIT_WORK_TREE GIT_INDEX_FILE GIT_OBJECT_DIRECTORY GIT_ALTERNATE_OBJECT_DIRECTORIES
+        "${VENV_PYTHON}" "${PIPELINE_SCRIPT}" \
+            --repo-dir "${REPO_DIR}" \
+            --old-rev "${oldrev}" \
+            --new-rev "${newrev}" \
+            --ref "${refname}"
+    )
+done
+
+exit 0

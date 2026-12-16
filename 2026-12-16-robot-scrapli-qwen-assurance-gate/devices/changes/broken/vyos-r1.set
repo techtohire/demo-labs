@@ -1,0 +1,57 @@
+# VyOS 1.5 rolling (2026.12.15-0019-rolling) BROKEN change config for vyos-r1
+# Role: Branch edge router (unchanged from good)
+
+set system host-name vyos-r1
+
+# Interfaces
+set interfaces ethernet eth0 address 10.20.0.1/24
+set interfaces ethernet eth0 description 'Branch LAN (ovs-br1 eth0)'
+set interfaces ethernet eth1 address 10.12.0.1/30
+set interfaces ethernet eth1 description 'Core link to frr-core eth0'
+set interfaces loopback lo address 10.255.0.1/32
+
+# Management SSH strictly on management address 10.20.0.1
+delete service ssh listen-address
+set service ssh listen-address 10.20.0.1
+set service ssh port 22
+
+# Ensure HTTPS management/API is disabled
+delete service https
+
+# OSPF Area 0
+set protocols ospf parameters router-id 10.255.0.1
+set protocols ospf area 0 network 10.12.0.0/30
+set protocols ospf area 0 network 10.20.0.0/24
+set protocols ospf area 0 network 10.255.0.1/32
+set protocols ospf interface eth0 passive
+
+# Clean stateful input firewall (default-action drop with explicit allows)
+delete firewall ipv4 input filter
+set firewall ipv4 input filter default-action drop
+set firewall ipv4 input filter rule 1 action accept
+set firewall ipv4 input filter rule 1 inbound-interface name lo
+set firewall ipv4 input filter rule 1 description 'Allow loopback internal traffic'
+set firewall ipv4 input filter rule 10 action accept
+set firewall ipv4 input filter rule 10 state established
+set firewall ipv4 input filter rule 10 state related
+set firewall ipv4 input filter rule 10 description 'Allow established and related traffic'
+set firewall ipv4 input filter rule 20 action accept
+set firewall ipv4 input filter rule 20 protocol icmp
+set firewall ipv4 input filter rule 20 description 'Allow ICMP diagnostics'
+set firewall ipv4 input filter rule 30 action accept
+set firewall ipv4 input filter rule 30 protocol ospf
+set firewall ipv4 input filter rule 30 description 'Allow OSPF protocol 89'
+set firewall ipv4 input filter rule 40 action accept
+set firewall ipv4 input filter rule 40 inbound-interface name eth0
+set firewall ipv4 input filter rule 40 protocol tcp
+set firewall ipv4 input filter rule 40 destination port 22
+set firewall ipv4 input filter rule 40 source address 10.20.0.0/24
+set firewall ipv4 input filter rule 40 description 'Allow SSH on management interface eth0'
+
+# Transit forward filter
+delete firewall ipv4 forward filter
+set firewall ipv4 forward filter default-action accept
+set firewall ipv4 forward filter rule 10 action accept
+set firewall ipv4 forward filter rule 10 state established
+set firewall ipv4 forward filter rule 10 state related
+set firewall ipv4 forward filter rule 10 description 'Allow established and related transit flows'

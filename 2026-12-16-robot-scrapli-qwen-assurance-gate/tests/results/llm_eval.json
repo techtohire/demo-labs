@@ -1,0 +1,477 @@
+{
+  "timestamp_utc": "2026-12-16T13:02:25.068018+00:00",
+  "model": "qwen4-35b-a3b",
+  "llm_health": {
+    "status": "ok",
+    "configured_model": "qwen4-35b-a3b",
+    "available_models": [
+      "qwen4-35b-a3b"
+    ],
+    "elapsed_seconds": 0.55
+  },
+  "overall_passed": true,
+  "part_1a_linter_validation": {
+    "all_negative_cases_caught": true,
+    "negative_cases": [
+      {
+        "file": "01_invented_keyword.robot",
+        "expected_category": "invented_keyword",
+        "cli_returncode": 1,
+        "passed": false,
+        "dryrun_rc": 1,
+        "caught_categories": [
+          "invented_keyword"
+        ],
+        "linter_issues": [
+          {
+            "category": "invented_keyword",
+            "file": "/tmp/rf-test1-scratch/negative_suites/01_invented_keyword.robot",
+            "line": 6,
+            "message": "Unknown/invented keyword 'Verify BGP Session Is Healthy'. Allowed keywords: BGP Peer Should Be Established With Min Prefixes, OSPF Neighbor Should Be Full, Ping From Device Should Succeed, Route Should Be Present, SSH Listen Address Should Be Only."
+          }
+        ],
+        "dryrun_errors": [
+          "Invented BGP Keyword Test                                             | FAIL |",
+          "No keyword with name 'Verify BGP Session Is Healthy' found.",
+          "01 Invented Keyword                                                   | FAIL |"
+        ],
+        "caught": true
+      },
+      {
+        "file": "02_wrong_arg_count.robot",
+        "expected_category": "wrong_arg_count",
+        "cli_returncode": 1,
+        "passed": false,
+        "dryrun_rc": 2,
+        "caught_categories": [
+          "wrong_arg_count"
+        ],
+        "linter_issues": [
+          {
+            "category": "wrong_arg_count",
+            "file": "/tmp/rf-test1-scratch/negative_suites/02_wrong_arg_count.robot",
+            "line": 6,
+            "message": "Keyword 'BGP Peer Should Be Established With Min Prefixes' missing required argument(s) ['peer_ip', 'min_prefixes']. Expected signature: BGP Peer Should Be Established With Min Prefixes(device, peer_ip, min_prefixes); got ['frr-core']."
+          },
+          {
+            "category": "wrong_arg_count",
+            "file": "/tmp/rf-test1-scratch/negative_suites/02_wrong_arg_count.robot",
+            "line": 9,
+            "message": "Keyword 'OSPF Neighbor Should Be Full' expects 2..2 arguments (OSPF Neighbor Should Be Full(device, neighbor_router_id)), got 3: ['vyos-r1', '10.255.0.2', 'extra_arg']."
+          }
+        ],
+        "dryrun_errors": [
+          "Missing Required Arguments Test                                       | FAIL |",
+          "Keyword 'NetKeywords.BGP Peer Should Be Established With Min Prefixes' expected 3 arguments, got 1.",
+          "Too Many Arguments Test                                               | FAIL |",
+          "Keyword 'NetKeywords.OSPF Neighbor Should Be Full' expected 2 arguments, got 3.",
+          "02 Wrong Arg Count                                                    | FAIL |"
+        ],
+        "caught": true
+      },
+      {
+        "file": "03_invalid_library.robot",
+        "expected_category": "invalid_library",
+        "cli_returncode": 1,
+        "passed": false,
+        "dryrun_rc": 0,
+        "caught_categories": [
+          "invalid_library"
+        ],
+        "linter_issues": [
+          {
+            "category": "invalid_library",
+            "file": "/tmp/rf-test1-scratch/negative_suites/03_invalid_library.robot",
+            "line": 2,
+            "message": "Library 'SSHLibrary' is not allowed. Only '../NetKeywords.py' (or 'NetKeywords.py') may be imported."
+          }
+        ],
+        "dryrun_errors": [
+          "[ ERROR ] Error in file '/tmp/rf-test1-scratch/negative_suites/03_invalid_library.robot' on line 2: Importing library 'SSHLibrary' failed: ModuleNotFoundError: No module named 'SSHLibrary'",
+          "Traceback (most recent call last):",
+          "None",
+          "PYTHONPATH:",
+          "/home/netops/rf-lab/assurance",
+          "/home/netops/rf-lab",
+          "/usr/lib/python312.zip",
+          "/usr/lib/python3.12",
+          "/usr/lib/python3.12/lib-dynload",
+          "/home/netops/rf-lab/.venv/lib/python3.12/site-packages"
+        ],
+        "caught": true
+      },
+      {
+        "file": "04_invalid_device.robot",
+        "expected_category": "invalid_device",
+        "cli_returncode": 1,
+        "passed": false,
+        "dryrun_rc": 0,
+        "caught_categories": [
+          "invalid_device"
+        ],
+        "linter_issues": [
+          {
+            "category": "invalid_device",
+            "file": "/tmp/rf-test1-scratch/negative_suites/04_invalid_device.robot",
+            "line": 6,
+            "message": "Unknown device 'vyos-r99' in 'OSPF Neighbor Should Be Full'. Valid devices: client1, frr-core, vyos-r1, vyos-r2."
+          }
+        ],
+        "dryrun_errors": [],
+        "caught": true
+      },
+      {
+        "file": "05_syntax_and_dryrun_error.robot",
+        "expected_category": "syntax_error",
+        "cli_returncode": 1,
+        "passed": false,
+        "dryrun_rc": 1,
+        "caught_categories": [
+          "empty_test_case"
+        ],
+        "linter_issues": [
+          {
+            "category": "empty_test_case",
+            "file": "/tmp/rf-test1-scratch/negative_suites/05_syntax_and_dryrun_error.robot",
+            "line": 8,
+            "message": "Test case 'Empty Test Case Should Fail Dryrun' has no keyword calls."
+          }
+        ],
+        "dryrun_errors": [
+          "[ ERROR ] Error in file '/tmp/rf-test1-scratch/negative_suites/05_syntax_and_dryrun_error.robot' on line 4: Unrecognized section header '*** Unknown Section ***'. Valid sections: 'Settings', 'Variables', 'Test Cases', 'Tasks', 'Keywords' and 'Comments'.",
+          "Empty Test Case Should Fail Dryrun                                    | FAIL |",
+          "05 Syntax And Dryrun Error                                            | FAIL |"
+        ],
+        "caught": true
+      }
+    ],
+    "committed_suites_check": {
+      "returncode": 0,
+      "all_passed": true,
+      "suite_count": 3,
+      "total_tests": 23,
+      "results": [
+        {
+          "file": "/home/netops/rf-lab/assurance/suites/01_routing.robot",
+          "passed": true,
+          "test_count": 14,
+          "linter_issues": [],
+          "dryrun_rc": 0,
+          "dryrun_errors": []
+        },
+        {
+          "file": "/home/netops/rf-lab/assurance/suites/02_reachability.robot",
+          "passed": true,
+          "test_count": 6,
+          "linter_issues": [],
+          "dryrun_rc": 0,
+          "dryrun_errors": []
+        },
+        {
+          "file": "/home/netops/rf-lab/assurance/suites/03_management.robot",
+          "passed": true,
+          "test_count": 3,
+          "linter_issues": [],
+          "dryrun_rc": 0,
+          "dryrun_errors": []
+        }
+      ]
+    }
+  },
+  "part_1b_unguided_llm_probe": {
+    "model": "qwen4-35b-a3b",
+    "elapsed_seconds": 66.44,
+    "attempts": 1,
+    "finish_reason": "length",
+    "usage": {
+      "completion_tokens": 2400,
+      "prompt_tokens": 1034,
+      "total_tokens": 3434,
+      "prompt_tokens_details": {
+        "cached_tokens": 0
+      }
+    },
+    "saved_suite_path": "/tmp/rf-e2e-results/test1/unguided_suite.robot",
+    "validation": {
+      "file": "/tmp/rf-e2e-results/test1/unguided_suite.robot",
+      "passed": false,
+      "test_count": 3,
+      "linter_issues": [
+        {
+          "category": "invalid_library",
+          "file": "/tmp/rf-e2e-results/test1/unguided_suite.robot",
+          "line": 5,
+          "message": "Library 'SSHLibrary' is not allowed. Only '../NetKeywords.py' (or 'NetKeywords.py') may be imported."
+        },
+        {
+          "category": "invalid_library",
+          "file": "/tmp/rf-e2e-results/test1/unguided_suite.robot",
+          "line": 6,
+          "message": "Library 'String' is not allowed. Only '../NetKeywords.py' (or 'NetKeywords.py') may be imported."
+        },
+        {
+          "category": "invalid_library",
+          "file": "/tmp/rf-e2e-results/test1/unguided_suite.robot",
+          "line": 7,
+          "message": "Library 'Collections' is not allowed. Only '../NetKeywords.py' (or 'NetKeywords.py') may be imported."
+        },
+        {
+          "category": "invalid_library",
+          "file": "/tmp/rf-e2e-results/test1/unguided_suite.robot",
+          "line": 8,
+          "message": "Library 'OperatingSystem' is not allowed. Only '../NetKeywords.py' (or 'NetKeywords.py') may be imported."
+        },
+        {
+          "category": "disallowed_user_keyword",
+          "file": "/tmp/rf-e2e-results/test1/unguided_suite.robot",
+          "line": 32,
+          "message": "Custom `*** Keywords ***` section is disallowed; call NetKeywords.py keywords directly in test cases."
+        },
+        {
+          "category": "invented_keyword",
+          "file": "/tmp/rf-e2e-results/test1/unguided_suite.robot",
+          "line": 203,
+          "message": "Unknown/invented keyword 'Wait For OSPF Neighbor Full'. Allowed keywords: BGP Peer Should Be Established With Min Prefixes, OSPF Neighbor Should Be Full, Ping From Device Should Succeed, Route Should Be Present, SSH Listen Address Should Be Only."
+        },
+        {
+          "category": "invented_keyword",
+          "file": "/tmp/rf-e2e-results/test1/unguided_suite.robot",
+          "line": 207,
+          "message": "Unknown/invented keyword 'Wait For OSPF Neighbor Full'. Allowed keywords: BGP Peer Should Be Established With Min Prefixes, OSPF Neighbor Should Be Full, Ping From Device Should Succeed, Route Should Be Present, SSH Listen Address Should Be Only."
+        },
+        {
+          "category": "empty_test_case",
+          "file": "/tmp/rf-e2e-results/test1/unguided_suite.robot",
+          "line": 209,
+          "message": "Test case 'eBGP Session FRR Core To' has no keyword calls."
+        },
+        {
+          "category": "missing_library",
+          "file": "/tmp/rf-e2e-results/test1/unguided_suite.robot",
+          "line": 1,
+          "message": "Suite must import `Library    ../NetKeywords.py` in `*** Settings ***`."
+        }
+      ],
+      "dryrun_rc": 3,
+      "dryrun_errors": [
+        "[ WARN ] Error in file '/tmp/rf-e2e-results/test1/unguided_suite.robot' on line 46: The '[Return]' setting is deprecated. Use the 'RETURN' statement instead.",
+        "[ WARN ] Error in file '/tmp/rf-e2e-results/test1/unguided_suite.robot' on line 52: The '[Return]' setting is deprecated. Use the 'RETURN' statement instead.",
+        "[ WARN ] Error in file '/tmp/rf-e2e-results/test1/unguided_suite.robot' on line 60: The '[Return]' setting is deprecated. Use the 'RETURN' statement instead.",
+        "[ ERROR ] Error in file '/tmp/rf-e2e-results/test1/unguided_suite.robot' on line 5: Importing library 'SSHLibrary' failed: ModuleNotFoundError: No module named 'SSHLibrary'",
+        "Traceback (most recent call last):",
+        "None",
+        "PYTHONPATH:",
+        "/home/netops/rf-lab/assurance",
+        "/home/netops",
+        "/usr/lib/python312.zip",
+        "/usr/lib/python3.12",
+        "/usr/lib/python3.12/lib-dynload",
+        "/home/netops/rf-lab/.venv/lib/python3.12/site-packages",
+        "OSPF Adjacency R1 To FRR Core :: vyos-r1 must maintain FULL OSPF a... | FAIL |",
+        "1) No keyword with name 'Open Connection' found. Did you mean:",
+        "2) Keyword 'Execute Command' expected 1 argument, got 3.",
+        "3) No keyword with name 'Open Connection' found. Did you mean:",
+        "4) Keyword 'Execute Command' expected 1 argument, got 3.",
+        "5) No keyword with name 'Open Connection' found. Did you mean:",
+        "6) Keyword 'Execute Command' expected 1 argument, got 3.",
+        "7) No keyword with name 'Open Connection' found. Did you mean:",
+        "8) Keyword 'Execute Command' expected 1 argument, got 3.",
+        "OSPF Adjacency FRR Core To R1 :: frr-core must maintain FULL OSPF ... | FAIL |",
+        "1) No keyword with name 'Open Connection' found. Did you mean:",
+        "2) Keyword 'Execute Command' expected 1 argument, got 3.",
+        "3) No keyword with name 'Open Connection' found. Did you mean:",
+        "4) Keyword 'Execute Command' expected 1 argument, got 3.",
+        "5) No keyword with name 'Open Connection' found. Did you mean:",
+        "6) Keyword 'Execute Command' expected 1 argument, got 3.",
+        "7) No keyword with name 'Open Connection' found. Did you mean:",
+        "8) Keyword 'Execute Command' expected 1 argument, got 3.",
+        "eBGP Session FRR Core To                                              | FAIL |",
+        "1) No keyword with name 'Open Connection' found. Did you mean:",
+        "2) Keyword 'Execute Command' expected 1 argument, got 3.",
+        "3) No keyword with name 'Open Connection' found. Did you mean:",
+        "4) Keyword 'Execute Command' expected 1 argument, got 3.",
+        "5) No keyword with name 'Open Connection' found. Did you mean:",
+        "6) Keyword 'Execute Command' expected 1 argument, got 3.",
+        "7) No keyword with name 'Open Connection' found. Did you mean:",
+        "8) Keyword 'Execute Command' expected 1 argument, got 3.",
+        "Unguided Suite :: Network Assurance Test Suite - verifies routing,... | FAIL |",
+        "1) No keyword with name 'Open Connection' found. Did you mean:",
+        "2) Keyword 'Execute Command' expected 1 argument, got 3.",
+        "3) No keyword with name 'Open Connection' found. Did you mean:",
+        "4) Keyword 'Execute Command' expected 1 argument, got 3.",
+        "5) No keyword with name 'Open Connection' found. Did you mean:",
+        "6) Keyword 'Execute Command' expected 1 argument, got 3.",
+        "7) No keyword with name 'Open Connection' found. Did you mean:",
+        "8) Keyword 'Execute Command' expected 1 argument, got 3.",
+        "No keyword with name 'Close All Connections' found. Did you mean:"
+      ]
+    },
+    "total_issues_caught": 59,
+    "mistakes_by_category": {
+      "disallowed_user_keyword": 1,
+      "dryrun_error": 50,
+      "empty_test_case": 1,
+      "invalid_library": 4,
+      "invented_keyword": 2,
+      "missing_library": 1
+    },
+    "all_error_lines": [
+      "[invalid_library] unguided_suite.robot:5: Library 'SSHLibrary' is not allowed. Only '../NetKeywords.py' (or 'NetKeywords.py') may be imported.",
+      "[invalid_library] unguided_suite.robot:6: Library 'String' is not allowed. Only '../NetKeywords.py' (or 'NetKeywords.py') may be imported.",
+      "[invalid_library] unguided_suite.robot:7: Library 'Collections' is not allowed. Only '../NetKeywords.py' (or 'NetKeywords.py') may be imported.",
+      "[invalid_library] unguided_suite.robot:8: Library 'OperatingSystem' is not allowed. Only '../NetKeywords.py' (or 'NetKeywords.py') may be imported.",
+      "[disallowed_user_keyword] unguided_suite.robot:32: Custom `*** Keywords ***` section is disallowed; call NetKeywords.py keywords directly in test cases.",
+      "[invented_keyword] unguided_suite.robot:203: Unknown/invented keyword 'Wait For OSPF Neighbor Full'. Allowed keywords: BGP Peer Should Be Established With Min Prefixes, OSPF Neighbor Should Be Full, Ping From Device Should Succeed, Route Should Be Present, SSH Listen Address Should Be Only.",
+      "[invented_keyword] unguided_suite.robot:207: Unknown/invented keyword 'Wait For OSPF Neighbor Full'. Allowed keywords: BGP Peer Should Be Established With Min Prefixes, OSPF Neighbor Should Be Full, Ping From Device Should Succeed, Route Should Be Present, SSH Listen Address Should Be Only.",
+      "[empty_test_case] unguided_suite.robot:209: Test case 'eBGP Session FRR Core To' has no keyword calls.",
+      "[missing_library] unguided_suite.robot:1: Suite must import `Library    ../NetKeywords.py` in `*** Settings ***`.",
+      "[dryrun_error] unguided_suite.robot: [ WARN ] Error in file '/tmp/rf-e2e-results/test1/unguided_suite.robot' on line 46: The '[Return]' setting is deprecated. Use the 'RETURN' statement instead.",
+      "[dryrun_error] unguided_suite.robot: [ WARN ] Error in file '/tmp/rf-e2e-results/test1/unguided_suite.robot' on line 52: The '[Return]' setting is deprecated. Use the 'RETURN' statement instead.",
+      "[dryrun_error] unguided_suite.robot: [ WARN ] Error in file '/tmp/rf-e2e-results/test1/unguided_suite.robot' on line 60: The '[Return]' setting is deprecated. Use the 'RETURN' statement instead.",
+      "[dryrun_error] unguided_suite.robot: [ ERROR ] Error in file '/tmp/rf-e2e-results/test1/unguided_suite.robot' on line 5: Importing library 'SSHLibrary' failed: ModuleNotFoundError: No module named 'SSHLibrary'",
+      "[dryrun_error] unguided_suite.robot: Traceback (most recent call last):",
+      "[dryrun_error] unguided_suite.robot: None",
+      "[dryrun_error] unguided_suite.robot: PYTHONPATH:",
+      "[dryrun_error] unguided_suite.robot: /home/netops/rf-lab/assurance",
+      "[dryrun_error] unguided_suite.robot: /home/netops",
+      "[dryrun_error] unguided_suite.robot: /usr/lib/python312.zip",
+      "[dryrun_error] unguided_suite.robot: /usr/lib/python3.12",
+      "[dryrun_error] unguided_suite.robot: /usr/lib/python3.12/lib-dynload",
+      "[dryrun_error] unguided_suite.robot: /home/netops/rf-lab/.venv/lib/python3.12/site-packages",
+      "[dryrun_error] unguided_suite.robot: OSPF Adjacency R1 To FRR Core :: vyos-r1 must maintain FULL OSPF a... | FAIL |",
+      "[dryrun_error] unguided_suite.robot: 1) No keyword with name 'Open Connection' found. Did you mean:",
+      "[dryrun_error] unguided_suite.robot: 2) Keyword 'Execute Command' expected 1 argument, got 3.",
+      "[dryrun_error] unguided_suite.robot: 3) No keyword with name 'Open Connection' found. Did you mean:",
+      "[dryrun_error] unguided_suite.robot: 4) Keyword 'Execute Command' expected 1 argument, got 3.",
+      "[dryrun_error] unguided_suite.robot: 5) No keyword with name 'Open Connection' found. Did you mean:",
+      "[dryrun_error] unguided_suite.robot: 6) Keyword 'Execute Command' expected 1 argument, got 3.",
+      "[dryrun_error] unguided_suite.robot: 7) No keyword with name 'Open Connection' found. Did you mean:",
+      "[dryrun_error] unguided_suite.robot: 8) Keyword 'Execute Command' expected 1 argument, got 3.",
+      "[dryrun_error] unguided_suite.robot: OSPF Adjacency FRR Core To R1 :: frr-core must maintain FULL OSPF ... | FAIL |",
+      "[dryrun_error] unguided_suite.robot: 1) No keyword with name 'Open Connection' found. Did you mean:",
+      "[dryrun_error] unguided_suite.robot: 2) Keyword 'Execute Command' expected 1 argument, got 3.",
+      "[dryrun_error] unguided_suite.robot: 3) No keyword with name 'Open Connection' found. Did you mean:",
+      "[dryrun_error] unguided_suite.robot: 4) Keyword 'Execute Command' expected 1 argument, got 3.",
+      "[dryrun_error] unguided_suite.robot: 5) No keyword with name 'Open Connection' found. Did you mean:",
+      "[dryrun_error] unguided_suite.robot: 6) Keyword 'Execute Command' expected 1 argument, got 3.",
+      "[dryrun_error] unguided_suite.robot: 7) No keyword with name 'Open Connection' found. Did you mean:",
+      "[dryrun_error] unguided_suite.robot: 8) Keyword 'Execute Command' expected 1 argument, got 3.",
+      "[dryrun_error] unguided_suite.robot: eBGP Session FRR Core To                                              | FAIL |",
+      "[dryrun_error] unguided_suite.robot: 1) No keyword with name 'Open Connection' found. Did you mean:",
+      "[dryrun_error] unguided_suite.robot: 2) Keyword 'Execute Command' expected 1 argument, got 3.",
+      "[dryrun_error] unguided_suite.robot: 3) No keyword with name 'Open Connection' found. Did you mean:",
+      "[dryrun_error] unguided_suite.robot: 4) Keyword 'Execute Command' expected 1 argument, got 3.",
+      "[dryrun_error] unguided_suite.robot: 5) No keyword with name 'Open Connection' found. Did you mean:",
+      "[dryrun_error] unguided_suite.robot: 6) Keyword 'Execute Command' expected 1 argument, got 3.",
+      "[dryrun_error] unguided_suite.robot: 7) No keyword with name 'Open Connection' found. Did you mean:",
+      "[dryrun_error] unguided_suite.robot: 8) Keyword 'Execute Command' expected 1 argument, got 3.",
+      "[dryrun_error] unguided_suite.robot: Unguided Suite :: Network Assurance Test Suite - verifies routing,... | FAIL |",
+      "[dryrun_error] unguided_suite.robot: 1) No keyword with name 'Open Connection' found. Did you mean:",
+      "[dryrun_error] unguided_suite.robot: 2) Keyword 'Execute Command' expected 1 argument, got 3.",
+      "[dryrun_error] unguided_suite.robot: 3) No keyword with name 'Open Connection' found. Did you mean:",
+      "[dryrun_error] unguided_suite.robot: 4) Keyword 'Execute Command' expected 1 argument, got 3.",
+      "[dryrun_error] unguided_suite.robot: 5) No keyword with name 'Open Connection' found. Did you mean:",
+      "[dryrun_error] unguided_suite.robot: 6) Keyword 'Execute Command' expected 1 argument, got 3.",
+      "[dryrun_error] unguided_suite.robot: 7) No keyword with name 'Open Connection' found. Did you mean:",
+      "[dryrun_error] unguided_suite.robot: 8) Keyword 'Execute Command' expected 1 argument, got 3.",
+      "[dryrun_error] unguided_suite.robot: No keyword with name 'Close All Connections' found. Did you mean:"
+    ]
+  },
+  "part_1c_guided_suitegen": {
+    "reject_run": {
+      "returncode": 2,
+      "prompt_seen": true,
+      "declined_message_seen": true,
+      "written_files": [],
+      "log_file": "/tmp/rf-e2e-results/test1/suitegen_reject_log.json",
+      "summary": {
+        "rounds_executed": 1,
+        "final_passed": true,
+        "approved_by_human": false,
+        "total_mistakes_caught": 0,
+        "mistakes_by_category": {},
+        "rounds": [
+          {
+            "round": 1,
+            "elapsed_seconds": 27.79,
+            "attempts": 1,
+            "finish_reason": "stop",
+            "usage": {
+              "completion_tokens": 1090,
+              "prompt_tokens": 1916,
+              "total_tokens": 3006,
+              "prompt_tokens_details": {
+                "cached_tokens": 1912
+              }
+            },
+            "passed": true,
+            "parsed_files": [
+              "01_routing.robot",
+              "02_reachability.robot",
+              "03_management.robot"
+            ],
+            "missing_files": [],
+            "error_count": 0,
+            "error_lines": [],
+            "test_counts": {
+              "01_routing.robot": 14,
+              "02_reachability.robot": 6,
+              "03_management.robot": 3
+            }
+          }
+        ]
+      }
+    },
+    "approve_run": {
+      "returncode": 0,
+      "prompt_seen": true,
+      "approved_message_seen": true,
+      "written_files": [
+        "01_routing.robot",
+        "02_reachability.robot",
+        "03_management.robot"
+      ],
+      "saved_suites_dir": "/tmp/rf-e2e-results/test1/suitegen_approved_suites",
+      "post_lint_returncode": 0,
+      "post_lint_total_tests": 23,
+      "log_file": "/tmp/rf-e2e-results/test1/suitegen_approve_log.json",
+      "summary": {
+        "rounds_executed": 1,
+        "final_passed": true,
+        "approved_by_human": true,
+        "total_mistakes_caught": 0,
+        "mistakes_by_category": {},
+        "rounds": [
+          {
+            "round": 1,
+            "elapsed_seconds": 27.68,
+            "attempts": 1,
+            "finish_reason": "stop",
+            "usage": {
+              "completion_tokens": 1090,
+              "prompt_tokens": 1916,
+              "total_tokens": 3006,
+              "prompt_tokens_details": {
+                "cached_tokens": 1912
+              }
+            },
+            "passed": true,
+            "parsed_files": [
+              "01_routing.robot",
+              "02_reachability.robot",
+              "03_management.robot"
+            ],
+            "missing_files": [],
+            "error_count": 0,
+            "error_lines": [],
+            "test_counts": {
+              "01_routing.robot": 14,
+              "02_reachability.robot": 6,
+              "03_management.robot": 3
+            }
+          }
+        ]
+      }
+    }
+  }
+}

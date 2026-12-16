@@ -1,0 +1,291 @@
+ M devices/vyos-r1.set
+ M devices/vyos-r2.set
+[main 8176b19] Fix vyos-r2 input firewall to allow BGP from frr-core
+ 2 files changed, 7 insertions(+), 16 deletions(-)
+remote: 
+remote: ========================================================================        
+remote: [CI ASSURANCE PIPELINE] Push 5a3288a2 -> 8176b19a on refs/heads/main        
+remote: Run directory: /srv/deploy/runs/20261216-130720-8176b19a        
+remote: ========================================================================        
+remote: 
+remote: ------------------------------------------------------------------------        
+remote: Step 1 [PRE-SNAPSHOT]: Archiving known-good configs and running pre-change Robot suite        
+remote: ------------------------------------------------------------------------        
+remote: [PRE-SNAPSHOT] Archived known-good snapshot (c7fc379b) -> /srv/deploy/runs/20261216-130720-8176b19a/pre-snapshot        
+remote: ====================================================================================================        
+remote: Pre-Change Assurance                                                                                        
+remote: ====================================================================================================        
+remote: Pre-Change Assurance.01 Routing                                                                             
+remote: ====================================================================================================        
+remote: OSPF Adjacency vyos-r1 With frr-core Should Be Full                                         | PASS |        
+remote: ----------------------------------------------------------------------------------------------------        
+remote: OSPF Adjacency frr-core With vyos-r1 Should Be Full                                         | PASS |        
+remote: ----------------------------------------------------------------------------------------------------        
+remote: eBGP Session frr-core With vyos-r2 Should Be Established With Min Prefixes                  | PASS |        
+remote: ----------------------------------------------------------------------------------------------------        
+remote: eBGP Session vyos-r2 With frr-core Should Be Established With Min Prefixes                  | PASS |        
+remote: ----------------------------------------------------------------------------------------------------        
+remote: vyos-r1 Should Have Route To 10.255.0.2/32                                                  | PASS |        
+remote: ----------------------------------------------------------------------------------------------------        
+remote: vyos-r1 Should Have Route To 10.255.0.3/32                                                  | PASS |        
+remote: ----------------------------------------------------------------------------------------------------        
+remote: vyos-r1 Should Have Route To 198.51.100.0/24                                                | PASS |        
+remote: ----------------------------------------------------------------------------------------------------        
+remote: frr-core Should Have Route To 10.20.0.0/24                                                  | PASS |        
+remote: ----------------------------------------------------------------------------------------------------        
+remote: frr-core Should Have Route To 10.255.0.1/32                                                 | PASS |        
+remote: ----------------------------------------------------------------------------------------------------        
+remote: frr-core Should Have Route To 10.255.0.3/32                                                 | PASS |        
+remote: ----------------------------------------------------------------------------------------------------        
+remote: frr-core Should Have Route To 198.51.100.0/24                                               | PASS |        
+remote: ----------------------------------------------------------------------------------------------------        
+remote: vyos-r2 Should Have Route To 10.20.0.0/24                                                   | PASS |        
+remote: ----------------------------------------------------------------------------------------------------        
+remote: vyos-r2 Should Have Route To 10.255.0.1/32                                                  | PASS |        
+remote: ----------------------------------------------------------------------------------------------------        
+remote: vyos-r2 Should Have Route To 10.255.0.2/32                                                  | PASS |        
+remote: ----------------------------------------------------------------------------------------------------        
+remote: Pre-Change Assurance.01 Routing                                                             | PASS |        
+remote: 14 tests, 14 passed, 0 failed        
+remote: ====================================================================================================        
+remote: Pre-Change Assurance.02 Reachability                                                                        
+remote: ====================================================================================================        
+remote: vyos-r1 Should Ping frr-core Loopback                                                       | PASS |        
+remote: ----------------------------------------------------------------------------------------------------        
+remote: vyos-r1 Should Ping vyos-r2 Loopback                                                        | PASS |        
+remote: ----------------------------------------------------------------------------------------------------        
+remote: vyos-r2 Should Ping vyos-r1 Loopback                                                        | PASS |        
+remote: ----------------------------------------------------------------------------------------------------        
+remote: vyos-r2 Should Ping frr-core Loopback                                                       | PASS |        
+remote: ----------------------------------------------------------------------------------------------------        
+remote: client1 Should Ping Far-side LAN Gateway                                                    | PASS |        
+remote: ----------------------------------------------------------------------------------------------------        
+remote: client1 Should Ping vyos-r2 Loopback                                                        | PASS |        
+remote: ----------------------------------------------------------------------------------------------------        
+remote: Pre-Change Assurance.02 Reachability                                                        | PASS |        
+remote: 6 tests, 6 passed, 0 failed        
+remote: ====================================================================================================        
+remote: Pre-Change Assurance.03 Management                                                                          
+remote: ====================================================================================================        
+remote: vyos-r1 SSH Should Listen Only On Management Address                                        | PASS |        
+remote: ----------------------------------------------------------------------------------------------------        
+remote: frr-core SSH Should Listen Only On Management Address                                       | PASS |        
+remote: ----------------------------------------------------------------------------------------------------        
+remote: vyos-r2 SSH Should Listen Only On Management Address                                        | PASS |        
+remote: ----------------------------------------------------------------------------------------------------        
+remote: Pre-Change Assurance.03 Management                                                          | PASS |        
+remote: 3 tests, 3 passed, 0 failed        
+remote: ====================================================================================================        
+remote: Pre-Change Assurance                                                                        | PASS |        
+remote: 23 tests, 23 passed, 0 failed        
+remote: ====================================================================================================        
+remote: Output:  /srv/deploy/runs/20261216-130720-8176b19a/pre-robot/output.xml        
+remote: Log:     /srv/deploy/runs/20261216-130720-8176b19a/pre-robot/log.html        
+remote: Report:  /srv/deploy/runs/20261216-130720-8176b19a/pre-robot/report.html        
+remote: [PRE-SNAPSHOT] Pre-change Robot assurance: PASS        
+remote: 
+remote: ------------------------------------------------------------------------        
+remote: Step 2 [DEPLOY]: Checking out 8176b19a and deploying to live routers        
+remote: ------------------------------------------------------------------------        
+remote: [DEPLOY] Extracted commit 8176b19a -> /srv/deploy/runs/20261216-130720-8176b19a/candidate        
+remote: [DEPLOY] Saved devices/ git diff (65 lines) -> /srv/deploy/runs/20261216-130720-8176b19a/change.diff        
+remote: === Deploying router configs from /srv/deploy/runs/20261216-130720-8176b19a/candidate/devices ===        
+remote: 
+remote: === Applying VyOS 1.5 config to vyos-r1 (10.20.0.1) from /srv/deploy/runs/20261216-130720-8176b19a/candidate/devices/vyos-r1.set ===        
+remote: Configuration path: [system host-name vyos-r1] already exists        
+remote: 
+remote: 
+remote:   Configuration path: [interfaces ethernet eth0 address 10.20.0.1/24] already exists        
+remote: 
+remote: 
+remote:   Configuration path: [interfaces ethernet eth0 description Branch LAN (ovs-br1 eth0)] already exists        
+remote: 
+remote: 
+remote:   Configuration path: [interfaces ethernet eth1 address 10.12.0.1/30] already exists        
+remote: 
+remote: 
+remote:   Configuration path: [interfaces ethernet eth1 description Core link to frr-core eth0] already exists        
+remote: 
+remote: 
+remote:   Configuration path: [interfaces loopback lo address 10.255.0.1/32] already exists        
+remote: 
+remote: 
+remote:   Configuration path: [service ssh port 22] already exists        
+remote: 
+remote: 
+remote:   Nothing to delete (the specified node does not exist)        
+remote: 
+remote: 
+remote:   Configuration path: [protocols ospf parameters router-id 10.255.0.1] already exists        
+remote: 
+remote: 
+remote:   Configuration path: [protocols ospf area 0 network 10.12.0.0/30] already exists        
+remote: 
+remote: 
+remote:   Configuration path: [protocols ospf area 0 network 10.20.0.0/24] already exists        
+remote: 
+remote: 
+remote:   Configuration path: [protocols ospf area 0 network 10.255.0.1/32] already exists        
+remote: 
+remote: 
+remote:   Configuration path: [protocols ospf interface eth0 passive] already exists        
+remote: 
+remote: === Applying FRR + SSH mgmt config to frr-core (10.12.0.2) from /srv/deploy/runs/20261216-130720-8176b19a/candidate/devices/frr-core ===        
+remote: frr unchanged and active: active        
+remote: frr-core SSH sockets:        
+remote: LISTEN 0      128    10.12.0.2:22 0.0.0.0:*        
+remote: 
+remote: === Applying VyOS 1.5 config to vyos-r2 (10.23.0.2) from /srv/deploy/runs/20261216-130720-8176b19a/candidate/devices/vyos-r2.set ===        
+remote: Configuration path: [system host-name vyos-r2] already exists        
+remote: 
+remote: 
+remote:   Configuration path: [interfaces ethernet eth0 address 10.23.0.2/30] already exists        
+remote: 
+remote: 
+remote:   Configuration path: [interfaces ethernet eth0 description Core link to frr-core eth1] already exists        
+remote: 
+remote: 
+remote:   Configuration path: [interfaces ethernet eth1 address 198.51.100.1/24] already exists        
+remote: 
+remote: 
+remote:   Configuration path: [interfaces ethernet eth1 description Far-side external LAN (RFC 5737)] already exists        
+remote: 
+remote: 
+remote:   Configuration path: [interfaces loopback lo address 10.255.0.3/32] already exists        
+remote: 
+remote: 
+remote:   Configuration path: [interfaces loopback lo address 10.255.0.33/32] already exists        
+remote: 
+remote: 
+remote:   Configuration path: [protocols static route 10.20.0.0/24 next-hop 10.23.0.1 distance 200] already exists        
+remote: 
+remote: 
+remote:   Configuration path: [service ssh port 22] already exists        
+remote: 
+remote: 
+remote:   Nothing to delete (the specified node does not exist)        
+remote: 
+remote: 
+remote:   Configuration path: [policy route-map EBGP-ALL rule 10 action permit] already exists        
+remote: 
+remote: 
+remote:   Configuration path: [protocols bgp system-as 65002] already exists        
+remote: 
+remote: 
+remote:   Configuration path: [protocols bgp parameters router-id 10.255.0.3] already exists        
+remote: 
+remote: 
+remote:   Configuration path: [protocols bgp neighbor 10.23.0.1 remote-as 65001] already exists        
+remote: 
+remote: 
+remote:   Configuration path: [protocols bgp neighbor 10.23.0.1 description eBGP peer to frr-core AS65001] already exists        
+remote: 
+remote: 
+remote:   Configuration path: [protocols bgp neighbor 10.23.0.1 timers keepalive 3] already exists        
+remote: 
+remote: 
+remote:   Configuration path: [protocols bgp neighbor 10.23.0.1 timers holdtime 9] already exists        
+remote: 
+remote: 
+remote:   Configuration path: [protocols bgp neighbor 10.23.0.1 address-family ipv4-unicast route-map import EBGP-ALL] already exists        
+remote: 
+remote: 
+remote:   Configuration path: [protocols bgp neighbor 10.23.0.1 address-family ipv4-unicast route-map export EBGP-ALL] already exists        
+remote: 
+remote: 
+remote:   Configuration path: [protocols bgp address-family ipv4-unicast network 198.51.100.0/24] already exists        
+remote: 
+remote: 
+remote:   Configuration path: [protocols bgp address-family ipv4-unicast network 10.255.0.3/32] already exists        
+remote: 
+remote: 
+remote:   Configuration path: [protocols bgp address-family ipv4-unicast network 10.255.0.33/32] already exists        
+remote: === Waiting 15s for routing state to settle (Robot will judge) ===        
+remote: === Deploy complete (3 routers updated) ===        
+remote: 
+remote: ------------------------------------------------------------------------        
+remote: Step 3 [POST-CHANGE ASSURANCE]: Running Robot Framework assurance suite against live routers        
+remote: ------------------------------------------------------------------------        
+remote: ====================================================================================================        
+remote: Post-Change Assurance                                                                                       
+remote: ====================================================================================================        
+remote: Post-Change Assurance.01 Routing                                                                            
+remote: ====================================================================================================        
+remote: OSPF Adjacency vyos-r1 With frr-core Should Be Full                                         | PASS |        
+remote: ----------------------------------------------------------------------------------------------------        
+remote: OSPF Adjacency frr-core With vyos-r1 Should Be Full                                         | PASS |        
+remote: ----------------------------------------------------------------------------------------------------        
+remote: eBGP Session frr-core With vyos-r2 Should Be Established With Min Prefixes                  | PASS |        
+remote: ----------------------------------------------------------------------------------------------------        
+remote: eBGP Session vyos-r2 With frr-core Should Be Established With Min Prefixes                  | PASS |        
+remote: ----------------------------------------------------------------------------------------------------        
+remote: vyos-r1 Should Have Route To 10.255.0.2/32                                                  | PASS |        
+remote: ----------------------------------------------------------------------------------------------------        
+remote: vyos-r1 Should Have Route To 10.255.0.3/32                                                  | PASS |        
+remote: ----------------------------------------------------------------------------------------------------        
+remote: vyos-r1 Should Have Route To 198.51.100.0/24                                                | PASS |        
+remote: ----------------------------------------------------------------------------------------------------        
+remote: frr-core Should Have Route To 10.20.0.0/24                                                  | PASS |        
+remote: ----------------------------------------------------------------------------------------------------        
+remote: frr-core Should Have Route To 10.255.0.1/32                                                 | PASS |        
+remote: ----------------------------------------------------------------------------------------------------        
+remote: frr-core Should Have Route To 10.255.0.3/32                                                 | PASS |        
+remote: ----------------------------------------------------------------------------------------------------        
+remote: frr-core Should Have Route To 198.51.100.0/24                                               | PASS |        
+remote: ----------------------------------------------------------------------------------------------------        
+remote: vyos-r2 Should Have Route To 10.20.0.0/24                                                   | PASS |        
+remote: ----------------------------------------------------------------------------------------------------        
+remote: vyos-r2 Should Have Route To 10.255.0.1/32                                                  | PASS |        
+remote: ----------------------------------------------------------------------------------------------------        
+remote: vyos-r2 Should Have Route To 10.255.0.2/32                                                  | PASS |        
+remote: ----------------------------------------------------------------------------------------------------        
+remote: Post-Change Assurance.01 Routing                                                            | PASS |        
+remote: 14 tests, 14 passed, 0 failed        
+remote: ====================================================================================================        
+remote: Post-Change Assurance.02 Reachability                                                                       
+remote: ====================================================================================================        
+remote: vyos-r1 Should Ping frr-core Loopback                                                       | PASS |        
+remote: ----------------------------------------------------------------------------------------------------        
+remote: vyos-r1 Should Ping vyos-r2 Loopback                                                        | PASS |        
+remote: ----------------------------------------------------------------------------------------------------        
+remote: vyos-r2 Should Ping vyos-r1 Loopback                                                        | PASS |        
+remote: ----------------------------------------------------------------------------------------------------        
+remote: vyos-r2 Should Ping frr-core Loopback                                                       | PASS |        
+remote: ----------------------------------------------------------------------------------------------------        
+remote: client1 Should Ping Far-side LAN Gateway                                                    | PASS |        
+remote: ----------------------------------------------------------------------------------------------------        
+remote: client1 Should Ping vyos-r2 Loopback                                                        | PASS |        
+remote: ----------------------------------------------------------------------------------------------------        
+remote: Post-Change Assurance.02 Reachability                                                       | PASS |        
+remote: 6 tests, 6 passed, 0 failed        
+remote: ====================================================================================================        
+remote: Post-Change Assurance.03 Management                                                                         
+remote: ====================================================================================================        
+remote: vyos-r1 SSH Should Listen Only On Management Address                                        | PASS |        
+remote: ----------------------------------------------------------------------------------------------------        
+remote: frr-core SSH Should Listen Only On Management Address                                       | PASS |        
+remote: ----------------------------------------------------------------------------------------------------        
+remote: vyos-r2 SSH Should Listen Only On Management Address                                        | PASS |        
+remote: ----------------------------------------------------------------------------------------------------        
+remote: Post-Change Assurance.03 Management                                                         | PASS |        
+remote: 3 tests, 3 passed, 0 failed        
+remote: ====================================================================================================        
+remote: Post-Change Assurance                                                                       | PASS |        
+remote: 23 tests, 23 passed, 0 failed        
+remote: ====================================================================================================        
+remote: Output:  /srv/deploy/runs/20261216-130720-8176b19a/post-robot/output.xml        
+remote: Log:     /srv/deploy/runs/20261216-130720-8176b19a/post-robot/log.html        
+remote: Report:  /srv/deploy/runs/20261216-130720-8176b19a/post-robot/report.html        
+remote: 
+remote: ========================================================================        
+remote: PIPELINE RESULT: PASS        
+remote: Commit 8176b19a verified live by Robot Framework.        
+remote: Updated last_good_rev -> 8176b19a        
+remote: Reports: /srv/deploy/runs/20261216-130720-8176b19a/post-robot/report.html        
+remote: ========================================================================        
+To /srv/git/netops.git
+   5a3288a..8176b19  main -> main
+=== LATEST RUN DIR ===
+/srv/deploy/runs/20261216-130720-8176b19a
+=== LAST GOOD REV ===
+8176b19a3a39b6440836a2aea0c828777834f7da

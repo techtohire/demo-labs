@@ -1,0 +1,28 @@
+#cloud-config
+hostname: frr-bake
+manage_etc_hosts: true
+package_update: true
+packages:
+  - frr
+  - iproute2
+  - tcpdump
+  - traceroute
+  - iputils-ping
+write_files:
+  - path: /etc/sysctl.d/99-frr.conf
+    content: |
+      net.ipv4.ip_forward=1
+      net.ipv6.conf.all.forwarding=1
+runcmd:
+  - sed -i 's/^bgpd=no/bgpd=yes/' /etc/frr/daemons
+  - sed -i 's/^ospfd=no/ospfd=yes/' /etc/frr/daemons
+  - systemctl enable frr
+  - dpkg-query -W -f='${Package}=${Version}\n' frr frr-pythontools traceroute > /etc/frr-package-version.txt
+  - |
+    echo "=== FRR_BAKE_VERSIONS $(tr '\n' ' ' < /etc/frr-package-version.txt) ===" > /dev/ttyS0
+  - cloud-init clean --logs --machine-id
+  - sync
+power_state:
+  mode: poweroff
+  timeout: 300
+  condition: true

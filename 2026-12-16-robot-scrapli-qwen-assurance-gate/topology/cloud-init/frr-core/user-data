@@ -1,0 +1,36 @@
+#cloud-config
+hostname: frr-core
+manage_etc_hosts: true
+ssh_pwauth: true
+users:
+  - name: netops
+    gecos: Lab NetOps Router User
+    groups: [sudo, frr, frrvty]
+    shell: /bin/bash
+    sudo: ALL=(ALL) NOPASSWD:ALL
+    lock_passwd: false
+    ssh_authorized_keys:
+      - REPLACE_WITH_DEMO_LAB_SSH_PUBKEY
+chpasswd:
+  expire: false
+  users:
+    - name: netops
+      password: ChangeMe-Lab-Passw0rd
+      type: text
+write_files:
+  - path: /etc/ssh/sshd_config.d/99-lab-pwauth.conf
+    content: |
+      PasswordAuthentication yes
+      KbdInteractiveAuthentication yes
+  - path: /etc/sysctl.d/99-frr.conf
+    content: |
+      net.ipv4.ip_forward=1
+      net.ipv6.conf.all.forwarding=1
+runcmd:
+  - sysctl --system
+  - ip addr replace 10.255.0.2/32 dev lo || true
+  - sed -i 's/^bgpd=no/bgpd=yes/' /etc/frr/daemons
+  - sed -i 's/^ospfd=no/ospfd=yes/' /etc/frr/daemons
+  - systemctl restart frr || true
+  - systemctl restart ssh || systemctl reload ssh || true
+  - echo "=== FRR-CORE CLOUD-INIT COMPLETE ===" > /dev/ttyS0

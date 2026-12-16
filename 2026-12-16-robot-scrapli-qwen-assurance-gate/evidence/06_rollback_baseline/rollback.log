@@ -1,0 +1,244 @@
+=== Step 6A: Manual rollback to baseline ===
+=== Initiating router rollback using snapshot: /home/netops/rf-lab/devices/baseline ===
+=== Deploying router configs from /home/netops/rf-lab/devices/baseline ===
+
+=== Applying VyOS 1.5 config to vyos-r1 (10.20.0.1) from /home/netops/rf-lab/devices/baseline/vyos-r1.set ===
+Configuration path: [system host-name vyos-r1] already exists
+
+
+  Configuration path: [interfaces ethernet eth0 address 10.20.0.1/24] already exists
+
+
+  Configuration path: [interfaces ethernet eth0 description Branch LAN (ovs-br1 eth0)] already exists
+
+
+  Configuration path: [interfaces ethernet eth1 address 10.12.0.1/30] already exists
+
+
+  Configuration path: [interfaces ethernet eth1 description Core link to frr-core eth0] already exists
+
+
+  Configuration path: [interfaces loopback lo address 10.255.0.1/32] already exists
+
+
+  Configuration path: [service ssh port 22] already exists
+
+
+  Nothing to delete (the specified node does not exist)
+
+
+  Configuration path: [protocols ospf parameters router-id 10.255.0.1] already exists
+
+
+  Configuration path: [protocols ospf area 0 network 10.12.0.0/30] already exists
+
+
+  Configuration path: [protocols ospf area 0 network 10.20.0.0/24] already exists
+
+
+  Configuration path: [protocols ospf area 0 network 10.255.0.1/32] already exists
+
+
+  Configuration path: [protocols ospf interface eth0 passive] already exists
+
+=== Applying FRR + SSH mgmt config to frr-core (10.12.0.2) from /home/netops/rf-lab/devices/baseline/frr-core ===
+frr restarted: active
+frr-core SSH sockets:
+LISTEN 0      128    10.12.0.2:22 0.0.0.0:*
+
+=== Applying VyOS 1.5 config to vyos-r2 (10.23.0.2) from /home/netops/rf-lab/devices/baseline/vyos-r2.set ===
+Configuration path: [system host-name vyos-r2] already exists
+
+
+  Configuration path: [interfaces ethernet eth0 address 10.23.0.2/30] already exists
+
+
+  Configuration path: [interfaces ethernet eth0 description Core link to frr-core eth1] already exists
+
+
+  Configuration path: [interfaces ethernet eth1 address 198.51.100.1/24] already exists
+
+
+  Configuration path: [interfaces ethernet eth1 description Far-side external LAN (RFC 5737)] already exists
+
+
+  Configuration path: [interfaces loopback lo address 10.255.0.3/32] already exists
+
+
+  Configuration path: [protocols static route 10.20.0.0/24 next-hop 10.23.0.1 distance 200] already exists
+
+
+  Configuration path: [service ssh port 22] already exists
+
+
+  Nothing to delete (the specified node does not exist)
+
+
+  Configuration path: [policy route-map EBGP-ALL rule 10 action permit] already exists
+
+
+  Configuration path: [protocols bgp system-as 65002] already exists
+
+
+  Configuration path: [protocols bgp parameters router-id 10.255.0.3] already exists
+
+
+  Configuration path: [protocols bgp neighbor 10.23.0.1 remote-as 65001] already exists
+
+
+  Configuration path: [protocols bgp neighbor 10.23.0.1 timers keepalive 3] already exists
+
+
+  Configuration path: [protocols bgp neighbor 10.23.0.1 timers holdtime 9] already exists
+
+
+  Configuration path: [protocols bgp neighbor 10.23.0.1 address-family ipv4-unicast route-map import EBGP-ALL] already exists
+
+
+  Configuration path: [protocols bgp neighbor 10.23.0.1 address-family ipv4-unicast route-map export EBGP-ALL] already exists
+
+
+  Configuration path: [protocols bgp address-family ipv4-unicast network 198.51.100.0/24] already exists
+
+
+  Configuration path: [protocols bgp address-family ipv4-unicast network 10.255.0.3/32] already exists
+
+=== Waiting for OSPF FULL and eBGP Established (up to 90s) ===
+Routing converged on frr-core and vyos-r1 (eBGP pfxRcd=2)!
+--- frr-core OSPF neighbors ---
+Neighbor ID     Pri State           Up Time         Dead Time Address         Interface                        RXmtL RqstL DBsmL
+10.255.0.1        1 Full/DR         10.070s           39.922s 10.12.0.1       eth0:10.12.0.2                       0     0     0
+--- frr-core BGP summary ---
+BGP router identifier 10.255.0.2, local AS number 65001 vrf-id 0
+BGP table version 9
+RIB entries 13, using 2496 bytes of memory
+Peers 1, using 724 KiB of memory
+
+Neighbor        V         AS   MsgRcvd   MsgSent   TblVer  InQ OutQ  Up/Down State/PfxRcd   PfxSnt Desc
+10.23.0.2       4      65002        13        15        0    0    0 00:00:16            2        7 N/A
+
+Total number of neighbors 1
+=== Deploy complete (3 routers updated) ===
+=== Rollback succeeded; OSPF and eBGP verified UP ===
+
+=== Step 6B: Robot assurance run after baseline rollback ===
+====================================================================================================
+Suites                                                                                              
+====================================================================================================
+Suites.01 Routing                                                                                   
+====================================================================================================
+OSPF Adjacency vyos-r1 With frr-core Should Be Full                                         | PASS |
+----------------------------------------------------------------------------------------------------
+OSPF Adjacency frr-core With vyos-r1 Should Be Full                                         | PASS |
+----------------------------------------------------------------------------------------------------
+eBGP Session frr-core With vyos-r2 Should Be Established With Min Prefixes                  | PASS |
+----------------------------------------------------------------------------------------------------
+eBGP Session vyos-r2 With frr-core Should Be Established With Min Prefixes                  | PASS |
+----------------------------------------------------------------------------------------------------
+vyos-r1 Should Have Route To 10.255.0.2/32                                                  | PASS |
+----------------------------------------------------------------------------------------------------
+vyos-r1 Should Have Route To 10.255.0.3/32                                                  | PASS |
+----------------------------------------------------------------------------------------------------
+vyos-r1 Should Have Route To 198.51.100.0/24                                                | PASS |
+----------------------------------------------------------------------------------------------------
+frr-core Should Have Route To 10.20.0.0/24                                                  | PASS |
+----------------------------------------------------------------------------------------------------
+frr-core Should Have Route To 10.255.0.1/32                                                 | PASS |
+----------------------------------------------------------------------------------------------------
+frr-core Should Have Route To 10.255.0.3/32                                                 | PASS |
+----------------------------------------------------------------------------------------------------
+frr-core Should Have Route To 198.51.100.0/24                                               | PASS |
+----------------------------------------------------------------------------------------------------
+vyos-r2 Should Have Route To 10.20.0.0/24                                                   | PASS |
+----------------------------------------------------------------------------------------------------
+vyos-r2 Should Have Route To 10.255.0.1/32                                                  | PASS |
+----------------------------------------------------------------------------------------------------
+vyos-r2 Should Have Route To 10.255.0.2/32                                                  | PASS |
+----------------------------------------------------------------------------------------------------
+Suites.01 Routing                                                                           | PASS |
+14 tests, 14 passed, 0 failed
+====================================================================================================
+Suites.02 Reachability                                                                              
+====================================================================================================
+vyos-r1 Should Ping frr-core Loopback                                                       | PASS |
+----------------------------------------------------------------------------------------------------
+vyos-r1 Should Ping vyos-r2 Loopback                                                        | PASS |
+----------------------------------------------------------------------------------------------------
+vyos-r2 Should Ping vyos-r1 Loopback                                                        | PASS |
+----------------------------------------------------------------------------------------------------
+vyos-r2 Should Ping frr-core Loopback                                                       | PASS |
+----------------------------------------------------------------------------------------------------
+client1 Should Ping Far-side LAN Gateway                                                    | PASS |
+----------------------------------------------------------------------------------------------------
+client1 Should Ping vyos-r2 Loopback                                                        | PASS |
+----------------------------------------------------------------------------------------------------
+Suites.02 Reachability                                                                      | PASS |
+6 tests, 6 passed, 0 failed
+====================================================================================================
+Suites.03 Management                                                                                
+====================================================================================================
+vyos-r1 SSH Should Listen Only On Management Address                                        | PASS |
+----------------------------------------------------------------------------------------------------
+frr-core SSH Should Listen Only On Management Address                                       | PASS |
+----------------------------------------------------------------------------------------------------
+vyos-r2 SSH Should Listen Only On Management Address                                        | PASS |
+----------------------------------------------------------------------------------------------------
+Suites.03 Management                                                                        | PASS |
+3 tests, 3 passed, 0 failed
+====================================================================================================
+Suites                                                                                      | PASS |
+23 tests, 23 passed, 0 failed
+====================================================================================================
+Output:  /tmp/rf-post-rollback/output.xml
+Log:     /tmp/rf-post-rollback/log.html
+Report:  /tmp/rf-post-rollback/report.html
+
+=== Step 6C: Verify 10.255.0.33/32 removed and frr-core PfxRcd=2 ===
+--- frr-core: show bgp ipv4 unicast summary ---
+BGP router identifier 10.255.0.2, local AS number 65001 vrf-id 0
+BGP table version 9
+RIB entries 13, using 2496 bytes of memory
+Peers 1, using 724 KiB of memory
+
+Neighbor        V         AS   MsgRcvd   MsgSent   TblVer  InQ OutQ  Up/Down State/PfxRcd   PfxSnt Desc
+10.23.0.2       4      65002        20        22        0    0    0 00:00:37            2        7 N/A
+
+Total number of neighbors 1
+--- vyos-r1: show ip route 10.255.0.33/32 ---
+=% Network not in table
+>vyos@vyos-r1:~$
+
+=== Step 6D: Re-seed CI bare repo and working tree cleanly (--force) ===
+=== [1/6] Checking prerequisites ===
+=== [2/6] Preparing /srv/git and /srv/deploy ===
+=== [3/6] Initializing bare repo /srv/git/netops.git and seeding baseline commit ===
+Initialized empty Git repository in /srv/git/netops.git/
+[main (root-commit) 35aff6d] Seed initial baseline router configs and approved Robot assurance suites
+ 9 files changed, 299 insertions(+)
+ create mode 100644 README.md
+ create mode 100644 assurance/suites/01_routing.robot
+ create mode 100644 assurance/suites/02_reachability.robot
+ create mode 100644 assurance/suites/03_management.robot
+ create mode 100644 devices/frr-core/daemons
+ create mode 100644 devices/frr-core/frr.conf
+ create mode 100644 devices/frr-core/sshd_listen.conf
+ create mode 100644 devices/vyos-r1.set
+ create mode 100644 devices/vyos-r2.set
+To /srv/git/netops.git
+ * [new branch]      main -> main
+branch 'main' set up to track 'origin/main'.
+Seeded initial main commit: 35aff6d008867899a8ff07f0850a4d3d383875bf
+=== [4/6] Recording last_good_rev and last_good_snapshot ===
+=== [5/6] Installing post-receive hook ===
+=== [6/6] Creating working clone at /home/netops/netops-work ===
+Cloning into '/home/netops/netops-work'...
+done.
+35aff6d Seed initial baseline router configs and approved Robot assurance suites
+
+=== CI repository ready ===
+Bare repo:          /srv/git/netops.git
+Hook:               /srv/git/netops.git/hooks/post-receive
+Working tree:       /home/netops/netops-work
+Deploy root:        /srv/deploy
+Last good rev:      35aff6d008867899a8ff07f0850a4d3d383875bf
+Last good snapshot: /srv/deploy/last_good_snapshot

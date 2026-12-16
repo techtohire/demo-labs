@@ -1,0 +1,72 @@
+diff --git a/devices/frr-core/frr.conf b/devices/frr-core/frr.conf
+index 814c89b..2941b75 100644
+--- a/devices/frr-core/frr.conf
++++ b/devices/frr-core/frr.conf
+@@ -16,6 +16,7 @@ router bgp 65001
+  bgp router-id 10.255.0.2
+  no bgp ebgp-requires-policy
+  neighbor 10.23.0.2 remote-as 65002
++ neighbor 10.23.0.2 description eBGP peer to vyos-r2 AS65002
+  neighbor 10.23.0.2 timers 3 9
+  neighbor 10.23.0.2 timers connect 5
+  !
+diff --git a/devices/vyos-r1.set b/devices/vyos-r1.set
+index 930627c..0c63467 100644
+--- a/devices/vyos-r1.set
++++ b/devices/vyos-r1.set
+@@ -1,6 +1,5 @@
+-# VyOS 1.5 rolling (2026.12.15-0019-rolling) BASELINE config for vyos-r1
+-# Role: Branch edge router (branch LAN 10.20.0.0/24 <-> core 10.12.0.0/30)
+-# Lab-only RFC 1918 addressing; satisfies all assurance intents.
++# VyOS 1.5 rolling (2026.12.15-0019-rolling) GOOD change config for vyos-r1
++# Role: Branch edge router (unchanged from baseline)
+ 
+ set system host-name vyos-r1
+ 
+diff --git a/devices/vyos-r2.set b/devices/vyos-r2.set
+index a87f025..0b8cd89 100644
+--- a/devices/vyos-r2.set
++++ b/devices/vyos-r2.set
+@@ -1,16 +1,15 @@
+-# VyOS 1.5 rolling (2026.12.15-0019-rolling) BASELINE config for vyos-r2
+-# Role: Far-side edge router (core 10.23.0.0/30 <-> RFC 5737 LAN 198.51.100.0/24)
+-# Lab-only RFC 1918 / RFC 5737 addressing; satisfies all assurance intents.
++# VyOS 1.5 rolling (2026.12.15-0019-rolling) GOOD change config for vyos-r2
++# Adds: eBGP neighbor description + new loopback 10.255.0.33/32 advertised via BGP.
+ 
+ set system host-name vyos-r2
+ 
+-# Interfaces (explicitly delete extra loopback from later changes for clean rollback)
++# Interfaces
+ set interfaces ethernet eth0 address 10.23.0.2/30
+ set interfaces ethernet eth0 description 'Core link to frr-core eth1'
+ set interfaces ethernet eth1 address 198.51.100.1/24
+ set interfaces ethernet eth1 description 'Far-side external LAN (RFC 5737)'
+ set interfaces loopback lo address 10.255.0.3/32
+-delete interfaces loopback lo address 10.255.0.33/32
++set interfaces loopback lo address 10.255.0.33/32
+ 
+ # Floating static return route to management LAN (AD 200; keeps SSH mgmt reachable during BGP flaps)
+ set protocols static route 10.20.0.0/24 next-hop 10.23.0.1 distance 200
+@@ -26,18 +25,18 @@ delete service https
+ # Explicit eBGP import/export policy (RFC 8212 compliant)
+ set policy route-map EBGP-ALL rule 10 action permit
+ 
+-# eBGP AS 65002 <-> frr-core AS 65001 (fast 3/9 timers for deterministic flap/recovery)
+-delete protocols bgp neighbor 10.23.0.1 description
+-delete protocols bgp address-family ipv4-unicast network 10.255.0.33/32
++# eBGP AS 65002 <-> frr-core AS 65001 (adds neighbor description + 10.255.0.33/32 advertisement)
+ set protocols bgp system-as 65002
+ set protocols bgp parameters router-id 10.255.0.3
+ set protocols bgp neighbor 10.23.0.1 remote-as 65001
++set protocols bgp neighbor 10.23.0.1 description 'eBGP peer to frr-core AS65001'
+ set protocols bgp neighbor 10.23.0.1 timers keepalive 3
+ set protocols bgp neighbor 10.23.0.1 timers holdtime 9
+ set protocols bgp neighbor 10.23.0.1 address-family ipv4-unicast route-map import EBGP-ALL
+ set protocols bgp neighbor 10.23.0.1 address-family ipv4-unicast route-map export EBGP-ALL
+ set protocols bgp address-family ipv4-unicast network 198.51.100.0/24
+ set protocols bgp address-family ipv4-unicast network 10.255.0.3/32
++set protocols bgp address-family ipv4-unicast network 10.255.0.33/32
+ 
+ # Clean stateful input firewall (default-action drop with explicit allows)
+ delete firewall ipv4 input filter

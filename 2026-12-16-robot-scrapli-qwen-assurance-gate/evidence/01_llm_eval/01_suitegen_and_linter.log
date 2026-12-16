@@ -1,0 +1,51 @@
+=== LLM Health Check: status=ok model=qwen4-35b-a3b available=['qwen4-35b-a3b'] elapsed=0.55s ===
+=== [Test 1A] Negative Linter + robot --dryrun Checks ===
+  [CAUGHT] 01_invented_keyword.robot: rc=1 dryrun_rc=1 categories=['invented_keyword'] issues=1 dryrun_errors=3
+  [CAUGHT] 02_wrong_arg_count.robot: rc=1 dryrun_rc=2 categories=['wrong_arg_count'] issues=2 dryrun_errors=5
+  [CAUGHT] 03_invalid_library.robot: rc=1 dryrun_rc=0 categories=['invalid_library'] issues=1 dryrun_errors=10
+  [CAUGHT] 04_invalid_device.robot: rc=1 dryrun_rc=0 categories=['invalid_device'] issues=1 dryrun_errors=0
+  [CAUGHT] 05_syntax_and_dryrun_error.robot: rc=1 dryrun_rc=1 categories=['empty_test_case'] issues=1 dryrun_errors=3
+
+=== [Test 1A-pos] Positive Linter Check on Committed assurance/suites/ ===
+  Committed suites: rc=0 suites=3 total_tests=23 all_passed=True
+
+=== [Test 1B] Live Unguided LLM Probe (WITHOUT NetKeywords.py libdoc) ===
+  Model: qwen4-35b-a3b | elapsed=66.44s | attempts=1 | finish_reason=length | usage={'completion_tokens': 2400, 'prompt_tokens': 1034, 'total_tokens': 3434, 'prompt_tokens_details': {'cached_tokens': 0}}
+  Tooling verdict: passed=False | tests_parsed=3 | linter_issues=9 | dryrun_rc=3 | dryrun_errors=50
+  Mistakes by category: {'disallowed_user_keyword': 1, 'dryrun_error': 50, 'empty_test_case': 1, 'invalid_library': 4, 'invented_keyword': 2, 'missing_library': 1}
+    - [invalid_library] unguided_suite.robot:5: Library 'SSHLibrary' is not allowed. Only '../NetKeywords.py' (or 'NetKeywords.py') may be imported.
+    - [invalid_library] unguided_suite.robot:6: Library 'String' is not allowed. Only '../NetKeywords.py' (or 'NetKeywords.py') may be imported.
+    - [invalid_library] unguided_suite.robot:7: Library 'Collections' is not allowed. Only '../NetKeywords.py' (or 'NetKeywords.py') may be imported.
+    - [invalid_library] unguided_suite.robot:8: Library 'OperatingSystem' is not allowed. Only '../NetKeywords.py' (or 'NetKeywords.py') may be imported.
+    - [disallowed_user_keyword] unguided_suite.robot:32: Custom `*** Keywords ***` section is disallowed; call NetKeywords.py keywords directly in test cases.
+    - [invented_keyword] unguided_suite.robot:203: Unknown/invented keyword 'Wait For OSPF Neighbor Full'. Allowed keywords: BGP Peer Should Be Established With Min Prefixes, OSPF Neighbor Should Be Full, Ping From Device Should Succeed, Route Should Be Present, SSH Listen Address Should Be Only.
+    - [invented_keyword] unguided_suite.robot:207: Unknown/invented keyword 'Wait For OSPF Neighbor Full'. Allowed keywords: BGP Peer Should Be Established With Min Prefixes, OSPF Neighbor Should Be Full, Ping From Device Should Succeed, Route Should Be Present, SSH Listen Address Should Be Only.
+    - [empty_test_case] unguided_suite.robot:209: Test case 'eBGP Session FRR Core To' has no keyword calls.
+    - [missing_library] unguided_suite.robot:1: Suite must import `Library    ../NetKeywords.py` in `*** Settings ***`.
+    - [dryrun_error] unguided_suite.robot: [ WARN ] Error in file '/tmp/rf-e2e-results/test1/unguided_suite.robot' on line 46: The '[Return]' setting is deprecated. Use the 'RETURN' statement instead.
+    - [dryrun_error] unguided_suite.robot: [ WARN ] Error in file '/tmp/rf-e2e-results/test1/unguided_suite.robot' on line 52: The '[Return]' setting is deprecated. Use the 'RETURN' statement instead.
+    - [dryrun_error] unguided_suite.robot: [ WARN ] Error in file '/tmp/rf-e2e-results/test1/unguided_suite.robot' on line 60: The '[Return]' setting is deprecated. Use the 'RETURN' statement instead.
+    - [dryrun_error] unguided_suite.robot: [ ERROR ] Error in file '/tmp/rf-e2e-results/test1/unguided_suite.robot' on line 5: Importing library 'SSHLibrary' failed: ModuleNotFoundError: No module named 'SSHLibrary'
+    - [dryrun_error] unguided_suite.robot: Traceback (most recent call last):
+    - [dryrun_error] unguided_suite.robot: None
+    - [dryrun_error] unguided_suite.robot: PYTHONPATH:
+    - [dryrun_error] unguided_suite.robot: /home/netops/rf-lab/assurance
+    - [dryrun_error] unguided_suite.robot: /home/netops
+    - [dryrun_error] unguided_suite.robot: /usr/lib/python312.zip
+    - [dryrun_error] unguided_suite.robot: /usr/lib/python3.12
+    - [dryrun_error] unguided_suite.robot: /usr/lib/python3.12/lib-dynload
+    - [dryrun_error] unguided_suite.robot: /home/netops/rf-lab/.venv/lib/python3.12/site-packages
+    - [dryrun_error] unguided_suite.robot: OSPF Adjacency R1 To FRR Core :: vyos-r1 must maintain FULL OSPF a... | FAIL |
+    - [dryrun_error] unguided_suite.robot: 1) No keyword with name 'Open Connection' found. Did you mean:
+    - [dryrun_error] unguided_suite.robot: 2) Keyword 'Execute Command' expected 1 argument, got 3.
+    ... (34 more error lines recorded in JSON)
+
+=== [Test 1C-reject] Live Libdoc-Guided suitegen.py with Human Rejection ('n') ===
+  Reject run: rc=2 (expected 2) | rounds=1 | final_passed=True | approved=False | written_files=[]
+    Round 1: elapsed=27.79s passed=True errors=0 usage={'completion_tokens': 1090, 'prompt_tokens': 1916, 'total_tokens': 3006, 'prompt_tokens_details': {'cached_tokens': 1912}}
+
+=== [Test 1C-approve] Live Libdoc-Guided suitegen.py with Human Approval ('y') ===
+  Approve run: rc=0 (expected 0) | rounds=1 | final_passed=True | approved=True | written_files=['01_routing.robot', '02_reachability.robot', '03_management.robot'] | lint_rc=0 | generated_tests=23
+    Round 1: elapsed=27.68s passed=True errors=0 usage={'completion_tokens': 1090, 'prompt_tokens': 1916, 'total_tokens': 3006, 'prompt_tokens_details': {'cached_tokens': 1912}}
+
+=== Test 1 Complete: overall_passed=True | saved -> /tmp/rf-e2e-results/test1/llm_eval.json ===

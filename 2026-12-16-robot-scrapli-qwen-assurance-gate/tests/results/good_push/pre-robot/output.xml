@@ -1,0 +1,658 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<robot generator="Robot 7.5.1 (Python 3.12.3 on linux)" generated="2026-12-16T13:02:51.272487" rpa="false" schemaversion="5">
+<suite id="s1" name="Pre-Change Assurance" source="/home/netops/rf-lab/assurance/suites">
+<suite id="s1-s1" name="01 Routing" source="/home/netops/rf-lab/assurance/suites/01_routing.robot">
+<test id="s1-s1-t1" name="OSPF Adjacency vyos-r1 With frr-core Should Be Full" line="5">
+<kw name="OSPF Neighbor Should Be Full" owner="NetKeywords">
+<msg time="2026-12-16T13:02:51.343370" level="INFO">Driver '&lt;class 'scrapli.driver.network.sync_driver.NetworkDriver'&gt;' selected from scrapli community platforms, with the following platform arguments: '{'privilege_levels': {'privilege_exec': &lt;scrapli.driver.network.base_driver.PrivilegeLevel object at 0x7340beb5ab60&gt;, 'configuration': &lt;scrapli.driver.network.base_driver.PrivilegeLevel object at 0x7340beb5abc0&gt;}, 'default_desired_privilege_level': 'privilege_exec', 'comms_return_char': '\r\n', 'failed_when_contains': ['Ambiguous command', 'Incomplete command', 'Invalid command', 'Invalid value', 'Need to specify the config node to set', 'Set failed'], 'textfsm_platform': '', 'genie_platform': '', 'on_open': &lt;function default_sync_on_open at 0x7340beb5ea20&gt;, 'on_close': &lt;function default_sync_on_close at 0x7340beb5ff60&gt;}'</msg>
+<msg time="2026-12-16T13:02:51.436330" level="INFO">opening connection to '10.20.0.1' on port '22'</msg>
+<msg time="2026-12-16T13:02:53.203854" level="INFO">attempting to acquire 'privilege_exec' privilege level</msg>
+<msg time="2026-12-16T13:02:53.206088" level="INFO">sending channel input: stty cols 100000; strip_prompt: True; eager: False</msg>
+<msg time="2026-12-16T13:02:53.244166" level="INFO">connection to '10.20.0.1' on port '22' opened successfully</msg>
+<msg time="2026-12-16T13:02:53.245645" level="INFO">sending channel input: show ip ospf neighbor; strip_prompt: True; eager: False</msg>
+<msg time="2026-12-16T13:02:53.453794" level="INFO">[vyos-r1 (10.20.0.1)] $ show ip ospf neighbor
+=
+Neighbor ID     Pri State           Up Time         Dead Time Address         Interface                        RXmtL RqstL DBsmL
+10.255.0.2        1 Full/Backup     12m09s            35.888s 10.12.0.2       eth1:10.12.0.1                       0     0     0
+
+&gt;vyos@vyos-r1:~$</msg>
+<msg time="2026-12-16T13:02:53.455491" level="INFO">PASS: vyos-r1 OSPF neighbor 10.255.0.2 is Full/Backup</msg>
+<arg>vyos-r1</arg>
+<arg>10.255.0.2</arg>
+<doc>Verify that ``device`` has an OSPF neighbor in FULL state.</doc>
+<status status="PASS" start="2026-12-16T13:02:51.341648" elapsed="2.114693"/>
+</kw>
+<status status="PASS" start="2026-12-16T13:02:51.340653" elapsed="2.116620"/>
+</test>
+<test id="s1-s1-t2" name="OSPF Adjacency frr-core With vyos-r1 Should Be Full" line="8">
+<kw name="OSPF Neighbor Should Be Full" owner="NetKeywords">
+<msg time="2026-12-16T13:02:53.464829" level="INFO">opening connection to '10.12.0.2' on port '22'</msg>
+<msg time="2026-12-16T13:02:53.980280" level="INFO">connection to '10.12.0.2' on port '22' opened successfully</msg>
+<msg time="2026-12-16T13:02:53.981050" level="INFO">sending channel input: sudo vtysh -c "show ip ospf neighbor json"; strip_prompt: True; eager: False</msg>
+<msg time="2026-12-16T13:02:54.066268" level="INFO">[frr-core (10.12.0.2)] $ sudo vtysh -c "show ip ospf neighbor json"
+{
+  "neighbors":{
+    "10.255.0.1":[
+      {
+        "priority":1,
+        "state":"Full\/DR",
+        "nbrPriority":1,
+        "nbrState":"Full\/DR",
+        "converged":"Full",
+        "role":"DR",
+        "upTimeInMsec":729660,
+        "deadTimeMsecs":30409,
+        "routerDeadIntervalTimerDueMsec":30409,
+        "upTime":"12m09s",
+        "deadTime":"30.409s",
+        "address":"10.12.0.1",
+        "ifaceAddress":"10.12.0.1",
+        "ifaceName":"eth0:10.12.0.2",
+        "retransmitCounter":0,
+        "linkStateRetransmissionListCounter":0,
+        "requestCounter":0,
+        "linkStateRequestListCounter":0,
+        "dbSummaryCounter":0,
+        "databaseSummaryListCounter":0
+      }
+    ]
+  }
+}</msg>
+<msg time="2026-12-16T13:02:54.068229" level="INFO">PASS: frr-core OSPF neighbor 10.255.0.1 is ['Full/DR']</msg>
+<arg>frr-core</arg>
+<arg>10.255.0.1</arg>
+<doc>Verify that ``device`` has an OSPF neighbor in FULL state.</doc>
+<status status="PASS" start="2026-12-16T13:02:53.462352" elapsed="0.607169"/>
+</kw>
+<status status="PASS" start="2026-12-16T13:02:53.458600" elapsed="0.612968"/>
+</test>
+<test id="s1-s1-t3" name="eBGP Session frr-core With vyos-r2 Should Be Established With Min Prefixes" line="11">
+<kw name="BGP Peer Should Be Established With Min Prefixes" owner="NetKeywords">
+<msg time="2026-12-16T13:02:54.078659" level="INFO">sending channel input: sudo vtysh -c "show bgp ipv4 unicast summary json"; strip_prompt: True; eager: False</msg>
+<msg time="2026-12-16T13:02:54.195446" level="INFO">[frr-core (10.12.0.2)] $ sudo vtysh -c "show bgp ipv4 unicast summary json"
+{
+  "routerId":"10.255.0.2",
+  "as":65001,
+  "vrfId":0,
+  "vrfName":"default",
+  "tableVersion":9,
+  "ribCount":13,
+  "ribMemory":2496,
+  "peerCount":1,
+  "peerMemory":741464,
+  "peers":{
+    "10.23.0.2":{
+      "hostname":"vyos",
+      "remoteAs":65002,
+      "localAs":65001,
+      "version":4,
+      "msgRcvd":252,
+      "msgSent":254,
+      "tableVersion":0,
+      "outq":0,
+      "inq":0,
+      "peerUptime":"00:12:14",
+      "peerUptimeMsec":734000,
+      "peerUptimeEstablishedEpoch":1797425439,
+      "pfxRcd":2,
+      "pfxSnt":7,
+      "state":"Established",
+      "peerState":"OK",
+      "connectionsEstablished":1,
+      "connectionsDropped":0,
+      "idType":"ipv4"
+    }
+  },
+  "failedPeers":0,
+  "displayedPeers":1,
+  "totalPeers":1,
+  "dynamicPeers":0,
+  "bestPath":{
+    "multiPathRelax":"false"
+  }
+}</msg>
+<msg time="2026-12-16T13:02:54.196180" level="INFO">PASS: frr-core BGP peer 10.23.0.2 state=Established pfxRcd=2 (&gt;= 2)</msg>
+<arg>frr-core</arg>
+<arg>10.23.0.2</arg>
+<arg>2</arg>
+<doc>Verify that ``device`` has an Established eBGP peer receiving at least ``min_prefixes``.</doc>
+<status status="PASS" start="2026-12-16T13:02:54.075888" elapsed="0.120631"/>
+</kw>
+<status status="PASS" start="2026-12-16T13:02:54.073483" elapsed="0.123673"/>
+</test>
+<test id="s1-s1-t4" name="eBGP Session vyos-r2 With frr-core Should Be Established With Min Prefixes" line="14">
+<kw name="BGP Peer Should Be Established With Min Prefixes" owner="NetKeywords">
+<msg time="2026-12-16T13:02:54.199373" level="INFO">Driver '&lt;class 'scrapli.driver.network.sync_driver.NetworkDriver'&gt;' selected from scrapli community platforms, with the following platform arguments: '{'privilege_levels': {'privilege_exec': &lt;scrapli.driver.network.base_driver.PrivilegeLevel object at 0x7340bd8148e0&gt;, 'configuration': &lt;scrapli.driver.network.base_driver.PrivilegeLevel object at 0x7340bd8141c0&gt;}, 'default_desired_privilege_level': 'privilege_exec', 'comms_return_char': '\r\n', 'failed_when_contains': ['Ambiguous command', 'Incomplete command', 'Invalid command', 'Invalid value', 'Need to specify the config node to set', 'Set failed'], 'textfsm_platform': '', 'genie_platform': '', 'on_open': &lt;function default_sync_on_open at 0x7340beb5ea20&gt;, 'on_close': &lt;function default_sync_on_close at 0x7340beb5ff60&gt;}'</msg>
+<msg time="2026-12-16T13:02:54.199759" level="INFO">opening connection to '10.23.0.2' on port '22'</msg>
+<msg time="2026-12-16T13:02:55.543250" level="INFO">attempting to acquire 'privilege_exec' privilege level</msg>
+<msg time="2026-12-16T13:02:55.546055" level="INFO">sending channel input: stty cols 100000; strip_prompt: True; eager: False</msg>
+<msg time="2026-12-16T13:02:55.613479" level="INFO">connection to '10.23.0.2' on port '22' opened successfully</msg>
+<msg time="2026-12-16T13:02:55.619670" level="INFO">sending channel input: show bgp summary; strip_prompt: True; eager: False</msg>
+<msg time="2026-12-16T13:02:55.772894" level="INFO">[vyos-r2 (10.23.0.2)] $ show bgp summary
+=
+IPv4 Unicast Summary:
+BGP router identifier 10.255.0.3, local AS number 65002 VRF default vrf-id 0
+BGP table version 39
+RIB entries 7, using 1120 bytes of memory
+Peers 1, using 30 KiB of memory
+
+Neighbor        V         AS   MsgRcvd   MsgSent   TblVer  InQ OutQ  Up/Down State/PfxRcd   PfxSnt Desc
+10.23.0.1       4      65001       346       340       39    0    0 00:12:16            5        7 N/A
+
+Total number of neighbors 1
+&gt;vyos@vyos-r2:~$</msg>
+<msg time="2026-12-16T13:02:55.774539" level="INFO">PASS: vyos-r2 BGP peer 10.23.0.1 Established (pfxRcd=5) (&gt;= 4)</msg>
+<arg>vyos-r2</arg>
+<arg>10.23.0.1</arg>
+<arg>4</arg>
+<doc>Verify that ``device`` has an Established eBGP peer receiving at least ``min_prefixes``.</doc>
+<status status="PASS" start="2026-12-16T13:02:54.198345" elapsed="1.576819"/>
+</kw>
+<status status="PASS" start="2026-12-16T13:02:54.197628" elapsed="1.578536"/>
+</test>
+<test id="s1-s1-t5" name="vyos-r1 Should Have Route To 10.255.0.2/32" line="17">
+<kw name="Route Should Be Present" owner="NetKeywords">
+<msg time="2026-12-16T13:02:55.781790" level="INFO">sending channel input: show ip route 10.255.0.2/32; strip_prompt: True; eager: False</msg>
+<msg time="2026-12-16T13:02:55.940312" level="INFO">[vyos-r1 (10.20.0.1)] $ show ip route 10.255.0.2/32
+=Routing entry for 10.255.0.2/32
+  Known via "ospf", distance 110, metric 1, best
+  Last update 00:12:06 ago
+  Flags: Selected
+  Status: Installed
+  * 10.12.0.2, via eth1, weight 1
+
+&gt;vyos@vyos-r1:~$</msg>
+<msg time="2026-12-16T13:02:55.941878" level="INFO">PASS: vyos-r1 has active route 10.255.0.2/32</msg>
+<arg>vyos-r1</arg>
+<arg>10.255.0.2/32</arg>
+<doc>Verify that ``device`` has an active IPv4 route for exact ``prefix``.</doc>
+<status status="PASS" start="2026-12-16T13:02:55.777824" elapsed="0.164937"/>
+</kw>
+<status status="PASS" start="2026-12-16T13:02:55.776838" elapsed="0.167812"/>
+</test>
+<test id="s1-s1-t6" name="vyos-r1 Should Have Route To 10.255.0.3/32" line="20">
+<kw name="Route Should Be Present" owner="NetKeywords">
+<msg time="2026-12-16T13:02:55.949197" level="INFO">sending channel input: show ip route 10.255.0.3/32; strip_prompt: True; eager: False</msg>
+<msg time="2026-12-16T13:02:56.124500" level="INFO">[vyos-r1 (10.20.0.1)] $ show ip route 10.255.0.3/32
+=Routing entry for 10.255.0.3/32
+  Known via "ospf", distance 110, metric 20, best
+  Last update 00:12:05 ago
+  Flags: Selected
+  Status: Installed
+  * 10.12.0.2, via eth1, weight 1
+
+&gt;vyos@vyos-r1:~$</msg>
+<msg time="2026-12-16T13:02:56.125172" level="INFO">PASS: vyos-r1 has active route 10.255.0.3/32</msg>
+<arg>vyos-r1</arg>
+<arg>10.255.0.3/32</arg>
+<doc>Verify that ``device`` has an active IPv4 route for exact ``prefix``.</doc>
+<status status="PASS" start="2026-12-16T13:02:55.948173" elapsed="0.177459"/>
+</kw>
+<status status="PASS" start="2026-12-16T13:02:55.947187" elapsed="0.179377"/>
+</test>
+<test id="s1-s1-t7" name="vyos-r1 Should Have Route To 198.51.100.0/24" line="23">
+<kw name="Route Should Be Present" owner="NetKeywords">
+<msg time="2026-12-16T13:02:56.133006" level="INFO">sending channel input: show ip route 198.51.100.0/24; strip_prompt: True; eager: False</msg>
+<msg time="2026-12-16T13:02:56.266454" level="INFO">[vyos-r1 (10.20.0.1)] $ show ip route 198.51.100.0/24
+=Routing entry for 198.51.100.0/24
+  Known via "ospf", distance 110, metric 20, best
+  Last update 00:12:05 ago
+  Flags: Selected
+  Status: Installed
+  * 10.12.0.2, via eth1, weight 1
+
+&gt;vyos@vyos-r1:~$</msg>
+<msg time="2026-12-16T13:02:56.271049" level="INFO">PASS: vyos-r1 has active route 198.51.100.0/24</msg>
+<arg>vyos-r1</arg>
+<arg>198.51.100.0/24</arg>
+<doc>Verify that ``device`` has an active IPv4 route for exact ``prefix``.</doc>
+<status status="PASS" start="2026-12-16T13:02:56.130598" elapsed="0.146866"/>
+</kw>
+<status status="PASS" start="2026-12-16T13:02:56.127132" elapsed="0.167267"/>
+</test>
+<test id="s1-s1-t8" name="frr-core Should Have Route To 10.20.0.0/24" line="26">
+<kw name="Route Should Be Present" owner="NetKeywords">
+<msg time="2026-12-16T13:02:56.305628" level="INFO">sending channel input: sudo vtysh -c "show ip route 10.20.0.0/24 json"; strip_prompt: True; eager: False</msg>
+<msg time="2026-12-16T13:02:56.427213" level="INFO">[frr-core (10.12.0.2)] $ sudo vtysh -c "show ip route 10.20.0.0/24 json"
+{
+  "10.20.0.0/24":[
+    {
+      "prefix":"10.20.0.0/24",
+      "prefixLen":24,
+      "protocol":"ospf",
+      "vrfId":0,
+      "vrfName":"default",
+      "selected":true,
+      "destSelected":true,
+      "distance":110,
+      "metric":11,
+      "installed":true,
+      "table":254,
+      "internalStatus":16,
+      "internalFlags":8,
+      "internalNextHopNum":1,
+      "internalNextHopActiveNum":1,
+      "nexthopGroupId":66,
+      "installedNexthopGroupId":66,
+      "uptime":"00:12:07",
+      "nexthops":[
+        {
+          "flags":3,
+          "fib":true,
+          "ip":"10.12.0.1",
+          "afi":"ipv4",
+          "interfaceIndex":2,
+          "interfaceName":"eth0",
+          "active":true,
+          "weight":1
+        }
+      ]
+    }
+  ]
+}</msg>
+<msg time="2026-12-16T13:02:56.428748" level="INFO">PASS: frr-core has active route 10.20.0.0/24 via ['ospf']</msg>
+<arg>frr-core</arg>
+<arg>10.20.0.0/24</arg>
+<doc>Verify that ``device`` has an active IPv4 route for exact ``prefix``.</doc>
+<status status="PASS" start="2026-12-16T13:02:56.301993" elapsed="0.127626"/>
+</kw>
+<status status="PASS" start="2026-12-16T13:02:56.296839" elapsed="0.133944"/>
+</test>
+<test id="s1-s1-t9" name="frr-core Should Have Route To 10.255.0.1/32" line="29">
+<kw name="Route Should Be Present" owner="NetKeywords">
+<msg time="2026-12-16T13:02:56.440174" level="INFO">sending channel input: sudo vtysh -c "show ip route 10.255.0.1/32 json"; strip_prompt: True; eager: False</msg>
+<msg time="2026-12-16T13:02:56.556584" level="INFO">[frr-core (10.12.0.2)] $ sudo vtysh -c "show ip route 10.255.0.1/32 json"
+{
+  "10.255.0.1/32":[
+    {
+      "prefix":"10.255.0.1/32",
+      "prefixLen":32,
+      "protocol":"ospf",
+      "vrfId":0,
+      "vrfName":"default",
+      "selected":true,
+      "destSelected":true,
+      "distance":110,
+      "metric":10,
+      "installed":true,
+      "table":254,
+      "internalStatus":16,
+      "internalFlags":8,
+      "internalNextHopNum":1,
+      "internalNextHopActiveNum":1,
+      "nexthopGroupId":66,
+      "installedNexthopGroupId":66,
+      "uptime":"00:12:08",
+      "nexthops":[
+        {
+          "flags":3,
+          "fib":true,
+          "ip":"10.12.0.1",
+          "afi":"ipv4",
+          "interfaceIndex":2,
+          "interfaceName":"eth0",
+          "active":true,
+          "weight":1
+        }
+      ]
+    }
+  ]
+}</msg>
+<msg time="2026-12-16T13:02:56.558678" level="INFO">PASS: frr-core has active route 10.255.0.1/32 via ['ospf']</msg>
+<arg>frr-core</arg>
+<arg>10.255.0.1/32</arg>
+<doc>Verify that ``device`` has an active IPv4 route for exact ``prefix``.</doc>
+<status status="PASS" start="2026-12-16T13:02:56.438132" elapsed="0.121615"/>
+</kw>
+<status status="PASS" start="2026-12-16T13:02:56.431842" elapsed="0.129751"/>
+</test>
+<test id="s1-s1-t10" name="frr-core Should Have Route To 10.255.0.3/32" line="32">
+<kw name="Route Should Be Present" owner="NetKeywords">
+<msg time="2026-12-16T13:02:56.567350" level="INFO">sending channel input: sudo vtysh -c "show ip route 10.255.0.3/32 json"; strip_prompt: True; eager: False</msg>
+<msg time="2026-12-16T13:02:56.692286" level="INFO">[frr-core (10.12.0.2)] $ sudo vtysh -c "show ip route 10.255.0.3/32 json"
+{
+  "10.255.0.3/32":[
+    {
+      "prefix":"10.255.0.3/32",
+      "prefixLen":32,
+      "protocol":"bgp",
+      "vrfId":0,
+      "vrfName":"default",
+      "selected":true,
+      "destSelected":true,
+      "distance":20,
+      "metric":0,
+      "installed":true,
+      "table":254,
+      "internalStatus":16,
+      "internalFlags":8,
+      "internalNextHopNum":1,
+      "internalNextHopActiveNum":1,
+      "nexthopGroupId":64,
+      "installedNexthopGroupId":64,
+      "uptime":"00:12:16",
+      "nexthops":[
+        {
+          "flags":3,
+          "fib":true,
+          "ip":"10.23.0.2",
+          "afi":"ipv4",
+          "interfaceIndex":3,
+          "interfaceName":"eth1",
+          "active":true,
+          "weight":1
+        }
+      ]
+    }
+  ]
+}</msg>
+<msg time="2026-12-16T13:02:56.695026" level="INFO">PASS: frr-core has active route 10.255.0.3/32 via ['bgp']</msg>
+<arg>frr-core</arg>
+<arg>10.255.0.3/32</arg>
+<doc>Verify that ``device`` has an active IPv4 route for exact ``prefix``.</doc>
+<status status="PASS" start="2026-12-16T13:02:56.565512" elapsed="0.130804"/>
+</kw>
+<status status="PASS" start="2026-12-16T13:02:56.563058" elapsed="0.136285"/>
+</test>
+<test id="s1-s1-t11" name="frr-core Should Have Route To 198.51.100.0/24" line="35">
+<kw name="Route Should Be Present" owner="NetKeywords">
+<msg time="2026-12-16T13:02:56.706405" level="INFO">sending channel input: sudo vtysh -c "show ip route 198.51.100.0/24 json"; strip_prompt: True; eager: False</msg>
+<msg time="2026-12-16T13:02:56.818194" level="INFO">[frr-core (10.12.0.2)] $ sudo vtysh -c "show ip route 198.51.100.0/24 json"
+{
+  "198.51.100.0/24":[
+    {
+      "prefix":"198.51.100.0/24",
+      "prefixLen":24,
+      "protocol":"bgp",
+      "vrfId":0,
+      "vrfName":"default",
+      "selected":true,
+      "destSelected":true,
+      "distance":20,
+      "metric":0,
+      "installed":true,
+      "table":254,
+      "internalStatus":16,
+      "internalFlags":8,
+      "internalNextHopNum":1,
+      "internalNextHopActiveNum":1,
+      "nexthopGroupId":64,
+      "installedNexthopGroupId":64,
+      "uptime":"00:12:16",
+      "nexthops":[
+        {
+          "flags":3,
+          "fib":true,
+          "ip":"10.23.0.2",
+          "afi":"ipv4",
+          "interfaceIndex":3,
+          "interfaceName":"eth1",
+          "active":true,
+          "weight":1
+        }
+      ]
+    }
+  ]
+}</msg>
+<msg time="2026-12-16T13:02:56.822580" level="INFO">PASS: frr-core has active route 198.51.100.0/24 via ['bgp']</msg>
+<arg>frr-core</arg>
+<arg>198.51.100.0/24</arg>
+<doc>Verify that ``device`` has an active IPv4 route for exact ``prefix``.</doc>
+<status status="PASS" start="2026-12-16T13:02:56.704021" elapsed="0.119669"/>
+</kw>
+<status status="PASS" start="2026-12-16T13:02:56.702288" elapsed="0.123060"/>
+</test>
+<test id="s1-s1-t12" name="vyos-r2 Should Have Route To 10.20.0.0/24" line="38">
+<kw name="Route Should Be Present" owner="NetKeywords">
+<msg time="2026-12-16T13:02:56.832458" level="INFO">sending channel input: show ip route 10.20.0.0/24; strip_prompt: True; eager: False</msg>
+<msg time="2026-12-16T13:02:56.993131" level="INFO">[vyos-r2 (10.23.0.2)] $ show ip route 10.20.0.0/24
+=Routing entry for 10.20.0.0/24
+  Known via "bgp", distance 20, metric 11, best
+  Last update 00:12:08 ago
+  Flags: Selected
+  Status: Installed
+  * 10.23.0.1, via eth0, weight 1
+
+Routing entry for 10.20.0.0/24
+  Known via "static", distance 200, metric 0
+  Last update 00:15:52 ago
+  Flags: Recursion RR Distance
+  Status: None
+    10.23.0.1, via eth0, weight 1
+
+&gt;vyos@vyos-r2:~$</msg>
+<msg time="2026-12-16T13:02:56.994497" level="INFO">PASS: vyos-r2 has active route 10.20.0.0/24</msg>
+<arg>vyos-r2</arg>
+<arg>10.20.0.0/24</arg>
+<doc>Verify that ``device`` has an active IPv4 route for exact ``prefix``.</doc>
+<status status="PASS" start="2026-12-16T13:02:56.830642" elapsed="0.164666"/>
+</kw>
+<status status="PASS" start="2026-12-16T13:02:56.827321" elapsed="0.169527"/>
+</test>
+<test id="s1-s1-t13" name="vyos-r2 Should Have Route To 10.255.0.1/32" line="41">
+<kw name="Route Should Be Present" owner="NetKeywords">
+<msg time="2026-12-16T13:02:57.006007" level="INFO">sending channel input: show ip route 10.255.0.1/32; strip_prompt: True; eager: False</msg>
+<msg time="2026-12-16T13:02:57.164738" level="INFO">[vyos-r2 (10.23.0.2)] $ show ip route 10.255.0.1/32
+=Routing entry for 10.255.0.1/32
+  Known via "bgp", distance 20, metric 10, best
+  Last update 00:12:08 ago
+  Flags: Selected
+  Status: Installed
+  * 10.23.0.1, via eth0, weight 1
+
+&gt;vyos@vyos-r2:~$</msg>
+<msg time="2026-12-16T13:02:57.165389" level="INFO">PASS: vyos-r2 has active route 10.255.0.1/32</msg>
+<arg>vyos-r2</arg>
+<arg>10.255.0.1/32</arg>
+<doc>Verify that ``device`` has an active IPv4 route for exact ``prefix``.</doc>
+<status status="PASS" start="2026-12-16T13:02:57.003083" elapsed="0.162787"/>
+</kw>
+<status status="PASS" start="2026-12-16T13:02:56.999286" elapsed="0.167803"/>
+</test>
+<test id="s1-s1-t14" name="vyos-r2 Should Have Route To 10.255.0.2/32" line="44">
+<kw name="Route Should Be Present" owner="NetKeywords">
+<msg time="2026-12-16T13:02:57.180440" level="INFO">sending channel input: show ip route 10.255.0.2/32; strip_prompt: True; eager: False</msg>
+<msg time="2026-12-16T13:02:57.347604" level="INFO">[vyos-r2 (10.23.0.2)] $ show ip route 10.255.0.2/32
+=Routing entry for 10.255.0.2/32
+  Known via "bgp", distance 20, metric 0, best
+  Last update 00:12:16 ago
+  Flags: Selected
+  Status: Installed
+  * 10.23.0.1, via eth0, weight 1
+
+&gt;vyos@vyos-r2:~$</msg>
+<msg time="2026-12-16T13:02:57.351796" level="INFO">PASS: vyos-r2 has active route 10.255.0.2/32</msg>
+<arg>vyos-r2</arg>
+<arg>10.255.0.2/32</arg>
+<doc>Verify that ``device`` has an active IPv4 route for exact ``prefix``.</doc>
+<status status="PASS" start="2026-12-16T13:02:57.176488" elapsed="0.176847"/>
+</kw>
+<status status="PASS" start="2026-12-16T13:02:57.167866" elapsed="0.187888"/>
+</test>
+<status status="PASS" start="2026-12-16T13:02:51.310264" elapsed="6.050112"/>
+</suite>
+<suite id="s1-s2" name="02 Reachability" source="/home/netops/rf-lab/assurance/suites/02_reachability.robot">
+<test id="s1-s2-t1" name="vyos-r1 Should Ping frr-core Loopback" line="5">
+<kw name="Ping From Device Should Succeed" owner="NetKeywords">
+<msg time="2026-12-16T13:02:57.371712" level="INFO">sending channel input: ping 10.255.0.2 count 3; strip_prompt: True; eager: False</msg>
+<msg time="2026-12-16T13:02:59.670012" level="INFO">[vyos-r1 (10.20.0.1)] $ ping 10.255.0.2 count 3
+PING 10.255.0.2 (10.255.0.2) 56(84) bytes of data.
+64 bytes from 10.255.0.2: icmp_seq=1 ttl=64 time=2.98 ms
+64 bytes from 10.255.0.2: icmp_seq=2 ttl=64 time=4.03 ms
+64 bytes from 10.255.0.2: icmp_seq=3 ttl=64 time=6.02 ms
+
+--- 10.255.0.2 ping statistics ---
+3 packets transmitted, 3 received, 0% packet loss, time 2005ms
+rtt min/avg/max/mdev = 2.977/4.344/6.023/1.262 ms</msg>
+<msg time="2026-12-16T13:02:59.676821" level="INFO">PASS: ping from vyos-r1 to 10.255.0.2 succeeded (3/3 received, 0.0% loss)</msg>
+<arg>vyos-r1</arg>
+<arg>10.255.0.2</arg>
+<doc>Run an ICMP ping from ``device`` to ``target_ip`` and assert 0% packet loss.</doc>
+<status status="PASS" start="2026-12-16T13:02:57.371020" elapsed="2.306833"/>
+</kw>
+<status status="PASS" start="2026-12-16T13:02:57.370252" elapsed="2.310029"/>
+</test>
+<test id="s1-s2-t2" name="vyos-r1 Should Ping vyos-r2 Loopback" line="8">
+<kw name="Ping From Device Should Succeed" owner="NetKeywords">
+<msg time="2026-12-16T13:02:59.684874" level="INFO">sending channel input: ping 10.255.0.3 count 3; strip_prompt: True; eager: False</msg>
+<msg time="2026-12-16T13:03:01.987007" level="INFO">[vyos-r1 (10.20.0.1)] $ ping 10.255.0.3 count 3
+PING 10.255.0.3 (10.255.0.3) 56(84) bytes of data.
+64 bytes from 10.255.0.3: icmp_seq=1 ttl=63 time=8.82 ms
+64 bytes from 10.255.0.3: icmp_seq=2 ttl=63 time=6.45 ms
+64 bytes from 10.255.0.3: icmp_seq=3 ttl=63 time=4.83 ms
+
+--- 10.255.0.3 ping statistics ---
+3 packets transmitted, 3 received, 0% packet loss, time 2004ms
+rtt min/avg/max/mdev = 4.826/6.698/8.818/1.639 ms</msg>
+<msg time="2026-12-16T13:03:01.988716" level="INFO">PASS: ping from vyos-r1 to 10.255.0.3 succeeded (3/3 received, 0.0% loss)</msg>
+<arg>vyos-r1</arg>
+<arg>10.255.0.3</arg>
+<doc>Run an ICMP ping from ``device`` to ``target_ip`` and assert 0% packet loss.</doc>
+<status status="PASS" start="2026-12-16T13:02:59.683462" elapsed="2.306805"/>
+</kw>
+<status status="PASS" start="2026-12-16T13:02:59.681739" elapsed="2.309967"/>
+</test>
+<test id="s1-s2-t3" name="vyos-r2 Should Ping vyos-r1 Loopback" line="11">
+<kw name="Ping From Device Should Succeed" owner="NetKeywords">
+<msg time="2026-12-16T13:03:02.003252" level="INFO">sending channel input: ping 10.255.0.1 count 3; strip_prompt: True; eager: False</msg>
+<msg time="2026-12-16T13:03:04.282829" level="INFO">[vyos-r2 (10.23.0.2)] $ ping 10.255.0.1 count 3
+PING 10.255.0.1 (10.255.0.1) 56(84) bytes of data.
+64 bytes from 10.255.0.1: icmp_seq=1 ttl=63 time=7.70 ms
+64 bytes from 10.255.0.1: icmp_seq=2 ttl=63 time=8.47 ms
+64 bytes from 10.255.0.1: icmp_seq=3 ttl=63 time=5.49 ms
+
+--- 10.255.0.1 ping statistics ---
+3 packets transmitted, 3 received, 0% packet loss, time 2005ms
+rtt min/avg/max/mdev = 5.488/7.220/8.471/1.264 ms</msg>
+<msg time="2026-12-16T13:03:04.285007" level="INFO">PASS: ping from vyos-r2 to 10.255.0.1 succeeded (3/3 received, 0.0% loss)</msg>
+<arg>vyos-r2</arg>
+<arg>10.255.0.1</arg>
+<doc>Run an ICMP ping from ``device`` to ``target_ip`` and assert 0% packet loss.</doc>
+<status status="PASS" start="2026-12-16T13:03:01.999784" elapsed="2.286963"/>
+</kw>
+<status status="PASS" start="2026-12-16T13:03:01.993320" elapsed="2.298949"/>
+</test>
+<test id="s1-s2-t4" name="vyos-r2 Should Ping frr-core Loopback" line="14">
+<kw name="Ping From Device Should Succeed" owner="NetKeywords">
+<msg time="2026-12-16T13:03:04.312870" level="INFO">sending channel input: ping 10.255.0.2 count 3; strip_prompt: True; eager: False</msg>
+<msg time="2026-12-16T13:03:06.545407" level="INFO">[vyos-r2 (10.23.0.2)] $ ping 10.255.0.2 count 3
+PING 10.255.0.2 (10.255.0.2) 56(84) bytes of data.
+64 bytes from 10.255.0.2: icmp_seq=1 ttl=64 time=4.45 ms
+64 bytes from 10.255.0.2: icmp_seq=2 ttl=64 time=19.0 ms
+64 bytes from 10.255.0.2: icmp_seq=3 ttl=64 time=2.32 ms
+
+--- 10.255.0.2 ping statistics ---
+3 packets transmitted, 3 received, 0% packet loss, time 2004ms
+rtt min/avg/max/mdev = 2.323/8.580/18.968/7.396 ms</msg>
+<msg time="2026-12-16T13:03:06.547547" level="INFO">PASS: ping from vyos-r2 to 10.255.0.2 succeeded (3/3 received, 0.0% loss)</msg>
+<arg>vyos-r2</arg>
+<arg>10.255.0.2</arg>
+<doc>Run an ICMP ping from ``device`` to ``target_ip`` and assert 0% packet loss.</doc>
+<status status="PASS" start="2026-12-16T13:03:04.309991" elapsed="2.238627"/>
+</kw>
+<status status="PASS" start="2026-12-16T13:03:04.297521" elapsed="2.252236"/>
+</test>
+<test id="s1-s2-t5" name="client1 Should Ping Far-side LAN Gateway" line="17">
+<kw name="Ping From Device Should Succeed" owner="NetKeywords">
+<msg time="2026-12-16T13:03:06.552525" level="INFO">opening connection to '10.20.0.10' on port '22'</msg>
+<msg time="2026-12-16T13:03:07.347732" level="INFO">connection to '10.20.0.10' on port '22' opened successfully</msg>
+<msg time="2026-12-16T13:03:07.348687" level="INFO">sending channel input: ping -c 3 -W 2 198.51.100.1; strip_prompt: True; eager: False</msg>
+<msg time="2026-12-16T13:03:09.411819" level="INFO">[client1 (10.20.0.10)] $ ping -c 3 -W 2 198.51.100.1
+PING 198.51.100.1 (198.51.100.1) 56(84) bytes of data.
+64 bytes from 198.51.100.1: icmp_seq=1 ttl=62 time=15.4 ms
+64 bytes from 198.51.100.1: icmp_seq=2 ttl=62 time=9.37 ms
+64 bytes from 198.51.100.1: icmp_seq=3 ttl=62 time=16.1 ms
+
+--- 198.51.100.1 ping statistics ---
+3 packets transmitted, 3 received, 0% packet loss, time 2004ms
+rtt min/avg/max/mdev = 9.365/13.624/16.091/3.024 ms</msg>
+<msg time="2026-12-16T13:03:09.412836" level="INFO">PASS: ping from client1 to 198.51.100.1 succeeded (3/3 received, 0.0% loss)</msg>
+<arg>client1</arg>
+<arg>198.51.100.1</arg>
+<doc>Run an ICMP ping from ``device`` to ``target_ip`` and assert 0% packet loss.</doc>
+<status status="PASS" start="2026-12-16T13:03:06.551305" elapsed="2.862158"/>
+</kw>
+<status status="PASS" start="2026-12-16T13:03:06.550580" elapsed="2.863785"/>
+</test>
+<test id="s1-s2-t6" name="client1 Should Ping vyos-r2 Loopback" line="20">
+<kw name="Ping From Device Should Succeed" owner="NetKeywords">
+<msg time="2026-12-16T13:03:09.418645" level="INFO">sending channel input: ping -c 3 -W 2 10.255.0.3; strip_prompt: True; eager: False</msg>
+<msg time="2026-12-16T13:03:11.484847" level="INFO">[client1 (10.20.0.10)] $ ping -c 3 -W 2 10.255.0.3
+PING 10.255.0.3 (10.255.0.3) 56(84) bytes of data.
+64 bytes from 10.255.0.3: icmp_seq=1 ttl=62 time=13.4 ms
+64 bytes from 10.255.0.3: icmp_seq=2 ttl=62 time=9.61 ms
+64 bytes from 10.255.0.3: icmp_seq=3 ttl=62 time=14.1 ms
+
+--- 10.255.0.3 ping statistics ---
+3 packets transmitted, 3 received, 0% packet loss, time 2006ms
+rtt min/avg/max/mdev = 9.612/12.395/14.135/1.988 ms</msg>
+<msg time="2026-12-16T13:03:11.486600" level="INFO">PASS: ping from client1 to 10.255.0.3 succeeded (3/3 received, 0.0% loss)</msg>
+<arg>client1</arg>
+<arg>10.255.0.3</arg>
+<doc>Run an ICMP ping from ``device`` to ``target_ip`` and assert 0% packet loss.</doc>
+<status status="PASS" start="2026-12-16T13:03:09.417445" elapsed="2.070264"/>
+</kw>
+<status status="PASS" start="2026-12-16T13:03:09.415769" elapsed="2.073717"/>
+</test>
+<status status="PASS" start="2026-12-16T13:02:57.363464" elapsed="14.127910"/>
+</suite>
+<suite id="s1-s3" name="03 Management" source="/home/netops/rf-lab/assurance/suites/03_management.robot">
+<test id="s1-s3-t1" name="vyos-r1 SSH Should Listen Only On Management Address" line="5">
+<kw name="SSH Listen Address Should Be Only" owner="NetKeywords">
+<msg time="2026-12-16T13:03:11.508333" level="INFO">sending channel input: ss -tlnH 'sport = :22'; strip_prompt: True; eager: False</msg>
+<msg time="2026-12-16T13:03:11.562694" level="INFO">[vyos-r1 (10.20.0.1)] $ ss -tlnH 'sport = :22'
+LISTEN                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                      0                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                           128                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                              10.20.0.1:22                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                            0.0.0.0:*</msg>
+<msg time="2026-12-16T13:03:11.563833" level="INFO">PASS: SSH on vyos-r1 listens exclusively on 10.20.0.1:22</msg>
+<arg>vyos-r1</arg>
+<arg>10.20.0.1</arg>
+<doc>Verify that SSH (TCP port 22) on ``device`` listens ONLY on ``expected_ip``.</doc>
+<status status="PASS" start="2026-12-16T13:03:11.507280" elapsed="0.056869"/>
+</kw>
+<status status="PASS" start="2026-12-16T13:03:11.506444" elapsed="0.058242"/>
+</test>
+<test id="s1-s3-t2" name="frr-core SSH Should Listen Only On Management Address" line="8">
+<kw name="SSH Listen Address Should Be Only" owner="NetKeywords">
+<msg time="2026-12-16T13:03:11.566462" level="INFO">sending channel input: ss -tlnH 'sport = :22'; strip_prompt: True; eager: False</msg>
+<msg time="2026-12-16T13:03:11.593634" level="INFO">[frr-core (10.12.0.2)] $ ss -tlnH 'sport = :22'
+LISTEN      0           128              10.12.0.2:22            0.0.0.0:*</msg>
+<msg time="2026-12-16T13:03:11.594981" level="INFO">PASS: SSH on frr-core listens exclusively on 10.12.0.2:22</msg>
+<arg>frr-core</arg>
+<arg>10.12.0.2</arg>
+<doc>Verify that SSH (TCP port 22) on ``device`` listens ONLY on ``expected_ip``.</doc>
+<status status="PASS" start="2026-12-16T13:03:11.565838" elapsed="0.029922"/>
+</kw>
+<status status="PASS" start="2026-12-16T13:03:11.565221" elapsed="0.032478"/>
+</test>
+<test id="s1-s3-t3" name="vyos-r2 SSH Should Listen Only On Management Address" line="11">
+<kw name="SSH Listen Address Should Be Only" owner="NetKeywords">
+<msg time="2026-12-16T13:03:11.610971" level="INFO">sending channel input: ss -tlnH 'sport = :22'; strip_prompt: True; eager: False</msg>
+<msg time="2026-12-16T13:03:11.682498" level="INFO">[vyos-r2 (10.23.0.2)] $ ss -tlnH 'sport = :22'
+LISTEN                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                      0                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                           128                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                              10.23.0.2:22                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                            0.0.0.0:*</msg>
+<msg time="2026-12-16T13:03:11.684060" level="INFO">PASS: SSH on vyos-r2 listens exclusively on 10.23.0.2:22</msg>
+<arg>vyos-r2</arg>
+<arg>10.23.0.2</arg>
+<doc>Verify that SSH (TCP port 22) on ``device`` listens ONLY on ``expected_ip``.</doc>
+<status status="PASS" start="2026-12-16T13:03:11.608279" elapsed="0.076156"/>
+</kw>
+<status status="PASS" start="2026-12-16T13:03:11.599674" elapsed="0.085531"/>
+</test>
+<status status="PASS" start="2026-12-16T13:03:11.493092" elapsed="0.193077"/>
+</suite>
+<status status="PASS" start="2026-12-16T13:02:51.273490" elapsed="20.413973"/>
+</suite>
+<statistics>
+<total>
+<stat pass="23" fail="0" skip="0">All Tests</stat>
+</total>
+<tag>
+</tag>
+<suite>
+<stat name="Pre-Change Assurance" id="s1" pass="23" fail="0" skip="0">Pre-Change Assurance</stat>
+<stat name="01 Routing" id="s1-s1" pass="14" fail="0" skip="0">Pre-Change Assurance.01 Routing</stat>
+<stat name="02 Reachability" id="s1-s2" pass="6" fail="0" skip="0">Pre-Change Assurance.02 Reachability</stat>
+<stat name="03 Management" id="s1-s3" pass="3" fail="0" skip="0">Pre-Change Assurance.03 Management</stat>
+</suite>
+</statistics>
+<errors>
+</errors>
+</robot>

@@ -1,0 +1,260 @@
+{
+  "timestamp_utc": "2026-12-16T13:06:24.076716+00:00",
+  "status": "explained",
+  "model": "qwen4-35b-a3b",
+  "elapsed_seconds": 42.23,
+  "attempts": 1,
+  "usage": {
+    "completion_tokens": 953,
+    "prompt_tokens": 5555,
+    "total_tokens": 6508,
+    "prompt_tokens_details": {
+      "cached_tokens": 0
+    }
+  },
+  "summary": {
+    "output_xml": "/srv/deploy/runs/20261216-130421-5a3288a2/post-robot/output.xml",
+    "total_tests": 23,
+    "passed_tests": 10,
+    "failed_tests": 13,
+    "failures": [
+      {
+        "suite": "Post-Change Assurance.01 Routing",
+        "test": "eBGP Session frr-core With vyos-r2 Should Be Established With Min Prefixes",
+        "message": "BGP peer 10.23.0.2 on frr-core is NOT Established (observed state=Connect, pfxRcd=0, expected >= 2).\nCLI output:\n{\n  \"routerId\":\"10.255.0.2\",\n  \"as\":65001,\n  \"vrfId\":0,\n  \"vrfName\":\"default\",\n  \"tableVersion\":11,\n  \"ribCount\":9,\n  \"ribMemory\":1728,\n  \"peerCount\":1,\n  \"peerMemory\":741464,\n  \"peers\":{\n    \"10.23.0.2\":{\n      \"hostname\":\"vyos\",\n      \"remoteAs\":65002,\n      \"localAs\":65001,\n      \"version\":4,\n      \"msgRcvd\":42,\n    [ Message content over the limit has been removed. ]\n      \"peerUptimeMsec\":9000,\n      \"peerUptimeEstablishedEpoch\":1797426316,\n      \"pfxRcd\":0,\n      \"pfxSnt\":0,\n      \"state\":\"Connect\",\n      \"peerState\":\"OK\",\n      \"connectionsEstablished\":1,\n      \"connectionsDropped\":1,\n      \"desc\":\"eBGP peer to vyos-r2 AS65002\",\n      \"idType\":\"ipv4\"\n    }\n  },\n  \"failedPeers\":1,\n  \"displayedPeers\":1,\n  \"totalPeers\":1,\n  \"dynamicPeers\":0,\n  \"bestPath\":{\n    \"multiPathRelax\":\"false\"\n  }\n}",
+        "failed_keywords": [
+          {
+            "name": "BGP Peer Should Be Established With Min Prefixes",
+            "args": [
+              "frr-core",
+              "10.23.0.2",
+              "2"
+            ],
+            "status": "FAIL",
+            "messages": [
+              "BGP peer 10.23.0.2 on frr-core is NOT Established (observed state=Connect, pfxRcd=0, expected >= 2).\nCLI output:\n{\n  \"routerId\":\"10.255.0.2\",\n  \"as\":65001,\n  \"vrfId\":0,\n  \"vrfName\":\"default\",\n  \"tableVersion\":11,\n  \"ribCount\":9,\n  \"ribMemory\":1728,\n  \"peerCount\":1,\n  \"peerMemory\":741464,\n  \"peers\":{\n    \"10.23.0.2\":{\n      \"hostname\":\"vyos\",\n      \"remoteAs\":65002,\n      \"localAs\":65001,\n      \"version\":4,\n      \"msgRcvd\":42,\n      \"msgSent\":47,\n      \"tableVersion\":0,\n      \"outq\":0,\n      \"inq\":0,\n      \"peerUptime\":\"00:00:09\",\n      \"peerUptimeMsec\":9000,\n      \"peerUptimeEstablishedEpoch\":1797426316,\n      \"pfxRcd\":0,\n      \"pfxSnt\":0,\n      \"state\":\"Connect\",\n      \"peerState\":\"OK\",\n      \"connectionsEstablished\":1,\n      \"connectionsDropped\":1,\n      \"desc\":\"eBGP peer to vyos-r2 AS65002\",\n      \"idType\":\"ipv4\"\n    }\n  },\n  \"failedPeers\":1,\n  \"displayedPeers\":1,\n  \"totalPeers\":1,\n  \"dynamicPeers\":0,\n  \"bestPath\":{\n    \"multiPathRelax\":\"false\"\n  }\n}"
+            ]
+          }
+        ]
+      },
+      {
+        "suite": "Post-Change Assurance.01 Routing",
+        "test": "eBGP Session vyos-r2 With frr-core Should Be Established With Min Prefixes",
+        "message": "BGP peer 10.23.0.1 on vyos-r2 is NOT Established (state=Connect; expected Established with >= 4 prefixes).\nCLI output:\n=\nIPv4 Unicast Summary:\nBGP router identifier 10.255.0.3, local AS number 65002 VRF default vrf-id 0\nBGP table version 55\nRIB entries 3, using 480 bytes of memory\nPeers 1, using 30 KiB of memory\n\nNeighbor        V         AS   MsgRcvd   MsgSent   TblVer  InQ OutQ  Up/Down State/PfxRcd   PfxSnt Desc\n10.23.0.1       4      65001       398       395        0    0    0 00:00:14      Connect        0 eBGP peer to\n\nTotal number of neighbors 1\n>vyos@vyos-r2:~$",
+        "failed_keywords": [
+          {
+            "name": "BGP Peer Should Be Established With Min Prefixes",
+            "args": [
+              "vyos-r2",
+              "10.23.0.1",
+              "4"
+            ],
+            "status": "FAIL",
+            "messages": [
+              "BGP peer 10.23.0.1 on vyos-r2 is NOT Established (state=Connect; expected Established with >= 4 prefixes).\nCLI output:\n=\nIPv4 Unicast Summary:\nBGP router identifier 10.255.0.3, local AS number 65002 VRF default vrf-id 0\nBGP table version 55\nRIB entries 3, using 480 bytes of memory\nPeers 1, using 30 KiB of memory\n\nNeighbor        V         AS   MsgRcvd   MsgSent   TblVer  InQ OutQ  Up/Down State/PfxRcd   PfxSnt Desc\n10.23.0.1       4      65001       398       395        0    0    0 00:00:14      Connect        0 eBGP peer to\n\nTotal number of neighbors 1\n>vyos@vyos-r2:~$"
+            ]
+          }
+        ]
+      },
+      {
+        "suite": "Post-Change Assurance.01 Routing",
+        "test": "vyos-r1 Should Have Route To 10.255.0.3/32",
+        "message": "Expected route 10.255.0.3/32 is MISSING or inactive on vyos-r1.\nQuery output:\n=% Network not in table\n>vyos@vyos-r1:~$\nRouting table:\n=Codes: K - kernel route, C - connected, L - local, S - static,\n       R - RIP, O - OSPF, I - IS-IS, B - BGP, E - EIGRP, N - NHRP,\n       T - Table, v - VNC, V - VNC-Direct, A - Babel, F - PBR,\n       f - OpenFabric, t - Table-Direct,\n       > - selected route, * - FIB route, q - queued, r - rejected, b - backup\n       t - trapped, o - offload failure\n\nIPv4 unicast VRF default:\nC>* 10.12.0.0/30 is directly connected, eth1, weight 1, 00:30:42\nL>* 10.12.0.1/32 is directly connected, eth1, weight 1, 00:30:42\nC>* 10.20.0.0/24 is directly connected, eth0, weight 1, 00:30:42\nL>* 10.20.0.1/32 is directly connected, eth0, weight 1, 00:30:42\nO>* 10.23.0.0/30 [110/11] via 10.12.0.2, eth1, weight 1, 00:01:49\nS   10.23.0.0/30 [200/0] via 10.12.0.2, eth1, weight 1, 00:30:40\nL * 10.255.0.1/32 is directly connected, lo, weight 1, 00:30:43\nC>* 10.255.0.1/32 is directly connected, lo, weight 1, 00:30:43\nO>* 10.255.0.2/32 [110/1] via 10.12.0.2, eth1, weight 1, 00:01:49\n>vyos@vyos-r1:~$",
+        "failed_keywords": [
+          {
+            "name": "Route Should Be Present",
+            "args": [
+              "vyos-r1",
+              "10.255.0.3/32"
+            ],
+            "status": "FAIL",
+            "messages": [
+              "Expected route 10.255.0.3/32 is MISSING or inactive on vyos-r1.\nQuery output:\n=% Network not in table\n>vyos@vyos-r1:~$\nRouting table:\n=Codes: K - kernel route, C - connected, L - local, S - static,\n       R - RIP, O - OSPF, I - IS-IS, B - BGP, E - EIGRP, N - NHRP,\n       T - Table, v - VNC, V - VNC-Direct, A - Babel, F - PBR,\n       f - OpenFabric, t - Table-Direct,\n       > - selected route, * - FIB route, q - queued, r - rejected, b - backup\n       t - trapped, o - offload failure\n\nIPv4 unicast VRF default:\nC>* 10.12.0.0/30 is directly connected, eth1, weight 1, 00:30:42\nL>* 10.12.0.1/32 is directly connected, eth1, weight 1, 00:30:42\nC>* 10.20.0.0/24 is directly connected, eth0, weight 1, 00:30:42\nL>* 10.20.0.1/32 is directly connected, eth0, weight 1, 00:30:42\nO>* 10.23.0.0/30 [110/11] via 10.12.0.2, eth1, weight 1, 00:01:49\nS   10.23.0.0/30 [200/0] via 10.12.0.2, eth1, weight 1, 00:30:40\nL * 10.255.0.1/32 is directly connected, lo, weight 1, 00:30:43\nC>* 10.255.0.1/32 is directly connected, lo, weight 1, 00:30:43\nO>* 10.255.0.2/32 [110/1] via 10.12.0.2, eth1, weight 1, 00:01:49\n>vyos@vyos-r1:~$"
+            ]
+          }
+        ]
+      },
+      {
+        "suite": "Post-Change Assurance.01 Routing",
+        "test": "vyos-r1 Should Have Route To 198.51.100.0/24",
+        "message": "Expected route 198.51.100.0/24 is MISSING or inactive on vyos-r1.\nQuery output:\n=% Network not in table\n>vyos@vyos-r1:~$\nRouting table:\n=Codes: K - kernel route, C - connected, L - local, S - static,\n       R - RIP, O - OSPF, I - IS-IS, B - BGP, E - EIGRP, N - NHRP,\n       T - Table, v - VNC, V - VNC-Direct, A - Babel, F - PBR,\n       f - OpenFabric, t - Table-Direct,\n       > - selected route, * - FIB route, q - queued, r - rejected, b - backup\n       t - trapped, o - offload failure\n\nIPv4 unicast VRF default:\nC>* 10.12.0.0/30 is directly connected, eth1, weight 1, 00:30:42\nL>* 10.12.0.1/32 is directly connected, eth1, weight 1, 00:30:42\nC>* 10.20.0.0/24 is directly connected, eth0, weight 1, 00:30:42\nL>* 10.20.0.1/32 is directly connected, eth0, weight 1, 00:30:42\nO>* 10.23.0.0/30 [110/11] via 10.12.0.2, eth1, weight 1, 00:01:49\nS   10.23.0.0/30 [200/0] via 10.12.0.2, eth1, weight 1, 00:30:40\nL * 10.255.0.1/32 is directly connected, lo, weight 1, 00:30:43\nC>* 10.255.0.1/32 is directly connected, lo, weight 1, 00:30:43\nO>* 10.255.0.2/32 [110/1] via 10.12.0.2, eth1, weight 1, 00:01:49\n>vyos@vyos-r1:~$",
+        "failed_keywords": [
+          {
+            "name": "Route Should Be Present",
+            "args": [
+              "vyos-r1",
+              "198.51.100.0/24"
+            ],
+            "status": "FAIL",
+            "messages": [
+              "Expected route 198.51.100.0/24 is MISSING or inactive on vyos-r1.\nQuery output:\n=% Network not in table\n>vyos@vyos-r1:~$\nRouting table:\n=Codes: K - kernel route, C - connected, L - local, S - static,\n       R - RIP, O - OSPF, I - IS-IS, B - BGP, E - EIGRP, N - NHRP,\n       T - Table, v - VNC, V - VNC-Direct, A - Babel, F - PBR,\n       f - OpenFabric, t - Table-Direct,\n       > - selected route, * - FIB route, q - queued, r - rejected, b - backup\n       t - trapped, o - offload failure\n\nIPv4 unicast VRF default:\nC>* 10.12.0.0/30 is directly connected, eth1, weight 1, 00:30:42\nL>* 10.12.0.1/32 is directly connected, eth1, weight 1, 00:30:42\nC>* 10.20.0.0/24 is directly connected, eth0, weight 1, 00:30:42\nL>* 10.20.0.1/32 is directly connected, eth0, weight 1, 00:30:42\nO>* 10.23.0.0/30 [110/11] via 10.12.0.2, eth1, weight 1, 00:01:49\nS   10.23.0.0/30 [200/0] via 10.12.0.2, eth1, weight 1, 00:30:40\nL * 10.255.0.1/32 is directly connected, lo, weight 1, 00:30:43\nC>* 10.255.0.1/32 is directly connected, lo, weight 1, 00:30:43\nO>* 10.255.0.2/32 [110/1] via 10.12.0.2, eth1, weight 1, 00:01:49\n>vyos@vyos-r1:~$"
+            ]
+          }
+        ]
+      },
+      {
+        "suite": "Post-Change Assurance.01 Routing",
+        "test": "frr-core Should Have Route To 10.255.0.3/32",
+        "message": "Expected route 10.255.0.3/32 is MISSING from frr-core routing table.\nRouting table:\nCodes: K - kernel route, C - connected, S - static, R - RIP,\n       O - OSPF, I - IS-IS, B - BGP, E - EIGRP, N - NHRP,\n       T - Table, v - VNC, V - VNC-Direct, A - Babel, F - PBR,\n       f - OpenFabric,\n       > - selected route, * - FIB route, q - queued, r - rejected, b - backup\n       t - trapped, o - offload failure\n\nK>* 0.0.0.0/0 [0/200] via 10.12.0.1, eth0, 00:02:04\nO   10.12.0.0/30 [110/10] is directly connected, eth0, weight 1, 00:02:04\nC>* 10.12.0.0/30 is directly connected, eth0, 00:02:04\nO>* 10.20.0.0/24 [110/11] via 10.12.0.1, eth0, weight 1, 00:01:50\nO   10.23.0.0/30 [110/10] is directly connected, eth1, weight 1, 00:02:04\nC>* 10.23.0.0/30 is directly connected, eth1, 00:02:04\nO>* 10.255.0.1/32 [110/10] via 10.12.0.1, eth0, weight 1, 00:01:50\nO   10.255.0.2/32 [110/0] is directly connected, lo, weight 1, 00:02:04\nC>* 10.255.0.2/32 is directly connected, lo, 00:02:04",
+        "failed_keywords": [
+          {
+            "name": "Route Should Be Present",
+            "args": [
+              "frr-core",
+              "10.255.0.3/32"
+            ],
+            "status": "FAIL",
+            "messages": [
+              "Expected route 10.255.0.3/32 is MISSING from frr-core routing table.\nRouting table:\nCodes: K - kernel route, C - connected, S - static, R - RIP,\n       O - OSPF, I - IS-IS, B - BGP, E - EIGRP, N - NHRP,\n       T - Table, v - VNC, V - VNC-Direct, A - Babel, F - PBR,\n       f - OpenFabric,\n       > - selected route, * - FIB route, q - queued, r - rejected, b - backup\n       t - trapped, o - offload failure\n\nK>* 0.0.0.0/0 [0/200] via 10.12.0.1, eth0, 00:02:04\nO   10.12.0.0/30 [110/10] is directly connected, eth0, weight 1, 00:02:04\nC>* 10.12.0.0/30 is directly connected, eth0, 00:02:04\nO>* 10.20.0.0/24 [110/11] via 10.12.0.1, eth0, weight 1, 00:01:50\nO   10.23.0.0/30 [110/10] is directly connected, eth1, weight 1, 00:02:04\nC>* 10.23.0.0/30 is directly connected, eth1, 00:02:04\nO>* 10.255.0.1/32 [110/10] via 10.12.0.1, eth0, weight 1, 00:01:50\nO   10.255.0.2/32 [110/0] is directly connected, lo, weight 1, 00:02:04\nC>* 10.255.0.2/32 is directly connected, lo, 00:02:04"
+            ]
+          }
+        ]
+      },
+      {
+        "suite": "Post-Change Assurance.01 Routing",
+        "test": "frr-core Should Have Route To 198.51.100.0/24",
+        "message": "Expected route 198.51.100.0/24 is MISSING from frr-core routing table.\nRouting table:\nCodes: K - kernel route, C - connected, S - static, R - RIP,\n       O - OSPF, I - IS-IS, B - BGP, E - EIGRP, N - NHRP,\n       T - Table, v - VNC, V - VNC-Direct, A - Babel, F - PBR,\n       f - OpenFabric,\n       > - selected route, * - FIB route, q - queued, r - rejected, b - backup\n       t - trapped, o - offload failure\n\nK>* 0.0.0.0/0 [0/200] via 10.12.0.1, eth0, 00:02:05\nO   10.12.0.0/30 [110/10] is directly connected, eth0, weight 1, 00:02:05\nC>* 10.12.0.0/30 is directly connected, eth0, 00:02:05\nO>* 10.20.0.0/24 [110/11] via 10.12.0.1, eth0, weight 1, 00:01:51\nO   10.23.0.0/30 [110/10] is directly connected, eth1, weight 1, 00:02:05\nC>* 10.23.0.0/30 is directly connected, eth1, 00:02:05\nO>* 10.255.0.1/32 [110/10] via 10.12.0.1, eth0, weight 1, 00:01:51\nO   10.255.0.2/32 [110/0] is directly connected, lo, weight 1, 00:02:05\nC>* 10.255.0.2/32 is directly connected, lo, 00:02:05",
+        "failed_keywords": [
+          {
+            "name": "Route Should Be Present",
+            "args": [
+              "frr-core",
+              "198.51.100.0/24"
+            ],
+            "status": "FAIL",
+            "messages": [
+              "Expected route 198.51.100.0/24 is MISSING from frr-core routing table.\nRouting table:\nCodes: K - kernel route, C - connected, S - static, R - RIP,\n       O - OSPF, I - IS-IS, B - BGP, E - EIGRP, N - NHRP,\n       T - Table, v - VNC, V - VNC-Direct, A - Babel, F - PBR,\n       f - OpenFabric,\n       > - selected route, * - FIB route, q - queued, r - rejected, b - backup\n       t - trapped, o - offload failure\n\nK>* 0.0.0.0/0 [0/200] via 10.12.0.1, eth0, 00:02:05\nO   10.12.0.0/30 [110/10] is directly connected, eth0, weight 1, 00:02:05\nC>* 10.12.0.0/30 is directly connected, eth0, 00:02:05\nO>* 10.20.0.0/24 [110/11] via 10.12.0.1, eth0, weight 1, 00:01:51\nO   10.23.0.0/30 [110/10] is directly connected, eth1, weight 1, 00:02:05\nC>* 10.23.0.0/30 is directly connected, eth1, 00:02:05\nO>* 10.255.0.1/32 [110/10] via 10.12.0.1, eth0, weight 1, 00:01:51\nO   10.255.0.2/32 [110/0] is directly connected, lo, weight 1, 00:02:05\nC>* 10.255.0.2/32 is directly connected, lo, 00:02:05"
+            ]
+          }
+        ]
+      },
+      {
+        "suite": "Post-Change Assurance.01 Routing",
+        "test": "vyos-r2 Should Have Route To 10.255.0.1/32",
+        "message": "Expected route 10.255.0.1/32 is MISSING or inactive on vyos-r2.\nQuery output:\n=% Network not in table\n>vyos@vyos-r2:~$\nRouting table:\n=Codes: K - kernel route, C - connected, L - local, S - static,\n       R - RIP, O - OSPF, I - IS-IS, B - BGP, E - EIGRP, N - NHRP,\n       T - Table, v - VNC, V - VNC-Direct, A - Babel, F - PBR,\n       f - OpenFabric, t - Table-Direct,\n       > - selected route, * - FIB route, q - queued, r - rejected, b - backup\n       t - trapped, o - offload failure\n\nIPv4 unicast VRF default:\nS>* 10.20.0.0/24 [200/0] via 10.23.0.1, eth0, weight 1, 00:18:25\nC>* 10.23.0.0/30 is directly connected, eth0, weight 1, 00:30:27\nL>* 10.23.0.2/32 is directly connected, eth0, weight 1, 00:30:27\nL * 10.255.0.3/32 is directly connected, lo, weight 1, 00:30:27\nC>* 10.255.0.3/32 is directly connected, lo, weight 1, 00:30:27\nL * 10.255.0.33/32 is directly connected, lo, weight 1, 00:01:53\nC>* 10.255.0.33/32 is directly connected, lo, weight 1, 00:01:53\nC>* 198.51.100.0/24 is directly connected, eth1, weight 1, 00:30:27\nL>* 198.51.100.1/32 is directly connected, eth1, weight 1, 00:30:27\n>vyos@vyos-r2:~$",
+        "failed_keywords": [
+          {
+            "name": "Route Should Be Present",
+            "args": [
+              "vyos-r2",
+              "10.255.0.1/32"
+            ],
+            "status": "FAIL",
+            "messages": [
+              "Expected route 10.255.0.1/32 is MISSING or inactive on vyos-r2.\nQuery output:\n=% Network not in table\n>vyos@vyos-r2:~$\nRouting table:\n=Codes: K - kernel route, C - connected, L - local, S - static,\n       R - RIP, O - OSPF, I - IS-IS, B - BGP, E - EIGRP, N - NHRP,\n       T - Table, v - VNC, V - VNC-Direct, A - Babel, F - PBR,\n       f - OpenFabric, t - Table-Direct,\n       > - selected route, * - FIB route, q - queued, r - rejected, b - backup\n       t - trapped, o - offload failure\n\nIPv4 unicast VRF default:\nS>* 10.20.0.0/24 [200/0] via 10.23.0.1, eth0, weight 1, 00:18:25\nC>* 10.23.0.0/30 is directly connected, eth0, weight 1, 00:30:27\nL>* 10.23.0.2/32 is directly connected, eth0, weight 1, 00:30:27\nL * 10.255.0.3/32 is directly connected, lo, weight 1, 00:30:27\nC>* 10.255.0.3/32 is directly connected, lo, weight 1, 00:30:27\nL * 10.255.0.33/32 is directly connected, lo, weight 1, 00:01:53\nC>* 10.255.0.33/32 is directly connected, lo, weight 1, 00:01:53\nC>* 198.51.100.0/24 is directly connected, eth1, weight 1, 00:30:27\nL>* 198.51.100.1/32 is directly connected, eth1, weight 1, 00:30:27\n>vyos@vyos-r2:~$"
+            ]
+          }
+        ]
+      },
+      {
+        "suite": "Post-Change Assurance.01 Routing",
+        "test": "vyos-r2 Should Have Route To 10.255.0.2/32",
+        "message": "Expected route 10.255.0.2/32 is MISSING or inactive on vyos-r2.\nQuery output:\n=% Network not in table\n>vyos@vyos-r2:~$\nRouting table:\n=Codes: K - kernel route, C - connected, L - local, S - static,\n       R - RIP, O - OSPF, I - IS-IS, B - BGP, E - EIGRP, N - NHRP,\n       T - Table, v - VNC, V - VNC-Direct, A - Babel, F - PBR,\n       f - OpenFabric, t - Table-Direct,\n       > - selected route, * - FIB route, q - queued, r - rejected, b - backup\n       t - trapped, o - offload failure\n\nIPv4 unicast VRF default:\nS>* 10.20.0.0/24 [200/0] via 10.23.0.1, eth0, weight 1, 00:18:25\nC>* 10.23.0.0/30 is directly connected, eth0, weight 1, 00:30:27\nL>* 10.23.0.2/32 is directly connected, eth0, weight 1, 00:30:27\nL * 10.255.0.3/32 is directly connected, lo, weight 1, 00:30:27\nC>* 10.255.0.3/32 is directly connected, lo, weight 1, 00:30:27\nL * 10.255.0.33/32 is directly connected, lo, weight 1, 00:01:53\nC>* 10.255.0.33/32 is directly connected, lo, weight 1, 00:01:53\nC>* 198.51.100.0/24 is directly connected, eth1, weight 1, 00:30:27\nL>* 198.51.100.1/32 is directly connected, eth1, weight 1, 00:30:27\n>vyos@vyos-r2:~$",
+        "failed_keywords": [
+          {
+            "name": "Route Should Be Present",
+            "args": [
+              "vyos-r2",
+              "10.255.0.2/32"
+            ],
+            "status": "FAIL",
+            "messages": [
+              "Expected route 10.255.0.2/32 is MISSING or inactive on vyos-r2.\nQuery output:\n=% Network not in table\n>vyos@vyos-r2:~$\nRouting table:\n=Codes: K - kernel route, C - connected, L - local, S - static,\n       R - RIP, O - OSPF, I - IS-IS, B - BGP, E - EIGRP, N - NHRP,\n       T - Table, v - VNC, V - VNC-Direct, A - Babel, F - PBR,\n       f - OpenFabric, t - Table-Direct,\n       > - selected route, * - FIB route, q - queued, r - rejected, b - backup\n       t - trapped, o - offload failure\n\nIPv4 unicast VRF default:\nS>* 10.20.0.0/24 [200/0] via 10.23.0.1, eth0, weight 1, 00:18:25\nC>* 10.23.0.0/30 is directly connected, eth0, weight 1, 00:30:27\nL>* 10.23.0.2/32 is directly connected, eth0, weight 1, 00:30:27\nL * 10.255.0.3/32 is directly connected, lo, weight 1, 00:30:27\nC>* 10.255.0.3/32 is directly connected, lo, weight 1, 00:30:27\nL * 10.255.0.33/32 is directly connected, lo, weight 1, 00:01:53\nC>* 10.255.0.33/32 is directly connected, lo, weight 1, 00:01:53\nC>* 198.51.100.0/24 is directly connected, eth1, weight 1, 00:30:27\nL>* 198.51.100.1/32 is directly connected, eth1, weight 1, 00:30:27\n>vyos@vyos-r2:~$"
+            ]
+          }
+        ]
+      },
+      {
+        "suite": "Post-Change Assurance.02 Reachability",
+        "test": "vyos-r1 Should Ping vyos-r2 Loopback",
+        "message": "Ping from vyos-r1 to 10.255.0.3 did not return a valid summary.\nCLI output:\n/bin/ping: connect: Network is unreachable",
+        "failed_keywords": [
+          {
+            "name": "Ping From Device Should Succeed",
+            "args": [
+              "vyos-r1",
+              "10.255.0.3"
+            ],
+            "status": "FAIL",
+            "messages": [
+              "Ping from vyos-r1 to 10.255.0.3 did not return a valid summary.\nCLI output:\n/bin/ping: connect: Network is unreachable"
+            ]
+          }
+        ]
+      },
+      {
+        "suite": "Post-Change Assurance.02 Reachability",
+        "test": "vyos-r2 Should Ping vyos-r1 Loopback",
+        "message": "Ping from vyos-r2 to 10.255.0.1 did not return a valid summary.\nCLI output:\n/bin/ping: connect: Network is unreachable",
+        "failed_keywords": [
+          {
+            "name": "Ping From Device Should Succeed",
+            "args": [
+              "vyos-r2",
+              "10.255.0.1"
+            ],
+            "status": "FAIL",
+            "messages": [
+              "Ping from vyos-r2 to 10.255.0.1 did not return a valid summary.\nCLI output:\n/bin/ping: connect: Network is unreachable"
+            ]
+          }
+        ]
+      },
+      {
+        "suite": "Post-Change Assurance.02 Reachability",
+        "test": "vyos-r2 Should Ping frr-core Loopback",
+        "message": "Ping from vyos-r2 to 10.255.0.2 did not return a valid summary.\nCLI output:\n/bin/ping: connect: Network is unreachable",
+        "failed_keywords": [
+          {
+            "name": "Ping From Device Should Succeed",
+            "args": [
+              "vyos-r2",
+              "10.255.0.2"
+            ],
+            "status": "FAIL",
+            "messages": [
+              "Ping from vyos-r2 to 10.255.0.2 did not return a valid summary.\nCLI output:\n/bin/ping: connect: Network is unreachable"
+            ]
+          }
+        ]
+      },
+      {
+        "suite": "Post-Change Assurance.02 Reachability",
+        "test": "client1 Should Ping Far-side LAN Gateway",
+        "message": "Ping from client1 to 198.51.100.1 FAILED (3 transmitted, 0 received, 100.0% packet loss).\nCLI output:\nPING 198.51.100.1 (198.51.100.1) 56(84) bytes of data.\nFrom 10.20.0.1 icmp_seq=1 Destination Net Unreachable\nFrom 10.20.0.1 icmp_seq=2 Destination Net Unreachable\nFrom 10.20.0.1 icmp_seq=3 Destination Net Unreachable\n\n--- 198.51.100.1 ping statistics ---\n3 packets transmitted, 0 received, +3 errors, 100% packet loss, time 2007ms",
+        "failed_keywords": [
+          {
+            "name": "Ping From Device Should Succeed",
+            "args": [
+              "client1",
+              "198.51.100.1"
+            ],
+            "status": "FAIL",
+            "messages": [
+              "Ping from client1 to 198.51.100.1 FAILED (3 transmitted, 0 received, 100.0% packet loss).\nCLI output:\nPING 198.51.100.1 (198.51.100.1) 56(84) bytes of data.\nFrom 10.20.0.1 icmp_seq=1 Destination Net Unreachable\nFrom 10.20.0.1 icmp_seq=2 Destination Net Unreachable\nFrom 10.20.0.1 icmp_seq=3 Destination Net Unreachable\n\n--- 198.51.100.1 ping statistics ---\n3 packets transmitted, 0 received, +3 errors, 100% packet loss, time 2007ms"
+            ]
+          }
+        ]
+      },
+      {
+        "suite": "Post-Change Assurance.02 Reachability",
+        "test": "client1 Should Ping vyos-r2 Loopback",
+        "message": "Ping from client1 to 10.255.0.3 FAILED (3 transmitted, 0 received, 100.0% packet loss).\nCLI output:\nPING 10.255.0.3 (10.255.0.3) 56(84) bytes of data.\n\n--- 10.255.0.3 ping statistics ---\n3 packets transmitted, 0 received, 100% packet loss, time 2034ms",
+        "failed_keywords": [
+          {
+            "name": "Ping From Device Should Succeed",
+            "args": [
+              "client1",
+              "10.255.0.3"
+            ],
+            "status": "FAIL",
+            "messages": [
+              "Ping from client1 to 10.255.0.3 FAILED (3 transmitted, 0 received, 100.0% packet loss).\nCLI output:\nPING 10.255.0.3 (10.255.0.3) 56(84) bytes of data.\n\n--- 10.255.0.3 ping statistics ---\n3 packets transmitted, 0 received, 100% packet loss, time 2034ms"
+            ]
+          }
+        ]
+      }
+    ]
+  },
+  "explanation_markdown": "## Broken Intents\n\n- **eBGP Session (frr-core \u2194 vyos-r2):** The eBGP session between `frr-core` (AS 65001) and `vyos-r2` (AS 65002) is down. Both sides report the peer in **Connect** state with 0 prefixes received. `frr-core` expected \u22652 prefixes; `vyos-r2` expected \u22654 prefixes.\n- **Expected Routes on vyos-r1:** `vyos-r1` is missing routes to `10.255.0.3/32` (vyos-r2 loopback) and `198.51.100.0/24` (far-side LAN). These routes are normally learned via eBGP through `frr-core`.\n- **Expected Routes on frr-core:** `frr-core` is missing routes to `10.255.0.3/32` (vyos-r2 loopback) and `198.51.100.0/24` (far-side LAN). These are normally advertised by `vyos-r2` over eBGP.\n- **Expected Routes on vyos-r2:** `vyos-r2` is missing routes to `10.255.0.1/32` (vyos-r1 loopback) and `10.255.0.2/32` (frr-core loopback). These are normally advertised by `frr-core` over eBGP.\n- **Router Loopback Reachability:** `vyos-r1` cannot ping `10.255.0.3` (vyos-r2 loopback) \u2014 \"Network is unreachable.\" `vyos-r2` cannot ping `10.255.0.1` (vyos-r1 loopback) or `10.255.0.2` (frr-core loopback) \u2014 \"Network is unreachable.\"\n- **Client-to-Far-Side Reachability:** `client1` cannot ping `198.51.100.1` (far-side LAN gateway, 100% loss with ICMP Destination Net Unreachable from `10.20.0.1`) or `10.255.0.3` (vyos-r2 loopback, 100% loss).\n\n## Likely Root Cause\n\nThe configuration diff for **vyos-r2** inserted two firewall rules (rules 5 and 6) into the `firewall ipv4 input filter` that **drop all TCP traffic on port 179 (BGP)** \u2014 both destination-port and source-port \u2014 *before* the established/related accept rule (rule 10). Because VyOS evaluates input firewall rules in ascending order, these drop rules are matched before the stateful allow, killing all BGP TCP sessions (both inbound and outbound) between `vyos-r2` and `frr-core`. The eBGP session cannot establish or maintain keepalives, so no routes are exchanged. This cascades into missing BGP-learned routes on all three routers and total loss of loopback and far-side LAN reachability. The `vyos-r1` diff is cosmetic only (comment changes) and is not a contributing factor.\n\n## Proposed Fix (Advisory Only)\n\n**No automated fix is applied by the LLM.** The operator should review and push the following change to `vyos-r2`:\n\n1. **Delete firewall rules 5 and 6** from the input filter:\n   ```\n   delete firewall ipv4 input filter rule 5\n   delete firewall ipv4 input filter rule 6\n   ```\n\n2. **Commit and save** the configuration on `vyos-r2`.\n\nAfter the rules are removed, the existing rule 10 (`state established/related, action accept`) will correctly permit BGP TCP sessions, and the eBGP session with `frr-core` should re-establish within the hold-timer interval (~9 seconds). All BGP-learned routes and downstream reachability should recover automatically. If the intent was to restrict BGP to a specific peer or interface, the operator should instead add a narrowly scoped rule (e.g., matching only the specific neighbor IP or inbound interface) placed *after* the established/related rule, rather than a blanket port-179 drop."
+}
