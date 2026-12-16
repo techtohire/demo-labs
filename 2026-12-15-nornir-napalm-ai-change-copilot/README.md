@@ -1,7 +1,7 @@
 # AI Change Copilot with Nornir + NAPALM (Live GNS3 Lab)
 
 
-**Video:** Video not yet published
+**Video:** [YouTube](https://youtu.be/vHKbsMe3Ubo)
 
 **Before you run it:** copy `.env.example` to `.env` (mode 600) and point it at your own OpenAI-compatible endpoint serving a local model. Device credentials in this folder are the placeholder `CHANGE-ME-lab-password`; set `LAB_DEVICE_PASSWORD` (and `VYOS_LAB_PASSWORD` for the VyOS installer) and add your own SSH public key to the cloud-init `user-data` files. Upstream software (Nornir, NAPALM, napalm-vyos, VyOS, FRRouting, Open vSwitch, GNS3, Ubuntu cloud images) is linked, never vendored.
 
