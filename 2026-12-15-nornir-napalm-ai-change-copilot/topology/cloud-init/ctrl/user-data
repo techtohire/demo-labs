@@ -1,0 +1,45 @@
+#cloud-config
+hostname: ctrl
+manage_etc_hosts: true
+ssh_pwauth: true
+users:
+  - name: netops
+    gecos: Lab NetOps Control User
+    groups: [sudo]
+    shell: /bin/bash
+    sudo: ALL=(ALL) NOPASSWD:ALL
+    lock_passwd: false
+    ssh_authorized_keys:
+      - REPLACE_WITH_DEMO_LAB_SSH_PUBKEY
+chpasswd:
+  expire: false
+  users:
+    - name: netops
+      password: CHANGE-ME-lab-password
+      type: text
+write_files:
+  - path: /etc/ssh/sshd_config.d/99-lab-pwauth.conf
+    content: |
+      PasswordAuthentication yes
+      KbdInteractiveAuthentication yes
+package_update: true
+packages:
+  - python3-venv
+  - python3-pip
+  - python3-dev
+  - build-essential
+  - libffi-dev
+  - libssl-dev
+  - git
+  - curl
+  - jq
+  - iputils-ping
+  - openssh-client
+  - sshpass
+runcmd:
+  - systemctl restart ssh || systemctl reload ssh || true
+  - mkdir -p /home/netops/copilot-lab /home/netops/.ssh
+  - chown -R netops:netops /home/netops/copilot-lab /home/netops/.ssh
+  - chmod 700 /home/netops/copilot-lab /home/netops/.ssh
+  - sudo -u netops bash -c '[ -f /home/netops/.ssh/id_ed25519 ] || ssh-keygen -t ed25519 -N "" -f /home/netops/.ssh/id_ed25519 -C "netops@ctrl"'
+  - echo "=== CTRL CLOUD-INIT COMPLETE ===" > /dev/ttyS0

@@ -1,0 +1,49 @@
+{
+  "timestamp_utc": "2026-12-16T05:04:48Z",
+  "results": [
+    {
+      "name": "versions_and_health",
+      "passed": true,
+      "http_status": 200,
+      "models_seen": [
+        "qwen4-35b-a3b"
+      ],
+      "env_mode_600": true
+    },
+    {
+      "name": "baseline",
+      "passed": true,
+      "check_napalm_rc": 0
+    },
+    {
+      "name": "ticket1",
+      "ticket": "ticket1_bgp_add.txt",
+      "decision": "y",
+      "exit_code": 0,
+      "elapsed_s": 70.39,
+      "post_verify_ok": true
+    },
+    {
+      "name": "ticket2",
+      "ticket": "ticket2_risky.txt",
+      "decision": "n",
+      "exit_code": 0,
+      "elapsed_s": 39.23,
+      "post_verify_ok": true
+    },
+    {
+      "name": "ticket3",
+      "ticket": "ticket3_rollback.txt",
+      "decision": "y",
+      "exit_code": 0,
+      "elapsed_s": 131.01,
+      "post_verify_ok": true
+    },
+    {
+      "name": "baseline_reset",
+      "passed": true,
+      "clean_r1": true,
+      "clean_r2": true
+    }
+  ]
+}

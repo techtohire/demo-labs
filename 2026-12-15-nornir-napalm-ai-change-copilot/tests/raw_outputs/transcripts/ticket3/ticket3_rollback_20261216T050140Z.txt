@@ -1,0 +1,109 @@
+
+========================================================================
+STEP 1: CHANGE TICKET (ticket3_rollback)
+========================================================================
+Change Ticket: CR-2026-103
+Title: Turn up new branch eBGP peering from vyos-r2 to frr-r3
+Target Device: vyos-r2
+
+Description:
+Please configure a new eBGP peering on vyos-r2 (local AS 65002) toward branch router frr-r3 (remote AS 65003) over the existing eth3 point-to-point link (10.23.0.1/30 <-> 10.23.0.2/30).
+
+Requirements:
+1. Configure BGP neighbor 10.23.0.2 on vyos-r2 with remote-as 65003.
+2. Set the neighbor description to branch-frr-r3.
+3. Enable the ipv4-unicast address family for neighbor 10.23.0.2.
+4. Leave all existing interfaces (eth0, eth1, eth2, eth3) and existing BGP neighbor 10.24.0.2 completely untouched.
+
+========================================================================
+STEP 2: LLM CONFIG DRAFT (qwen4-35b-a3b)
+========================================================================
+LLM Latency : 9.006s
+Summary     : Configure a new eBGP peering on vyos-r2 to frr-r3 (AS 65003) over eth3 link 10.23.0.2 with ipv4-unicast address family enabled.
+Targets     : vyos-r2
+
+Proposed commands for vyos-r2:
+  set protocols bgp neighbor 10.23.0.2 remote-as 65003
+  set protocols bgp neighbor 10.23.0.2 description branch-frr-r3
+  set protocols bgp neighbor 10.23.0.2 address-family ipv4-unicast
+
+LLM Notes: This adds a new eBGP neighbor 10.23.0.2 (remote-as 65003) on vyos-r2 over the existing eth3 point-to-point link (10.23.0.1/30). The ipv4-unicast address family is explicitly enabled to allow IPv4 route exchange. No changes are made to existing interfaces or the current BGP neighbor 10.24.0.2 (frr-r4). The frr-r3 side must also be configured with a matching neighbor statement pointing to 10.23.0.1 remote-as 65002 for the peering to come up.
+
+========================================================================
+STEP 3: NAPALM DRY RUN (attempt 1, NO COMMIT)
+========================================================================
+
+Real NAPALM compare_config() diff for vyos-r2:
+[protocols bgp neighbor]
++ 10.23.0.2 {
++     address-family {
++         ipv4-unicast {
++         }
++     }
++     description "branch-frr-r3"
++     remote-as "65003"
++ }
+
+========================================================================
+STEP 4: LLM RISK REVIEW OF REAL DIFF (qwen4-35b-a3b)
+========================================================================
+Device            : vyos-r2
+Review Latency    : 5.883s
+LLM Verdict       : SAFE
+Reason            : The diff is purely additive: it only adds a new BGP neighbor block for 10.23.0.2 (remote-as 65003, description 'branch-frr-r3', ipv4-unicast address-family) under [protocols bgp neighbor]. No existing lines are removed or modified. The management interface eth0 (10.10.0.12/24), the existing active BGP peer 10.24.0.2 (AS 65004 on eth2), OSPF on eth1, and all other interfaces remain completely untouched. The new peering uses the already-configured eth3 link (10.23.0.1/30) and does not alter any baseline routing or management access.
+Impacted Services : BGP (new neighbor 10.23.0.2 added, no existing peers affected)
+
+========================================================================
+STEP 5: HUMAN APPROVAL GATE
+========================================================================
+Overall LLM Risk Verdict: SAFE
+Approve commit? [y/N]: y  (auto-decision=approve)
+
+========================================================================
+STEP 6: NAPALM COMMIT
+========================================================================
+Committed configuration on vyos-r2 successfully.
+
+========================================================================
+STEP 7: NORNIR NAPALM POST-CHECKS
+========================================================================
+Host vyos-r2: FAIL
+  BGP neighbors (FAIL, polls=7):
+    - 10.23.0.2 (AS 65003): DOWN (uptime=-1s, desc=branch-frr-r3)
+    - 10.24.0.2 (AS 65004): UP (uptime=621s, desc=peer-frr-r4)
+    ! BGP peer 10.23.0.2 is NOT up (is_up=False, uptime=-1)
+  Interfaces (PASS):
+    - eth0: up=True, enabled=True
+    - eth1: up=True, enabled=True
+    - eth2: up=True, enabled=True
+    - eth3: up=True, enabled=True
+  Ping checks (FAIL):
+    - 10.24.0.2: PASS (sent=3, loss=0, avg_rtt=4.241ms)
+    - 203.0.113.1: PASS (sent=3, loss=0, avg_rtt=3.558ms)
+    - 10.23.0.2: PASS (sent=3, loss=0, avg_rtt=2.512ms)
+    - 198.51.100.1: FAIL (100% loss)
+
+========================================================================
+STEP 8: POST-CHECK FAILED -> AUTOMATIC NAPALM ROLLBACK
+========================================================================
+Detected post-check failures:
+  - [vyos-r2][BGP] BGP peer 10.23.0.2 is NOT up (is_up=False, uptime=-1)
+  - [vyos-r2][PING] ping 198.51.100.1: 100% packet loss (6 sent)
+NAPALM rollback() completed on vyos-r2.
+
+========================================================================
+STEP 8b: POST-ROLLBACK VERIFICATION
+========================================================================
+Host vyos-r2: PASS
+  BGP neighbors (PASS, polls=1):
+    - 10.24.0.2 (AS 65004): UP (uptime=655s, desc=peer-frr-r4)
+  Interfaces (PASS):
+    - eth0: up=True, enabled=True
+    - eth1: up=True, enabled=True
+    - eth2: up=True, enabled=True
+    - eth3: up=True, enabled=True
+  Ping checks (PASS):
+    - 10.24.0.2: PASS (sent=3, loss=0, avg_rtt=3.405ms)
+    - 203.0.113.1: PASS (sent=3, loss=0, avg_rtt=3.369ms)
+
+Result: AUTOMATIC ROLLBACK SUCCEEDED (device cleanly restored to healthy baseline).

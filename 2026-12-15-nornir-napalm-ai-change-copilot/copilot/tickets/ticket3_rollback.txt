@@ -1,0 +1,12 @@
+Change Ticket: CR-2026-103
+Title: Turn up new branch eBGP peering from vyos-r2 to frr-r3
+Target Device: vyos-r2
+
+Description:
+Please configure a new eBGP peering on vyos-r2 (local AS 65002) toward branch router frr-r3 (remote AS 65003) over the existing eth3 point-to-point link (10.23.0.1/30 <-> 10.23.0.2/30).
+
+Requirements:
+1. Configure BGP neighbor 10.23.0.2 on vyos-r2 with remote-as 65003.
+2. Set the neighbor description to branch-frr-r3.
+3. Enable the ipv4-unicast address family for neighbor 10.23.0.2.
+4. Leave all existing interfaces (eth0, eth1, eth2, eth3) and existing BGP neighbor 10.24.0.2 completely untouched.

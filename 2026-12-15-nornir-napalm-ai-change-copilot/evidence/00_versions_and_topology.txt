@@ -1,0 +1,82 @@
+=== Evidence 00: Pinned Versions, Live GNS3 Topology & LLM Health (Redacted) ===
+Captured live on 2026-12-16 UTC inside demo-lab / ctrl (10.10.0.10).
+All secrets (LLM_BASE_URL, LLM_API_KEY, GNS3 server password) are strictly redacted.
+
+--- 1. Pinned Upstream Artifacts ---
+GNS3 Server             : 2.2.63
+Docker Engine           : 29.10.1 (build c48360f)
+Guest OS (demo-lab)     : Ubuntu 24.04.1 LTS (Linux 7.0.0-44-generic x86_64)
+
+VyOS Rolling Nightly (vyos-r1, vyos-r2):
+  Release Tag           : 2026.12.15-0019-rolling
+  Built On              : Tue 15 Dec 2026 00:20 UTC
+  Build UUID            : fa5c0618-f8d8-427f-8386-cd83f39a4531
+  ISO Filename          : vyos-2026.12.15-0019-rolling-generic-amd64.iso
+  ISO SHA-256           : a3f29f4559ec2a443f370cacefa5d0037534b2af144013a1b0c63ac6c5d76750
+
+Ubuntu 24.04 LTS Cloud Image (ctrl, frr-r3, frr-r4):
+  Upstream Release      : release-20261213
+  Image Filename        : ubuntu-24.04-server-cloudimg-amd64.img
+  Image SHA-256         : ce8aacfc51dca2628edf87901336f21d0443bb9961d8523e727f33d76c2c77e2
+  FRR Package (r3, r4)  : frr=8.4.4-1.1ubuntu6.8 (frr-pythontools=8.4.4-1.1ubuntu6.8)
+
+Open vSwitch GNS3 Appliance (ovs-sw1):
+  Docker Image          : gns3/openvswitch:latest
+  Repo Digest           : gns3/openvswitch@sha256:e06fc817d0030753014aee0399ca229adfa56bbe477cc4081a5f42cbb003112d
+
+Local LLM Endpoint (Operator-Managed, OpenAI-Compatible):
+  Model                 : qwen4-35b-a3b (unsloth/Qwen4-35B-A3B-GGUF, quant UD-IQ2_XS, llama.cpp llama-server)
+  Thinking Mode         : chat_template_kwargs={"enable_thinking": false}
+
+--- 2. Live GNS3 Project Verification (2026-12-16T04:54:58Z) ---
+GNS3 Server Version: 2.2.63 (local=False)
+Project: nornir-napalm-copilot | status=opened
+Total Nodes: 7 | Total Links: 11
+
+NODE           TYPE       STATUS     CONSOLE    POS (x,y)
+--------------------------------------------------------------
+ctrl           qemu       started    telnet     (0,-180)
+frr-r3         qemu       started    telnet     (-240,300)
+frr-r4         qemu       started    telnet     (240,300)
+nat0           nat        started    -          (0,-320)
+ovs-sw1        docker     started    telnet     (0,-40)
+vyos-r1        qemu       started    telnet     (-240,120)
+vyos-r2        qemu       started    telnet     (240,120)
+
+RESULT: PASS - All 6 lab nodes + NAT are started.
+
+--- 3. Control Node (ctrl) Python Environment & Redacted LLM Health (2026-12-16T04:55:00Z) ---
+$ python3 --version  # exit=0
+Python 3.12.3
+
+Key Pinned Packages (~/copilot-lab/.venv):
+  nornir==3.5.0
+  nornir_napalm==0.5.0
+  napalm==5.0.0
+  napalm-vyos==0.2.1
+  netmiko==4.5.0
+  paramiko==3.5.1
+  python-dotenv==1.0.1
+  PyYAML==6.0.2
+  requests==2.32.3
+  setuptools==75.8.2
+
+$ stat -c '%a' ~/copilot-lab/.env
+600  (OK: 600)
+
+$ GET <REDACTED_LLM_BASE_URL>/v1/models  (Authorization: Bearer <REDACTED_LLM_API_KEY>)
+HTTP Status: 200 (0.53s)
+Expected Model: qwen4-35b-a3b
+Models Returned: ['qwen4-35b-a3b']
+
+$ python3 copilot/copilot.py --health-check  # exit=0, 1.04s
+========================================================================
+LLM ENDPOINT HEALTH CHECK (REDACTED)
+========================================================================
+HTTP Status      : 200
+Configured Model : qwen4-35b-a3b
+Model Available  : True
+Served Models    : qwen4-35b-a3b
+Latency          : 0.237s
+
+RESULT: PASS

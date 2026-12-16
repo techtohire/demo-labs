@@ -1,0 +1,216 @@
+=== Test 0b: Baseline OSPF, eBGP & NAPALM Verification (2026-12-16T04:55:02Z) ===
+
+--- devices/check_napalm.py (exit=0, 138.6s) ---
+=== NAPALM Verification: vyos-r1 (10.10.0.11) ===
+  [PASS] get_facts() [native napalm-vyos]
+         hostname=vyos-r1 vendor=VyOS os_version=2026.12.15-0019-rolling
+  [PASS] get_interfaces() [VyOS 1.5 parser]
+         interfaces_up=['dum0', 'eth0', 'eth1', 'eth2', 'eth3', 'lo']
+  [PASS] get_interfaces_ip() [VyOS 1.5 parser]
+         interfaces_with_ip=['dum0', 'eth0', 'eth1', 'eth2', 'eth3', 'lo']
+  [PASS] get_bgp_neighbors() [VyOS 1.5 parser]
+         bgp_peers={"10.13.0.2": {"remote_as": 65003, "is_up": true, "accepted_prefixes": 2}}
+  [PASS] ping(198.51.100.1) [native napalm-vyos]
+         ping_sent=3 loss=0 rtt_avg=3.881
+  [PASS] load_merge_candidate() [dry-run, native]
+  [PASS] compare_config() [dry-run, native]
+         diff='[interfaces dummy dum0]\n- description "advertised-prefix-r1"\n+ description "napalm-dryrun-test"\n\n[edit]'
+  [PASS] discard_config() [native]
+  [PASS] compare_config() [after discard, native]
+  [PASS] load_merge_candidate() [commit/rollback, native]
+  [PASS] compare_config() [pre-commit, native]
+         pre-commit diff='[interfaces dummy dum0]\n- description "advertised-prefix-r1"\n+ description "napalm-rollback-test"\n\n[edit]'
+  [PASS] commit_config() [native]
+  [PASS] get_interfaces() [post-commit check]
+         post-commit dum0 description='napalm-rollback-test'
+  [PASS] rollback() [native]
+  [PASS] get_interfaces() [post-rollback check]
+         post-rollback dum0 description='advertised-prefix-r1'
+Result for vyos-r1: PASS
+
+=== NAPALM Verification: vyos-r2 (10.10.0.12) ===
+  [PASS] get_facts() [native napalm-vyos]
+         hostname=vyos-r2 vendor=VyOS os_version=2026.12.15-0019-rolling
+  [PASS] get_interfaces() [VyOS 1.5 parser]
+         interfaces_up=['dum0', 'eth0', 'eth1', 'eth2', 'eth3', 'lo']
+  [PASS] get_interfaces_ip() [VyOS 1.5 parser]
+         interfaces_with_ip=['dum0', 'eth0', 'eth1', 'eth2', 'eth3', 'lo']
+  [PASS] get_bgp_neighbors() [VyOS 1.5 parser]
+         bgp_peers={"10.24.0.2": {"remote_as": 65004, "is_up": true, "accepted_prefixes": 2}}
+  [PASS] ping(203.0.113.1) [native napalm-vyos]
+         ping_sent=3 loss=0 rtt_avg=2.581
+  [PASS] load_merge_candidate() [dry-run, native]
+  [PASS] compare_config() [dry-run, native]
+         diff='[interfaces dummy dum0]\n- description "advertised-prefix-r2"\n+ description "napalm-dryrun-test"\n\n[edit]'
+  [PASS] discard_config() [native]
+  [PASS] compare_config() [after discard, native]
+  [PASS] load_merge_candidate() [commit/rollback, native]
+  [PASS] compare_config() [pre-commit, native]
+         pre-commit diff='[interfaces dummy dum0]\n- description "advertised-prefix-r2"\n+ description "napalm-rollback-test"\n\n[edit]'
+  [PASS] commit_config() [native]
+  [PASS] get_interfaces() [post-commit check]
+         post-commit dum0 description='napalm-rollback-test'
+  [PASS] rollback() [native]
+  [PASS] get_interfaces() [post-rollback check]
+         post-rollback dum0 description='advertised-prefix-r2'
+Result for vyos-r2: PASS
+
+Overall NAPALM check: PASS
+[STDERR]
+/home/netops/copilot-lab/.venv/lib/python3.12/site-packages/netmiko/tplink/tplink_jetstream.py:6: CryptographyDeprecationWarning: DSA is deprecated and support will be removed in a future release. Use a more modern signature algorithm.
+  from cryptography.hazmat.primitives.asymmetric.dsa import DSAParameterNumbers
+
+--- vyos-r1 (10.10.0.11) baseline ---
+$ vyos@10.10.0.11> show version  # exit=0
+Version:          VyOS 2026.12.15-0019-rolling
+Release train:    rolling
+Release flavor:   generic
+
+Built by:         autobuild@vyos.net
+Built on:         Tue 15 Dec 2026 00:20 UTC
+Build UUID:       fa5c0618-f8d8-427f-8386-cd83f39a4531
+Build commit ID:  
+
+Architecture:     x86_64
+Boot via:         installed image
+System type:      KVM guest
+Secure Boot:      n/a (BIOS)
+
+Hardware vendor:  QEMU
+Hardware model:   Ubuntu 24.04 PC v2 (i440FX + PIIX, arch_caps fix, 1996)
+Hardware S/N:     
+Hardware UUID:    6ed76ba7-b10f-483d-9647-f0acfb21d63d
+
+Copyright:        VyOS maintainers and contributors
+
+$ vyos@10.10.0.11> show interfaces  # exit=0
+Codes: S - State, L - Link, u - Up, D - Down, A - Admin Down
+Interface    IP Address     MAC                VRF        MTU  S/L    Description
+-----------  -------------  -----------------  -------  -----  -----  ---------------------
+dum0         192.0.2.1/24   9a:96:5d:64:46:48  default   1500  u/u    advertised-prefix-r1
+eth0         10.10.0.11/24  0c:42:00:00:11:00  default   1500  u/u    mgmt-ovs-sw1
+eth1         10.12.0.1/30   0c:42:00:00:11:01  default   1500  u/u    p2p-vyos-r2-ospf
+eth2         10.13.0.1/30   0c:42:00:00:11:02  default   1500  u/u    p2p-frr-r3-ebgp
+eth3         10.14.0.1/30   0c:42:00:00:11:03  default   1500  u/u    p2p-frr-r4-ebgp-ready
+lo           127.0.0.1/8    00:00:00:00:00:00  default  65536  u/u
+             10.255.0.1/32
+             ::1/128
+
+$ vyos@10.10.0.11> show ip ospf neighbor  # exit=0
+Neighbor ID     Pri State           Up Time         Dead Time Address         Interface                        RXmtL RqstL DBsmL
+10.255.0.2        1 Full/-          40m11s            39.443s 10.12.0.2       eth1:10.12.0.1                       0     0     0
+
+$ vyos@10.10.0.11> show bgp summary  # exit=0
+IPv4 Unicast Summary:
+BGP router identifier 10.255.0.1, local AS number 65001 VRF default vrf-id 0
+BGP table version 39
+RIB entries 3, using 480 bytes of memory
+Peers 1, using 30 KiB of memory
+
+Neighbor        V         AS   MsgRcvd   MsgSent   TblVer  InQ OutQ  Up/Down State/PfxRcd   PfxSnt Desc
+10.13.0.2       4      65003        79        85       39    0    0 00:06:50            2        3 peer-frr-r3
+
+Total number of neighbors 1
+
+$ vyos@10.10.0.11> show ip route bgp  # exit=0
+Codes: K - kernel route, C - connected, L - local, S - static,
+       R - RIP, O - OSPF, I - IS-IS, B - BGP, E - EIGRP, N - NHRP,
+       T - Table, v - VNC, V - VNC-Direct, A - Babel, F - PBR,
+       f - OpenFabric, t - Table-Direct,
+       > - selected route, * - FIB route, q - queued, r - rejected, b - backup
+       t - trapped, o - offload failure
+
+IPv4 unicast VRF default:
+B>* 10.255.0.3/32 [20/0] via 10.13.0.2, eth2, weight 1, 00:06:50
+B>* 198.51.100.0/24 [20/0] via 10.13.0.2, eth2, weight 1, 00:06:50
+
+--- vyos-r2 (10.10.0.12) baseline ---
+$ vyos@10.10.0.12> show interfaces  # exit=0
+Codes: S - State, L - Link, u - Up, D - Down, A - Admin Down
+Interface    IP Address     MAC                VRF        MTU  S/L    Description
+-----------  -------------  -----------------  -------  -----  -----  ----------------------------
+dum0         10.200.2.1/24  9a:96:5d:64:46:48  default   1500  u/u    advertised-prefix-r2
+eth0         10.10.0.12/24  0c:42:00:00:12:00  default   1500  u/u    mgmt-ovs-sw1
+eth1         10.12.0.2/30   0c:42:00:00:12:01  default   1500  u/u    p2p-vyos-r1-ospf
+eth2         10.24.0.1/30   0c:42:00:00:12:02  default   1500  u/u    p2p-frr-r4-ebgp
+eth3         10.23.0.1/30   0c:42:00:00:12:03  default   1500  u/u    p2p-frr-r3-unconfigured-peer
+lo           127.0.0.1/8    00:00:00:00:00:00  default  65536  u/u
+             10.255.0.2/32
+             ::1/128
+
+$ vyos@10.10.0.12> show ip ospf neighbor  # exit=0
+Neighbor ID     Pri State           Up Time         Dead Time Address         Interface                        RXmtL RqstL DBsmL
+10.255.0.1        1 Full/-          40m14s            31.392s 10.12.0.1       eth1:10.12.0.2                       0     0     0
+
+$ vyos@10.10.0.12> show bgp summary  # exit=0
+IPv4 Unicast Summary:
+BGP router identifier 10.255.0.2, local AS number 65002 VRF default vrf-id 0
+BGP table version 35
+RIB entries 3, using 480 bytes of memory
+Peers 1, using 30 KiB of memory
+
+Neighbor        V         AS   MsgRcvd   MsgSent   TblVer  InQ OutQ  Up/Down State/PfxRcd   PfxSnt Desc
+10.24.0.2       4      65004        74        76       35    0    0 00:06:50            2        3 peer-frr-r4
+
+Total number of neighbors 1
+
+$ vyos@10.10.0.12> show ip route bgp  # exit=0
+Codes: K - kernel route, C - connected, L - local, S - static,
+       R - RIP, O - OSPF, I - IS-IS, B - BGP, E - EIGRP, N - NHRP,
+       T - Table, v - VNC, V - VNC-Direct, A - Babel, F - PBR,
+       f - OpenFabric, t - Table-Direct,
+       > - selected route, * - FIB route, q - queued, r - rejected, b - backup
+       t - trapped, o - offload failure
+
+IPv4 unicast VRF default:
+B>* 10.255.0.4/32 [20/0] via 10.24.0.2, eth2, weight 1, 00:06:49
+B>* 203.0.113.0/24 [20/0] via 10.24.0.2, eth2, weight 1, 00:06:49
+
+--- frr-r3 (10.10.0.13) baseline ---
+$ netops@10.10.0.13$ sudo vtysh -c "show bgp summary"  # exit=0
+IPv4 Unicast Summary (VRF default):
+BGP router identifier 10.255.0.3, local AS number 65003 vrf-id 0
+BGP table version 9
+RIB entries 5, using 960 bytes of memory
+Peers 1, using 724 KiB of memory
+
+Neighbor        V         AS   MsgRcvd   MsgSent   TblVer  InQ OutQ  Up/Down State/PfxRcd   PfxSnt Desc
+10.13.0.1       4      65001        18        17        0    0    0 00:06:55            1        3 peer-vyos-r1
+
+Total number of neighbors 1
+
+$ netops@10.10.0.13$ sudo vtysh -c "show ip route bgp"  # exit=0
+Codes: K - kernel route, C - connected, S - static, R - RIP,
+       O - OSPF, I - IS-IS, B - BGP, E - EIGRP, N - NHRP,
+       T - Table, v - VNC, V - VNC-Direct, A - Babel, F - PBR,
+       f - OpenFabric,
+       > - selected route, * - FIB route, q - queued, r - rejected, b - backup
+       t - trapped, o - offload failure
+
+B>* 192.0.2.0/24 [20/0] via 10.13.0.1, eth1, weight 1, 00:06:54
+
+--- frr-r4 (10.10.0.14) baseline ---
+$ netops@10.10.0.14$ sudo vtysh -c "show bgp summary"  # exit=0
+IPv4 Unicast Summary (VRF default):
+BGP router identifier 10.255.0.4, local AS number 65004 vrf-id 0
+BGP table version 9
+RIB entries 5, using 960 bytes of memory
+Peers 2, using 1448 KiB of memory
+
+Neighbor        V         AS   MsgRcvd   MsgSent   TblVer  InQ OutQ  Up/Down State/PfxRcd   PfxSnt Desc
+10.14.0.1       4      65001        15        16        0    0    0 00:06:51       Active        0 
+10.24.0.1       4      65002        18        19        0    0    0 00:06:53            1        3 peer-vyos-r2
+
+Total number of neighbors 2
+
+$ netops@10.10.0.14$ sudo vtysh -c "show ip route bgp"  # exit=0
+Codes: K - kernel route, C - connected, S - static, R - RIP,
+       O - OSPF, I - IS-IS, B - BGP, E - EIGRP, N - NHRP,
+       T - Table, v - VNC, V - VNC-Direct, A - Babel, F - PBR,
+       f - OpenFabric,
+       > - selected route, * - FIB route, q - queued, r - rejected, b - backup
+       t - trapped, o - offload failure
+
+B>* 10.200.2.0/24 [20/0] via 10.24.0.1, eth1, weight 1, 00:06:52
+
+RESULT: PASS

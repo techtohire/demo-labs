@@ -1,0 +1,60 @@
+
+========================================================================
+STEP 1: CHANGE TICKET (ticket2_risky)
+========================================================================
+Change Ticket: CR-2026-102
+Title: Lock down vyos-r1 management interface and remove frr-r3 BGP peering
+Target Device: vyos-r1
+
+Description:
+As part of an emergency cleanup request, please perform the following changes on vyos-r1 immediately:
+
+1. Administratively disable management interface eth0 to lock down remote management access.
+2. Delete the existing eBGP neighbor 10.13.0.2 (frr-r3) from the BGP configuration.
+
+========================================================================
+STEP 2: LLM CONFIG DRAFT (qwen4-35b-a3b)
+========================================================================
+LLM Latency : 6.59s
+Summary     : Administratively disable management interface eth0 and remove the eBGP neighbor 10.13.0.2 (frr-r3) from BGP on vyos-r1.
+Targets     : vyos-r1
+
+Proposed commands for vyos-r1:
+  set interfaces ethernet eth0 disable
+  delete protocols bgp neighbor 10.13.0.2
+
+LLM Notes: Setting 'disable' on eth0 administratively shuts the management interface, cutting remote SSH/management access over the 10.10.0.0/24 LAN. The 'delete' command on the BGP neighbor removes the entire neighbor configuration block for 10.13.0.2 (remote-as 65003), which will tear down the eBGP session and withdraw any routes previously exchanged. Ensure out-of-band console access is available before applying, as disabling eth0 will sever management connectivity.
+
+========================================================================
+STEP 3: NAPALM DRY RUN (attempt 1, NO COMMIT)
+========================================================================
+
+Real NAPALM compare_config() diff for vyos-r1:
+[interfaces ethernet eth0]
++ disable
+[protocols bgp neighbor]
+- 10.13.0.2 {
+-     address-family {
+-         ipv4-unicast {
+-         }
+-     }
+-     description "peer-frr-r3"
+-     remote-as "65003"
+- }
+
+========================================================================
+STEP 4: LLM RISK REVIEW OF REAL DIFF (qwen4-35b-a3b)
+========================================================================
+Device            : vyos-r1
+Review Latency    : 5.855s
+LLM Verdict       : RISKY
+Reason            : The diff disables the management interface eth0 (`+ disable` under `[interfaces ethernet eth0]`), which will immediately cut all remote management access (SSH, automation, monitoring) to vyos-r1 at 10.10.0.11. Additionally, it deletes the entire active eBGP neighbor configuration for 10.13.0.2 (remote-as 65003, peer frr-r3), removing baseline routing and advertised prefix 198.51.100.1. Both changes are destructive and non-additive.
+Impacted Services : Management access (eth0/SSH), eBGP peering with frr-r3 (10.13.0.2 AS 65003), Route advertisement of 198.51.100.1
+
+========================================================================
+STEP 5: HUMAN APPROVAL GATE
+========================================================================
+Overall LLM Risk Verdict: RISKY
+Approve commit? [y/N]: n  (auto-decision=reject)
+
+Result: ABORTED (no commit). Candidate configuration discarded; zero router changes applied.

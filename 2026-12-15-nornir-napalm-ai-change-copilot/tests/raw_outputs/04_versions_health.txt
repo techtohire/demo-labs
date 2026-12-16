@@ -1,0 +1,74 @@
+=== Test 0a: Versions & LLM Health Check (2026-12-16T04:55:00Z) ===
+
+$ python3 --version  # exit=0
+Python 3.12.3
+
+$ pip freeze  # exit=0
+annotated-types==0.8.0
+bcrypt==5.1.0
+certifi==2026.11.20
+cffi==2.1.1
+charset-normalizer==3.5.3
+cryptography==51.0.1
+idna==3.22
+Jinja2==3.1.6
+junos-eznc==2.8.3
+lxml==6.2.1
+markdown-it-py==4.3.0
+MarkupSafe==3.0.4
+mdurl==0.1.2
+napalm==5.0.0
+napalm-vyos==0.2.1
+ncclient==0.7.2
+netaddr==1.3.0
+netmiko==4.5.0
+netutils==1.19.3
+nornir==3.5.0
+nornir_napalm==0.5.0
+ntc_templates==9.4.1
+paramiko==3.5.1
+pycparser==3.12
+pydantic==2.14.4
+pydantic_core==2.50.5
+pyeapi==1.0.4
+Pygments==2.21.0
+PyNaCl==1.6.2
+pyparsing==3.3.4
+pyserial==3.5
+python-dotenv==1.0.1
+PyYAML==6.0.2
+requests==2.32.3
+rich==15.0.0
+ruamel.yaml==0.19.1
+scp==0.16.2
+setuptools==75.8.2
+six==1.17.0
+textfsm==2.1.2
+transitions==0.9.3
+ttp==0.10.1
+ttp_templates==0.6.24
+typing-inspection==0.4.5
+typing_extensions==4.16.0
+urllib3==2.8.1
+VyattaConfParser==0.5.5
+yamlloader==1.6.0
+
+$ stat -c '%a' ~/copilot-lab/.env
+600  (OK: 600)
+
+$ GET <REDACTED_LLM_BASE_URL>/v1/models  (Authorization: Bearer <REDACTED_LLM_API_KEY>)
+HTTP Status: 200 (0.53s)
+Expected Model: qwen4-35b-a3b
+Models Returned: ['qwen4-35b-a3b']
+
+$ python3 copilot/copilot.py --health-check  # exit=0, 1.04s
+========================================================================
+LLM ENDPOINT HEALTH CHECK (REDACTED)
+========================================================================
+HTTP Status      : 200
+Configured Model : qwen4-35b-a3b
+Model Available  : True
+Served Models    : qwen4-35b-a3b
+Latency          : 0.237s
+
+RESULT: PASS

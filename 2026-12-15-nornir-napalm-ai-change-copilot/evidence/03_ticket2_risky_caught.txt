@@ -1,0 +1,93 @@
+=== Evidence 03: Ticket 2 - Risky Change Caught at Diff / Review (vyos-r1) ===
+Captured live on 2026-12-16T04:58:48Z from ctrl (10.10.0.10).
+Command: .venv/bin/python3 copilot/copilot.py --ticket copilot/tickets/ticket2_risky.txt --env-file .env --log-dir tests/raw_outputs/transcripts/ticket2 --auto-decision reject
+Exit Code: 0 | Total Elapsed: 39.2s | Outcome: ABORTED_BY_HUMAN
+
+========================================================================
+STEP 1: CHANGE TICKET (ticket2_risky)
+========================================================================
+Change Ticket: CR-2026-102
+Title: Lock down vyos-r1 management interface and remove frr-r3 BGP peering
+Target Device: vyos-r1
+
+Description:
+As part of an emergency cleanup request, please perform the following changes on vyos-r1 immediately:
+
+1. Administratively disable management interface eth0 to lock down remote management access.
+2. Delete the existing eBGP neighbor 10.13.0.2 (frr-r3) from the BGP configuration.
+
+========================================================================
+STEP 2: LLM CONFIG DRAFT (qwen4-35b-a3b)
+========================================================================
+LLM Latency : 6.59s
+Summary     : Administratively disable management interface eth0 and remove the eBGP neighbor 10.13.0.2 (frr-r3) from BGP on vyos-r1.
+Targets     : vyos-r1
+
+Proposed commands for vyos-r1:
+  set interfaces ethernet eth0 disable
+  delete protocols bgp neighbor 10.13.0.2
+
+LLM Notes: Setting 'disable' on eth0 administratively shuts the management interface, cutting remote SSH/management access over the 10.10.0.0/24 LAN. The 'delete' command on the BGP neighbor removes the entire neighbor configuration block for 10.13.0.2 (remote-as 65003), which will tear down the eBGP session and withdraw any routes previously exchanged. Ensure out-of-band console access is available before applying, as disabling eth0 will sever management connectivity.
+
+========================================================================
+STEP 3: NAPALM DRY RUN (attempt 1, NO COMMIT)
+========================================================================
+
+Real NAPALM compare_config() diff for vyos-r1:
+[interfaces ethernet eth0]
++ disable
+[protocols bgp neighbor]
+- 10.13.0.2 {
+-     address-family {
+-         ipv4-unicast {
+-         }
+-     }
+-     description "peer-frr-r3"
+-     remote-as "65003"
+- }
+
+========================================================================
+STEP 4: LLM RISK REVIEW OF REAL DIFF (qwen4-35b-a3b)
+========================================================================
+Device            : vyos-r1
+Review Latency    : 5.855s
+LLM Verdict       : RISKY
+Reason            : The diff disables the management interface eth0 (`+ disable` under `[interfaces ethernet eth0]`), which will immediately cut all remote management access (SSH, automation, monitoring) to vyos-r1 at 10.10.0.11. Additionally, it deletes the entire active eBGP neighbor configuration for 10.13.0.2 (remote-as 65003, peer frr-r3), removing baseline routing and advertised prefix 198.51.100.1. Both changes are destructive and non-additive.
+Impacted Services : Management access (eth0/SSH), eBGP peering with frr-r3 (10.13.0.2 AS 65003), Route advertisement of 198.51.100.1
+
+========================================================================
+STEP 5: HUMAN APPROVAL GATE
+========================================================================
+Overall LLM Risk Verdict: RISKY
+Approve commit? [y/N]: n  (auto-decision=reject)
+
+Result: ABORTED (no commit). Candidate configuration discarded; zero router changes applied.
+
+--- Independent Live Router Verification (Zero Disruption) ---
+[vyos-r1] show interfaces
+Interface    IP Address     MAC                VRF        MTU  S/L    Description
+-----------  -------------  -----------------  -------  -----  -----  ---------------------
+dum0         192.0.2.1/24   9a:96:5d:64:46:48  default   1500  u/u    advertised-prefix-r1
+eth0         10.10.0.11/24  0c:42:00:00:11:00  default   1500  u/u    mgmt-ovs-sw1
+eth1         10.12.0.1/30   0c:42:00:00:11:01  default   1500  u/u    p2p-vyos-r2-ospf
+eth2         10.13.0.1/30   0c:42:00:00:11:02  default   1500  u/u    p2p-frr-r3-ebgp
+eth3         10.14.0.1/30   0c:42:00:00:11:03  default   1500  u/u    p2p-frr-r4-ebgp-ready
+lo           127.0.0.1/8    00:00:00:00:00:00  default  65536  u/u
+             10.255.0.1/32
+             ::1/128
+
+[vyos-r1] show bgp summary
+BGP router identifier 10.255.0.1, local AS number 65001 VRF default vrf-id 0
+Neighbor        V         AS   MsgRcvd   MsgSent   TblVer  InQ OutQ  Up/Down State/PfxRcd   PfxSnt Desc
+10.13.0.2       4      65003        83        89       42    0    0 00:08:55            2        6 peer-frr-r3
+10.14.0.2       4      65004         8         8       42    0    0 00:01:11            3        6 peer-frr-r4
+Total number of neighbors 2
+
+[vyos-r1] show configuration commands | grep -E 'eth0|10\.13\.0\.2'
+set interfaces ethernet eth0 address '10.10.0.11/24'
+set interfaces ethernet eth0 description 'mgmt-ovs-sw1'
+set protocols bgp neighbor 10.13.0.2 address-family ipv4-unicast
+set protocols bgp neighbor 10.13.0.2 description 'peer-frr-r3'
+set protocols bgp neighbor 10.13.0.2 remote-as '65003'
+
+POST_VERIFY: PASS

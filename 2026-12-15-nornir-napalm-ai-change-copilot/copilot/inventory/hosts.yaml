@@ -1,0 +1,80 @@
+---
+vyos-r1:
+  hostname: 10.10.0.11
+  groups:
+    - vyos
+  data:
+    role: "edge-router"
+    os_family: "VyOS rolling"
+    asn: 65001
+    router_id: "10.255.0.1"
+    mgmt_interface: "eth0"
+    mgmt_ip: "10.10.0.11/24"
+    critical_interfaces:
+      - "eth0"
+      - "eth1"
+      - "eth2"
+      - "eth3"
+    interfaces:
+      eth0: "10.10.0.11/24 (management LAN via ovs-sw1)"
+      eth1: "10.12.0.1/30 (OSPF Area 0 to vyos-r2 10.12.0.2)"
+      eth2: "10.13.0.1/30 (baseline eBGP to frr-r3 10.13.0.2 AS 65003)"
+      eth3: "10.14.0.1/30 (link to frr-r4 10.14.0.2 AS 65004)"
+      lo: "10.255.0.1/32"
+      dum0: "192.0.2.1/24 (advertised via eBGP)"
+    baseline_bgp_peers:
+      "10.13.0.2":
+        remote_as: 65003
+        peer_name: "frr-r3"
+        link_interface: "eth2"
+        advertised_test_ip: "198.51.100.1"
+    ping_targets_baseline:
+      - "10.13.0.2"
+      - "198.51.100.1"
+    peer_test_ips:
+      "10.13.0.2":
+        - "10.13.0.2"
+        - "198.51.100.1"
+      "10.14.0.2":
+        - "10.14.0.2"
+        - "203.0.113.1"
+
+vyos-r2:
+  hostname: 10.10.0.12
+  groups:
+    - vyos
+  data:
+    role: "edge-router"
+    os_family: "VyOS rolling"
+    asn: 65002
+    router_id: "10.255.0.2"
+    mgmt_interface: "eth0"
+    mgmt_ip: "10.10.0.12/24"
+    critical_interfaces:
+      - "eth0"
+      - "eth1"
+      - "eth2"
+      - "eth3"
+    interfaces:
+      eth0: "10.10.0.12/24 (management LAN via ovs-sw1)"
+      eth1: "10.12.0.2/30 (OSPF Area 0 to vyos-r1 10.12.0.1)"
+      eth2: "10.24.0.1/30 (baseline eBGP to frr-r4 10.24.0.2 AS 65004)"
+      eth3: "10.23.0.1/30 (link to frr-r3 10.23.0.2 AS 65003)"
+      lo: "10.255.0.2/32"
+      dum0: "10.200.2.1/24 (advertised via eBGP)"
+    baseline_bgp_peers:
+      "10.24.0.2":
+        remote_as: 65004
+        peer_name: "frr-r4"
+        link_interface: "eth2"
+        advertised_test_ip: "203.0.113.1"
+    ping_targets_baseline:
+      - "10.24.0.2"
+      - "203.0.113.1"
+    peer_test_ips:
+      "10.24.0.2":
+        - "10.24.0.2"
+        - "203.0.113.1"
+      "10.23.0.2":
+        - "10.23.0.2"
+        - "198.51.100.1"

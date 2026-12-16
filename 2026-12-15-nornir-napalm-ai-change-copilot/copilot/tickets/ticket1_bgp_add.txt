@@ -1,0 +1,12 @@
+Change Ticket: CR-2026-101
+Title: Turn up new eBGP peering from vyos-r1 to frr-r4
+Target Device: vyos-r1
+
+Description:
+We need to bring up the secondary eBGP peering between vyos-r1 (local AS 65001) and partner router frr-r4 (remote AS 65004) over the pre-cabled eth3 transit link (10.14.0.1/30 <-> 10.14.0.2/30).
+
+Requirements:
+1. Configure BGP neighbor 10.14.0.2 on vyos-r1 with remote-as 65004.
+2. Set the neighbor description to peer-frr-r4.
+3. Enable the ipv4-unicast address family for neighbor 10.14.0.2.
+4. Do not modify any existing interfaces (eth0, eth1, eth2, eth3) or existing BGP neighbor 10.13.0.2.
