@@ -1,0 +1,5 @@
+sudo -n hostname singapore-host; echo HOSTNAMED
+sudo -n ip addr add 10.13.0.10/24 dev enp2s0; echo ADDR_SET
+sudo -n ip link set enp2s0 up
+sudo -n ip route add default via 10.13.0.1; echo GW_SET
+ip -br addr

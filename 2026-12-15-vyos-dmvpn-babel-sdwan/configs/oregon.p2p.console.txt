@@ -1,0 +1,75 @@
+configure
+set interfaces tunnel tun200 address 10.255.2.2/32
+set interfaces tunnel tun200 description 'Babel p2p cloud A oregon-dc1'
+set interfaces tunnel tun200 enable-multicast
+set interfaces tunnel tun200 encapsulation gre
+set interfaces tunnel tun200 mtu 1436
+set interfaces tunnel tun200 source-address 198.51.100.13
+set interfaces tunnel tun200 remote 198.51.100.11
+set vpn ipsec profile DMVPN bind tunnel tun200
+set protocols babel interface tun200 type wired
+set protocols babel interface tun200 split-horizon disable
+set protocols babel interface tun200 enable-timestamps
+set protocols babel interface tun200 rtt-min 10
+set protocols babel interface tun200 rtt-max 120
+set protocols babel interface tun200 max-rtt-penalty 150
+set protocols babel interface tun200 rtt-decay 42
+set protocols static route 10.255.2.1/32 interface tun200
+set interfaces tunnel tun201 address 10.255.3.2/32
+set interfaces tunnel tun201 description 'Babel p2p cloud B oregon-dc1'
+set interfaces tunnel tun201 enable-multicast
+set interfaces tunnel tun201 encapsulation gre
+set interfaces tunnel tun201 mtu 1436
+set interfaces tunnel tun201 source-address 203.0.113.13
+set interfaces tunnel tun201 remote 203.0.113.11
+set vpn ipsec profile DMVPN bind tunnel tun201
+set protocols babel interface tun201 type wired
+set protocols babel interface tun201 split-horizon disable
+set protocols babel interface tun201 enable-timestamps
+set protocols babel interface tun201 rtt-min 10
+set protocols babel interface tun201 rtt-max 120
+set protocols babel interface tun201 max-rtt-penalty 150
+set protocols babel interface tun201 rtt-decay 42
+set protocols static route 10.255.3.1/32 interface tun201
+set interfaces tunnel tun202 address 10.255.2.4/32
+set interfaces tunnel tun202 description 'Babel p2p cloud A oregon-dc2'
+set interfaces tunnel tun202 enable-multicast
+set interfaces tunnel tun202 encapsulation gre
+set interfaces tunnel tun202 mtu 1436
+set interfaces tunnel tun202 source-address 198.51.100.13
+set interfaces tunnel tun202 remote 198.51.100.12
+set vpn ipsec profile DMVPN bind tunnel tun202
+set protocols babel interface tun202 type wired
+set protocols babel interface tun202 split-horizon disable
+set protocols babel interface tun202 enable-timestamps
+set protocols babel interface tun202 rtt-min 10
+set protocols babel interface tun202 rtt-max 120
+set protocols babel interface tun202 max-rtt-penalty 150
+set protocols babel interface tun202 rtt-decay 42
+set protocols static route 10.255.2.3/32 interface tun202
+set interfaces tunnel tun203 address 10.255.3.4/32
+set interfaces tunnel tun203 description 'Babel p2p cloud B oregon-dc2'
+set interfaces tunnel tun203 enable-multicast
+set interfaces tunnel tun203 encapsulation gre
+set interfaces tunnel tun203 mtu 1436
+set interfaces tunnel tun203 source-address 203.0.113.13
+set interfaces tunnel tun203 remote 203.0.113.12
+set vpn ipsec profile DMVPN bind tunnel tun203
+set protocols babel interface tun203 type wired
+set protocols babel interface tun203 split-horizon disable
+set protocols babel interface tun203 enable-timestamps
+set protocols babel interface tun203 rtt-min 10
+set protocols babel interface tun203 rtt-max 120
+set protocols babel interface tun203 max-rtt-penalty 150
+set protocols babel interface tun203 rtt-decay 42
+set protocols static route 10.255.3.3/32 interface tun203
+set protocols babel interface eth2 type wired
+set protocols babel interface eth2 split-horizon disable
+set protocols babel interface eth2 enable-timestamps
+set protocols babel interface eth2 rtt-min 10
+set protocols babel interface eth2 rtt-max 120
+set protocols babel interface eth2 max-rtt-penalty 150
+set protocols babel interface eth2 rtt-decay 42
+commit
+save
+exit

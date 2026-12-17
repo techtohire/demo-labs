@@ -1,0 +1,10 @@
+sudo -n hostname dc1-srv; echo HOSTNAMED
+sudo -n ip addr add 10.1.0.10/24 dev enp2s0; echo ADDR_SET
+sudo -n ip link set enp2s0 up
+sudo -n ip route add default via 10.1.0.1; echo GW_SET
+sudo -n ip addr add 10.100.0.10/32 dev lo; echo VIP_SET
+sudo -n mkdir -p /tmp/www
+echo '<h1>DC1 Virginia</h1><p>Anycast app server at DC1 (Virginia) - VyOS DMVPN Babel demo</p>' | sudo -n tee /tmp/www/index.html
+sudo -n sh -c 'cd /tmp/www && nohup python3 -m http.server 80 >/tmp/http.log 2>&1 &'; echo HTTP_STARTED
+#!sleep 2
+curl -s http://10.100.0.10/

@@ -1,0 +1,8 @@
+sudo -n hostname dc1-legacy-rtr; echo HOSTNAMED
+sudo -n ip addr add 10.1.0.2/24 dev enp2s0; echo ADDR0_SET
+sudo -n ip link set enp2s0 up
+sudo -n ip addr add 10.112.0.1/24 dev ens1; echo ADDR1_SET
+sudo -n ip link set ens1 up
+sudo -n ip route add default via 10.1.0.1; echo GW_SET
+sudo -n sysctl -w net.ipv4.ip_forward=1; echo FWD_ON
+ip -br addr

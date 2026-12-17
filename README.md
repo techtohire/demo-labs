@@ -6,6 +6,7 @@ Labs that go with the Network Technician videos. Each folder is a self-contained
 
 | Lab | Description | Video |
 |-----|-------------|-------|
+| [2026-12-15-vyos-dmvpn-babel-sdwan](2026-12-15-vyos-dmvpn-babel-sdwan/) | VyOS DMVPN + Babel SD-WAN: six-site dual-hub, dual-transport fabric in GNS3. DMVPN Phase 3 (mGRE, NHRP, IPsec) with Babel RTT-priced routing over point-to-point GRE legs, anycast service originated at both DCs, and measured hub, transport and latency failovers. | Upload pending |
 | [2026-11-24-gcp-release-notes-nov-23-2026](2026-11-24-gcp-release-notes-nov-23-2026/) | Google Cloud release notes walkthrough for Nov 23, 2026 (README-only: concept video, no lab files). | [YouTube](https://youtu.be/DgAxqCslXIY) |
 | [2026-11-23-azure-bgp-high-availability](2026-11-23-azure-bgp-high-availability/) | Azure BGP high availability across ExpressRoute, VPN, Route Server and Virtual WAN (README-only: concept video, no lab files). | [YouTube](https://youtu.be/HZI8n2Z5Ve4) |
 | [2026-11-23-aws-ga-nlb-tls-client-ip](2026-11-23-aws-ga-nlb-tls-client-ip/) | AWS Global Accelerator client IP preservation for NLBs with TLS listeners (README-only: concept video, no lab files). | [YouTube](https://youtu.be/jikOj73AYPY) |

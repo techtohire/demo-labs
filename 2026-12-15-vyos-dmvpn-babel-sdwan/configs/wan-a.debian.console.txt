@@ -1,0 +1,11 @@
+sudo -n hostname wan-a; echo HOSTNAMED
+sudo -n ip link add br0 type bridge; echo BR_CREATED
+sudo -n ip link set dev br0 type bridge stp_state 0; echo STP_OFF
+sudo -n ip link set enp2s0 master br0; sudo -n ip link set enp2s0 up
+sudo -n ip link set ens1 master br0; sudo -n ip link set ens1 up
+sudo -n ip link set ens2 master br0; sudo -n ip link set ens2 up
+sudo -n ip link set ens3 master br0; sudo -n ip link set ens3 up
+sudo -n ip link set ens4 master br0; sudo -n ip link set ens4 up
+sudo -n ip link set ens5 master br0; sudo -n ip link set ens5 up
+sudo -n ip link set br0 up; echo BR_UP
+ip -br link

@@ -1,0 +1,74 @@
+sudo -n pkill -f postconfig-bootup; echo HOOK_KILLED
+sudo -n sh -c "printf '#!/bin/sh\n[ -x /config/scripts/tc-shape.sh ] && /config/scripts/tc-shape.sh\nexit 0\n' > /config/scripts/vyos-postconfig-bootup.script && chmod 755 /config/scripts/vyos-postconfig-bootup.script"; echo HOOK_REPLACED
+configure
+set system host-name dc2
+delete interfaces ethernet eth0 address dhcp
+set interfaces ethernet eth0 address 198.51.100.12/24
+set interfaces ethernet eth0 description 'WAN-A Internet underlay'
+set interfaces ethernet eth1 address 203.0.113.12/24
+set interfaces ethernet eth1 description 'WAN-B MPLS underlay'
+set interfaces ethernet eth2 address 10.2.0.1/24
+set interfaces ethernet eth2 address 10.100.0.1/24
+set interfaces ethernet eth2 description 'dc2 LAN'
+set interfaces tunnel tun100 address 10.255.0.2/32
+set interfaces tunnel tun100 encapsulation gre
+set interfaces tunnel tun100 source-address 198.51.100.12
+set interfaces tunnel tun100 enable-multicast
+set interfaces tunnel tun100 mtu 1436
+set interfaces tunnel tun100 description 'DMVPN cloud A hub'
+set interfaces tunnel tun101 address 10.255.1.2/32
+set interfaces tunnel tun101 encapsulation gre
+set interfaces tunnel tun101 source-address 203.0.113.12
+set interfaces tunnel tun101 enable-multicast
+set interfaces tunnel tun101 mtu 1436
+set interfaces tunnel tun101 description 'DMVPN cloud B hub'
+set vpn ipsec esp-group ESP-DMVPN lifetime 3600
+set vpn ipsec esp-group ESP-DMVPN mode tunnel
+set vpn ipsec esp-group ESP-DMVPN proposal 1 encryption aes256
+set vpn ipsec esp-group ESP-DMVPN proposal 1 hash sha256
+set vpn ipsec ike-group IKE-DMVPN key-exchange ikev2
+set vpn ipsec ike-group IKE-DMVPN lifetime 3600
+set vpn ipsec ike-group IKE-DMVPN proposal 1 dh-group 14
+set vpn ipsec ike-group IKE-DMVPN proposal 1 encryption aes256
+set vpn ipsec ike-group IKE-DMVPN proposal 1 hash sha256
+set vpn ipsec profile DMVPN authentication mode pre-shared-secret
+set vpn ipsec profile DMVPN authentication pre-shared-secret 'TTH-DMVPN-LAB-KEY'
+set vpn ipsec profile DMVPN esp-group ESP-DMVPN
+set vpn ipsec profile DMVPN ike-group IKE-DMVPN
+set vpn ipsec profile DMVPN bind tunnel tun100
+set vpn ipsec profile DMVPN bind tunnel tun101
+set protocols nhrp tunnel tun100 authentication 'TTHLAB42'
+set protocols nhrp tunnel tun100 holdtime 300
+set protocols nhrp tunnel tun100 network-id 100
+set protocols nhrp tunnel tun100 multicast dynamic
+set protocols nhrp tunnel tun100 redirect
+set protocols nhrp tunnel tun100 map tunnel-ip 10.255.0.1 nbma 198.51.100.11
+set protocols nhrp tunnel tun100 map tunnel-ip 10.255.0.11 nbma 198.51.100.13
+set protocols nhrp tunnel tun100 map tunnel-ip 10.255.0.12 nbma 198.51.100.14
+set protocols nhrp tunnel tun100 map tunnel-ip 10.255.0.13 nbma 198.51.100.15
+set protocols nhrp tunnel tun100 map tunnel-ip 10.255.0.14 nbma 198.51.100.16
+set protocols nhrp tunnel tun101 authentication 'TTHLAB42'
+set protocols nhrp tunnel tun101 holdtime 300
+set protocols nhrp tunnel tun101 network-id 101
+set protocols nhrp tunnel tun101 multicast dynamic
+set protocols nhrp tunnel tun101 redirect
+set protocols nhrp tunnel tun101 map tunnel-ip 10.255.1.1 nbma 203.0.113.11
+set protocols nhrp tunnel tun101 map tunnel-ip 10.255.1.11 nbma 203.0.113.13
+set protocols nhrp tunnel tun101 map tunnel-ip 10.255.1.12 nbma 203.0.113.14
+set protocols nhrp tunnel tun101 map tunnel-ip 10.255.1.13 nbma 203.0.113.15
+set protocols nhrp tunnel tun101 map tunnel-ip 10.255.1.14 nbma 203.0.113.16
+set policy prefix-list SDWAN-OUT rule 10 action permit
+set policy prefix-list SDWAN-OUT rule 10 prefix 10.2.0.0/24
+set policy prefix-list SDWAN-OUT rule 20 action permit
+set policy prefix-list SDWAN-OUT rule 20 prefix 10.100.0.0/24
+set protocols babel redistribute ipv4 connected
+set protocols babel distribute-list ipv4 prefix-list out SDWAN-OUT
+commit
+save
+exit
+echo IyEvYmluL3NoCiMgUGVyLXBlZXIgbGF0ZW5jeSBzaGFwaW5nIGZvciBkYzIgKHNpeC1zaXRlIG1hdHJpeDsgV0FOLUIgPSBXQU4tQSArIDMgbXMpCnNldHVwKCkgewogIHRjIHFkaXNjIGRlbCBkZXYgJDEgcm9vdCAyPi9kZXYvbnVsbAogIHRjIHFkaXNjIGFkZCBkZXYgJDEgcm9vdCBoYW5kbGUgMTogaHRiIGRlZmF1bHQgOTkKICB0YyBjbGFzcyBhZGQgZGV2ICQxIHBhcmVudCAxOiBjbGFzc2lkIDE6OTkgaHRiIHJhdGUgMTAwMG1iaXQKICB0YyBxZGlzYyBhZGQgZGV2ICQxIHBhcmVudCAxOjk5IGhhbmRsZSA5OTogbmV0ZW0gZGVsYXkgMW1zCn0KcGVlcigpIHsKICB0YyBjbGFzcyBhZGQgZGV2ICQxIHBhcmVudCAxOiBjbGFzc2lkIDE6JDIgaHRiIHJhdGUgMTAwMG1iaXQK > /tmp/tc.b64
+echo ICB0YyBxZGlzYyBhZGQgZGV2ICQxIHBhcmVudCAxOiQyIGhhbmRsZSAkMjogbmV0ZW0gZGVsYXkgJDQKICB0YyBmaWx0ZXIgYWRkIGRldiAkMSBwcm90b2NvbCBpcCBwYXJlbnQgMTowIHByaW8gJDIgdTMyIG1hdGNoIGlwIGRzdCAkMy8zMiBmbG93aWQgMTokMgp9CnNldHVwIGV0aDAKcGVlciBldGgwIDEwIDE5OC41MS4xMDAuMTEgNDBtcwpwZWVyIGV0aDAgMTEgMTk4LjUxLjEwMC4xMyAzOG1zCnBlZXIgZXRoMCAxMiAxOTguNTEuMTAwLjE0IDkybXMKcGVlciBldGgwIDEzIDE5OC41MS4xMDAuMTUgNDJtcwpwZWVyIGV0aDAgMTQgMTk4LjUxLjEwMC4xNiAxMDVtcwpzZXR1cCBldGgxCnBlZXIgZXRoMSAxMCAyMDMuMC4xMTMuMTEgNDNtcwpwZWVyIGV0aDEgMTEgMjAzLjAu >> /tmp/tc.b64
+echo MTEzLjEzIDQxbXMKcGVlciBldGgxIDEyIDIwMy4wLjExMy4xNCA5NW1zCnBlZXIgZXRoMSAxMyAyMDMuMC4xMTMuMTUgNDVtcwpwZWVyIGV0aDEgMTQgMjAzLjAuMTEzLjE2IDEwOG1zCg== >> /tmp/tc.b64
+sudo -n sh -c "base64 -d /tmp/tc.b64 > /config/scripts/tc-shape.sh && chmod 755 /config/scripts/tc-shape.sh"; echo TC_INSTALLED
+sudo -n /config/scripts/tc-shape.sh; echo TC_APPLIED
+show interfaces

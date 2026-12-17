@@ -1,0 +1,4 @@
+echo 'eyJoYXJkd2FyZSI6IHsiZXRoMCI6ICIwYzo4ZTo4ZTo4ODowMDowMCIsICJldGgxIjogIjBjOjhlOjhlOjg4OjAwOjAxIiwgImV0aDIiOiAiMGM6OGU6OGU6ODg6MDA6MDIiLCAiZXRoMyI6ICIwYzo4ZTo4ZTo4ODowMDowMyJ9LCAiaW50ZXJmYWNlcyI6IHsiZXRoMCI6ICJJRF9ORVRfTkFNRV9QQVRIPWVucDJzMCIsICJldGgxIjogIklEX05FVF9OQU1FX1NMT1Q9ZW5zMSIsICJldGgyIjogIklEX05FVF9OQU1FX1BBVEg9ZW5wMnMyIiwgImV0aDMiOiAiSURfTkVUX05BTUVfUEFUSD1lbnAyczMifSwgInZlcnNpb24iOiAxfQ==' | sudo -n tee /config/interface-mapping.json.b64 > /dev/null
+sudo -n sh -c 'base64 -d /config/interface-mapping.json.b64 > /config/interface-mapping.json'
+sudo -n cat /config/interface-mapping.json; echo FIXMAP2_DONE
+reboot

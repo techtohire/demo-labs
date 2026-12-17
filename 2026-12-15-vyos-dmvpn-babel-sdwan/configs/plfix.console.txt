@@ -1,0 +1,23 @@
+configure
+delete policy prefix-list SDWAN-OUT
+set policy prefix-list SDWAN-OUT rule 10 action permit
+set policy prefix-list SDWAN-OUT rule 10 prefix 10.1.0.0/24
+set policy prefix-list SDWAN-OUT rule 20 action permit
+set policy prefix-list SDWAN-OUT rule 20 prefix 10.2.0.0/24
+set policy prefix-list SDWAN-OUT rule 30 action permit
+set policy prefix-list SDWAN-OUT rule 30 prefix 10.11.0.0/24
+set policy prefix-list SDWAN-OUT rule 40 action permit
+set policy prefix-list SDWAN-OUT rule 40 prefix 10.12.0.0/24
+set policy prefix-list SDWAN-OUT rule 50 action permit
+set policy prefix-list SDWAN-OUT rule 50 prefix 10.13.0.0/24
+set policy prefix-list SDWAN-OUT rule 60 action permit
+set policy prefix-list SDWAN-OUT rule 60 prefix 10.14.0.0/24
+set policy prefix-list SDWAN-OUT rule 70 action permit
+set policy prefix-list SDWAN-OUT rule 70 prefix 10.100.0.0/24
+set policy prefix-list SDWAN-OUT rule 80 action permit
+set policy prefix-list SDWAN-OUT rule 80 prefix 10.111.0.0/24
+set policy prefix-list SDWAN-OUT rule 90 action permit
+set policy prefix-list SDWAN-OUT rule 90 prefix 10.112.0.0/24
+commit
+save
+exit

@@ -1,0 +1,7 @@
+configure
+set protocols static route 10.112.0.0/24 next-hop 10.1.0.2
+set protocols babel redistribute ipv4 static metric 200
+commit
+save
+exit
+show ip route 10.112.0.0/24

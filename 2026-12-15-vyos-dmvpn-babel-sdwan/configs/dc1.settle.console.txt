@@ -1,0 +1,16 @@
+sudo systemctl restart frr; echo FRR_RESTARTED
+#!sleep 10
+sudo swanctl --initiate -c dmvpn-DMVPN-tun100-child; echo INIT_tun100
+sudo swanctl --initiate -c dmvpn-DMVPN-tun101-child; echo INIT_tun101
+sudo swanctl --initiate -c dmvpn-DMVPN-tun200-child; echo INIT_tun200
+sudo swanctl --initiate -c dmvpn-DMVPN-tun201-child; echo INIT_tun201
+sudo swanctl --initiate -c dmvpn-DMVPN-tun202-child; echo INIT_tun202
+sudo swanctl --initiate -c dmvpn-DMVPN-tun203-child; echo INIT_tun203
+sudo swanctl --initiate -c dmvpn-DMVPN-tun204-child; echo INIT_tun204
+sudo swanctl --initiate -c dmvpn-DMVPN-tun205-child; echo INIT_tun205
+sudo swanctl --initiate -c dmvpn-DMVPN-tun206-child; echo INIT_tun206
+sudo swanctl --initiate -c dmvpn-DMVPN-tun207-child; echo INIT_tun207
+sudo swanctl --initiate -c dmvpn-DMVPN-tun208-child; echo INIT_tun208
+sudo swanctl --initiate -c dmvpn-DMVPN-tun209-child; echo INIT_tun209
+#!sleep 20
+show vpn ipsec sa
