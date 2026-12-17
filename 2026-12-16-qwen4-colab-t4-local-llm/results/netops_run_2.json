@@ -1,0 +1,396 @@
+{
+  "timestamp_utc": "2026-12-16T23:54:02Z",
+  "model": "qwen4-35b-a3b",
+  "temperature": 0.2,
+  "enable_thinking": false,
+  "collect_elapsed_s": 3.085,
+  "llm_metrics": {
+    "elapsed_s": 18.9363,
+    "prompt_tokens": 3694,
+    "completion_tokens": 470,
+    "prompt_tok_s": 557.31,
+    "gen_tok_s": 39.11
+  },
+  "had_markdown_fences": false,
+  "ground_truth": {
+    "devices": {
+      "vyos-r1": {
+        "ospf_status": "healthy",
+        "ospf_neighbor_count": 1,
+        "ospf_full_neighbors": [
+          "10.255.0.2"
+        ],
+        "bgp_status": "not_configured",
+        "bgp_peer_count": 0,
+        "bgp_peers": [],
+        "expected_routes_present": true,
+        "active_route_count": 9,
+        "problems": [],
+        "active_routes": [
+          "10.12.0.0/30",
+          "10.12.0.1/32",
+          "10.20.0.0/24",
+          "10.20.0.1/32",
+          "10.23.0.0/30",
+          "10.255.0.1/32",
+          "10.255.0.2/32",
+          "10.255.0.3/32",
+          "198.51.100.0/24"
+        ]
+      },
+      "frr-core": {
+        "ospf_status": "healthy",
+        "ospf_neighbor_count": 1,
+        "ospf_full_neighbors": [
+          "10.255.0.1"
+        ],
+        "bgp_status": "healthy",
+        "bgp_peer_count": 1,
+        "bgp_peers": [
+          {
+            "peer_ip": "10.23.0.2",
+            "remote_as": 65002,
+            "state": "Established",
+            "received_prefixes": 2
+          }
+        ],
+        "expected_routes_present": true,
+        "active_route_count": 8,
+        "problems": [],
+        "active_routes": [
+          "0.0.0.0/0",
+          "10.12.0.0/30",
+          "10.20.0.0/24",
+          "10.23.0.0/30",
+          "10.255.0.1/32",
+          "10.255.0.2/32",
+          "10.255.0.3/32",
+          "198.51.100.0/24"
+        ]
+      },
+      "vyos-r2": {
+        "ospf_status": "not_configured",
+        "ospf_neighbor_count": 0,
+        "ospf_full_neighbors": [],
+        "bgp_status": "healthy",
+        "bgp_peer_count": 1,
+        "bgp_peers": [
+          {
+            "peer_ip": "10.23.0.1",
+            "remote_as": 65001,
+            "state": "Established",
+            "received_prefixes": 5
+          }
+        ],
+        "expected_routes_present": true,
+        "active_route_count": 9,
+        "problems": [],
+        "active_routes": [
+          "10.12.0.0/30",
+          "10.20.0.0/24",
+          "10.23.0.0/30",
+          "10.23.0.2/32",
+          "10.255.0.1/32",
+          "10.255.0.2/32",
+          "10.255.0.3/32",
+          "198.51.100.0/24",
+          "198.51.100.1/32"
+        ]
+      }
+    },
+    "overall_healthy": true,
+    "problems": []
+  },
+  "model_raw_content": "{\n  \"devices\": {\n    \"vyos-r1\": {\n      \"ospf_status\": \"healthy\",\n      \"ospf_neighbor_count\": 1,\n      \"ospf_full_neighbors\": [\n        \"10.255.0.2\"\n      ],\n      \"bgp_status\": \"not_configured\",\n      \"bgp_peer_count\": 0,\n      \"bgp_peers\": [],\n      \"expected_routes_present\": true,\n      \"active_route_count\": 9,\n      \"problems\": []\n    },\n    \"frr-core\": {\n      \"ospf_status\": \"healthy\",\n      \"ospf_neighbor_count\": 1,\n      \"ospf_full_neighbors\": [\n        \"10.255.0.1\"\n      ],\n      \"bgp_status\": \"healthy\",\n      \"bgp_peer_count\": 1,\n      \"bgp_peers\": [\n        {\n          \"peer_ip\": \"10.23.0.2\",\n          \"remote_as\": 65002,\n          \"state\": \"Established\",\n          \"received_prefixes\": 2\n        }\n      ],\n      \"expected_routes_present\": true,\n      \"active_route_count\": 9,\n      \"problems\": []\n    },\n    \"vyos-r2\": {\n      \"ospf_status\": \"not_configured\",\n      \"ospf_neighbor_count\": 0,\n      \"ospf_full_neighbors\": [],\n      \"bgp_status\": \"healthy\",\n      \"bgp_peer_count\": 1,\n      \"bgp_peers\": [\n        {\n          \"peer_ip\": \"10.23.0.1\",\n          \"remote_as\": 65001,\n          \"state\": \"Established\",\n          \"received_prefixes\": 5\n        }\n      ],\n      \"expected_routes_present\": true,\n      \"active_route_count\": 9,\n      \"problems\": []\n    }\n  },\n  \"overall_healthy\": true,\n  \"problems\": []\n}",
+  "model_parsed": {
+    "devices": {
+      "vyos-r1": {
+        "ospf_status": "healthy",
+        "ospf_neighbor_count": 1,
+        "ospf_full_neighbors": [
+          "10.255.0.2"
+        ],
+        "bgp_status": "not_configured",
+        "bgp_peer_count": 0,
+        "bgp_peers": [],
+        "expected_routes_present": true,
+        "active_route_count": 9,
+        "problems": []
+      },
+      "frr-core": {
+        "ospf_status": "healthy",
+        "ospf_neighbor_count": 1,
+        "ospf_full_neighbors": [
+          "10.255.0.1"
+        ],
+        "bgp_status": "healthy",
+        "bgp_peer_count": 1,
+        "bgp_peers": [
+          {
+            "peer_ip": "10.23.0.2",
+            "remote_as": 65002,
+            "state": "Established",
+            "received_prefixes": 2
+          }
+        ],
+        "expected_routes_present": true,
+        "active_route_count": 9,
+        "problems": []
+      },
+      "vyos-r2": {
+        "ospf_status": "not_configured",
+        "ospf_neighbor_count": 0,
+        "ospf_full_neighbors": [],
+        "bgp_status": "healthy",
+        "bgp_peer_count": 1,
+        "bgp_peers": [
+          {
+            "peer_ip": "10.23.0.1",
+            "remote_as": 65001,
+            "state": "Established",
+            "received_prefixes": 5
+          }
+        ],
+        "expected_routes_present": true,
+        "active_route_count": 9,
+        "problems": []
+      }
+    },
+    "overall_healthy": true,
+    "problems": []
+  },
+  "scorecard": {
+    "json_valid": true,
+    "parse_error": null,
+    "passed": 31,
+    "total": 32,
+    "accuracy_pct": 96.9,
+    "mismatches": [
+      {
+        "field": "frr-core.active_route_count",
+        "expected": 8,
+        "actual": 9,
+        "pass": false
+      }
+    ],
+    "checks": [
+      {
+        "field": "vyos-r1.ospf_status",
+        "expected": "healthy",
+        "actual": "healthy",
+        "pass": true
+      },
+      {
+        "field": "vyos-r1.ospf_neighbor_count",
+        "expected": 1,
+        "actual": 1,
+        "pass": true
+      },
+      {
+        "field": "vyos-r1.ospf_full_neighbors",
+        "expected": [
+          "10.255.0.2"
+        ],
+        "actual": [
+          "10.255.0.2"
+        ],
+        "pass": true
+      },
+      {
+        "field": "vyos-r1.bgp_status",
+        "expected": "not_configured",
+        "actual": "not_configured",
+        "pass": true
+      },
+      {
+        "field": "vyos-r1.bgp_peer_count",
+        "expected": 0,
+        "actual": 0,
+        "pass": true
+      },
+      {
+        "field": "vyos-r1.expected_routes_present",
+        "expected": true,
+        "actual": true,
+        "pass": true
+      },
+      {
+        "field": "vyos-r1.active_route_count",
+        "expected": 9,
+        "actual": 9,
+        "pass": true
+      },
+      {
+        "field": "vyos-r1.problems",
+        "expected": [],
+        "actual": [],
+        "pass": true
+      },
+      {
+        "field": "frr-core.ospf_status",
+        "expected": "healthy",
+        "actual": "healthy",
+        "pass": true
+      },
+      {
+        "field": "frr-core.ospf_neighbor_count",
+        "expected": 1,
+        "actual": 1,
+        "pass": true
+      },
+      {
+        "field": "frr-core.ospf_full_neighbors",
+        "expected": [
+          "10.255.0.1"
+        ],
+        "actual": [
+          "10.255.0.1"
+        ],
+        "pass": true
+      },
+      {
+        "field": "frr-core.bgp_status",
+        "expected": "healthy",
+        "actual": "healthy",
+        "pass": true
+      },
+      {
+        "field": "frr-core.bgp_peer_count",
+        "expected": 1,
+        "actual": 1,
+        "pass": true
+      },
+      {
+        "field": "frr-core.bgp_peer[10.23.0.2].remote_as",
+        "expected": 65002,
+        "actual": 65002,
+        "pass": true
+      },
+      {
+        "field": "frr-core.bgp_peer[10.23.0.2].state",
+        "expected": "Established",
+        "actual": "Established",
+        "pass": true
+      },
+      {
+        "field": "frr-core.bgp_peer[10.23.0.2].received_prefixes",
+        "expected": 2,
+        "actual": 2,
+        "pass": true
+      },
+      {
+        "field": "frr-core.expected_routes_present",
+        "expected": true,
+        "actual": true,
+        "pass": true
+      },
+      {
+        "field": "frr-core.active_route_count",
+        "expected": 8,
+        "actual": 9,
+        "pass": false
+      },
+      {
+        "field": "frr-core.problems",
+        "expected": [],
+        "actual": [],
+        "pass": true
+      },
+      {
+        "field": "vyos-r2.ospf_status",
+        "expected": "not_configured",
+        "actual": "not_configured",
+        "pass": true
+      },
+      {
+        "field": "vyos-r2.ospf_neighbor_count",
+        "expected": 0,
+        "actual": 0,
+        "pass": true
+      },
+      {
+        "field": "vyos-r2.ospf_full_neighbors",
+        "expected": [],
+        "actual": [],
+        "pass": true
+      },
+      {
+        "field": "vyos-r2.bgp_status",
+        "expected": "healthy",
+        "actual": "healthy",
+        "pass": true
+      },
+      {
+        "field": "vyos-r2.bgp_peer_count",
+        "expected": 1,
+        "actual": 1,
+        "pass": true
+      },
+      {
+        "field": "vyos-r2.bgp_peer[10.23.0.1].remote_as",
+        "expected": 65001,
+        "actual": 65001,
+        "pass": true
+      },
+      {
+        "field": "vyos-r2.bgp_peer[10.23.0.1].state",
+        "expected": "Established",
+        "actual": "Established",
+        "pass": true
+      },
+      {
+        "field": "vyos-r2.bgp_peer[10.23.0.1].received_prefixes",
+        "expected": 5,
+        "actual": 5,
+        "pass": true
+      },
+      {
+        "field": "vyos-r2.expected_routes_present",
+        "expected": true,
+        "actual": true,
+        "pass": true
+      },
+      {
+        "field": "vyos-r2.active_route_count",
+        "expected": 9,
+        "actual": 9,
+        "pass": true
+      },
+      {
+        "field": "vyos-r2.problems",
+        "expected": [],
+        "actual": [],
+        "pass": true
+      },
+      {
+        "field": "overall_healthy",
+        "expected": true,
+        "actual": true,
+        "pass": true
+      },
+      {
+        "field": "overall.problems",
+        "expected": [],
+        "actual": [],
+        "pass": true
+      }
+    ]
+  },
+  "raw_outputs": {
+    "vyos-r1": {
+      "ospf": "Neighbor ID     Pri State           Up Time         Dead Time Address         Interface                        RXmtL RqstL DBsmL\n10.255.0.2        1 Full/Backup     9h32m27s          33.002s 10.12.0.2       eth1:10.12.0.1                       0     0     0",
+      "bgp": "% BGP instance not found",
+      "route": "Codes: K - kernel route, C - connected, L - local, S - static,\n       R - RIP, O - OSPF, I - IS-IS, B - BGP, E - EIGRP, N - NHRP,\n       T - Table, v - VNC, V - VNC-Direct, A - Babel, F - PBR,\n       f - OpenFabric, t - Table-Direct,\n       > - selected route, * - FIB route, q - queued, r - rejected, b - backup\n       t - trapped, o - offload failure\n\nIPv4 unicast VRF default:\nC>* 10.12.0.0/30 is directly connected, eth1, weight 1, 11:18:56\nL>* 10.12.0.1/32 is directly connected, eth1, weight 1, 11:18:56\nC>* 10.20.0.0/24 is directly connected, eth0, weight 1, 11:18:56\nL>* 10.20.0.1/32 is directly connected, eth0, weight 1, 11:18:56\nO>* 10.23.0.0/30 [110/11] via 10.12.0.2, eth1, weight 1, 09:32:22\nS   10.23.0.0/30 [200/0] via 10.12.0.2, eth1, weight 1, 11:18:54\nL * 10.255.0.1/32 is directly connected, lo, weight 1, 11:18:57\nC>* 10.255.0.1/32 is directly connected, lo, weight 1, 11:18:57\nO>* 10.255.0.2/32 [110/1] via 10.12.0.2, eth1, weight 1, 09:32:22\nO>* 10.255.0.3/32 [110/20] via 10.12.0.2, eth1, weight 1, 09:32:21\nO>* 198.51.100.0/24 [110/20] via 10.12.0.2, eth1, weight 1, 09:32:21"
+    },
+    "frr-core": {
+      "ospf": "Neighbor ID     Pri State           Up Time         Dead Time Address         Interface                        RXmtL RqstL DBsmL\n10.255.0.1        1 Full/DR         9h32m27s          32.931s 10.12.0.1       eth0:10.12.0.2                       0     0     0",
+      "bgp": "BGP router identifier 10.255.0.2, local AS number 65001 vrf-id 0\nBGP table version 9\nRIB entries 13, using 2496 bytes of memory\nPeers 1, using 724 KiB of memory\n\nNeighbor        V         AS   MsgRcvd   MsgSent   TblVer  InQ OutQ  Up/Down State/PfxRcd   PfxSnt Desc\n10.23.0.2       4      65002     11455     11457        0    0    0 09:32:31            2        7 N/A\n\nTotal number of neighbors 1",
+      "route": "Codes: K - kernel route, C - connected, S - static, R - RIP,\n       O - OSPF, I - IS-IS, B - BGP, E - EIGRP, N - NHRP,\n       T - Table, v - VNC, V - VNC-Direct, A - Babel, F - PBR,\n       f - OpenFabric,\n       > - selected route, * - FIB route, q - queued, r - rejected, b - backup\n       t - trapped, o - offload failure\n\nK>* 0.0.0.0/0 [0/200] via 10.12.0.1, eth0, 09:32:32\nO   10.12.0.0/30 [110/10] is directly connected, eth0, weight 1, 09:32:32\nC>* 10.12.0.0/30 is directly connected, eth0, 09:32:32\nO>* 10.20.0.0/24 [110/11] via 10.12.0.1, eth0, weight 1, 09:32:23\nO   10.23.0.0/30 [110/10] is directly connected, eth1, weight 1, 09:32:32\nC>* 10.23.0.0/30 is directly connected, eth1, 09:32:32\nO>* 10.255.0.1/32 [110/10] via 10.12.0.1, eth0, weight 1, 09:32:23\nO   10.255.0.2/32 [110/0] is directly connected, lo, weight 1, 09:32:32\nC>* 10.255.0.2/32 is directly connected, lo, 09:32:32\nB>* 10.255.0.3/32 [20/0] via 10.23.0.2, eth1, weight 1, 09:32:30\nB>* 198.51.100.0/24 [20/0] via 10.23.0.2, eth1, weight 1, 09:32:30"
+    },
+    "vyos-r2": {
+      "ospf": "% OSPF is not enabled in vrf default",
+      "bgp": "IPv4 Unicast Summary:\nBGP router identifier 10.255.0.3, local AS number 65002 VRF default vrf-id 0\nBGP table version 189\nRIB entries 7, using 1120 bytes of memory\nPeers 1, using 30 KiB of memory\n\nNeighbor        V         AS   MsgRcvd   MsgSent   TblVer  InQ OutQ  Up/Down State/PfxRcd   PfxSnt Desc\n10.23.0.1       4      65001     13355     13343      189    0    0 09:32:31            5        7 N/A\n\nTotal number of neighbors 1",
+      "route": "Codes: K - kernel route, C - connected, L - local, S - static,\n       R - RIP, O - OSPF, I - IS-IS, B - BGP, E - EIGRP, N - NHRP,\n       T - Table, v - VNC, V - VNC-Direct, A - Babel, F - PBR,\n       f - OpenFabric, t - Table-Direct,\n       > - selected route, * - FIB route, q - queued, r - rejected, b - backup\n       t - trapped, o - offload failure\n\nIPv4 unicast VRF default:\nB>* 10.12.0.0/30 [20/0] via 10.23.0.1, eth0, weight 1, 09:32:30\nB>* 10.20.0.0/24 [20/11] via 10.23.0.1, eth0, weight 1, 09:32:23\nS   10.20.0.0/24 [200/0] via 10.23.0.1, eth0, weight 1, 11:06:38\nB   10.23.0.0/30 [20/0] via 10.23.0.1 inactive, weight 1, 09:32:30\nC>* 10.23.0.0/30 is directly connected, eth0, weight 1, 11:18:40\nL>* 10.23.0.2/32 is directly connected, eth0, weight 1, 11:18:40\nB>* 10.255.0.1/32 [20/10] via 10.23.0.1, eth0, weight 1, 09:32:23\nB>* 10.255.0.2/32 [20/0] via 10.23.0.1, eth0, weight 1, 09:32:30\nL * 10.255.0.3/32 is directly connected, lo, weight 1, 11:18:40\nC>* 10.255.0.3/32 is directly connected, lo, weight 1, 11:18:40\nC>* 198.51.100.0/24 is directly connected, eth1, weight 1, 11:18:40\nL>* 198.51.100.1/32 is directly connected, eth1, weight 1, 11:18:40"
+    }
+  }
+}
