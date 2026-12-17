@@ -1,0 +1,19 @@
+=== Stage C Recovery Evidence (UTC: 2026-12-17T13:43:25Z) ===
+--- ci: gobgp global rib -a ipv4 ---
+Network not in table
+
+--- frr-core: show bgp ipv4 unicast 198.51.100.100/32 ---
+% Network not in table
+
+--- frr-core: show ip route 198.51.100.100 ---
+Routing entry for 198.51.100.0/24
+  Known via "bgp", distance 20, metric 0, best
+  Last update 23:22:13 ago
+  * 10.23.0.2, via eth1, weight 1
+
+
+--- frr-core: ip route show 198.51.100.100 ---
+
+--- frr-core: ip route get 198.51.100.100 ---
+198.51.100.100 via 10.23.0.2 dev eth1 src 10.23.0.1 uid 1001 
+    cache 

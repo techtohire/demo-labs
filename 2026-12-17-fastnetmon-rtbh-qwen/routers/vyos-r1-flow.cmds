@@ -1,0 +1,8 @@
+# VyOS 1.5 (rolling) sFlow v5 export on vyos-r1 (10.20.0.1)
+# Exports sampled transit traffic on eth1 (core link to frr-core) to FastNetMon on ci (10.20.0.50:6343).
+# Monitoring eth1 avoids double-counting and avoids sampling sFlow export traffic on eth0.
+set system sflow agent-address '10.20.0.1'
+set system sflow interface 'eth1'
+set system sflow polling '10'
+set system sflow sampling-rate '10'
+set system sflow server 10.20.0.50 port '6343'

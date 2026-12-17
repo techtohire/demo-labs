@@ -1,0 +1,15 @@
+=== Stage B Mitigated Ping (UTC: 2026-12-17T13:43:01Z) ===
+--- client1 -> victim (198.51.100.100) [rc=1] ---
+PING 198.51.100.100 (198.51.100.100) 56(84) bytes of data.
+
+--- 198.51.100.100 ping statistics ---
+3 packets transmitted, 0 received, 100% packet loss, time 2075ms
+
+--- client1 -> canary (198.51.100.1) [rc=0] ---
+PING 198.51.100.1 (198.51.100.1) 56(84) bytes of data.
+64 bytes from 198.51.100.1: icmp_seq=1 ttl=62 time=12.5 ms
+64 bytes from 198.51.100.1: icmp_seq=2 ttl=62 time=14.9 ms
+
+--- 198.51.100.1 ping statistics ---
+2 packets transmitted, 2 received, 0% packet loss, time 1002ms
+rtt min/avg/max/mdev = 12.504/13.711/14.918/1.207 ms

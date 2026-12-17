@@ -1,0 +1,4 @@
+# VyOS 1.5 (rolling) lab victim address on vyos-r2 (10.23.0.2)
+# Adds RFC 5737 TEST-NET-2 victim address 198.51.100.100/24 on eth1 while leaving
+# canary address 198.51.100.1/24 unaffected to prove surgical /32 RTBH mitigation.
+set interfaces ethernet eth1 address '198.51.100.100/24'

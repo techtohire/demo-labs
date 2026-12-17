@@ -1,0 +1,19 @@
+=== Stage C Recovered Ping (UTC: 2026-12-17T13:43:29Z) ===
+--- client1 -> victim (198.51.100.100) ---
+PING 198.51.100.100 (198.51.100.100) 56(84) bytes of data.
+64 bytes from 198.51.100.100: icmp_seq=1 ttl=62 time=13.2 ms
+64 bytes from 198.51.100.100: icmp_seq=2 ttl=62 time=12.7 ms
+64 bytes from 198.51.100.100: icmp_seq=3 ttl=62 time=12.7 ms
+
+--- 198.51.100.100 ping statistics ---
+3 packets transmitted, 3 received, 0% packet loss, time 2006ms
+rtt min/avg/max/mdev = 12.697/12.848/13.151/0.213 ms
+
+--- client1 -> canary (198.51.100.1) ---
+PING 198.51.100.1 (198.51.100.1) 56(84) bytes of data.
+64 bytes from 198.51.100.1: icmp_seq=1 ttl=62 time=16.3 ms
+64 bytes from 198.51.100.1: icmp_seq=2 ttl=62 time=17.8 ms
+
+--- 198.51.100.1 ping statistics ---
+2 packets transmitted, 2 received, 0% packet loss, time 1003ms
+rtt min/avg/max/mdev = 16.275/17.024/17.773/0.749 ms
