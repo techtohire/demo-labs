@@ -1,7 +1,7 @@
 # Qwen4-35B-A3B on Colab T4 — Private, Key-Protected Local LLM for Network Labs
 
 
-**Video:** Video not yet published
+**Video:** [YouTube](https://youtu.be/IEM5eyz-6Sw)
 
 **Before you run it:** create your own random key in `/content/key.txt` on Colab (mode 600), and on the lab machine copy `.env.example` to `.env` (mode 600) with your own endpoint and key. Upstream software (llama.cpp, cloudflared, the Unsloth Qwen4-35B-A3B GGUF, VyOS, FRRouting, GNS3) is linked, never vendored.
 
