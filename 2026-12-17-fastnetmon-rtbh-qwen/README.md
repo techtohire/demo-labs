@@ -1,5 +1,7 @@
 ﻿# Live DDoS Detection & RTBH Mitigation Lab: FastNetMon Community + GoBGP + Real Routers + Judged Local LLM
 
+**Video:** [YouTube](https://youtu.be/iGOnlX7bzLk)
+
 A live, end-to-end Remote Triggered Black Hole (RTBH) mitigation lab running on **real virtual routers** (VyOS 1.5 rolling and FRRouting 8.4.4) inside GNS3, using **real router-exported sFlow v5 telemetry** into **FastNetMon Community 1.2.6**, **native GoBGP 3.23.0 v3 gRPC** BGP signaling with the RFC 7999 well-known `BLACKHOLE` community (`65535:666`), and a **local LLM (`qwen4-35b-a3b`)** that generates a structured JSON incident summary which is **deterministically judged** field-by-field against the raw router and detector evidence.
 
 No simulators, no synthetic or replayed flow files, and no mocked routing daemons are used.
