@@ -1,0 +1,18 @@
+FROM ubuntu:24.04
+ENV DEBIAN_FRONTEND=noninteractive
+RUN apt-get update && apt-get install -y --no-install-recommends \
+    pmacct \
+    sqlite3 \
+    iproute2 \
+    iputils-ping \
+    tcpdump \
+    procps \
+    curl \
+    netcat-openbsd \
+    ca-certificates \
+    && rm -rf /var/lib/apt/lists/* \
+    && mkdir -p /var/lib/pmacct /etc/pmacct \
+    && chmod 755 /var/lib/pmacct /etc/pmacct
+
+VOLUME ["/var/lib/pmacct", "/etc/pmacct"]
+CMD ["/bin/bash"]

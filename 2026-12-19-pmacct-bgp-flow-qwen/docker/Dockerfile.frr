@@ -1,0 +1,20 @@
+FROM ubuntu:24.04
+ENV DEBIAN_FRONTEND=noninteractive
+RUN apt-get update && apt-get install -y --no-install-recommends \
+    frr \
+    softflowd \
+    iperf3 \
+    iproute2 \
+    iputils-ping \
+    tcpdump \
+    netcat-openbsd \
+    procps \
+    curl \
+    ca-certificates \
+    && rm -rf /var/lib/apt/lists/* \
+    && sed -i 's/^bgpd=no/bgpd=yes/' /etc/frr/daemons \
+    && chown -R frr:frr /etc/frr \
+    && mkdir -p /var/run/frr && chown -R frr:frr /var/run/frr
+
+VOLUME ["/etc/frr"]
+CMD ["/bin/bash"]
