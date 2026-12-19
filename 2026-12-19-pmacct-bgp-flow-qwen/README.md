@@ -1,5 +1,7 @@
 # pmacct BGP + NetFlow v9 Enrichment & Local Qwen4-35B-A3B Traffic Analyst Lab
 
+**Video:** [YouTube](https://youtu.be/eBQI5hjdUgc)
+
 End-to-end live network telemetry lab built on **GNS3 2.2.63** using real **FRRouting 8.4.4** routers, **softflowd** NetFlow v9 export, **pmacct 1.7.8 (`nfacctd`)** with an integrated BGP daemon and SQLite3 persistence, a local **Qwen4-35B-A3B** structured JSON Traffic Analyst, an independent **44-check Deterministic Judge**, and a **light-theme Web Dashboard** on `127.0.0.1:8085`.
 
 Every routing session, packet burst, NetFlow v9 export, BGP route-map policy shift, and SQLite3 flow record is generated live inside real Linux containers—no simulators, mocks, or replayed flow files.
