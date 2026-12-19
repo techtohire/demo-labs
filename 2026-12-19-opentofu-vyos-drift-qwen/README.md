@@ -1,5 +1,7 @@
 # OpenTofu for VyOS + Drift CI + Local Qwen4-35B-A3B Advisor
 
+**Video:** [YouTube](https://youtu.be/Lnbw_0OjP6U)
+
 End-to-end declarative network Infrastructure as Code lab built on **GNS3 2.2.63** with two real **KVM VyOS rolling (`2026.12.15-0019-rolling`)** routers, **OpenTofu v1.9.0** (`foltik/vyos` v0.3.4) over strict TLS, a SQLite-backed **Drift CI runner**, a local **Qwen4-35B-A3B Plan Impact Advisor**, an independent **46-check Deterministic Judge**, and a **light-theme Web Dashboard** on `127.0.0.1:8086`.
 
 Every BGP session, TLS handshake, out-of-band CLI edit, `tofu plan` diff, Qwen impact analysis, and `tofu apply` remediation runs live against real VyOS routers—no simulators or mocked responses.
