@@ -5,7 +5,9 @@ output "forward_ilb" {
     ip                  = google_compute_forwarding_rule.forward.ip_address
     network             = google_compute_network.trust.name
     allow_global_access = google_compute_forwarding_rule.forward.allow_global_access
-    backends            = ["nva-1 nic0 ${var.nva1_trust_ip}", "nva-2 nic0 ${var.nva2_trust_ip}"]
+    ha_mode             = var.nva_ha_mode
+    primary_backend     = "nva-1 nic0 ${var.nva1_trust_ip}"
+    secondary_backend   = "nva-2 nic0 ${var.nva2_trust_ip} (${var.nva_ha_mode == "active_standby" ? "failover" : "active"})"
   }
 }
 
@@ -16,7 +18,9 @@ output "return_ilb" {
     ip                  = google_compute_forwarding_rule.return.ip_address
     network             = google_compute_network.untrust.name
     allow_global_access = google_compute_forwarding_rule.return.allow_global_access
-    backends            = ["nva-1 nic1 ${var.nva1_untrust_ip}", "nva-2 nic1 ${var.nva2_untrust_ip}"]
+    ha_mode             = var.nva_ha_mode
+    primary_backend     = "nva-1 nic1 ${var.nva1_untrust_ip}"
+    secondary_backend   = "nva-2 nic1 ${var.nva2_untrust_ip} (${var.nva_ha_mode == "active_standby" ? "failover" : "active"})"
   }
 }
 
@@ -63,7 +67,7 @@ output "vm_b" {
 }
 
 output "verification_commands" {
-  description = "Commands to check routes, ILB health, symmetric inspection, policy deny and failover."
+  description = "Commands to check routes, ILB health and failover roles, symmetric inspection, policy deny and failover."
   value       = <<-EOT
     gcloud compute routes list --project ${var.project_id} --filter="network:(spoke-a-vpc OR spoke-b-vpc OR hub-trust-vpc OR hub-untrust-vpc)"
     gcloud compute backend-services get-health fw-trust-ilb-backend --region ${var.region} --project ${var.project_id}

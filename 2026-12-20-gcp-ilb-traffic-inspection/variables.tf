@@ -145,18 +145,40 @@ variable "allow_global_access" {
   default     = true
 }
 
+variable "nva_ha_mode" {
+  description = <<-EOT
+    How the two NVAs share traffic on both ILBs.
+    "active_standby" (default, stateful-safe, no SNAT): NVA-1 is the primary backend and
+    NVA-2 the failover backend of BOTH the Forward and the Return ILB, so every forward
+    and return packet is inspected by NVA-1 until it fails health checks.
+    "active_active": both NVAs are active backends. NOT stateful-safe on its own: GCP's
+    directional 5-tuple hash sends about half of the return packets to the NVA without
+    the session state. Only use it together with SNAT on the NVAs or stateful session
+    sync between NVA-1 and NVA-2 (conntrackd / FGSP / HA3).
+  EOT
+  type        = string
+  default     = "active_standby"
+
+  validation {
+    condition     = contains(["active_standby", "active_active"], var.nva_ha_mode)
+    error_message = "nva_ha_mode must be active_standby (default, stateful-safe) or active_active."
+  }
+}
+
 variable "session_affinity" {
   description = <<-EOT
-    Session affinity of both ILB backend services. Both ILBs must use the same value
-    and it must support symmetric hashing, so CLIENT_IP_NO_DESTINATION is not allowed.
-    NONE = 5-tuple hash (video: "Maglev hashes the 5-tuple").
+    Session affinity of both ILB backend services. Only matters in Active/Active mode
+    (nva_ha_mode = "active_active"), where NONE = 5-tuple hash (video: "Maglev hashes the
+    5-tuple"). Note that this hash is directional, so it does not keep return traffic on
+    the same NVA (see README). In Active/Standby mode the active NVA is chosen by the
+    failover policy, not by hashing.
   EOT
   type        = string
   default     = "NONE"
 
   validation {
     condition     = contains(["NONE", "CLIENT_IP", "CLIENT_IP_PROTO", "CLIENT_IP_PORT_PROTO"], var.session_affinity)
-    error_message = "session_affinity must be NONE, CLIENT_IP, CLIENT_IP_PROTO or CLIENT_IP_PORT_PROTO (symmetric hashing)."
+    error_message = "session_affinity must be NONE, CLIENT_IP, CLIENT_IP_PROTO or CLIENT_IP_PORT_PROTO."
   }
 }
 

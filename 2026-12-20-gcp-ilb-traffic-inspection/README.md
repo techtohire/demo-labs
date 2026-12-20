@@ -1,13 +1,54 @@
 # GCP ILB Traffic Inspection: Hub-and-Spoke with Internal Passthrough NLB Next Hops
 
-Terraform lab for the video **How to Inspect Traffic in GCP Using an Internal Load Balancer (ILB)**:
-https://youtu.be/VHSWm9Uw-wk
+Terraform lab for the lesson **How to Inspect Traffic in GCP Using an Internal Load Balancer (ILB)**.
+
+> Video link will be updated when the replacement lesson publishes.
 
 The lab builds the reference architecture from the lesson: two spoke VPCs exchange east-west
 traffic only through a pair of multi-NIC firewall NVAs in a central hub. Custom static routes
 point at **Internal Passthrough Network Load Balancers** (`--next-hop-ilb`) instead of a single
-firewall VM, so the NVA pair is active-active and unhealthy NVAs are drained automatically by
-health checks without editing any route.
+firewall VM, so an unhealthy NVA is drained automatically by health checks without editing any
+route. By default the lab runs the NVA pair **Active/Standby** (NVA-1 primary, NVA-2 failover on
+both ILBs), which keeps every flow symmetric and stateful-safe **without SNAT**.
+
+## Why 2 ILBs & The Asymmetric Routing Caveat (Directional 5-Tuple Hash)
+
+> **Caveat:** running both NVAs Active/Active behind the two ILBs without SNAT or session sync
+> breaks stateful inspection for about **half of all flows**. The original lesson did not mention
+> this. This lab therefore defaults to Active/Standby ILB failover.
+
+**Why 2 ILBs instead of 1?** An Internal Passthrough Network Load Balancer lives in a single VPC
+network. In this multi-NIC design each firewall has one NIC in the Trust VPC and one NIC in the
+Untrust VPC, and every NIC of a VM must be in a different VPC. Forward traffic (Spoke A -> Spoke B)
+arrives on the Trust side and return traffic (Spoke B -> Spoke A) arrives on the Untrust side, so
+you need **one ILB per VPC**: the Forward ILB `10.0.1.50` in the Trust VPC and the Return ILB
+`10.0.2.50` in the Untrust VPC. A single ILB is only possible in a one-arm (single-NIC) design
+where the NVAs have one interface in one Hub VPC.
+
+**Why tuple hashing still breaks state.** GCP picks a backend with a hash of the connection
+5-tuple: `src IP, dst IP, src port, dst port, protocol`. That hash is **directional**: it uses the
+fields in the order they appear in the packet. A return packet swaps source and destination
+addresses and ports, so it produces a different hash value than the forward packet of the same
+flow. The two ILBs are also separate backend services, one in each VPC, so they hash
+independently. With both NVAs active and no SNAT, the return packet of a flow inspected by NVA-1
+therefore often lands on NVA-2, which has no state for that session. A stateful firewall treats
+it as an invalid/unknown connection and drops it (in this lab it is logged as `nva-N-INVALID`),
+so the handshake or the flow hangs.
+
+**The 3 real fixes in GCP**
+
+| Fix | How it keeps both directions on the same NVA | Trade-off |
+| --- | --- | --- |
+| **1. Active/Standby ILB failover** (default in this lab) | NVA-1 is the primary backend and NVA-2 the failover backend (`failover = true`) of **both** ILBs. While NVA-1 is healthy, both ILBs send all traffic to NVA-1; if NVA-1 fails health checks, both fail over to NVA-2. | Fully symmetric, original source IPs preserved (no SNAT), but throughput is limited to one NVA. |
+| **2. SNAT on the NVA** | The NVA translates the source to its own egress NIC IP, so the far side replies to that exact NVA NIC and the reply never goes through the other ILB. | Always symmetric and Active/Active, but the original client source IP is lost at L3. |
+| **3. Active/Active with stateful session sync** | NVA-1 and NVA-2 replicate connection state (for example `conntrackd`, FortiGate FGSP, Palo Alto HA3) over a dedicated sync link/VPC, so either NVA can handle the return packet. | Active/Active throughput with original source IPs, but needs sync support and configuration on the firewalls. |
+
+The default Active/Standby configuration is in `ilbs.tf`: on both
+`google_compute_region_backend_service` resources, NVA-1 is the primary backend, NVA-2 is marked
+`failover = true`, and the `failover_policy` uses `failover_ratio = 0.0` (fail over only when no
+primary VM is healthy), `drop_traffic_if_unhealthy = false` and
+`disable_connection_drain_on_failover = true`. To try Active/Active anyway, set
+`nva_ha_mode = "active_active"`, but only after adding SNAT on the NVAs or session sync.
 
 > Validated with `terraform fmt`, `terraform init -backend=false` and `terraform validate` only.
 > It has **not** been applied to a live Google Cloud project.
@@ -42,20 +83,23 @@ health checks without editing any route.
 | Health checks | unhealthy after 3 missed probes | TCP health check, `unhealthy_threshold = 3` |
 | Global access | required for spokes in other regions | `allow_global_access = true` on both forwarding rules |
 
-### Packet flow (as animated in the video)
+### Packet flow (default Active/Standby mode)
 
 1. **Forward:** vm-a (10.10.1.10) sends TCP 443 to vm-b (10.20.1.20). Spoke A's imported route
    10.20.0.0/16 -> Forward ILB 10.0.1.50 wins by longest prefix match. The ILB is L4 passthrough,
-   so source and destination IPs are unchanged; symmetric hashing picks a healthy NVA (for example
-   NVA-1 nic0). The NVA checks policy, logs the session and forwards out nic1 to vm-b.
+   so source and destination IPs are unchanged; while NVA-1 (the primary backend) is healthy, the
+   Forward ILB sends the packet to NVA-1 nic0. The NVA checks policy, logs the session and forwards
+   out nic1 to vm-b.
 2. **Return:** vm-b replies to 10.10.1.10. Spoke B's imported route 10.10.0.0/16 -> Return ILB
-   10.0.2.50 sends the reply to the Return ILB, which delivers it to the **same** NVA nic1 because
-   both ILBs hash symmetrically and have the same healthy backends. The NVA matches the session and
-   forwards out nic0 to vm-a.
-3. **Policy deny:** TCP 3389 from vm-a follows the same route to an NVA, which drops it at nic0
-   (logged as `nva-N-DENY-3389`). It never reaches vm-b.
-4. **Failover:** if NVA-1 fails its health checks (3 missed probes), both ILBs remove it and new
-   flows go to NVA-2, with no route changes.
+   10.0.2.50 sends the reply to the Return ILB. NVA-1 is also the primary backend of the Return
+   ILB, so the reply is delivered to NVA-1 nic1, the NVA that holds the session. The NVA matches
+   the session and forwards out nic0 to vm-a. (With both NVAs active this would not be guaranteed;
+   see the caveat above.)
+3. **Policy deny:** TCP 3389 from vm-a follows the same route to NVA-1, which drops it at nic0
+   (logged as `nva-1-DENY-3389`). It never reaches vm-b.
+4. **Failover:** if NVA-1 fails its health checks (3 missed probes), both ILBs fail over to their
+   failover backend NVA-2, and new flows go through NVA-2 in both directions, with no route
+   changes. Sessions that were open on NVA-1 must reconnect unless the firewalls sync state.
 
 ## Files
 
@@ -87,9 +131,11 @@ health checks without editing any route.
   in `us-central1`; NVA-1 is in `us-central1-a` and NVA-2 in `us-central1-b`. Global access is
   enabled on both ILBs as taught in the lesson. `region_spoke_a` / `region_spoke_b` can place a
   spoke in another region to reproduce the knowledge-check scenario.
-- **Symmetric hashing.** Both backend services use the same `session_affinity` (default `NONE`,
-  the 5-tuple hash), the same health check and the same backends, and neither uses failover or zonal
-  affinity, which Google requires so both directions of a flow reach the same NVA.
+- **Symmetry through Active/Standby failover, not hashing.** Matching `session_affinity` (default
+  `NONE`, the 5-tuple hash), health checks and backends on both ILBs does **not** guarantee that a
+  return packet reaches the NVA that saw the forward packet, because the 5-tuple hash is
+  directional (see the caveat at the top). The lab therefore makes NVA-1 the primary and NVA-2 the
+  failover backend of both ILBs (`nva_ha_mode = "active_standby"`, the default).
 - **Forwarding rule protocol.** The forwarding rules use TCP with `all_ports`; the protocol set on a
   next-hop ILB does not limit it. A forwarding rule with the `L3_DEFAULT` protocol cannot be a
   next-hop.
@@ -99,8 +145,8 @@ health checks without editing any route.
   `INVALID` packets (stateful behavior, `stateful_inspection`) and logs forwarded packets to the
   kernel log. It also starts a TCP listener on port 80 for the ILB health checks; stopping it
   simulates a firewall failure.
-- **No session synchronization between NVA-1 and NVA-2.** As the video notes, sessions on a failed
-  NVA must reconnect unless the firewalls synchronize state.
+- **No session synchronization between NVA-1 and NVA-2.** Sessions on a failed NVA must reconnect
+  unless the firewalls synchronize state. Session sync is also what would make Active/Active safe.
 - **Test servers.** vm-a and vm-b run a small HTTP server on TCP 80, 443 and 3389 (plain HTTP on
   each port) that prints the client source IP it sees. The lesson's TCP 443 flow is reproduced with
   `curl http://10.20.1.20:443/`.
@@ -181,7 +227,7 @@ Expected:
 
 - The response is `server=10.20.1.20 port=443 client_source_ip=10.10.1.10`: the ILB and NVA did
   not change the addresses.
-- tcpdump shows the flow on exactly one NVA, and on **both** nic0 and nic1 of that NVA, in both
+- tcpdump shows the flow on exactly one NVA (NVA-1 by default), and on **both** nic0 and nic1 of that NVA, in both
   directions (symmetric). vm-b sees the request sourced from 10.10.1.10.
 - The NVA kernel log shows the forwarded packets:
   `gcloud compute ssh nva-1 --zone us-central1-a --project "$P" --tunnel-through-iap -- sudo journalctl -k --grep FWD`
@@ -202,8 +248,8 @@ gcloud compute ssh vm-a --zone us-central1-a --project "$P" --tunnel-through-iap
   -- curl -m 5 http://10.20.1.20:3389/
 ```
 
-The connection times out. tcpdump on the NVA shows the SYN arriving on nic0 but nothing leaving
-nic1, vm-b sees nothing, and the NVA log shows `nva-N-DENY-3389`:
+The connection times out. tcpdump on NVA-1 shows the SYN arriving on nic0 but nothing leaving
+nic1, vm-b sees nothing, and the NVA log shows `nva-1-DENY-3389`:
 
 ```bash
 gcloud compute ssh nva-1 --zone us-central1-a --project "$P" --tunnel-through-iap -- sudo journalctl -k --grep DENY
@@ -225,12 +271,24 @@ gcloud compute ssh nva-1 --zone us-central1-a --project "$P" --tunnel-through-ia
 # or: gcloud compute instances stop nva-1 --zone us-central1-a --project "$P"
 ```
 
-After 3 missed probes (about 15 seconds) both backend services show NVA-1 `UNHEALTHY`, and new
-connections from vm-a succeed through NVA-2 (tcpdump on NVA-2 shows them). Bring NVA-1 back:
+After 3 missed probes (about 15 seconds) both backend services show NVA-1 `UNHEALTHY` and fail
+over to NVA-2, and new connections from vm-a succeed through NVA-2 in both directions (tcpdump on
+NVA-2 shows them). Bring NVA-1 back:
 
 ```bash
 gcloud compute ssh nva-1 --zone us-central1-a --project "$P" --tunnel-through-iap -- sudo systemctl start nva-health
 ```
+
+When NVA-1 is healthy again, both ILBs fail back to it. Check the failover roles with:
+
+```bash
+gcloud compute backend-services describe fw-trust-ilb-backend --region us-central1 --project "$P" \
+  --format="yaml(backends,failoverPolicy)"
+gcloud compute backend-services describe fw-untrust-ilb-backend --region us-central1 --project "$P" \
+  --format="yaml(backends,failoverPolicy)"
+```
+
+The NVA-2 instance group should show `failover: true` on both backend services.
 
 ### 6. Troubleshooting checks from the lesson
 
@@ -251,7 +309,7 @@ terraform destroy
 
 ## Links
 
-- Video: https://youtu.be/VHSWm9Uw-wk
+- Video: link will be updated when the replacement lesson publishes
 - Website: https://www.techtohire.com
 - Quizzes: https://quiz.techtohire.com
 - Learn: https://learn.techtohire.com
