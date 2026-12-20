@@ -1,0 +1,18 @@
+# Copy to terraform.tfvars and fill in your own project IDs.
+hub_project_id = "YOUR_HUB_INSPECTION_PROJECT_ID"
+project_a_id   = "YOUR_PROJECT_A_ID"
+project_b_id   = "YOUR_PROJECT_B_ID"
+
+# Regions and zones as shown in the video
+region_hub = "us-central1"
+region_a   = "us-central1"
+region_b   = "europe-west1"
+zone_nva1  = "us-central1-a"
+zone_nva2  = "us-central1-b"
+
+# HA pattern: "active_standby_med" (Pattern 1, default, MED 100 vs 200)
+#          or "active_active_ecmp" (Pattern 2, equal MED 100 + intra-region session sync)
+ha_mode = "active_standby_med"
+
+# true: mgmt/sync NICs on separate VPCs (required by Compute Engine multi-NIC rules)
+separate_nic_vpcs = true
