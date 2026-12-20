@@ -1,59 +1,45 @@
-#!/bin/bash
-# =============================================================================
-# ${nva_name} - multi-NIC firewall NVA behind the Forward / Return ILBs
-#   nic0 (Trust)   ${trust_ip}
-#   nic1 (Untrust) ${untrust_ip}
-#
-#  * IP forwarding ON (in addition to --can-ip-forward on the VM)
-#  * No SNAT: original source and destination IPs are preserved
-#  * Static routes: Spoke A (${spoke_a_cidr}) out nic0, Spoke B (${spoke_b_cidr}) out nic1
-#  * Stateful policy: explicit deny for TCP ${join(", ", denied_tcp_ports)}, drop INVALID
-#  * Logs forwarded and denied packets with original addresses (journalctl -k)
-#  * TCP health-check listener on port ${health_check_port} (both NICs)
-# =============================================================================
-set -uo pipefail
-exec > >(tee -a /var/log/nva-startup.log) 2>&1
-echo "[nva] starting ${nva_name} configuration $(date -Is)"
+#!/usr/bin/env bash
+set -euxo pipefail
 
+# ---------------------------------------------------------------- packages
 export DEBIAN_FRONTEND=noninteractive
-for i in $(seq 1 30); do
-  apt-get update -y && break
-  echo "[nva] waiting for outbound connectivity (attempt $i)"
-  sleep 10
-done
-apt-get install -y tcpdump conntrack iptables socat
+apt-get update -y
+apt-get install -y iptables socat tcpdump curl
 
-# ---------------------------------------------------------------- forwarding
-cat >/etc/sysctl.d/90-nva.conf <<'SYSCTL'
+# ---------------------------------------------------------------- forwarding & hairpinning
+# Disable rp_filter and ICMP redirects so Trust-to-Trust hairpinning
+# (Spoke A -> nic1 -> Spoke B) and External-LB DSR/DNAT work cleanly.
+cat >/etc/sysctl.d/99-nva-forward.conf <<'SYSCTL'
 net.ipv4.ip_forward = 1
-net.ipv4.conf.all.forwarding = 1
-net.ipv4.conf.all.send_redirects = 0
-net.ipv4.conf.default.send_redirects = 0
 net.ipv4.conf.all.rp_filter = 0
 net.ipv4.conf.default.rp_filter = 0
+net.ipv4.conf.all.send_redirects = 0
+net.ipv4.conf.default.send_redirects = 0
 SYSCTL
 sysctl --system
 
-# Identify the NICs by the IP addresses assigned by Terraform.
-TRUST_IF=$(ip -o -4 addr show | awk '$4 ~ /^${trust_ip}\// {print $2; exit}')
-UNTRUST_IF=$(ip -o -4 addr show | awk '$4 ~ /^${untrust_ip}\// {print $2; exit}')
-# Each VPC subnet uses its second address as the default gateway (.1).
+UNTRUST_IF=$(ip -o -4 addr show | awk '$4 ~ /^${untrust_ip}// {print $2; exit}')
+TRUST_IF=$(ip -o -4 addr show | awk '$4 ~ /^${trust_ip}// {print $2; exit}')
+for iface in "$UNTRUST_IF" "$TRUST_IF"; do
+  sysctl -w "net.ipv4.conf.$iface.rp_filter=0"
+  sysctl -w "net.ipv4.conf.$iface.send_redirects=0"
+done
+
+# Each VPC subnet uses .1 as its virtual gateway.
 TRUST_GW=$(ip -o -4 addr show dev "$TRUST_IF" | awk '{print $4}' | cut -d/ -f1 | awk -F. '{print $1"."$2"."$3".1"}')
-UNTRUST_GW=$(ip -o -4 addr show dev "$UNTRUST_IF" | awk '{print $4}' | cut -d/ -f1 | awk -F. '{print $1"."$2"."$3".1"}')
-echo "[nva] trust nic0=$TRUST_IF gw=$TRUST_GW | untrust nic1=$UNTRUST_IF gw=$UNTRUST_GW"
+echo "[nva] untrust nic0=$UNTRUST_IF | trust nic1=$TRUST_IF gw=$TRUST_GW"
 
 # ---------------------------------------------------------------- routes
-# nic0 keeps the default route (internet via Cloud NAT for package installs).
-# Spoke prefixes are reached through the subnet gateway of the NIC that faces
-# that spoke; the hub VPC then delivers via the peered subnet route.
+# nic0 (Untrust) keeps the default 0.0.0.0/0 route to the Internet / Cloud NAT.
+# BOTH private spokes (Spoke A and Spoke B) are reached via nic1 (Trust)!
 cat >/etc/nva-static-routes <<ROUTES
 ${spoke_a_cidr} via $TRUST_GW dev $TRUST_IF
-${spoke_b_cidr} via $UNTRUST_GW dev $UNTRUST_IF
+${spoke_b_cidr} via $TRUST_GW dev $TRUST_IF
 ROUTES
 
 cat >/etc/systemd/system/nva-static-routes.service <<'UNIT'
 [Unit]
-Description=NVA static routes to spoke prefixes
+Description=NVA static routes to private spoke prefixes via Trust NIC
 After=network-online.target
 Wants=network-online.target
 
@@ -69,24 +55,41 @@ systemctl daemon-reload
 systemctl enable --now nva-static-routes.service
 ip route
 
-# ---------------------------------------------------------------- NO SNAT
+# ---------------------------------------------------------------- NAT
 iptables -t nat -F || true
 iptables -t nat -X || true
+
+# 1) Internet Egress: private spokes (nic1 Trust -> nic0 Untrust) masquerade to
+#    the NVA's Untrust NIC IP so Hub Untrust Cloud NAT can translate to the Internet.
+iptables -t nat -A POSTROUTING -i "$TRUST_IF" -o "$UNTRUST_IF" -j MASQUERADE
+
+# 2) Internet Ingress: External Passthrough NLB delivers packets with dst = ext_lb_ip
+#    to nic0 (Untrust). DNAT TCP 80/443 to Workload VM-A in Spoke A (10.10.1.10).
+iptables -t nat -A PREROUTING -i "$UNTRUST_IF" -d "${ext_lb_ip}" -p tcp --dport 80  -j DNAT --to-destination "${vm_a_ip}:80"
+iptables -t nat -A PREROUTING -i "$UNTRUST_IF" -d "${ext_lb_ip}" -p tcp --dport 443 -j DNAT --to-destination "${vm_a_ip}:443"
+
+%{ if enable_trust_snat ~}
+# Fix 2 (Active/Active Trust-NIC SNAT for Internet Ingress):
+# Translate source IP to this NVA's Trust NIC IP so VM-A replies directly to
+# this NVA (10.0.1.11 or 10.0.1.12) instead of hashing through the Trust ILB.
+iptables -t nat -A POSTROUTING -i "$UNTRUST_IF" -o "$TRUST_IF" -j MASQUERADE
+%{ endif ~}
 
 # ---------------------------------------------------------------- policy
 iptables -F FORWARD || true
 
-# Explicit deny rules (video: TCP 3389 is dropped at the NVA and never reaches Spoke B)
+# Explicit deny rules (TCP 3389 is dropped and logged at the NVA)
 %{ for p in denied_tcp_ports ~}
 iptables -A FORWARD -p tcp --dport ${p} -j LOG --log-prefix "${nva_name}-DENY-${p}: " --log-level 4
 iptables -A FORWARD -p tcp --dport ${p} -j DROP
 %{ endfor ~}
 
-# Log every forwarded packet with its ORIGINAL source and destination.
+# Log forwarded traffic with original source/destination
 iptables -A FORWARD -j LOG --log-prefix "${nva_name}-FWD: " --log-level 6
 %{ if stateful ~}
-# Stateful behavior: a reply that does not match a connection known to this NVA
-# (for example a return packet hashed to the other NVA) is INVALID and dropped.
+# Stateful firewall check: drop packets that do not belong to an established
+# session on this NVA (for example, an asymmetric Internet ingress SYN-ACK
+# hashed to the wrong NVA by the Trust ILB).
 iptables -A FORWARD -m conntrack --ctstate INVALID -j LOG --log-prefix "${nva_name}-INVALID: " --log-level 4
 iptables -A FORWARD -m conntrack --ctstate INVALID -j DROP
 %{ endif ~}
@@ -95,7 +98,7 @@ iptables -A FORWARD -j ACCEPT
 iptables-save >/etc/nva-iptables.rules
 cat >/etc/systemd/system/nva-firewall.service <<'UNIT'
 [Unit]
-Description=NVA forwarding policy (deny list, stateful, no SNAT)
+Description=NVA forwarding policy (deny list, stateful inspection, ingress DNAT)
 After=network-pre.target
 Before=network.target
 
@@ -111,12 +114,11 @@ systemctl daemon-reload
 systemctl enable nva-firewall.service
 
 # ---------------------------------------------------------------- health check
-# The ILB TCP health check connects to port ${health_check_port}. Stopping this
-# service (systemctl stop nva-health) simulates a firewall failure and makes
-# both ILBs drain this NVA.
+# Both the Trust ILB and Untrust External NLB probe TCP port ${health_check_port}.
+# Stopping this service (systemctl stop nva-health) drains this NVA from both LBs.
 cat >/etc/systemd/system/nva-health.service <<'UNIT'
 [Unit]
-Description=NVA health-check listener for the ILB TCP probes
+Description=NVA health-check listener for Trust ILB and Untrust External NLB probes
 After=network-online.target
 
 [Service]
@@ -129,4 +131,4 @@ UNIT
 systemctl daemon-reload
 systemctl enable --now nva-health.service
 
-echo "[nva] ${nva_name} ready: forwarding on, SNAT off, health listener :${health_check_port}"
+echo "[nva] ${nva_name} ready: nic0=$UNTRUST_IF (Untrust), nic1=$TRUST_IF (Trust), trust_snat=${enable_trust_snat}, health=:${health_check_port}"

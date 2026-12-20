@@ -1,18 +1,23 @@
-# Copy to terraform.tfvars and fill in your own project ID.
+# Copy to terraform.tfvars and set your Google Cloud project ID.
 project_id = "YOUR_PROJECT_ID"
 
-# Everything in one region, as drawn in the video (global access is still
-# enabled on both ILB forwarding rules so spokes in other regions could use them).
+# Hub and spokes in us-central1 (global access is enabled on the Trust ILB
+# so spokes in other regions can also use it as a next hop).
 region    = "us-central1"
 zone_nva1 = "us-central1-a"
 zone_nva2 = "us-central1-b"
 
-# NVA high availability on both ILBs: active_standby (default, stateful-safe, no SNAT)
-# or active_active (only with SNAT on the NVAs or session sync)
-nva_ha_mode = "active_standby"
+# HA & Symmetry Mode:
+#   - active_standby (default): NVA-1 primary, NVA-2 failover on BOTH LBs.
+#     Symmetric and stateful-safe with NO Trust-side SNAT (client IP preserved).
+#   - active_active: both NVAs active. For Internet ingress symmetry, set
+#     enable_trust_snat = true (Fix 2) or enable_sync_vpc = true (Fix 3).
+nva_ha_mode       = "active_standby"
+enable_trust_snat = false
+enable_sync_vpc   = false
 
-# Stateful firewall behavior on the NVAs (drop replies of unknown sessions)
+# Stateful firewall behavior on the NVAs (drops asymmetric INVALID packets)
 stateful_inspection = true
 
-# Cloud NAT only for package installs on VMs without external IPs
-enable_cloud_nat = true
+# Cloud NAT on Hub Untrust VPC for Internet egress
+enable_untrust_cloud_nat = true
