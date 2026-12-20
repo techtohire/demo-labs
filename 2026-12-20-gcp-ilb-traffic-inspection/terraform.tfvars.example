@@ -1,0 +1,14 @@
+# Copy to terraform.tfvars and fill in your own project ID.
+project_id = "YOUR_PROJECT_ID"
+
+# Everything in one region, as drawn in the video (global access is still
+# enabled on both ILB forwarding rules so spokes in other regions could use them).
+region    = "us-central1"
+zone_nva1 = "us-central1-a"
+zone_nva2 = "us-central1-b"
+
+# Stateful firewall behavior on the NVAs (drop replies of unknown sessions)
+stateful_inspection = true
+
+# Cloud NAT only for package installs on VMs without external IPs
+enable_cloud_nat = true
