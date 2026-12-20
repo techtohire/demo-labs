@@ -1,5 +1,7 @@
 # Automated BGP/OSPF Pre-Flight CI Gate (Woodpecker CI + Gitea + Real GNS3 FRR + Local Qwen4-35B-A3B)
 
+**Video:** [YouTube](https://youtu.be/O8ewouJ4F9Y)
+
 Hands-on defensive Network CI/CD lab demonstrating a 3-stage automated BGP and OSPF pre-flight gate:
 
 1. **Stage 1 — Static Policy Lint (`scripts/lint_policy.py`):** Validates OSPF Area 0 symmetry across `core-r1` and `edge-r2`, `passive-interface` hygiene, eBGP ASN pairs (`65100` / `65200`), `bgp ebgp-requires-policy`, and prefix-list route-leak guards (blocks `0.0.0.0/0 le 32` and internal underlay exports).
