@@ -1,0 +1,324 @@
+#!/bin/bash
+# =============================================================================
+# ${nva_name} (${role}) - multi-NIC firewall NVA for centralized internet ingress
+#   nic0 untrust ${untrust_ip}
+#   nic1 trust   ${trust_ip}
+# Ingress return-path mode: ${ingress_mode}
+# HA mode: ${ha_mode}
+#
+#  * IP forwarding ON (in addition to --can-ip-forward on the VM)
+#  * Accepts traffic sent by the External Passthrough NLB to the external VIP
+#    ${external_vip} (local route on the untrust NIC)
+#  * DNAT: VIP:port -> workload
+%{ if ingress_mode == "snat" ~}
+#  * Pattern 1: SNAT to the Trust NIC IP ${trust_ip}, so spoke replies return to
+#    this NVA through the Trust routes learned over NCC
+%{ else ~}
+#  * Pattern 2: NO SNAT - the workload sees the real internet client IP
+#  * Advertises 0.0.0.0/0 into NCC over BGP with MED ${med}
+#  * Egress from the spokes (which follows the same default route) is
+#    masqueraded out of the untrust NIC
+%{ endif ~}
+#  * Stateful behavior: drop forwarded INVALID packets
+#  * TCP health-check listener on port ${health_check_port}
+%{ if enable_sync ~}
+#  * active_active_ecmp: conntrackd replicates session state over the sync NIC
+%{ endif ~}
+# =============================================================================
+set -uo pipefail
+exec > >(tee -a /var/log/nva-startup.log) 2>&1
+echo "[nva] starting ${nva_name} configuration $(date -Is)"
+
+export DEBIAN_FRONTEND=noninteractive
+for i in $(seq 1 30); do
+  apt-get update -y && break
+  echo "[nva] waiting for outbound connectivity (attempt $i)"
+  sleep 10
+done
+apt-get install -y frr frr-pythontools tcpdump conntrack iptables socat%{ if enable_sync } conntrackd%{ endif }
+
+# ---------------------------------------------------------------- forwarding
+cat >/etc/sysctl.d/90-nva.conf <<'SYSCTL'
+net.ipv4.ip_forward = 1
+net.ipv4.conf.all.forwarding = 1
+net.ipv4.conf.all.send_redirects = 0
+net.ipv4.conf.default.send_redirects = 0
+net.ipv4.conf.all.rp_filter = 0
+net.ipv4.conf.default.rp_filter = 0
+SYSCTL
+sysctl --system
+
+# Identify the NICs by the IP addresses assigned by Terraform.
+UNTRUST_IF=$(ip -o -4 addr show | awk '$4 ~ /^${untrust_ip}\// {print $2; exit}')
+TRUST_IF=$(ip -o -4 addr show | awk '$4 ~ /^${trust_ip}\// {print $2; exit}')
+# Each subnet uses its second address as the default gateway (.1).
+gw_of() { echo "$1" | awk -F. '{print $1"."$2"."$3".1"}'; }
+UNTRUST_GW=$(gw_of "${untrust_ip}")
+TRUST_GW=$(gw_of "${trust_ip}")
+echo "[nva] untrust nic0=$UNTRUST_IF gw=$UNTRUST_GW | trust nic1=$TRUST_IF gw=$TRUST_GW"
+
+# ---------------------------------------------------------------- routes
+# nic0 (untrust) keeps the default route: replies to internet clients and the
+# NVA's own outbound traffic leave through the Untrust VPC.
+# Spoke prefixes are reached through the Trust NIC gateway; the Trust VPC then
+# delivers them with the NCC subnet routes of VPC-A / VPC-B.
+: >/etc/nva-static-routes
+%{ for p in spoke_prefixes ~}
+echo "${p} via $TRUST_GW dev $TRUST_IF" >>/etc/nva-static-routes
+%{ endfor ~}
+# Accept packets that the passthrough NLB delivers with destination = VIP.
+echo "local ${external_vip}/32 dev $UNTRUST_IF table local" >>/etc/nva-static-routes
+
+cat >/usr/local/sbin/nva-apply-routes.sh <<'SH'
+#!/bin/bash
+while read -r r; do
+  [ -z "$r" ] && continue
+  # shellcheck disable=SC2086
+  ip route replace $r
+done </etc/nva-static-routes
+SH
+chmod +x /usr/local/sbin/nva-apply-routes.sh
+
+cat >/etc/systemd/system/nva-static-routes.service <<'UNIT'
+[Unit]
+Description=NVA static routes (spoke prefixes, external VIP local route)
+After=network-online.target
+Wants=network-online.target
+
+[Service]
+Type=oneshot
+ExecStart=/usr/local/sbin/nva-apply-routes.sh
+RemainAfterExit=yes
+
+[Install]
+WantedBy=multi-user.target
+UNIT
+systemctl daemon-reload
+systemctl enable --now nva-static-routes.service
+ip route
+ip route show table local | grep "${external_vip}" || true
+
+# ---------------------------------------------------------------- NAT
+iptables -t nat -F || true
+iptables -t nat -X || true
+
+# Destination NAT on ingress: external VIP:port -> workload.
+# (PREROUTING runs before the routing decision, so the translated packet is
+# routed out of the Trust NIC toward the spoke.)
+%{ for s in services ~}
+iptables -t nat -A PREROUTING -i "$UNTRUST_IF" -d ${external_vip}/32 -p tcp --dport ${s.frontend_port} -j DNAT --to-destination ${s.backend_ip}:${s.backend_port}
+%{ endfor ~}
+
+%{ if ingress_mode == "snat" ~}
+# Pattern 1: Source NAT to this NVA's Trust NIC IP for the published workloads.
+# The workload replies to ${trust_ip}; the spoke learned the Trust subnets over
+# NCC, so the reply comes back to this exact NVA, which reverses both
+# translations. Works for Active/Standby and Active/Active alike.
+%{ for s in services ~}
+iptables -t nat -A POSTROUTING -o "$TRUST_IF" -d ${s.backend_ip}/32 -p tcp --dport ${s.backend_port} -m conntrack --ctstate DNAT -j SNAT --to-source ${trust_ip}
+%{ endfor ~}
+%{ else ~}
+# Pattern 2: no SNAT for ingress - the workload sees the real client IP.
+# Spoke-initiated egress also follows the NCC default route to the NVAs and is
+# masqueraded out of the untrust NIC.
+%{ for p in spoke_prefixes ~}
+iptables -t nat -A POSTROUTING -o "$UNTRUST_IF" -s ${p} -j MASQUERADE
+%{ endfor ~}
+%{ endif ~}
+
+iptables-save -t nat >/etc/nva-nat.rules
+
+# ---------------------------------------------------------------- inspection
+iptables -F FORWARD || true
+# Log forwarded packets (journalctl -k | grep FWD).
+iptables -A FORWARD -j LOG --log-prefix "${nva_name}-FWD: " --log-level 6
+%{ if stateful ~}
+# Stateful behavior: a reply that matches no connection known to this NVA is
+# INVALID and is dropped.
+iptables -A FORWARD -m conntrack --ctstate INVALID -j LOG --log-prefix "${nva_name}-INVALID: " --log-level 4
+iptables -A FORWARD -m conntrack --ctstate INVALID -j DROP
+%{ endif ~}
+iptables -A FORWARD -j ACCEPT
+
+iptables-save -t filter >/etc/nva-filter.rules
+
+cat >/etc/systemd/system/nva-firewall.service <<'UNIT'
+[Unit]
+Description=NVA NAT and forwarding rules (ingress mode ${ingress_mode})
+After=network-pre.target
+Before=network.target
+
+[Service]
+Type=oneshot
+ExecStart=/sbin/iptables-restore --noflush /etc/nva-nat.rules
+ExecStart=/sbin/iptables-restore --noflush /etc/nva-filter.rules
+RemainAfterExit=yes
+
+[Install]
+WantedBy=multi-user.target
+UNIT
+systemctl daemon-reload
+systemctl enable nva-firewall.service
+
+# ---------------------------------------------------------------- health check
+# The NLB TCP health check connects to port ${health_check_port}. Stopping this
+# service (systemctl stop nva-health) simulates a firewall failure on the
+# internet side: the NLB drains this NVA and new connections go to the other.
+cat >/etc/systemd/system/nva-health.service <<'UNIT'
+[Unit]
+Description=NVA health-check listener for the External Passthrough NLB probes
+After=network-online.target
+
+[Service]
+ExecStart=/usr/bin/socat TCP-LISTEN:${health_check_port},fork,reuseaddr SYSTEM:"echo ok"
+Restart=always
+
+[Install]
+WantedBy=multi-user.target
+UNIT
+systemctl daemon-reload
+systemctl enable --now nva-health.service
+
+# ---------------------------------------------------------------- FRR (BGP on the Trust NIC)
+sed -i 's/^bgpd=no/bgpd=yes/' /etc/frr/daemons
+sed -i 's/^bfdd=no/bfdd=yes/' /etc/frr/daemons
+
+cat >/etc/frr/frr.conf <<FRR
+frr version 8
+frr defaults traditional
+hostname ${nva_name}
+log syslog informational
+service integrated-vtysh-config
+!
+route-map HA-OUT permit 10
+ set metric ${med}
+exit
+!
+%{ if ingress_mode == "no_snat_default_route" ~}
+! Originate 0.0.0.0/0 toward the Cloud Router / NCC even though this NVA's own
+! default route points to the Untrust internet gateway.
+ip route 0.0.0.0/0 Null0
+!
+%{ endif ~}
+router bgp ${local_asn}
+ bgp router-id ${trust_ip}
+ no bgp ebgp-requires-policy
+%{ for ip in peer_ips ~}
+ neighbor ${ip} remote-as ${peer_asn}
+ neighbor ${ip} description cloud-router
+ neighbor ${ip} timers 20 60
+%{ if enable_bfd ~}
+ neighbor ${ip} bfd
+%{ endif ~}
+ neighbor ${ip} route-map HA-OUT out
+%{ endfor ~}
+ address-family ipv4 unicast
+%{ for p in advertise ~}
+  network ${p}
+%{ endfor ~}
+ exit-address-family
+exit
+!
+line vty
+!
+FRR
+
+chown frr:frr /etc/frr/frr.conf
+chmod 640 /etc/frr/frr.conf
+
+systemctl enable frr
+systemctl restart frr
+sleep 3
+vtysh -c "show ip bgp summary" || true
+vtysh -c "show ip bgp" || true
+
+%{ if enable_sync ~}
+# ---------------------------------------------------------------- HA session sync
+# conntrackd (FTFW mode) over the dedicated HA sync NIC
+# (${sync_ip} <-> ${sync_peer_ip}). Sessions created on either NVA are
+# replicated to the other, so a reply that reaches the other NVA is matched
+# instead of being dropped as INVALID.
+SYNC_IF=$(ip -o -4 addr show | awk '$4 ~ /^${sync_ip}\// {print $2; exit}')
+echo "[nva] sync interface=$SYNC_IF local=${sync_ip} peer=${sync_peer_ip}"
+
+mkdir -p /etc/conntrackd
+cat >/etc/conntrackd/conntrackd.conf <<CTD
+Sync {
+	Mode FTFW {
+	}
+	UDP {
+		IPv4_address ${sync_ip}
+		IPv4_Destination_Address ${sync_peer_ip}
+		Port 3780
+		Interface $SYNC_IF
+		SndSocketBuffer 1249280
+		RcvSocketBuffer 1249280
+		Checksum on
+	}
+}
+General {
+	Nice -20
+	HashSize 32768
+	HashLimit 131072
+	LogFile on
+	Syslog on
+	LockFile /run/conntrackd.lock
+	UNIX {
+		Path /run/conntrackd.ctl
+		Backlog 20
+	}
+	NetlinkBufferSize 2097152
+	NetlinkBufferSizeMaxGrowth 8388608
+	Filter From Userspace {
+		Protocol Accept {
+			TCP
+			UDP
+			ICMP
+		}
+		Address Ignore {
+			IPv4_address 127.0.0.1
+			IPv4_address ${sync_ip}
+			IPv4_address ${sync_peer_ip}
+		}
+	}
+}
+CTD
+
+cat >/usr/local/sbin/nva-sync-commit.sh <<'SH'
+#!/bin/bash
+while true; do
+  conntrackd -C /etc/conntrackd/conntrackd.conf -c >/dev/null 2>&1
+  sleep 1
+done
+SH
+chmod +x /usr/local/sbin/nva-sync-commit.sh
+
+cat >/etc/systemd/system/nva-sync-commit.service <<'UNIT'
+[Unit]
+Description=Commit conntrackd replicated sessions into the kernel table
+After=conntrackd.service
+Requires=conntrackd.service
+
+[Service]
+ExecStart=/usr/local/sbin/nva-sync-commit.sh
+Restart=always
+
+[Install]
+WantedBy=multi-user.target
+UNIT
+
+if [ -n "$SYNC_IF" ]; then
+  systemctl daemon-reload
+  systemctl enable conntrackd
+  systemctl restart conntrackd
+  sleep 2
+  conntrackd -C /etc/conntrackd/conntrackd.conf -B >/dev/null 2>&1 || true
+  systemctl enable --now nva-sync-commit.service
+  conntrackd -C /etc/conntrackd/conntrackd.conf -s || true
+else
+  echo "[nva] WARNING: HA sync NIC ${sync_ip} not found; session sync not started"
+fi
+%{ endif ~}
+
+echo "[nva] ${nva_name} ready: ingress mode ${ingress_mode}, HA ${ha_mode}, ASN ${local_asn}, MED ${med}"
+iptables -t nat -S

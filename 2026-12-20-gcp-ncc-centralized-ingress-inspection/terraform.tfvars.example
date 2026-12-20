@@ -1,0 +1,35 @@
+# Copy to terraform.tfvars and fill in your own project IDs.
+# Use the same project ID for all three to run the lab in a single project.
+hub_project_id = "YOUR_INSPECTION_PROJECT_ID"
+project_a_id   = "YOUR_PROJECT_A_ID"
+project_b_id   = "YOUR_PROJECT_B_ID"
+
+# Regions and zones as shown in the video
+region_hub = "us-central1"
+region_a   = "us-central1"
+region_b   = "europe-west1"
+zone_nva1  = "us-central1-a"
+zone_nva2  = "us-central1-b"
+
+# Return-path pattern:
+#   "snat"                  Pattern 1 (default): DNAT + Trust-NIC SNAT
+#   "no_snat_default_route" Pattern 2: no SNAT, 0.0.0.0/0 injected into NCC,
+#                           spoke system default route removed, PSC for Google APIs
+ingress_return_mode = "snat"
+
+# HA pattern: "active_standby_med" (default, MED 100 vs 200)
+#          or "active_active_ecmp" (equal MED 100 + session sync over the sync VPC)
+ha_mode = "active_standby_med"
+
+# Published services on the external VIP
+service_ports = {
+  "80"   = { backend = "a", backend_port = 80 }   # -> web-a 10.10.1.10
+  "8080" = { backend = "b", backend_port = 80 }   # -> web-b 10.20.1.10
+}
+
+# Pattern 2 Google API reachability
+enable_psc_google_apis            = true
+psc_google_apis_target            = "all-apis"
+enable_psc_private_dns            = true
+enable_google_api_bypass_routes   = false
+enable_health_check_bypass_routes = false
