@@ -1,0 +1,162 @@
+#!/bin/bash
+# =============================================================================
+# ${nva_name} (${role}) - FRR Router Appliance for NCC cross-region inspection
+#
+#  * IP forwarding ON
+#  * SNAT / MASQUERADE explicitly OFF  -> original client source IPs preserved
+#  * BGP to the two redundant Cloud Router interfaces in this region
+#  * Outbound route-map sets MED and optional AS-PATH prepend (route pinning)
+#  * Optional stateful behavior: drop forwarded INVALID packets
+# =============================================================================
+set -uo pipefail
+exec > >(tee -a /var/log/nva-startup.log) 2>&1
+echo "[nva] starting ${nva_name} configuration $(date -Is)"
+
+export DEBIAN_FRONTEND=noninteractive
+for i in $(seq 1 30); do
+  apt-get update -y && break
+  echo "[nva] waiting for outbound connectivity (attempt $i)"
+  sleep 10
+done
+apt-get install -y frr frr-pythontools tcpdump conntrack iptables
+
+# ---------------------------------------------------------------- forwarding
+cat >/etc/sysctl.d/90-nva.conf <<'SYSCTL'
+net.ipv4.ip_forward = 1
+net.ipv4.conf.all.forwarding = 1
+net.ipv4.conf.all.send_redirects = 0
+net.ipv4.conf.default.send_redirects = 0
+net.ipv4.conf.all.rp_filter = 0
+net.ipv4.conf.default.rp_filter = 0
+SYSCTL
+sysctl --system
+
+IFACE=$(ip -o -4 route show to default | awk '{print $5; exit}')
+GW=$(ip -o -4 route show to default | awk '{print $3; exit}')
+echo "[nva] interface=$IFACE gateway=$GW"
+
+# ---------------------------------------------------------------- routes
+# Static routes for the spoke prefixes via the subnet gateway. Packets that
+# arrive at the NVA are forwarded back into the routing VPC, where the NCC
+# subnet routes of the destination spoke take over.
+touch /etc/nva-static-routes
+# Advertised prefixes that are not spoke prefixes (the backup summary, e.g.
+# 10.0.0.0/12) get a blackhole route so FRR can originate them with "network".
+# The more-specific spoke routes below still win for forwarded packets.
+%{ for p in advertise ~}
+%{ if !contains(forward_prefixes, p) ~}
+ip route replace blackhole ${p}
+grep -q "^blackhole ${p}$" /etc/nva-static-routes || echo "blackhole ${p}" >>/etc/nva-static-routes
+%{ endif ~}
+%{ endfor ~}
+%{ for p in forward_prefixes ~}
+ip route replace ${p} via "$GW" dev "$IFACE"
+grep -q "^${p} " /etc/nva-static-routes || echo "${p} via $GW dev $IFACE" >>/etc/nva-static-routes
+%{ endfor ~}
+
+cat >/etc/systemd/system/nva-static-routes.service <<'UNIT'
+[Unit]
+Description=NVA static routes to spoke prefixes
+After=network-online.target
+Wants=network-online.target
+
+[Service]
+Type=oneshot
+ExecStart=/bin/bash -c 'while read -r r; do ip route replace $r; done </etc/nva-static-routes'
+RemainAfterExit=yes
+
+[Install]
+WantedBy=multi-user.target
+UNIT
+systemctl daemon-reload
+systemctl enable nva-static-routes.service
+
+# ---------------------------------------------------------------- NO SNAT
+# Flush the NAT table: no MASQUERADE, no SNAT. Source IPs stay exactly as
+# sent by the client.
+iptables -t nat -F || true
+iptables -t nat -X || true
+
+# ---------------------------------------------------------------- inspection
+iptables -F FORWARD || true
+# Log every forwarded packet with its ORIGINAL source and destination
+# (visible with: journalctl -k | grep FWD).
+iptables -A FORWARD -j LOG --log-prefix "${nva_name}-FWD: " --log-level 6
+%{ if stateful ~}
+# Stateful behavior: a reply that does not match a connection this NVA saw is
+# INVALID and is dropped (this is what breaks TCP when routing is asymmetric).
+iptables -A FORWARD -m conntrack --ctstate INVALID -j DROP
+%{ endif ~}
+iptables -A FORWARD -j ACCEPT
+
+iptables-save >/etc/nva-iptables.rules
+cat >/etc/systemd/system/nva-firewall.service <<'UNIT'
+[Unit]
+Description=NVA forwarding rules (no SNAT)
+After=network-pre.target
+Before=network.target
+
+[Service]
+Type=oneshot
+ExecStart=/sbin/iptables-restore --noflush /etc/nva-iptables.rules
+RemainAfterExit=yes
+
+[Install]
+WantedBy=multi-user.target
+UNIT
+systemctl daemon-reload
+systemctl enable nva-firewall.service
+
+# ---------------------------------------------------------------- FRR
+sed -i 's/^bgpd=no/bgpd=yes/' /etc/frr/daemons
+sed -i 's/^bfdd=no/bfdd=yes/' /etc/frr/daemons
+
+NIC_IP=$(ip -o -4 addr show dev "$IFACE" scope global | awk '{print $4}' | cut -d/ -f1)
+
+cat >/etc/frr/frr.conf <<FRR
+frr version 8
+frr defaults traditional
+hostname ${nva_name}
+log syslog informational
+service integrated-vtysh-config
+!
+route-map PIN-OUT permit 10
+ set metric ${med}
+%{ if prepend > 0 ~}
+ set as-path prepend ${local_asn}%{ for i in range(prepend) } ${local_asn}%{ endfor }
+%{ endif ~}
+exit
+!
+router bgp ${local_asn}
+ bgp router-id $NIC_IP
+ no bgp ebgp-requires-policy
+%{ for ip in peer_ips ~}
+ neighbor ${ip} remote-as ${peer_asn}
+ neighbor ${ip} description cloud-router
+ neighbor ${ip} timers 20 60
+%{ if enable_bfd ~}
+ neighbor ${ip} bfd
+%{ endif ~}
+ neighbor ${ip} route-map PIN-OUT out
+%{ endfor ~}
+%{ for p in advertise ~}
+ network ${p}
+%{ endfor ~}
+exit
+!
+line vty
+!
+FRR
+
+chown frr:frr /etc/frr/frr.conf
+chmod 640 /etc/frr/frr.conf
+
+systemctl enable frr
+systemctl restart frr
+sleep 3
+vtysh -c "show ip bgp summary" || true
+vtysh -c "show ip bgp" || true
+
+echo "[nva] ${nva_name} ready: ASN ${local_asn}, MED ${med}, prepend ${prepend}, SNAT OFF"
+iptables -t nat -S
+
