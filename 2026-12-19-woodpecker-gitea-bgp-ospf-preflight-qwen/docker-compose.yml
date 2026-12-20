@@ -1,0 +1,61 @@
+services:
+  gitea:
+    image: gitea/gitea:1.22.6
+    container_name: preflight-gitea
+    restart: unless-stopped
+    network_mode: host
+    environment:
+      - USER_UID=1000
+      - USER_GID=1000
+      - GITEA__server__HTTP_ADDR=127.0.0.1
+      - GITEA__server__HTTP_PORT=3100
+      - GITEA__server__DOMAIN=127.0.0.1
+      - GITEA__server__ROOT_URL=http://127.0.0.1:3100/
+      - GITEA__server__SSH_PORT=2222
+      - GITEA__server__DISABLE_SSH=true
+      - GITEA__database__DB_TYPE=sqlite3
+      - GITEA__security__INSTALL_LOCK=true
+      - GITEA__service__DISABLE_REGISTRATION=true
+      - GITEA__ui__DEFAULT_THEME=gitea-light
+      - GITEA__webhook__ALLOWED_HOST_LIST=127.0.0.1,localhost,loopback
+      - GITEA__oauth2__ENABLE=true
+    volumes:
+      - ./gitea-data:/data
+      - /etc/localtime:/etc/localtime:ro
+
+  woodpecker-server:
+    image: woodpeckerci/woodpecker-server:v2.8.2
+    container_name: preflight-woodpecker-server
+    restart: unless-stopped
+    network_mode: host
+    depends_on:
+      - gitea
+    env_file:
+      - .env
+    environment:
+      - WOODPECKER_OPEN=true
+      - WOODPECKER_HOST=http://127.0.0.1:8100
+      - WOODPECKER_SERVER_ADDR=127.0.0.1:8100
+      - WOODPECKER_GRPC_ADDR=127.0.0.1:9000
+      - WOODPECKER_ADMIN=netops
+      - WOODPECKER_AGENT_SECRET=preflight-agent-secret-2026
+      - WOODPECKER_GITEA=true
+      - WOODPECKER_GITEA_URL=http://127.0.0.1:3100
+      - WOODPECKER_WEBHOOK_HOST=http://127.0.0.1:8100
+      - WOODPECKER_LOG_LEVEL=info
+    volumes:
+      - ./woodpecker-data:/var/lib/woodpecker
+
+  woodpecker-agent:
+    image: woodpeckerci/woodpecker-agent:v2.8.2
+    container_name: preflight-woodpecker-agent
+    restart: unless-stopped
+    network_mode: host
+    depends_on:
+      - woodpecker-server
+    environment:
+      - WOODPECKER_SERVER=127.0.0.1:9000
+      - WOODPECKER_AGENT_SECRET=preflight-agent-secret-2026
+      - WOODPECKER_MAX_WORKFLOWS=2
+    volumes:
+      - /var/run/docker.sock:/var/run/docker.sock

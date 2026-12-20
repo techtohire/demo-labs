@@ -1,0 +1,32 @@
+when:
+  - event: pull_request
+  - event: push
+    branch: main
+
+clone:
+  - name: clone
+    image: woodpeckerci/plugin-git:2.5.1
+    network_mode: host
+
+steps:
+  - name: syntax-policy-lint
+    image: python:3.12-slim
+    network_mode: host
+    commands:
+      - python3 scripts/lint_policy.py
+
+  - name: gns3-live-preflight
+    image: python:3.12-slim
+    network_mode: host
+    when:
+      status: [success, failure]
+    commands:
+      - python3 scripts/gns3_preflight.py
+
+  - name: qwen-preflight-review
+    image: python:3.12-slim
+    network_mode: host
+    when:
+      status: [success, failure]
+    commands:
+      - python3 scripts/qwen_review.py
