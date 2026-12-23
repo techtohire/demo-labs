@@ -1,0 +1,146 @@
+<mxfile host="app.diagrams.net" modified="2026-12-23T05:00:00.000Z" agent="Buddy" version="24.7.17">
+  <diagram id="page-egress" name="1. Centralized Egress Overlay">
+    <mxGraphModel dx="1420" dy="820" grid="1" gridSize="10" guides="1" tooltips="1" connect="1" arrows="1" fold="1" page="1" pageScale="1" pageWidth="1600" pageHeight="900" background="#FFFFFF">
+      <root>
+        <mxCell id="0"/>
+        <mxCell id="1" parent="0"/>
+        <mxCell id="e-spka" value="Spoke A VPC (10.10.0.0/16 - Illustrative)" style="rounded=1;whiteSpace=wrap;html=1;verticalAlign=top;fillColor=#EFF6FF;strokeColor=#2563EB;strokeWidth=2;dashed=1;fontStyle=1;fontSize=14;" vertex="1" parent="1">
+          <mxGeometry x="40" y="60" width="440" height="420" as="geometry"/>
+        </mxCell>
+        <mxCell id="e-wka" value="Spoke A Workload&#10;10.10.1.10&#10;RT: 0.0.0.0/0 → vpce-spoke-a" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#FFFFFF;strokeColor=#2563EB;strokeWidth=2;fontStyle=1;" vertex="1" parent="e-spka">
+          <mxGeometry x="30" y="130" width="170" height="110" as="geometry"/>
+        </mxCell>
+        <mxCell id="e-gwlbe" value="Spoke A GWLBe&#10;vpce-spoke-a&#10;Subnet 10.10.2.0/24" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#DBEAFE;strokeColor=#1D4ED8;strokeWidth=2;fontStyle=1;" vertex="1" parent="e-spka">
+          <mxGeometry x="240" y="130" width="170" height="110" as="geometry"/>
+        </mxCell>
+        <mxCell id="e-sec" value="Security VPC (10.100.0.0/16 - Illustrative)" style="rounded=1;whiteSpace=wrap;html=1;verticalAlign=top;fillColor=#F5F3FF;strokeColor=#7C3AED;strokeWidth=2;dashed=1;fontStyle=1;fontSize=14;" vertex="1" parent="1">
+          <mxGeometry x="540" y="60" width="700" height="420" as="geometry"/>
+        </mxCell>
+        <mxCell id="e-gwlb" value="AWS GWLB&#10;GENEVE UDP 6081&#10;5-Tuple Hash" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#EDE9FE;strokeColor=#6D28D9;strokeWidth=2;fontStyle=1;" vertex="1" parent="e-sec">
+          <mxGeometry x="30" y="130" width="170" height="110" as="geometry"/>
+        </mxCell>
+        <mxCell id="e-fw1" value="VM-Series FW-1 (Overlay ON)&#10;eth1/1.101 (trust, no auto-default)&#10;eth1/2: 10.100.2.11 (DIPP SNAT)" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#FFFBEB;strokeColor=#D97706;strokeWidth=2;fontStyle=1;" vertex="1" parent="e-sec">
+          <mxGeometry x="240" y="120" width="220" height="130" as="geometry"/>
+        </mxCell>
+        <mxCell id="e-igw" value="Security VPC IGW&#10;EIP 203.0.113.11" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#ECFDF5;strokeColor=#059669;strokeWidth=2;fontStyle=1;" vertex="1" parent="e-sec">
+          <mxGeometry x="500" y="130" width="170" height="110" as="geometry"/>
+        </mxCell>
+        <mxCell id="e-inet" value="Internet Server&#10;198.51.100.25&#10;(TEST-NET-2)" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#ECFDF5;strokeColor=#059669;strokeWidth=2;fontStyle=1;" vertex="1" parent="1">
+          <mxGeometry x="1310" y="190" width="180" height="110" as="geometry"/>
+        </mxCell>
+        <mxCell id="e-c1" value="Plain IP" style="edgeStyle=orthogonalEdgeStyle;rounded=0;strokeColor=#1D4ED8;strokeWidth=2;exitX=1;exitY=0.5;entryX=0;entryY=0.5;" edge="1" parent="e-spka" source="e-wka" target="e-gwlbe"><mxGeometry relative="1" as="geometry"/></mxCell>
+        <mxCell id="e-c2" value="PrivateLink" style="edgeStyle=orthogonalEdgeStyle;rounded=0;strokeColor=#6D28D9;strokeWidth=2;exitX=1;exitY=0.5;entryX=0;entryY=0.5;" edge="1" parent="1" source="e-gwlbe" target="e-gwlb"><mxGeometry relative="1" as="geometry"/></mxCell>
+        <mxCell id="e-c3" value="GENEVE UDP 6081" style="edgeStyle=orthogonalEdgeStyle;rounded=0;strokeColor=#6D28D9;strokeWidth=3;exitX=1;exitY=0.5;entryX=0;entryY=0.5;" edge="1" parent="e-sec" source="e-gwlb" target="e-fw1"><mxGeometry relative="1" as="geometry"/></mxCell>
+        <mxCell id="e-c4" value="Decap + DIPP SNAT" style="edgeStyle=orthogonalEdgeStyle;rounded=0;strokeColor=#D97706;strokeWidth=2;exitX=1;exitY=0.5;entryX=0;entryY=0.5;" edge="1" parent="e-sec" source="e-fw1" target="e-igw"><mxGeometry relative="1" as="geometry"/></mxCell>
+        <mxCell id="e-c5" value="EIP Traffic" style="edgeStyle=orthogonalEdgeStyle;rounded=0;strokeColor=#059669;strokeWidth=2;exitX=1;exitY=0.5;entryX=0;entryY=0.5;" edge="1" parent="1" source="e-igw" target="e-inet"><mxGeometry relative="1" as="geometry"/></mxCell>
+      </root>
+    </mxGraphModel>
+  </diagram>
+  <diagram id="page-eastwest" name="2. Multi-Spoke East-West + TGW (Double Inspection)">
+    <mxGraphModel dx="1420" dy="820" grid="1" gridSize="10" guides="1" tooltips="1" connect="1" arrows="1" fold="1" page="1" pageScale="1" pageWidth="1600" pageHeight="900" background="#FFFFFF">
+      <root>
+        <mxCell id="0"/>
+        <mxCell id="1" parent="0"/>
+        <mxCell id="w-sec" value="Security VPC (10.100.0.0/16)" style="rounded=1;whiteSpace=wrap;html=1;verticalAlign=top;fillColor=#F5F3FF;strokeColor=#7C3AED;strokeWidth=2;dashed=1;fontStyle=1;" vertex="1" parent="1">
+          <mxGeometry x="380" y="30" width="840" height="170" as="geometry"/>
+        </mxCell>
+        <mxCell id="w-gwlb" value="AWS GWLB&#10;5-Tuple Hash per Endpoint" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#EDE9FE;strokeColor=#6D28D9;strokeWidth=2;fontStyle=1;" vertex="1" parent="w-sec">
+          <mxGeometry x="40" y="55" width="200" height="80" as="geometry"/>
+        </mxCell>
+        <mxCell id="w-fw1" value="VM-Series FW-1&#10;10.0.0.0/8 → eth1/1 (Same Parent)&#10;No SNAT • Returns to originating GWLBe" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#FFFBEB;strokeColor=#D97706;strokeWidth=2;fontStyle=1;" vertex="1" parent="w-sec">
+          <mxGeometry x="320" y="50" width="240" height="90" as="geometry"/>
+        </mxCell>
+        <mxCell id="w-fw2" value="VM-Series FW-2&#10;Same Parent&#10;May serve Spoke B visits" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#FFFBEB;strokeColor=#D97706;strokeWidth=2;fontStyle=1;" vertex="1" parent="w-sec">
+          <mxGeometry x="620" y="50" width="190" height="90" as="geometry"/>
+        </mxCell>
+        <mxCell id="w-spka" value="Spoke A VPC (10.10.0.0/16)" style="rounded=1;whiteSpace=wrap;html=1;verticalAlign=top;fillColor=#EFF6FF;strokeColor=#2563EB;strokeWidth=2;dashed=1;fontStyle=1;" vertex="1" parent="1">
+          <mxGeometry x="40" y="270" width="480" height="340" as="geometry"/>
+        </mxCell>
+        <mxCell id="w-wka" value="Workload A&#10;10.10.1.10" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#FFFFFF;strokeColor=#2563EB;strokeWidth=2;fontStyle=1;" vertex="1" parent="w-spka">
+          <mxGeometry x="20" y="70" width="160" height="80" as="geometry"/>
+        </mxCell>
+        <mxCell id="w-epa" value="Spoke A GWLBe&#10;vpce-spoke-a&#10;10.10.2.0/24" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#DBEAFE;strokeColor=#1D4ED8;strokeWidth=2;fontStyle=1;" vertex="1" parent="w-spka">
+          <mxGeometry x="280" y="70" width="180" height="80" as="geometry"/>
+        </mxCell>
+        <mxCell id="w-atta" value="Spoke A TGW Attachment&#10;RT: 10.10.1.0/24 → vpce-spoke-a" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#FEF3C7;strokeColor=#D97706;strokeWidth=2;fontStyle=1;" vertex="1" parent="w-spka">
+          <mxGeometry x="130" y="230" width="230" height="70" as="geometry"/>
+        </mxCell>
+        <mxCell id="w-spkb" value="Spoke B VPC (10.20.0.0/16)" style="rounded=1;whiteSpace=wrap;html=1;verticalAlign=top;fillColor=#ECFDF5;strokeColor=#059669;strokeWidth=2;dashed=1;fontStyle=1;" vertex="1" parent="1">
+          <mxGeometry x="560" y="270" width="480" height="340" as="geometry"/>
+        </mxCell>
+        <mxCell id="w-wkb" value="Workload B&#10;10.20.1.20" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#FFFFFF;strokeColor=#059669;strokeWidth=2;fontStyle=1;" vertex="1" parent="w-spkb">
+          <mxGeometry x="290" y="70" width="160" height="80" as="geometry"/>
+        </mxCell>
+        <mxCell id="w-epb" value="Spoke B GWLBe&#10;vpce-spoke-b&#10;10.20.2.0/24" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#DBEAFE;strokeColor=#1D4ED8;strokeWidth=2;fontStyle=1;" vertex="1" parent="w-spkb">
+          <mxGeometry x="20" y="70" width="180" height="80" as="geometry"/>
+        </mxCell>
+        <mxCell id="w-attb" value="Spoke B TGW Attachment&#10;RT: 10.20.1.0/24 → vpce-spoke-b" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#FEF3C7;strokeColor=#D97706;strokeWidth=2;fontStyle=1;" vertex="1" parent="w-spkb">
+          <mxGeometry x="130" y="230" width="230" height="70" as="geometry"/>
+        </mxCell>
+        <mxCell id="w-spkc" value="Spoke C VPC (10.30.0.0/16)" style="rounded=1;whiteSpace=wrap;html=1;verticalAlign=top;fillColor=#ECFEFF;strokeColor=#0891B2;strokeWidth=2;dashed=1;fontStyle=1;" vertex="1" parent="1">
+          <mxGeometry x="1080" y="270" width="480" height="340" as="geometry"/>
+        </mxCell>
+        <mxCell id="w-wkc" value="Workload C&#10;10.30.1.30" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#FFFFFF;strokeColor=#0891B2;strokeWidth=2;fontStyle=1;" vertex="1" parent="w-spkc">
+          <mxGeometry x="290" y="70" width="160" height="80" as="geometry"/>
+        </mxCell>
+        <mxCell id="w-epc" value="Spoke C GWLBe&#10;vpce-spoke-c&#10;10.30.2.0/24" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#DBEAFE;strokeColor=#1D4ED8;strokeWidth=2;fontStyle=1;" vertex="1" parent="w-spkc">
+          <mxGeometry x="20" y="70" width="180" height="80" as="geometry"/>
+        </mxCell>
+        <mxCell id="w-attc" value="Spoke C TGW Attachment&#10;RT: 10.30.1.0/24 → vpce-spoke-c" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#FEF3C7;strokeColor=#D97706;strokeWidth=2;fontStyle=1;" vertex="1" parent="w-spkc">
+          <mxGeometry x="130" y="230" width="230" height="70" as="geometry"/>
+        </mxCell>
+        <mxCell id="w-tgw" value="AWS Transit Gateway&#10;Underlay Interconnect: Spoke A ↔ B ↔ C" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#ECFDF5;strokeColor=#059669;strokeWidth=2;fontStyle=1;" vertex="1" parent="1">
+          <mxGeometry x="640" y="680" width="320" height="70" as="geometry"/>
+        </mxCell>
+        <mxCell id="w-note" value="Double inspection: each spoke's TGW attachment RT steers incoming traffic to that spoke's own GWLBe.&#10;Every GWLB service visit returns the same packet to the originating endpoint before the endpoint RT selects the onward hop. GENEVE only on GWLB ↔ VM-Series legs." style="rounded=1;whiteSpace=wrap;html=1;fillColor=#F5F3FF;strokeColor=#C4B5FD;strokeWidth=2;" vertex="1" parent="1">
+          <mxGeometry x="380" y="770" width="840" height="70" as="geometry"/>
+        </mxCell>
+        <mxCell id="w-c1" value="GENEVE UDP 6081" style="edgeStyle=orthogonalEdgeStyle;strokeColor=#6D28D9;strokeWidth=3;exitX=1;exitY=0.5;entryX=0;entryY=0.5;" edge="1" parent="w-sec" source="w-gwlb" target="w-fw1"><mxGeometry relative="1" as="geometry"/></mxCell>
+        <mxCell id="w-c1b" value="GENEVE UDP 6081" style="edgeStyle=orthogonalEdgeStyle;strokeColor=#6D28D9;strokeWidth=3;exitX=1;exitY=0.5;entryX=0;entryY=0.5;" edge="1" parent="w-sec" source="w-gwlb" target="w-fw2"><mxGeometry relative="1" as="geometry"/></mxCell>
+        <mxCell id="w-c2" value="10.20/16, 10.30/16" style="edgeStyle=orthogonalEdgeStyle;strokeColor=#1D4ED8;strokeWidth=2;" edge="1" parent="w-spka" source="w-wka" target="w-epa"><mxGeometry relative="1" as="geometry"/></mxCell>
+        <mxCell id="w-c3a" value="PrivateLink (plain IP)" style="edgeStyle=orthogonalEdgeStyle;strokeColor=#6D28D9;strokeWidth=2;" edge="1" parent="1" source="w-epa" target="w-gwlb"><mxGeometry relative="1" as="geometry"/></mxCell>
+        <mxCell id="w-c3b" value="PrivateLink (plain IP)" style="edgeStyle=orthogonalEdgeStyle;strokeColor=#6D28D9;strokeWidth=2;" edge="1" parent="1" source="w-epb" target="w-gwlb"><mxGeometry relative="1" as="geometry"/></mxCell>
+        <mxCell id="w-c3c" value="PrivateLink (plain IP)" style="edgeStyle=orthogonalEdgeStyle;strokeColor=#6D28D9;strokeWidth=2;" edge="1" parent="1" source="w-epc" target="w-gwlb"><mxGeometry relative="1" as="geometry"/></mxCell>
+        <mxCell id="w-c4a" value="Underlay" style="edgeStyle=orthogonalEdgeStyle;strokeColor=#059669;strokeWidth=2;" edge="1" parent="1" source="w-atta" target="w-tgw"><mxGeometry relative="1" as="geometry"/></mxCell>
+        <mxCell id="w-c4b" value="Underlay" style="edgeStyle=orthogonalEdgeStyle;strokeColor=#059669;strokeWidth=2;" edge="1" parent="1" source="w-attb" target="w-tgw"><mxGeometry relative="1" as="geometry"/></mxCell>
+        <mxCell id="w-c4c" value="Underlay" style="edgeStyle=orthogonalEdgeStyle;strokeColor=#059669;strokeWidth=2;" edge="1" parent="1" source="w-attc" target="w-tgw"><mxGeometry relative="1" as="geometry"/></mxCell>
+      </root>
+    </mxGraphModel>
+  </diagram>
+  <diagram id="page-ingress" name="3. Inbound Spoke IGW Ingress">
+    <mxGraphModel dx="1420" dy="820" grid="1" gridSize="10" guides="1" tooltips="1" connect="1" arrows="1" fold="1" page="1" pageScale="1" pageWidth="1600" pageHeight="900" background="#FFFFFF">
+      <root>
+        <mxCell id="0"/>
+        <mxCell id="1" parent="0"/>
+        <mxCell id="i-client" value="Internet Client&#10;198.51.100.50" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#ECFDF5;strokeColor=#059669;strokeWidth=2;fontStyle=1;" vertex="1" parent="1">
+          <mxGeometry x="40" y="180" width="170" height="100" as="geometry"/>
+        </mxCell>
+        <mxCell id="i-spka" value="Spoke A VPC (10.10.0.0/16) — IGW Edge RT + GWLBe" style="rounded=1;whiteSpace=wrap;html=1;verticalAlign=top;fillColor=#EFF6FF;strokeColor=#2563EB;strokeWidth=2;dashed=1;fontStyle=1;" vertex="1" parent="1">
+          <mxGeometry x="270" y="60" width="660" height="440" as="geometry"/>
+        </mxCell>
+        <mxCell id="i-igw" value="Spoke A IGW&#10;Edge RT: 10.10.1.0/24 → GWLBe" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#DBEAFE;strokeColor=#2563EB;strokeWidth=2;fontStyle=1;" vertex="1" parent="i-spka">
+          <mxGeometry x="30" y="120" width="190" height="100" as="geometry"/>
+        </mxCell>
+        <mxCell id="i-gwlbe" value="Spoke A GWLBe&#10;vpce-spoke-a&#10;RT: 0.0.0.0/0 → Spoke IGW" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#DBEAFE;strokeColor=#1D4ED8;strokeWidth=2;fontStyle=1;" vertex="1" parent="i-spka">
+          <mxGeometry x="280" y="120" width="200" height="100" as="geometry"/>
+        </mxCell>
+        <mxCell id="i-web" value="Spoke A Web/ALB&#10;10.10.1.10 (EIP 203.0.113.50)" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#FFFFFF;strokeColor=#2563EB;strokeWidth=2;fontStyle=1;" vertex="1" parent="i-spka">
+          <mxGeometry x="380" y="290" width="220" height="100" as="geometry"/>
+        </mxCell>
+        <mxCell id="i-sec" value="Security VPC (10.100.0.0/16)" style="rounded=1;whiteSpace=wrap;html=1;verticalAlign=top;fillColor=#F5F3FF;strokeColor=#7C3AED;strokeWidth=2;dashed=1;fontStyle=1;" vertex="1" parent="1">
+          <mxGeometry x="990" y="60" width="540" height="440" as="geometry"/>
+        </mxCell>
+        <mxCell id="i-gwlb" value="AWS GWLB&#10;5-Tuple Symmetric" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#EDE9FE;strokeColor=#6D28D9;strokeWidth=2;fontStyle=1;" vertex="1" parent="i-sec">
+          <mxGeometry x="30" y="120" width="170" height="100" as="geometry"/>
+        </mxCell>
+        <mxCell id="i-fw1" value="VM-Series FW-1 (Overlay ON)&#10;Inbound matches eth1/1 (Same Parent)&#10;Return locked vwire → No eth1/2 leak!" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#FFFBEB;strokeColor=#D97706;strokeWidth=2;fontStyle=1;" vertex="1" parent="i-sec">
+          <mxGeometry x="250" y="110" width="260" height="120" as="geometry"/>
+        </mxCell>
+        <mxCell id="i-c1" value="EIP Traffic" style="edgeStyle=orthogonalEdgeStyle;strokeColor=#059669;strokeWidth=2;" edge="1" parent="1" source="i-client" target="i-igw"><mxGeometry relative="1" as="geometry"/></mxCell>
+        <mxCell id="i-c2" value="Edge RT" style="edgeStyle=orthogonalEdgeStyle;strokeColor=#1D4ED8;strokeWidth=2;" edge="1" parent="i-spka" source="i-igw" target="i-gwlbe"><mxGeometry relative="1" as="geometry"/></mxCell>
+        <mxCell id="i-c3" value="GENEVE UDP 6081" style="edgeStyle=orthogonalEdgeStyle;strokeColor=#6D28D9;strokeWidth=3;" edge="1" parent="i-sec" source="i-gwlb" target="i-fw1"><mxGeometry relative="1" as="geometry"/></mxCell>
+        <mxCell id="i-c4" value="Local" style="edgeStyle=orthogonalEdgeStyle;strokeColor=#1D4ED8;strokeWidth=2;" edge="1" parent="i-spka" source="i-gwlbe" target="i-web"><mxGeometry relative="1" as="geometry"/></mxCell>
+      </root>
+    </mxGraphModel>
+  </diagram>
+</mxfile>
