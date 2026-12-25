@@ -1,0 +1,102 @@
+%YAML 1.1
+---
+vars:
+  address-groups:
+    HOME_NET: "[10.20.30.0/24]"
+    EXTERNAL_NET: "!$HOME_NET"
+    HTTP_SERVERS: "$HOME_NET"
+    DNS_SERVERS: "[10.20.30.2]"
+    SSH_SERVERS: "[10.20.30.20]"
+  port-groups:
+    HTTP_PORTS: "80"
+    SSH_PORTS: "22"
+    TLS_PORTS: "443"
+
+default-log-dir: /lab/logs
+
+stats:
+  enabled: yes
+  interval: 5
+
+outputs:
+  - eve-log:
+      enabled: yes
+      filetype: regular
+      filename: eve.json
+      pcap-file: false
+      community-id: true
+      community-id-seed: 0
+      types:
+        - alert:
+            payload: yes
+            payload-printable: yes
+            packet: yes
+            metadata: yes
+            tagged-packets: yes
+        - http:
+            extended: yes
+        - dns:
+            query: yes
+            answer: yes
+        - tls:
+            extended: yes
+        - ssh
+        - flow
+        - stats:
+            totals: yes
+            threads: no
+  - stats:
+      enabled: yes
+      filename: stats.log
+      append: no
+      totals: yes
+      threads: no
+
+app-layer:
+  protocols:
+    http:
+      enabled: yes
+      libhtp:
+        default-config:
+          personality: IDS
+          request-body-limit: 100kb
+          response-body-limit: 100kb
+    dns:
+      tcp:
+        enabled: yes
+        detection-ports:
+          dp: 53
+      udp:
+        enabled: yes
+        detection-ports:
+          dp: 53
+    tls:
+      enabled: yes
+      detection-ports:
+        dp: 443
+    ssh:
+      enabled: yes
+
+stream:
+  memcap: 64mb
+  checksum-validation: no
+  reassembly:
+    memcap: 128mb
+    depth: 1mb
+
+detect:
+  profile: medium
+  sgh-mpm-context: auto
+  inspection-recursion-limit: 3000
+
+profiling:
+  rules:
+    enabled: yes
+    filename: rule_perf.log
+    append: no
+    limit: 20
+    json: no
+
+default-rule-path: /lab/rules
+rule-files:
+  - custom.rules

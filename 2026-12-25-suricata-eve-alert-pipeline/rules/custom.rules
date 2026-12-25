@@ -1,0 +1,20 @@
+# Custom Suricata 7 IDS Signatures — Ephemeral Lab
+# Author: Network Technician Demo Lab (RFC 5737 & Lab RFC 1918 only)
+
+# 1. HTTP SQL Injection (UNION SELECT) using sticky http.uri + fast_pattern + PCRE
+alert http $EXTERNAL_NET any -> $HTTP_SERVERS $HTTP_PORTS (msg:"CUSTOM WEB SQL Injection UNION SELECT Attempt"; flow:established,to_server; http.uri; content:"UNION"; nocase; fast_pattern; content:"SELECT"; nocase; distance:0; pcre:"/UNION(\+|%20|\s)+SELECT/i"; classtype:web-application-attack; sid:9001001; rev:1; metadata:mitre_tactic initial_access, mitre_technique T1190, severity high;)
+
+# 2. DNS Tunneling / High-Entropy Subdomain Exfiltration using sticky dns.query + bsize
+alert dns $HOME_NET any -> $DNS_SERVERS 53 (msg:"CUSTOM DNS Suspected Tunneling Exfiltration Subdomain"; dns.query; content:".malicious-c2.example"; nocase; endswith; fast_pattern; bsize:>45; classtype:trojan-activity; sid:9001002; rev:1; metadata:mitre_tactic exfiltration, mitre_technique T1048.003, severity high;)
+
+# 3. SSH Client Banner Detection setting a flowbit for stateful correlation
+alert ssh $EXTERNAL_NET any -> $SSH_SERVERS $SSH_PORTS (msg:"CUSTOM SSH External Client Handshake Observed"; flow:established,to_server; ssh.proto; content:"2.0"; fast_pattern; flowbits:set,custom.ssh.ext_client; flowbits:noalert; sid:9001003; rev:1;)
+
+# 4. SSH Brute-Force / Rapid Connection Spray with threshold rate-limiting
+alert tcp $EXTERNAL_NET any -> $SSH_SERVERS $SSH_PORTS (msg:"CUSTOM SSH Rapid Brute-Force Connection Spray"; flags:S,12; threshold:type both, track by_src, count 5, seconds 60; classtype:attempted-admin; sid:9001004; rev:1; metadata:mitre_tactic credential_access, mitre_technique T1110, severity medium;)
+
+# 5. Suspicious TLS SNI C2 Beacon using sticky tls.sni buffer
+alert tls $HOME_NET any -> $EXTERNAL_NET $TLS_PORTS (msg:"CUSTOM TLS Suspicious C2 Beacon SNI Detected"; flow:established,to_server; tls.sni; content:"cobalt-beacon.example"; nocase; fast_pattern; classtype:command-and-control; sid:9001005; rev:1; metadata:mitre_tactic command_and_control, mitre_technique T1071.001, severity critical;)
+
+# 6. Broad HTTP Keyword Rule (intentionally triggers benign internal monitor for tuning demo)
+alert http $HOME_NET any -> $HTTP_SERVERS $HTTP_PORTS (msg:"CUSTOM WEB Broad SQL Keyword in Health Check URI"; flow:established,to_server; http.uri; content:"select"; nocase; fast_pattern; classtype:policy-violation; sid:9001099; rev:1; metadata:severity low;)

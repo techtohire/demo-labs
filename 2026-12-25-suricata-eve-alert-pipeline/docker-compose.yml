@@ -1,0 +1,13 @@
+services:
+  suricata-lab:
+    build: .
+    container_name: suricata-demo-ephemeral-ids
+    networks:
+      - suricata-demo-ephemeral-net
+    volumes:
+      - ./out:/lab/out
+
+networks:
+  suricata-demo-ephemeral-net:
+    name: suricata-demo-ephemeral-net
+    driver: bridge
