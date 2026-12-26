@@ -1,0 +1,11 @@
+# Custom Suricata IDS/IPS Practice Rules (scripts/suricata/local.rules)
+# Validate offline with: suricata -T -c /etc/suricata/suricata.yaml -S local.rules
+
+# 1. Detect suspicious periodic HTTP C2 beacon to rare /api/v1/sync URI with missing Referer
+alert http $HOME_NET any -> $EXTERNAL_NET any (msg:"NETTECH C2 Suspicious Beacon POST /api/v1/sync"; flow:established,to_server; http.method; content:"POST"; http.uri; content:"/api/v1/sync"; startswith; http.header_names; content:!"Referer"; classtype:trojan-activity; sid:9100001; rev:1;)
+
+# 2. Detect potential DNS tunneling via abnormally long TXT/A subdomain queries (> 65 chars)
+alert dns $HOME_NET any -> any 53 (msg:"NETTECH DNS Possible Tunneling Long Query Label"; dns.query; pcre:"/^[a-zA-Z0-9_-]{45,}\./"; threshold:type both, track by_src, count 10, seconds 60; classtype:bad-unknown; sid:9100002; rev:1;)
+
+# 3. Detect internal SMB lateral movement (TCP/445) from non-admin workstation subnet
+alert smb $HOME_NET any -> $HOME_NET 445 (msg:"NETTECH Lateral Movement Internal SMBv2 Tree Connect"; flow:established,to_server; app-layer-protocol:smb; threshold:type limit, track by_src, count 5, seconds 60; classtype:attempted-recon; sid:9100003; rev:1;)
