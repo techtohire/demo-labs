@@ -1,0 +1,41 @@
+{
+  "project_name": "ag-demo-cloudprober-multi-zone-active-netmon",
+  "slug": "cloudprober-multi-zone-active-netmon",
+  "nodes": [
+    {
+      "name": "Cloudprober-Monitor",
+      "template": "FRR - LabForge",
+      "role": "cloudprober/cloudprober v0.14.7 active HTTP & TCP prober exposing Prometheus metrics on :9313",
+      "interfaces": [{"name": "eth0", "ip": "10.89.10.10/24", "gateway": "10.89.10.1"}]
+    },
+    {
+      "name": "WAN-Scanner",
+      "template": "FRR - LabForge",
+      "role": "Unauthorized external scanner blocked from Cloudprober :9313 & App Services :8080",
+      "interfaces": [{"name": "eth0", "ip": "10.89.30.10/24", "gateway": "10.89.30.1"}]
+    },
+    {
+      "name": "Edge-FRR-FW",
+      "template": "FRR - LabForge",
+      "role": "3-Zone Active Monitoring Firewall (default-drop FORWARD, captures eth1 PCAP)",
+      "interfaces": [
+        {"name": "eth0", "ip": "10.89.10.1/24", "zone": "NetMon-Prober"},
+        {"name": "eth1", "ip": "172.16.89.1/24", "zone": "App-DMZ"},
+        {"name": "eth2", "ip": "10.89.30.1/24", "zone": "WAN-Untrusted"}
+      ]
+    },
+    {"name": "App-Switch", "template": "Ethernet switch", "role": "L2 App DMZ Switch (172.16.89.0/24)"},
+    {
+      "name": "App-Service-A",
+      "template": "FRR - LabForge",
+      "role": "Always-healthy baseline HTTP service (:8080/health)",
+      "interfaces": [{"name": "eth0", "ip": "172.16.89.10/24", "gateway": "172.16.89.1"}]
+    },
+    {
+      "name": "App-Service-B",
+      "template": "FRR - LabForge",
+      "role": "Target HTTP/TCP service (:8080/health) undergoing live outage & recovery proof",
+      "interfaces": [{"name": "eth0", "ip": "172.16.89.20/24", "gateway": "172.16.89.1"}]
+    }
+  ]
+}
