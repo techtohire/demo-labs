@@ -1,0 +1,43 @@
+# Declarative SASE Secure Web Gateway (SWG) TLS 1.3 Decryption, CASB & Inline DLP Policy
+version: "1.0"
+tls_inspection:
+  min_tls_version: "TLSv1.3"
+  intermediate_ca_subject: "CN=Corp-SASE-Inspection-SubCA, O=Network Technician Lab"
+  block_untrusted_upstream_certs: true
+  block_revoked_ocsp_stapling: true
+  # Mandatory Compliance & Certificate-Pinned Bypass List
+  bypass_categories:
+    - financial_services
+    - healthcare_hipaa
+    - government_tax
+  bypass_pinned_fqdns:
+    - "updates.apple.com"
+    - "api.github.com"
+    - "packages.microsoft.com"
+    - "pypi.org"
+
+casb_tenant_controls:
+  # Prevent users from logging into personal Google/M365 accounts to exfiltrate corporate files
+  - app: "Microsoft 365"
+    domains: ["login.microsoftonline.com", "login.windows.net"]
+    inject_headers:
+      Restrict-Access-To-Tenants: "corp-tenant.onmicrosoft.com"
+      Restrict-Access-Context: "11111111-2222-3333-4444-555555555555"
+  - app: "Google Workspace"
+    domains: ["accounts.google.com", "drive.google.com"]
+    inject_headers:
+      X-GoogApps-Allowed-Domains: "techtohire.com,corp.example.com"
+
+inline_dlp_rules:
+  - id: "DLP-001"
+    name: "AWS Static Access Key Leak"
+    action: "BLOCK_AND_NOTIFY"
+    pattern: "AKIA[0-9A-Z]{16}"
+  - id: "DLP-002"
+    name: "Payment Card Number (Luhn-Verified)"
+    action: "BLOCK_AND_NOTIFY"
+    detector: "luhn_pan"
+  - id: "DLP-003"
+    name: "US SSN Pattern in Unsanctioned AI / Paste Upload"
+    action: "BLOCK_AND_NOTIFY"
+    pattern: "\\b(?!000|666|9\\d{2})\\d{3}-(?!00)\\d{2}-(?!0000)\\d{4}\\b"
