@@ -1,0 +1,17 @@
+# Custom Enterprise Detection & IPS Rules for GNS3 Suricata Lab
+# HOME_NET = [172.16.10.0/24, 10.10.20.0/24], EXTERNAL_NET = 198.51.100.0/24
+
+# 1. SQL Injection attempt against DMZ Web API (alert in IDS mode; switched to drop in IPS demo)
+alert http $EXTERNAL_NET any -> 172.16.10.10 8080 (msg:"LAB SQL Injection Attempt Against DMZ API"; flow:to_server,established; http.uri; content:"UNION"; nocase; content:"SELECT"; nocase; classtype:web-application-attack; sid:1000001; rev:1;)
+
+# 2. Directory / Path Traversal Probe (/etc/passwd) — uses http.uri.raw because Suricata normalizes ../ in http.uri
+alert http $EXTERNAL_NET any -> 172.16.10.10 8080 (msg:"LAB Path Traversal Probe to /etc/passwd"; flow:to_server,established; http.uri.raw; content:"../"; content:"etc/passwd"; nocase; classtype:attempted-recon; sid:1000002; rev:2;)
+
+# 3. Suspicious Automated Vulnerability Scanner User-Agent (sqlmap / Nikto)
+alert http $EXTERNAL_NET any -> $HOME_NET any (msg:"LAB Automated Scanner User-Agent Detected (sqlmap)"; flow:to_server,established; http.user_agent; content:"sqlmap"; nocase; classtype:web-application-attack; sid:1000003; rev:1;)
+
+# 4. East-West Lateral Movement & Sensitive Payroll Exfiltration (DMZ -> Corp)
+alert http 172.16.10.0/24 any -> 10.10.20.10 8000 (msg:"LAB DMZ-to-Corp Lateral Payroll Data Access"; flow:to_server,established; http.uri; content:"/internal/payroll"; nocase; http.header; content:"X-Exfil-Token"; nocase; classtype:policy-violation; sid:1000004; rev:1;)
+
+# 5. Unauthorized Direct WAN -> Corp Probe (caught at WAN ingress before firewall drop)
+alert tcp $EXTERNAL_NET any -> 10.10.20.0/24 any (msg:"LAB Unauthorized WAN-to-Corp Direct TCP Probe"; flags:S; classtype:attempted-recon; sid:1000005; rev:1;)

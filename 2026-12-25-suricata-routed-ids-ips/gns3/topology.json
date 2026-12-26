@@ -1,0 +1,89 @@
+{
+  "project_name": "ag-demo-suricata-routed-ids-ips",
+  "title": "Suricata Routed Enterprise IDS/IPS & Zone Segmentation Lab",
+  "category": "Network Security",
+  "upstream_repo": "https://github.com/OISF/suricata",
+  "nodes": [
+    {
+      "name": "WAN-Client",
+      "template": "FRR - LabForge",
+      "role": "External WAN client & attack simulator",
+      "interfaces": {
+        "eth0": "198.51.100.10/24"
+      },
+      "default_gateway": "198.51.100.1"
+    },
+    {
+      "name": "Edge-R1",
+      "template": "FRR - LabForge",
+      "role": "WAN Edge eBGP Router",
+      "asn": 65100,
+      "router_id": "10.255.255.1",
+      "interfaces": {
+        "lo": "10.255.255.1/32",
+        "eth0": "198.51.100.1/24",
+        "eth1": "10.255.1.1/30"
+      }
+    },
+    {
+      "name": "IDS-FW",
+      "template": "FRR - LabForge",
+      "role": "Segmented L3 Firewall + Inline Suricata IDS/IPS Sensor",
+      "asn": 65150,
+      "router_id": "10.255.255.2",
+      "interfaces": {
+        "lo": "10.255.255.2/32",
+        "eth0": "10.255.1.2/30",
+        "eth1": "10.255.2.1/30",
+        "eth2": "172.16.10.1/24",
+        "eth3": "DHCP (OOB-NAT management only)"
+      }
+    },
+    {
+      "name": "Core-R2",
+      "template": "FRR - LabForge",
+      "role": "Internal Corp Distribution eBGP Router",
+      "asn": 65200,
+      "router_id": "10.255.255.3",
+      "interfaces": {
+        "lo": "10.255.255.3/32",
+        "eth0": "10.255.2.2/30",
+        "eth1": "10.10.20.1/24"
+      }
+    },
+    {
+      "name": "DMZ-Web",
+      "template": "FRR - LabForge",
+      "role": "DMZ Web/API Server (HTTP/8080)",
+      "interfaces": {
+        "eth0": "172.16.10.10/24"
+      },
+      "default_gateway": "172.16.10.1"
+    },
+    {
+      "name": "Corp-App",
+      "template": "FRR - LabForge",
+      "role": "Internal Corp HR/Payroll API Server (HTTP/8000)",
+      "interfaces": {
+        "eth0": "10.10.20.10/24"
+      },
+      "default_gateway": "10.10.20.1"
+    },
+    {
+      "name": "OOB-NAT",
+      "template": "NAT",
+      "role": "Out-of-band internet NAT for package installation on IDS-FW",
+      "interfaces": {
+        "nat0": "DHCP NAT"
+      }
+    }
+  ],
+  "links": [
+    {"a": "WAN-Client:eth0", "b": "Edge-R1:eth0", "subnet": "198.51.100.0/24", "zone": "WAN / Untrusted"},
+    {"a": "Edge-R1:eth1", "b": "IDS-FW:eth0", "subnet": "10.255.1.0/30", "zone": "eBGP Transit (AS 65100 <-> AS 65150)"},
+    {"a": "IDS-FW:eth1", "b": "Core-R2:eth0", "subnet": "10.255.2.0/30", "zone": "eBGP Transit (AS 65150 <-> AS 65200)"},
+    {"a": "Core-R2:eth1", "b": "Corp-App:eth0", "subnet": "10.10.20.0/24", "zone": "Corp LAN (Trusted)"},
+    {"a": "IDS-FW:eth2", "b": "DMZ-Web:eth0", "subnet": "172.16.10.0/24", "zone": "DMZ"},
+    {"a": "IDS-FW:eth3", "b": "OOB-NAT:nat0", "subnet": "DHCP", "zone": "OOB Management"}
+  ]
+}

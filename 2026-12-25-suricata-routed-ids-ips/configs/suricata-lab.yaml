@@ -1,0 +1,64 @@
+%YAML 1.1
+---
+vars:
+  address-groups:
+    HOME_NET: "[172.16.10.0/24,10.10.20.0/24]"
+    EXTERNAL_NET: "198.51.100.0/24"
+  port-groups:
+    HTTP_PORTS: "[80,8000,8080]"
+
+default-log-dir: /var/log/suricata/
+
+stream:
+  memcap: 64mb
+  checksum-validation: no
+  reassembly:
+    memcap: 128mb
+    depth: 1mb
+
+outputs:
+  - fast:
+      enabled: yes
+      filename: fast.log
+      append: yes
+  - eve-log:
+      enabled: yes
+      filetype: regular
+      filename: eve.json
+      types:
+        - alert:
+            payload-buffer-size: 4kb
+            payload-printable: yes
+            metadata: yes
+        - http:
+            extended: yes
+        - flow
+
+af-packet:
+  - interface: eth0
+    threads: 2
+    cluster-id: 99
+    cluster-type: cluster_flow
+    defrag: yes
+    checksum-checks: no
+  - interface: eth2
+    threads: 2
+    cluster-id: 98
+    cluster-type: cluster_flow
+    defrag: yes
+    checksum-checks: no
+
+nfq:
+  mode: accept
+  fail-open: yes
+
+app-layer:
+  protocols:
+    http:
+      enabled: yes
+    tls:
+      enabled: yes
+
+default-rule-path: /etc/suricata/rules
+rule-files:
+  - local.rules

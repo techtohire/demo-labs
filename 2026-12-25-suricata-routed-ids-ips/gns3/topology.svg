@@ -1,0 +1,200 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1400 820" width="1400" height="820" font-family="Inter, -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif">
+  <defs>
+    <pattern id="grid" width="28" height="28" patternUnits="userSpaceOnUse">
+      <path d="M 28 0 L 0 0 0 28" fill="none" stroke="#E2E8F0" stroke-width="0.8"/>
+    </pattern>
+    <filter id="shadow" x="-6%" y="-6%" width="112%" height="118%">
+      <feDropShadow dx="0" dy="3" stdDeviation="5" flood-color="#0F172A" flood-opacity="0.08"/>
+    </filter>
+    <marker id="arrow-blue" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse">
+      <path d="M 0 1 L 10 5 L 0 9 z" fill="#2563EB"/>
+    </marker>
+    <marker id="arrow-amber" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse">
+      <path d="M 0 1 L 10 5 L 0 9 z" fill="#D97706"/>
+    </marker>
+    <marker id="arrow-red" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse">
+      <path d="M 0 1 L 10 5 L 0 9 z" fill="#DC2626"/>
+    </marker>
+  </defs>
+
+  <!-- Background -->
+  <rect width="1400" height="820" fill="#F8FAFC"/>
+  <rect width="1400" height="820" fill="url(#grid)"/>
+
+  <!-- Header Banner -->
+  <rect x="28" y="20" width="1344" height="72" rx="12" fill="#FFFFFF" stroke="#CBD5E1" stroke-width="1.5" filter="url(#shadow)"/>
+  <text x="52" y="51" font-size="22" font-weight="700" fill="#0F172A">Suricata Routed Enterprise IDS/IPS &amp; Zone Segmentation Lab</text>
+  <text x="52" y="75" font-size="13.5" fill="#475569">GNS3 Topology: 3-AS FRR eBGP Backbone + Stateful nftables Zone Firewall + Inline Suricata IDS / NFQUEUE IPS (OISF/suricata)</text>
+  <rect x="1150" y="37" width="198" height="36" rx="8" fill="#EFF6FF" stroke="#93C5FD" stroke-width="1.2"/>
+  <text x="1249" y="60" font-size="13" font-weight="600" fill="#1D4ED8" text-anchor="middle">Network Security Lab</text>
+
+  <!-- Security Zone Enclosures -->
+  <!-- WAN Untrusted Zone -->
+  <rect x="30" y="246" width="224" height="250" rx="12" fill="#FEF2F2" fill-opacity="0.55" stroke="#FCA5A5" stroke-width="1.5" stroke-dasharray="6,4"/>
+  <text x="46" y="272" font-size="12" font-weight="700" fill="#B91C1C">UNTRUSTED / WAN</text>
+  <text x="46" y="290" font-size="11.5" fill="#991B1B">198.51.100.0/24</text>
+
+  <!-- Inspection / Security Perimeter Zone -->
+  <rect x="562" y="246" width="276" height="250" rx="12" fill="#EFF6FF" fill-opacity="0.55" stroke="#93C5FD" stroke-width="1.5" stroke-dasharray="6,4"/>
+  <text x="578" y="272" font-size="12" font-weight="700" fill="#1D4ED8">PERIMETER FW + IDS/IPS</text>
+  <text x="578" y="290" font-size="11" fill="#1E40AF">AS 65150 | AF_PACKET &amp; NFQ</text>
+
+  <!-- DMZ Zone -->
+  <rect x="562" y="556" width="276" height="168" rx="12" fill="#FFFBEB" fill-opacity="0.65" stroke="#FCD34D" stroke-width="1.5" stroke-dasharray="6,4"/>
+  <text x="578" y="582" font-size="12" font-weight="700" fill="#B45309">DMZ ZONE</text>
+  <text x="578" y="598" font-size="11" fill="#92400E">172.16.10.0/24</text>
+
+  <!-- Corp Trusted Zone -->
+  <rect x="1146" y="246" width="224" height="250" rx="12" fill="#ECFDF5" fill-opacity="0.6" stroke="#6EE7B7" stroke-width="1.5" stroke-dasharray="6,4"/>
+  <text x="1162" y="272" font-size="12" font-weight="700" fill="#047857">TRUSTED CORP ZONE</text>
+  <text x="1162" y="290" font-size="11.5" fill="#065F46">10.10.20.0/24</text>
+
+  <!-- Orthogonal Physical Links -->
+  <!-- WAN-Client <-> Edge-R1 -->
+  <path d="M 232 388 H 302" fill="none" stroke="#475569" stroke-width="3"/>
+  <!-- Edge-R1 <-> IDS-FW -->
+  <path d="M 474 388 H 584" fill="none" stroke="#1E293B" stroke-width="3.5"/>
+  <!-- IDS-FW <-> Core-R2 -->
+  <path d="M 816 388 H 926" fill="none" stroke="#1E293B" stroke-width="3.5"/>
+  <!-- Core-R2 <-> Corp-App -->
+  <path d="M 1098 388 H 1168" fill="none" stroke="#475569" stroke-width="3"/>
+  <!-- IDS-FW <-> DMZ-Web -->
+  <path d="M 700 458 V 612" fill="none" stroke="#D97706" stroke-width="3"/>
+  <!-- IDS-FW <-> OOB-NAT (shifted cleanly to x=790 so it never crosses zone title) -->
+  <path d="M 790 318 V 192" fill="none" stroke="#64748B" stroke-width="2.2" stroke-dasharray="6,4"/>
+
+  <!-- Link Subnet / Interface Pills (Zero Overlap) -->
+  <!-- WAN link -->
+  <rect x="239" y="355" width="56" height="22" rx="5" fill="#FFFFFF" stroke="#CBD5E1" stroke-width="1"/>
+  <text x="267" y="370" font-size="10" font-weight="600" fill="#334155" text-anchor="middle">eth0↔eth0</text>
+
+  <!-- eBGP Transit 1 -->
+  <rect x="480" y="330" width="98" height="44" rx="6" fill="#FFFFFF" stroke="#94A3B8" stroke-width="1.2"/>
+  <text x="529" y="347" font-size="10.5" font-weight="700" fill="#0F172A" text-anchor="middle">10.255.1.0/30</text>
+  <text x="529" y="363" font-size="9.5" fill="#475569" text-anchor="middle">eth1 .1 ↔ eth0 .2</text>
+  <rect x="492" y="399" width="74" height="20" rx="4" fill="#F1F5F9" stroke="#CBD5E1" stroke-width="0.8"/>
+  <text x="529" y="413" font-size="9.5" font-weight="600" fill="#334155" text-anchor="middle">eBGP Transit</text>
+
+  <!-- eBGP Transit 2 -->
+  <rect x="822" y="330" width="98" height="44" rx="6" fill="#FFFFFF" stroke="#94A3B8" stroke-width="1.2"/>
+  <text x="871" y="347" font-size="10.5" font-weight="700" fill="#0F172A" text-anchor="middle">10.255.2.0/30</text>
+  <text x="871" y="363" font-size="9.5" fill="#475569" text-anchor="middle">eth1 .1 ↔ eth0 .2</text>
+  <rect x="834" y="399" width="74" height="20" rx="4" fill="#F1F5F9" stroke="#CBD5E1" stroke-width="0.8"/>
+  <text x="871" y="413" font-size="9.5" font-weight="600" fill="#334155" text-anchor="middle">eBGP Transit</text>
+
+  <!-- Corp link -->
+  <rect x="1105" y="355" width="56" height="22" rx="5" fill="#FFFFFF" stroke="#CBD5E1" stroke-width="1"/>
+  <text x="1133" y="370" font-size="10" font-weight="600" fill="#334155" text-anchor="middle">eth1↔eth0</text>
+
+  <!-- DMZ link label -->
+  <rect x="714" y="508" width="118" height="36" rx="6" fill="#FFFFFF" stroke="#F59E0B" stroke-width="1.2"/>
+  <text x="773" y="523" font-size="10.5" font-weight="700" fill="#92400E" text-anchor="middle">172.16.10.0/24</text>
+  <text x="773" y="537" font-size="9.5" fill="#78350F" text-anchor="middle">eth2 (.1) ↔ eth0 (.10)</text>
+
+  <!-- OOB-NAT link label -->
+  <rect x="802" y="204" width="132" height="34" rx="6" fill="#FFFFFF" stroke="#CBD5E1" stroke-width="1"/>
+  <text x="868" y="218" font-size="10" font-weight="600" fill="#475569" text-anchor="middle">eth3 (DHCP OOB)</text>
+  <text x="868" y="232" font-size="9.5" fill="#64748B" text-anchor="middle">apk install only</text>
+
+  <!-- Traffic & Security Flow Arrows (Dedicated Open Channels) -->
+  <!-- Flow 1: WAN -> DMZ (Inspected by Suricata IDS/IPS) -->
+  <path d="M 142 460 V 660 H 574" fill="none" stroke="#2563EB" stroke-width="2.5" stroke-dasharray="8,4" marker-end="url(#arrow-blue)"/>
+  <rect x="192" y="641" width="340" height="38" rx="8" fill="#EFF6FF" stroke="#3B82F6" stroke-width="1.2"/>
+  <text x="362" y="657" font-size="11.5" font-weight="700" fill="#1D4ED8" text-anchor="middle">Flow 1: WAN → DMZ HTTP/8080 (ALLOWED)</text>
+  <text x="362" y="672" font-size="10" fill="#1E40AF" text-anchor="middle">Suricata IDS Alerts (SID 1000001-1000003) &amp; NFQUEUE IPS Drop</text>
+
+  <!-- Flow 2: DMZ -> Corp Lateral Movement (Inspected on eth2) -->
+  <path d="M 818 660 H 1258 V 460" fill="none" stroke="#D97706" stroke-width="2.5" stroke-dasharray="8,4" marker-end="url(#arrow-amber)"/>
+  <rect x="868" y="641" width="340" height="38" rx="8" fill="#FFFBEB" stroke="#F59E0B" stroke-width="1.2"/>
+  <text x="1038" y="657" font-size="11.5" font-weight="700" fill="#B45309" text-anchor="middle">Flow 2: DMZ → Corp HTTP/8000 (MONITORED)</text>
+  <text x="1038" y="672" font-size="10" fill="#92400E" text-anchor="middle">East-West Payroll Exfil Caught by Suricata (SID 1000004)</text>
+
+  <!-- Flow 3: Direct WAN -> Corp Blocked by Firewall + Alerted on eth0 -->
+  <path d="M 212 318 V 148 H 604 V 238" fill="none" stroke="#DC2626" stroke-width="2.5" stroke-dasharray="6,4" marker-end="url(#arrow-red)"/>
+  <rect x="236" y="128" width="344" height="38" rx="8" fill="#FEF2F2" stroke="#EF4444" stroke-width="1.2"/>
+  <text x="408" y="144" font-size="11.5" font-weight="700" fill="#B91C1C" text-anchor="middle">Flow 3: Direct WAN → Corp (FIREWALL DROP)</text>
+  <text x="408" y="159" font-size="10" fill="#991B1B" text-anchor="middle">SYN Probe Alerted on eth0 (SID 1000005) &amp; Dropped by nftables</text>
+
+  <!-- Nodes -->
+  <!-- OOB-NAT -->
+  <g filter="url(#shadow)">
+    <rect x="704" y="118" width="172" height="74" rx="10" fill="#FFFFFF" stroke="#94A3B8" stroke-width="1.8"/>
+    <rect x="704" y="118" width="172" height="24" rx="10" fill="#F1F5F9"/>
+    <text x="790" y="135" font-size="12" font-weight="700" fill="#334155" text-anchor="middle">OOB-NAT</text>
+    <text x="790" y="158" font-size="11" fill="#475569" text-anchor="middle">GNS3 NAT Template</text>
+    <text x="790" y="176" font-size="10.5" fill="#64748B" text-anchor="middle">Isolated from Data-Plane BGP</text>
+  </g>
+
+  <!-- WAN-Client -->
+  <g filter="url(#shadow)">
+    <rect x="52" y="318" width="180" height="140" rx="10" fill="#FFFFFF" stroke="#EF4444" stroke-width="2"/>
+    <rect x="52" y="318" width="180" height="30" rx="10" fill="#FEE2E2"/>
+    <text x="142" y="338" font-size="13.5" font-weight="700" fill="#991B1B" text-anchor="middle">WAN-Client</text>
+    <text x="142" y="368" font-size="11.5" font-weight="600" fill="#0F172A" text-anchor="middle">198.51.100.10/24</text>
+    <text x="142" y="388" font-size="11" fill="#475569" text-anchor="middle">GW: 198.51.100.1</text>
+    <text x="142" y="412" font-size="10.5" fill="#64748B" text-anchor="middle">Template: FRR - LabForge</text>
+    <text x="142" y="432" font-size="10.5" font-weight="600" fill="#B91C1C" text-anchor="middle">External Client / Attacker</text>
+  </g>
+
+  <!-- Edge-R1 -->
+  <g filter="url(#shadow)">
+    <rect x="302" y="318" width="172" height="140" rx="10" fill="#FFFFFF" stroke="#334155" stroke-width="2"/>
+    <rect x="302" y="318" width="172" height="30" rx="10" fill="#E2E8F0"/>
+    <text x="388" y="338" font-size="13.5" font-weight="700" fill="#0F172A" text-anchor="middle">Edge-R1</text>
+    <text x="388" y="366" font-size="11.5" font-weight="700" fill="#1D4ED8" text-anchor="middle">eBGP AS 65100</text>
+    <text x="388" y="386" font-size="11" fill="#334155" text-anchor="middle">lo: 10.255.255.1/32</text>
+    <text x="388" y="405" font-size="10.5" fill="#475569" text-anchor="middle">eth0: 198.51.100.1/24</text>
+    <text x="388" y="423" font-size="10.5" fill="#475569" text-anchor="middle">eth1: 10.255.1.1/30</text>
+    <text x="388" y="443" font-size="10" fill="#64748B" text-anchor="middle">FRR - LabForge</text>
+  </g>
+
+  <!-- IDS-FW (Central Security Node) -->
+  <g filter="url(#shadow)">
+    <rect x="584" y="318" width="232" height="140" rx="10" fill="#FFFFFF" stroke="#2563EB" stroke-width="2.5"/>
+    <rect x="584" y="318" width="232" height="32" rx="10" fill="#DBEAFE"/>
+    <text x="700" y="339" font-size="14" font-weight="800" fill="#1E3A8A" text-anchor="middle">IDS-FW (Suricata)</text>
+    <text x="700" y="368" font-size="11.5" font-weight="700" fill="#1D4ED8" text-anchor="middle">eBGP AS 65150 | lo: 10.255.255.2</text>
+    <text x="700" y="388" font-size="10.5" fill="#334155" text-anchor="middle">eth0: 10.255.1.2/30 | eth1: 10.255.2.1/30</text>
+    <text x="700" y="406" font-size="10.5" fill="#334155" text-anchor="middle">eth2: 172.16.10.1/24 (DMZ GW)</text>
+    <text x="700" y="426" font-size="10.5" font-weight="600" fill="#1E40AF" text-anchor="middle">nftables Zone Policy + Suricata IDS/IPS</text>
+    <text x="700" y="444" font-size="10" fill="#64748B" text-anchor="middle">eve.json + fast.log + NFQUEUE q0</text>
+  </g>
+
+  <!-- Core-R2 -->
+  <g filter="url(#shadow)">
+    <rect x="926" y="318" width="172" height="140" rx="10" fill="#FFFFFF" stroke="#334155" stroke-width="2"/>
+    <rect x="926" y="318" width="172" height="30" rx="10" fill="#E2E8F0"/>
+    <text x="1012" y="338" font-size="13.5" font-weight="700" fill="#0F172A" text-anchor="middle">Core-R2</text>
+    <text x="1012" y="366" font-size="11.5" font-weight="700" fill="#1D4ED8" text-anchor="middle">eBGP AS 65200</text>
+    <text x="1012" y="386" font-size="11" fill="#334155" text-anchor="middle">lo: 10.255.255.3/32</text>
+    <text x="1012" y="405" font-size="10.5" fill="#475569" text-anchor="middle">eth0: 10.255.2.2/30</text>
+    <text x="1012" y="423" font-size="10.5" fill="#475569" text-anchor="middle">eth1: 10.10.20.1/24</text>
+    <text x="1012" y="443" font-size="10" fill="#64748B" text-anchor="middle">FRR - LabForge</text>
+  </g>
+
+  <!-- Corp-App -->
+  <g filter="url(#shadow)">
+    <rect x="1168" y="318" width="180" height="140" rx="10" fill="#FFFFFF" stroke="#10B981" stroke-width="2"/>
+    <rect x="1168" y="318" width="180" height="30" rx="10" fill="#D1FAE5"/>
+    <text x="1258" y="338" font-size="13.5" font-weight="700" fill="#065F46" text-anchor="middle">Corp-App</text>
+    <text x="1258" y="368" font-size="11.5" font-weight="600" fill="#0F172A" text-anchor="middle">10.10.20.10/24</text>
+    <text x="1258" y="388" font-size="11" fill="#475569" text-anchor="middle">GW: 10.10.20.1</text>
+    <text x="1258" y="410" font-size="10.5" font-weight="600" fill="#047857" text-anchor="middle">Internal HR/Payroll API</text>
+    <text x="1258" y="429" font-size="10.5" fill="#475569" text-anchor="middle">TCP Port 8000</text>
+  </g>
+
+  <!-- DMZ-Web -->
+  <g filter="url(#shadow)">
+    <rect x="584" y="612" width="232" height="96" rx="10" fill="#FFFFFF" stroke="#F59E0B" stroke-width="2"/>
+    <rect x="584" y="612" width="232" height="28" rx="10" fill="#FEF3C7"/>
+    <text x="700" y="631" font-size="13.5" font-weight="700" fill="#92400E" text-anchor="middle">DMZ-Web</text>
+    <text x="700" y="658" font-size="11.5" font-weight="600" fill="#0F172A" text-anchor="middle">172.16.10.10/24 | GW: 172.16.10.1</text>
+    <text x="700" y="678" font-size="10.5" fill="#78350F" text-anchor="middle">DMZ Portal Web/API Server (TCP/8080)</text>
+    <text x="700" y="696" font-size="10" fill="#64748B" text-anchor="middle">Template: FRR - LabForge</text>
+  </g>
+
+  <!-- Footer Legend Bar -->
+  <rect x="28" y="744" width="1344" height="54" rx="10" fill="#FFFFFF" stroke="#CBD5E1" stroke-width="1.2"/>
+  <text x="50" y="776" font-size="12" font-weight="700" fill="#0F172A">Detection Signatures:</text>
+  <text x="195" y="776" font-size="11.5" fill="#334155">SID 1000001 SQLi (IDS Alert / IPS Drop)  •  SID 1000002 Path Traversal  •  SID 1000003 sqlmap UA  •  SID 1000004 DMZ→Corp Exfil  •  SID 1000005 WAN→Corp Probe</text>
+</svg>
