@@ -1,0 +1,66 @@
+name: sase-casb-dlp-demo
+x-labels: &labels
+  lab: sase-casb-dlp-demo
+services:
+  sase-client:
+    labels: *labels
+    build: .
+    environment:
+      HTTPS_PROXY: http://sase-proxy:8080
+      NO_PROXY: localhost
+    volumes:
+      - public:/public
+      - ./client.sh:/client.sh:ro
+    command: ["sleep","infinity"]
+  saas-app: &origin
+    labels: *labels
+    build: .
+    volumes:
+      - public:/public
+      - ./app.py:/app.py:ro
+    command: ["python","-u","/app.py","saas-app"]
+  pinned-app:
+    <<: *origin
+    command: ["python","-u","/app.py","pinned-app"]
+  sase-proxy:
+    labels: *labels
+    image: mitmproxy/mitmproxy:12.2.1
+    user: "0:0"
+    entrypoint: ["mitmweb"]
+    command:
+      - --web-host
+      - 0.0.0.0
+      - --set
+      - web_open_browser=false
+      - --set
+      - "web_password=${LAB_PASSWORD:-}"
+      - --set
+      - confdir=/home/mitmproxy/.mitmproxy
+      - --set
+      - ssl_verify_upstream_trusted_ca=/public/roots.pem
+      - --set
+      - tls_version_client_min=TLS1_3
+      - --set
+      - tls_version_server_min=TLS1_3
+      - --ignore-hosts
+      - "${BYPASS:-^never$}"
+      - -s
+      - /addon.py
+    ports:
+      - "127.0.0.1:28761:8080"
+      - "127.0.0.1:28762:8081"
+    volumes:
+      - ca:/home/mitmproxy/.mitmproxy
+      - public:/public:ro
+      - logs:/logs
+      - ./casb_dlp_addon.py:/addon.py:ro
+networks:
+  default:
+    labels: *labels
+volumes:
+  public:
+    labels: *labels
+  ca:
+    labels: *labels
+  logs:
+    labels: *labels
