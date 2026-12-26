@@ -1,0 +1,72 @@
+{
+  "project_name": "ag-demo-trivy-devsecops-network-gate",
+  "title": "Trivy Automated DevSecOps IaC Security Gate Across a Firewalled GNS3 Network",
+  "category": "Open-Source Security Tools",
+  "upstream_repo": "https://github.com/aquasecurity/trivy",
+  "nodes": [
+    {
+      "name": "Dev-Workstation",
+      "template": "FRR - LabForge",
+      "role": "Developer Workstation (Uploads IaC release bundles to Git-Artifact-Srv; Blocked from Prod-Server)",
+      "interfaces": {"eth0": "10.70.10.10/24"},
+      "default_gateway": "10.70.10.1"
+    },
+    {
+      "name": "Router-FW",
+      "template": "FRR - LabForge",
+      "role": "3-Zone L3 Router + Stateful nftables Firewall (Allows ONLY Trivy-Gate -> Prod-Server:9000)",
+      "interfaces": {
+        "eth0": "10.70.10.1/24 (Dev-LAN)",
+        "eth1": "10.70.20.1/24 (CI-SecOps-Zone)",
+        "eth2": "10.70.30.1/24 (Prod-Deploy-Zone)",
+        "eth3": "DHCP (OOB-SW -> OOB-NAT)"
+      }
+    },
+    {
+      "name": "CI-SW",
+      "template": "Ethernet switch",
+      "role": "CI/SecOps Segment Switch (10.70.20.0/24)"
+    },
+    {
+      "name": "Git-Artifact-Srv",
+      "template": "FRR - LabForge",
+      "role": "Artifact & IaC Bundle Repository (HTTP/8080)",
+      "interfaces": {"eth0": "10.70.20.10/24"},
+      "default_gateway": "10.70.20.1"
+    },
+    {
+      "name": "Trivy-Gate",
+      "template": "FRR - LabForge",
+      "role": "Trivy v0.77.0 Automated IaC Security Gate & Sole Authorized Prod Deployer",
+      "interfaces": {"eth0": "10.70.20.20/24", "eth1": "DHCP (OOB-SW -> OOB-NAT)"},
+      "default_gateway": "10.70.20.1"
+    },
+    {
+      "name": "Prod-Server",
+      "template": "FRR - LabForge",
+      "role": "Protected Production Deployment Receiver (HTTP/9000)",
+      "interfaces": {"eth0": "10.70.30.10/24"},
+      "default_gateway": "10.70.30.1"
+    },
+    {
+      "name": "OOB-SW",
+      "template": "Ethernet switch",
+      "role": "Out-of-Band Package Install Switch"
+    },
+    {
+      "name": "OOB-NAT",
+      "template": "NAT",
+      "role": "Out-of-Band Internet NAT for Trivy & nftables download"
+    }
+  ],
+  "links": [
+    {"a": "Dev-Workstation:eth0", "b": "Router-FW:eth0", "subnet": "10.70.10.0/24", "zone": "Dev-LAN"},
+    {"a": "Router-FW:eth1", "b": "CI-SW:Ethernet0", "subnet": "10.70.20.0/24", "zone": "CI-SecOps"},
+    {"a": "Git-Artifact-Srv:eth0", "b": "CI-SW:Ethernet1", "subnet": "10.70.20.0/24", "zone": "CI-SecOps"},
+    {"a": "Trivy-Gate:eth0", "b": "CI-SW:Ethernet2", "subnet": "10.70.20.0/24", "zone": "CI-SecOps"},
+    {"a": "Router-FW:eth2", "b": "Prod-Server:eth0", "subnet": "10.70.30.0/24", "zone": "Prod-Deploy"},
+    {"a": "OOB-NAT:nat0", "b": "OOB-SW:Ethernet0", "subnet": "DHCP", "zone": "OOB Install"},
+    {"a": "Router-FW:eth3", "b": "OOB-SW:Ethernet1", "subnet": "DHCP", "zone": "OOB Install"},
+    {"a": "Trivy-Gate:eth1", "b": "OOB-SW:Ethernet2", "subnet": "DHCP", "zone": "OOB Install"}
+  ]
+}
