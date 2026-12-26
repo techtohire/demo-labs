@@ -1,0 +1,33 @@
+#!/usr/sbin/nft -f
+# Minimal Standalone Linux Server Ruleset (Web + Trusted SSH)
+# Great starting template for a single Linux VM or bare-metal host.
+
+flush ruleset
+
+table inet host_firewall {
+    set trusted_ssh {
+        type ipv4_addr
+        flags interval
+        elements = { 10.99.0.0/24 }
+    }
+
+    chain input {
+        type filter hook input priority 0; policy drop;
+        iifname "lo" accept
+        ct state established,related accept
+        ct state invalid drop
+        ip protocol icmp limit rate 10/second accept
+        ip6 nexthdr icmpv6 icmpv6 type { nd-neighbor-solicit, nd-neighbor-advert, nd-router-advert, echo-request } accept
+        ip saddr @trusted_ssh tcp dport 22 counter accept
+        tcp dport { 80, 443 } counter accept
+        log prefix "[HOST-DROP] " limit rate 5/second counter drop
+    }
+
+    chain forward {
+        type filter hook forward priority 0; policy drop;
+    }
+
+    chain output {
+        type filter hook output priority 0; policy accept;
+    }
+}
