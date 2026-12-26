@@ -1,0 +1,32 @@
+name: NetOps GitOps Pipeline
+on:
+  pull_request:
+    branches: [main]
+  push:
+    branches: [main]
+  schedule:
+    - cron: "0 3 * * *"  # Nightly read-only drift detection
+
+jobs:
+  preflight-and-diff:
+    runs-on: [self-hosted, netops]
+    steps:
+      - uses: actions/checkout@v4
+      - name: Run Offline Pytest Intent Validation
+        run: pytest -v scripts/tests/test_intent.py
+      - name: Run Nornir + NAPALM Dry-Run Diff (Zero Prod Writes)
+        env:
+          NETBOX_TOKEN: ${{ secrets.NETBOX_READONLY_TOKEN }}
+        run: python3 scripts/deploy_bgp.py --dry-run
+
+  canary-and-fleet-deploy:
+    if: github.event_name == 'push' && github.ref == 'refs/heads/main'
+    needs: preflight-and-diff
+    runs-on: [self-hosted, netops]
+    environment: production-network
+    steps:
+      - uses: actions/checkout@v4
+      - name: Canary-Gated Atomic Production Rollout
+        env:
+          NETBOX_TOKEN: ${{ secrets.NETBOX_READONLY_TOKEN }}
+        run: python3 scripts/deploy_bgp.py --commit --canary leaf-01

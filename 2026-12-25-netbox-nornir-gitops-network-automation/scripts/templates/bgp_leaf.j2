@@ -1,0 +1,25 @@
+! Rendered deterministically from NetBox Source of Truth for {{ host.name }}
+hostname {{ host.name }}
+!
+interface Loopback0
+   description BGP-ROUTER-ID
+   ip address {{ bgp.router_id }}/32
+!
+ip prefix-list PL-LOCAL-ADVERTISE seq 10 permit {{ bgp.advertise_prefix }}
+!
+route-map RM-SPINE-OUT permit 10
+   match ip address prefix-list PL-LOCAL-ADVERTISE
+!
+router bgp {{ bgp.local_asn }}
+   router-id {{ bgp.router_id }}
+   maximum-paths 2 ecmp 2
+   neighbor SPINE-UNDERLAY peer group
+   neighbor SPINE-UNDERLAY bfd
+   neighbor SPINE-UNDERLAY route-map RM-SPINE-OUT out
+{% for peer in bgp.neighbors %}
+   neighbor {{ peer.ip }} peer group SPINE-UNDERLAY
+   neighbor {{ peer.ip }} remote-as {{ peer.remote_asn }}
+   neighbor {{ peer.ip }} description {{ peer.description }}
+{% endfor %}
+   network {{ bgp.advertise_prefix }}
+!

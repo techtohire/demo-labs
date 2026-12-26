@@ -1,0 +1,21 @@
+---
+inventory:
+  plugin: NetBoxInventory2
+  options:
+    nb_url: "https://10.50.0.10"
+    nb_token: "${NETBOX_TOKEN}"
+    filter_parameters:
+      status: "active"
+      role: "leaf"
+    use_platform_napalm_driver: true
+    flatten_custom_fields: true
+
+runner:
+  plugin: threaded
+  options:
+    num_workers: 20
+
+logging:
+  enabled: true
+  level: INFO
+  log_file: "nornir.log"
