@@ -1,31 +1,41 @@
 # Cloudprober v0.14.7 Multi-Zone Active Synthetic Network Monitoring in GNS3
 
-- **Featured Open-Source Project:** [`cloudprober/cloudprober`](https://github.com/cloudprober/cloudprober) (**725★**, `v0.14.7`, active synthetic network monitoring software originally created at Google)
-- **Category:** Network Monitoring
-- **YouTube Channel Validation:** Verified 0 prior videos on `https://www.youtube.com/@networktechnician1141`
-- **GNS3 Project:** `ag-demo-cloudprober-multi-zone-active-netmon`
+Watch the demo: https://www.youtube.com/watch?v=P9T5HB511dw
 
-## Overview & Learning Objectives
-Passive logs and device CPU graphs rarely catch silent dataplane failures before customers do. Active synthetic probing tests the real routed path end-to-end every second. In this 5-node + L2 switch GNS3 lab, you will:
+## Overview
 
-1. Isolate both `Cloudprober-Monitor` (`10.89.10.10:9313`) and the App DMZ (`172.16.89.10/.20:8080`) behind `Edge-FRR-FW` (`iptables-nft` default-drop `FORWARD`), dropping `WAN-Scanner` (`10.89.30.10`) cold.
-2. Run **`cloudprober v0.14.7`** with simultaneous HTTP (`app_service_a_http`, `app_service_b_http`) and TCP (`app_service_b_tcp`) probes exporting Prometheus metrics (`cloudprober_total`, `cloudprober_success`, `cloudprober_latency`) on `:9313/metrics`.
-3. Verify 100% baseline health across both services, inject a live outage on `App-Service-B`, prove Cloudprober immediately surfaces failures while `App-Service-A` remains 100% green, restore `App-Service-B` to prove automatic recovery, and verify live routed probes in `captures/cloudprober-netmon.pcap`.
+GNS3 Live Masterclass #87 — Cloudprober Active Monitoring
 
-## Topology
-![Cloudprober Multi-Zone Active Network Monitoring Topology](gns3/topology.png)
+Hands-on GNS3 live lab walkthrough covering Network Monitoring with full automated verification and wire packet capture proof.
 
-## Replication Paths
-### Option A: Import Portable GNS3 Project
-Import [`gns3/cloudprober-multi-zone-active-netmon.gns3project`](gns3/cloudprober-multi-zone-active-netmon.gns3project) in GNS3, start nodes, and run `python3 scripts/setup_lab.py`.
+Upstream GitHub Repository: https://github.com/cloudprober/cloudprober
+Full Networking, Routing, Automation & Security Courses on Udemy: https://www.udemy.com/user/ccai/
+Engineering Guides & Career Mentorship: https://www.techtohire.com/about
 
-### Option B: Build from Scratch via REST API
-```bash
-export GNS3_SERVER="http://127.0.0.1:3080"
-python3 scripts/build_gns3_lab.py
-python3 scripts/setup_lab.py
-python3 scripts/verify.py
-```
+Chapters:
+00:00 Intro: Cloudprober v0.14.7 Multi-Zone Active Network Monitoring Masterclass
+02:37 3-Zone Active Monitoring Architecture (Cloudprober → Edge-FRR-FW → App-Switch → App-A & App-B)
+04:22 Hop-by-Hop Walk #1: WAN-Scanner Blocked Cold & Healthy Multi-Probe Baseline Across Both Backends!
+06:13 Hop-by-Hop Walk #2: Live App-Service-B Outage Detection, Zero Collateral Impact & Automated Recovery!
+07:52 SRE Active Monitoring Principles: Blackbox vs. Whitebox Telemetry, Export Intervals & Probe Isolation
+09:43 Config Deep Dive #1: Multi-Zone Firewall Segmentation (configs/edge-firewall.sh)
+11:08 Config Deep Dive #2: Cloudprober Protobuf Configuration (configs/cloudprober.cfg)
+12:28 Automated GNS3 Provisioning: 5-Node + App-Switch Build, Binary Install & Air-Gap Lockdown
+13:47 Live Verification (Checks 1–3): WAN Blocked, 100% Healthy Baseline & Instant Live Outage Isolation!
+15:04 Live Verification (Checks 4–5): Automated Service Recovery Tracking & Live /status Dashboard Proof!
+16:19 Live Wire PCAP Proof (Check 6): 344 Routed Synthetic Probe Packets & Zero WAN Wire Leakage!
+17:29 Production SRE Active Monitoring Blueprint, Replication Steps & Outro
 
-## Cleanup
-Stop all nodes and close `ag-demo-cloudprober-multi-zone-active-netmon` in GNS3 when finished.
+Check out our full Udemy catalog at https://www.udemy.com/user/ccai/ and visit https://www.techtohire.com/about!
+
+## Contents
+
+- `README.md` — this file
+- `demo-walkthrough.md` — step-by-step lab walkthrough
+- `cloudprober-multi-zone-active-netmon-chapters.txt` — video chapter timestamps
+- `cloudprober-multi-zone-active-netmon-youtube-description.txt` — the video's YouTube description text
+- `scripts/` — `build_gns3_lab.py`, `setup_lab.py`, `verify.py`
+- `configs/` — `app_health_server.py`, `cloudprober.cfg`, `edge-firewall.sh`
+- `gns3/` — `cloudprober-multi-zone-active-netmon.gns3`, `cloudprober-multi-zone-active-netmon.gns3project`, `topology.json`, `topology.png`
+
+These files accompany the video on the Network Technician channel.
