@@ -1,0 +1,73 @@
+{
+  "project_name": "ag-demo-crowdsec-routed-ips-bouncer",
+  "slug": "crowdsec-routed-ips-bouncer",
+  "category": "Security Operations (SecOps)",
+  "upstream_repo": "https://github.com/crowdsecurity/crowdsec",
+  "nodes": [
+    {
+      "name": "Attacker-Host",
+      "template": "FRR - LabForge",
+      "node_type": "docker",
+      "interfaces": [{"name": "eth0", "ip": "198.51.100.10/24", "gateway": "198.51.100.1"}],
+      "role": "Untrusted WAN attacker launching HTTP probing & sensitive-file recon"
+    },
+    {
+      "name": "Legit-Client",
+      "template": "FRR - LabForge",
+      "node_type": "docker",
+      "interfaces": [{"name": "eth0", "ip": "198.51.100.20/24", "gateway": "198.51.100.1"}],
+      "role": "Clean WAN user proving zero-collateral HTTP 200 OK continuity during IPS ban"
+    },
+    {
+      "name": "WAN-SW",
+      "template": "Ethernet switch",
+      "node_type": "ethernet_switch",
+      "role": "Untrusted WAN Layer 2 broadcast switch (198.51.100.0/24)"
+    },
+    {
+      "name": "Edge-IOSv",
+      "template": "Cisco IOSv 15.9.3-M12 (CML)",
+      "node_type": "qemu",
+      "router_id": "10.255.255.80",
+      "interfaces": [
+        {"name": "Loopback0", "ip": "10.255.255.80/32"},
+        {"name": "GigabitEthernet0/0", "ip": "198.51.100.1/24", "zone": "WAN"},
+        {"name": "GigabitEthernet0/1", "ip": "10.255.80.1/30", "zone": "OSPF Area 0 Transit"}
+      ],
+      "role": "Enterprise Cisco IOSv WAN Edge Router running OSPF Area 0"
+    },
+    {
+      "name": "CrowdSec-GW",
+      "template": "FRR - LabForge",
+      "node_type": "docker",
+      "router_id": "10.255.255.81",
+      "interfaces": [
+        {"name": "eth0", "ip": "10.255.80.2/30", "zone": "OSPF Area 0 Transit"},
+        {"name": "eth1", "ip": "172.16.80.1/24", "zone": "Protected DMZ"},
+        {"name": "eth2", "ip": "DHCP (OOB-NAT setup only; shut post-deploy)", "zone": "OOB"}
+      ],
+      "role": "FRR OSPF DMZ Gateway + Nginx Reverse Proxy (:80) + CrowdSec v1.8.3 + nftables Firewall Bouncer v0.0.38"
+    },
+    {
+      "name": "DMZ-WebApp",
+      "template": "FRR - LabForge",
+      "node_type": "docker",
+      "interfaces": [{"name": "eth0", "ip": "172.16.80.10/24", "gateway": "172.16.80.1"}],
+      "role": "Protected backend HTTP microservice listening on 172.16.80.10:8080"
+    },
+    {
+      "name": "OOB-NAT",
+      "template": "NAT",
+      "node_type": "nat",
+      "role": "Isolated package/Hub download cloud for CrowdSec-GW eth2"
+    }
+  ],
+  "links": [
+    {"a": "Attacker-Host[eth0]", "b": "WAN-SW[port0]", "subnet": "198.51.100.0/24"},
+    {"a": "Legit-Client[eth0]", "b": "WAN-SW[port1]", "subnet": "198.51.100.0/24"},
+    {"a": "Edge-IOSv[Gi0/0]", "b": "WAN-SW[port2]", "subnet": "198.51.100.0/24"},
+    {"a": "Edge-IOSv[Gi0/1]", "b": "CrowdSec-GW[eth0]", "subnet": "10.255.80.0/30 (OSPF Area 0)"},
+    {"a": "CrowdSec-GW[eth1]", "b": "DMZ-WebApp[eth0]", "subnet": "172.16.80.0/24 (DMZ)"},
+    {"a": "CrowdSec-GW[eth2]", "b": "OOB-NAT[nat0]", "subnet": "OOB setup only"}
+  ]
+}

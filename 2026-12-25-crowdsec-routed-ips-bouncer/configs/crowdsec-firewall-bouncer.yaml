@@ -1,0 +1,29 @@
+mode: nftables
+update_frequency: 2s
+log_mode: file
+log_dir: /var/log/
+log_level: info
+log_compression: true
+log_max_size: 20
+log_max_backups: 2
+log_max_age: 7
+api_url: http://127.0.0.1:8080/
+api_key: <GENERATED_BY_CSCLI_BOUNCERS_ADD>
+insecure_skip_verify: false
+disable_ipv6: true
+deny_action: DROP
+deny_log: true
+deny_log_prefix: "crowdsec: "
+blacklists_ipv4: crowdsec-blacklists
+nftables:
+  ipv4:
+    enabled: true
+    set-only: false
+    table: crowdsec
+    chain: crowdsec-chain
+    priority: -10
+  ipv6:
+    enabled: false
+nftables_hooks:
+  - input
+  - forward
