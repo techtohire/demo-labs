@@ -1,0 +1,72 @@
+{
+  "project_name": "ag-demo-trippy-multi-hop-bgp-path-diagnostics",
+  "nodes": [
+    {
+      "name": "NetMon-Trippy-Probe",
+      "template": "FRR - LabForge",
+      "role": "Trippy 0.13.0 Multi-Hop Probe",
+      "interfaces": {
+        "eth0": "10.91.10.10/24"
+      }
+    },
+    {
+      "name": "R1-Access-FRR",
+      "template": "FRR - LabForge",
+      "role": "Edge BGP Router (AS 65101) & iptables-nft FW",
+      "asn": 65101,
+      "interfaces": {
+        "eth0": "10.91.10.1/24",
+        "eth1": "10.91.12.1/30",
+        "eth2": "192.0.2.1/24"
+      }
+    },
+    {
+      "name": "R2-Core-FRR",
+      "template": "FRR - LabForge",
+      "role": "Core BGP Router (AS 65102) & tc netem Fault Point",
+      "asn": 65102,
+      "interfaces": {
+        "eth0": "10.91.12.2/30",
+        "eth1": "10.91.20.1/24"
+      }
+    },
+    {
+      "name": "App-Target-Server",
+      "template": "FRR - LabForge",
+      "role": "Target Service (:8080 & ICMP)",
+      "interfaces": {
+        "eth0": "10.91.20.20/24"
+      }
+    },
+    {
+      "name": "WAN-Scanner",
+      "template": "FRR - LabForge",
+      "role": "Untrusted External Scanner (Blocked)",
+      "interfaces": {
+        "eth0": "192.0.2.50/24"
+      }
+    }
+  ],
+  "links": [
+    {
+      "from": "NetMon-Trippy-Probe:eth0",
+      "to": "R1-Access-FRR:eth0",
+      "subnet": "10.91.10.0/24"
+    },
+    {
+      "from": "R1-Access-FRR:eth1",
+      "to": "R2-Core-FRR:eth0",
+      "subnet": "10.91.12.0/30"
+    },
+    {
+      "from": "R2-Core-FRR:eth1",
+      "to": "App-Target-Server:eth0",
+      "subnet": "10.91.20.0/24"
+    },
+    {
+      "from": "WAN-Scanner:eth0",
+      "to": "R1-Access-FRR:eth2",
+      "subnet": "192.0.2.0/24"
+    }
+  ]
+}
