@@ -1,0 +1,48 @@
+apiVersion: cilium.io/v1alpha1
+kind: TracingPolicy
+metadata:
+  name: monitor-pod-egress-tcp-connect
+  annotations:
+    description: "Correlates kernel tcp_connect sockets with Kubernetes pod, namespace, binary, and parent process lineage"
+spec:
+  kprobes:
+    - call: "tcp_connect"
+      syscall: false
+      args:
+        - index: 0
+          type: "sock"
+      selectors:
+        - matchNamespaces:
+            - namespace: Pid
+              operator: NotIn
+              values:
+                - "host_ns"
+          matchArgs:
+            - index: 0
+              operator: "NotDAddr"
+              values:
+                - "10.0.0.0/8"
+                - "172.16.0.0/12"
+                - "192.168.0.0/16"
+                - "127.0.0.0/8"
+          matchActions:
+            - action: Post
+    - call: "security_socket_connect"
+      syscall: false
+      args:
+        - index: 1
+          type: "sockaddr"
+      selectors:
+        - matchNamespaces:
+            - namespace: Pid
+              operator: NotIn
+              values:
+                - "host_ns"
+          matchBinaries:
+            - operator: "In"
+              values:
+                - "/bin/sh"
+                - "/bin/bash"
+                - "/usr/bin/python3"
+          matchActions:
+            - action: Sigkill

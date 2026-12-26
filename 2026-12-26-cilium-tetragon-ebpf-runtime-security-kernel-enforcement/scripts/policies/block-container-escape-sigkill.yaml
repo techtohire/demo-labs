@@ -1,0 +1,59 @@
+apiVersion: cilium.io/v1alpha1
+kind: TracingPolicy
+metadata:
+  name: block-sensitive-secret-read-and-escape
+  annotations:
+    description: "In-kernel LSM/kprobe enforcement blocking non-system pods from reading /etc/shadow or abusing credential escalation"
+spec:
+  kprobes:
+    - call: "security_file_open"
+      syscall: false
+      args:
+        - index: 0
+          type: "file"
+      selectors:
+        - matchNamespaces:
+            - namespace: Pid
+              operator: NotIn
+              values:
+                - "host_ns"
+          matchArgs:
+            - index: 0
+              operator: "Prefix"
+              values:
+                - "/etc/shadow"
+                - "/var/run/secrets/kubernetes.io/serviceaccount/token"
+          matchBinaries:
+            - operator: "NotIn"
+              values:
+                - "/usr/bin/kube-proxy"
+                - "/usr/local/bin/coredns"
+          matchActions:
+            - action: Sigkill
+    - call: "sys_execve"
+      syscall: true
+      args:
+        - index: 0
+          type: "string"
+      selectors:
+        - matchNamespaces:
+            - namespace: Pid
+              operator: NotIn
+              values:
+                - "host_ns"
+          matchArgs:
+            - index: 0
+              operator: "Postfix"
+              values:
+                - "/nc"
+                - "/ncat"
+                - "/curl"
+                - "/wget"
+          matchCapabilities:
+            - type: Effective
+              operator: In
+              values:
+                - "CAP_SYS_ADMIN"
+                - "CAP_NET_RAW"
+          matchActions:
+            - action: Post
