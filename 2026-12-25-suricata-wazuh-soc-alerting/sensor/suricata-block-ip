@@ -1,0 +1,59 @@
+#!/usr/bin/python3
+import datetime
+import fcntl
+import ipaddress
+import json
+from pathlib import Path
+import subprocess
+import sys
+
+log = Path('/var/ossec/logs/active-responses.log')
+state = Path('/var/log/suricata/blocked_ips.txt')
+
+
+def record(message):
+    with log.open('a') as out:
+        print(datetime.datetime.now(datetime.timezone.utc).isoformat(),
+              'suricata-block-ip', message, file=out)
+
+
+def main():
+    event = json.loads(sys.stdin.readline())
+    action = event['command']
+    data = event['parameters']['alert']['data']
+    ip = str(ipaddress.IPv4Address(data.get('src_ip') or data.get('srcip')))
+    if action == 'add':
+        print(json.dumps({'version': 1, 'origin': {'name': 'suricata-block-ip', 'module': 'active-response'},
+                          'command': 'check_keys', 'parameters': {'keys': [ip]}}), flush=True)
+        if json.loads(sys.stdin.readline())['command'] != 'continue':
+            return
+    elif action != 'delete':
+        return
+    with state.open('a+') as out:
+        fcntl.flock(out, fcntl.LOCK_EX)
+        out.seek(0)
+        entries = set(out.read().splitlines())
+        mode = 'file-only'
+        if (ip in entries) != (action == 'add'):
+            flag = '-I' if action == 'add' else '-D'
+            try:
+                subprocess.run(['iptables', flag, 'INPUT', '-s', ip, '-m', 'comment',
+                                '--comment', 'suricata-demo', '-j', 'DROP'],
+                               timeout=3, check=True, capture_output=True)
+                mode = 'iptables'
+            except (OSError, subprocess.SubprocessError):
+                pass
+        (entries.add if action == 'add' else entries.discard)(ip)
+        out.seek(0)
+        out.truncate()
+        out.writelines(x + '\n' for x in sorted(entries))
+        out.flush()
+        record(f'{action} {ip} mode={mode}')
+
+
+if __name__ == '__main__':
+    try:
+        main()
+    except (ValueError, KeyError, TypeError, OSError) as err:
+        record('failed: ' + type(err).__name__)
+        sys.exit(1)

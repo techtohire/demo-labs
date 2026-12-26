@@ -1,0 +1,26 @@
+<group name="local,suricata,">
+  <rule id="100101" level="12">
+    <if_sid>86601</if_sid>
+    <field name="alert.signature_id" type="pcre2">^1000001$</field>
+    <description>Suricata: $(alert.signature) from $(src_ip) to $(dest_ip)</description>
+    <mitre><id>T1190</id></mitre>
+  </rule>
+  <rule id="100102" level="10">
+    <if_sid>86601</if_sid>
+    <field name="alert.signature_id" type="pcre2">^1000003$</field>
+    <description>Suricata: $(alert.signature) from $(src_ip) to $(dest_ip)</description>
+    <mitre><id>T1071.004</id></mitre>
+  </rule>
+  <rule id="100103" level="8">
+    <if_sid>86601</if_sid>
+    <field name="alert.signature_id" type="pcre2">^1000002$</field>
+    <description>Suricata: $(alert.signature) from $(src_ip) to $(dest_ip)</description>
+    <mitre><id>T1046</id></mitre>
+  </rule>
+  <rule id="100104" level="10">
+    <if_sid>86601</if_sid>
+    <field name="alert.signature_id" type="pcre2">^100000[45]$</field>
+    <description>Suricata: $(alert.signature) from $(src_ip) to $(dest_ip)</description>
+    <mitre><id>T1071.001</id></mitre>
+  </rule>
+</group>
