@@ -1,0 +1,84 @@
+# Prometheus Alerting Rules for Cloudprober Multi-Zone Active Monitoring (P9T5HB511dw Topology)
+groups:
+  - name: cloudprober_synthetic_outage_alerts
+    interval: 5s
+    rules:
+      # 1. Layer 4 TCP Socket Down (e.g., App-Service-B process killed -> TCP RST!)
+      # Triggers Alertmanager inhibition to suppress redundant L7 HTTP alert on the same dst!
+      - alert: CloudproberTargetTcpDown
+        expr: |
+          (
+            1 - (
+              sum by (probe, dst) (rate(success{job="cloudprober",ptype="tcp"}[30s]))
+              /
+              clamp_min(sum by (probe, dst) (rate(total{job="cloudprober",ptype="tcp"}[30s])), 0.001)
+            )
+          ) > 0.5
+        for: 10s
+        labels:
+          severity: critical
+          layer: l4-tcp
+          team: netops-sre
+        annotations:
+          summary: "L4 TCP socket unreachable on {{ $labels.dst }} (probe={{ $labels.probe }})"
+          description: "Cloudprober TCP probe failure rate is {{ $value | humanizePercentage }} on {{ $labels.dst }}. Process crashed, port closed (TCP RST), or Edge-FRR-FW path blocked."
+
+      # 2. Layer 7 HTTP /health Failing (fires ALONE when TCP is UP -> pinpoints hung HTTP app worker!)
+      - alert: CloudproberTargetHttpDown
+        expr: |
+          (
+            1 - (
+              sum by (probe, dst) (rate(success{job="cloudprober",ptype="http"}[30s]))
+              /
+              clamp_min(sum by (probe, dst) (rate(total{job="cloudprober",ptype="http"}[30s])), 0.001)
+            )
+          ) > 0.5
+        for: 10s
+        labels:
+          severity: warning
+          layer: l7-http
+          team: netops-sre
+        annotations:
+          summary: "L7 HTTP /health degraded on {{ $labels.dst }} (probe={{ $labels.probe }})"
+          description: "Cloudprober HTTP failure rate is {{ $value | humanizePercentage }} on {{ $labels.dst }}. If L4 TCP is still healthy, the application worker is hung or returning HTTP 5xx."
+
+      # 3. Probe Latency Degradation (> 200ms average probe RTT over 1m)
+      - alert: CloudproberProbeLatencyHigh
+        expr: |
+          (
+            sum by (probe, dst) (rate(latency{job="cloudprober"}[1m]))
+            /
+            clamp_min(sum by (probe, dst) (rate(success{job="cloudprober"}[1m])), 0.001)
+          ) > 200000
+        for: 30s
+        labels:
+          severity: warning
+          layer: latency
+          team: netops-sre
+        annotations:
+          summary: "High synthetic probe latency on {{ $labels.dst }} (probe={{ $labels.probe }})"
+          description: "Average probe latency exceeded 200ms (200,000 us) for 30s on {{ $labels.dst }}."
+
+      # 4. Meta-Monitoring: Catch Dead Cloudprober Scraper Itself!
+      - alert: CloudproberScraperDown
+        expr: up{job="cloudprober"} == 0
+        for: 15s
+        labels:
+          severity: critical
+          layer: monitoring-plane
+          team: netops-sre
+        annotations:
+          summary: "NetMon-Cloudprober (10.89.10.10:9313) scrape failed!"
+          description: "Prometheus cannot scrape Cloudprober /metrics for 15s — synthetic visibility into App-Service-A & App-Service-B is blind!"
+
+      # 5. Perimeter Security: Edge-FRR-FW Blocking Unauthorized WAN-Scanner Probes
+      - alert: EdgeFirewallWanScanSpike
+        expr: increase(node_netfilter_fw_wan_drops_total{node="Edge-FRR-FW"}[1m]) >= 5
+        for: 5s
+        labels:
+          severity: warning
+          layer: security-perimeter
+          team: secops
+        annotations:
+          summary: "Edge-FRR-FW blocked unauthorized WAN scan attempts on eth2"
+          description: "{{ $value | printf \"%.0f\" }} dropped WAN packets in the last 1m on Edge-FRR-FW (e.g., WAN-Scanner 10.89.30.10 probing :9313 or :8080)."

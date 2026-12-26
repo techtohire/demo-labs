@@ -1,0 +1,131 @@
+{
+  "uid": "cloudprober-live-alerting",
+  "title": "Cloudprober Multi-Zone Live Outage & Alerting Dashboard",
+  "tags": ["cloudprober", "prometheus", "alerting", "netops"],
+  "timezone": "browser",
+  "refresh": "5s",
+  "schemaVersion": 39,
+  "annotations": {
+    "list": [
+      {
+        "builtIn": 1,
+        "datasource": { "type": "grafana", "uid": "-- Grafana --" },
+        "enable": true,
+        "hide": false,
+        "iconColor": "rgba(220, 38, 38, 1)",
+        "name": "Prometheus & Grafana Alert Transitions",
+        "type": "dashboard"
+      }
+    ]
+  },
+  "panels": [
+    {
+      "id": 1,
+      "type": "stat",
+      "title": "App-Service-A HTTP Success % (172.16.89.10:8080)",
+      "gridPos": { "h": 5, "w": 6, "x": 0, "y": 0 },
+      "targets": [
+        {
+          "expr": "100 * sum(rate(success{probe=\"app_service_a_http\"}[30s])) / clamp_min(sum(rate(total{probe=\"app_service_a_http\"}[30s])), 0.001)",
+          "legendFormat": "App-A HTTP"
+        }
+      ],
+      "fieldConfig": {
+        "defaults": {
+          "unit": "percent",
+          "thresholds": {
+            "mode": "absolute",
+            "steps": [
+              { "color": "red", "value": null },
+              { "color": "orange", "value": 90 },
+              { "color": "green", "value": 99 }
+            ]
+          }
+        }
+      }
+    },
+    {
+      "id": 2,
+      "type": "stat",
+      "title": "App-Service-B HTTP Success % (172.16.89.20:8080)",
+      "gridPos": { "h": 5, "w": 6, "x": 6, "y": 0 },
+      "targets": [
+        {
+          "expr": "100 * sum(rate(success{probe=\"app_service_b_http\"}[30s])) / clamp_min(sum(rate(total{probe=\"app_service_b_http\"}[30s])), 0.001)",
+          "legendFormat": "App-B HTTP"
+        }
+      ],
+      "fieldConfig": {
+        "defaults": {
+          "unit": "percent",
+          "thresholds": {
+            "mode": "absolute",
+            "steps": [
+              { "color": "red", "value": null },
+              { "color": "orange", "value": 90 },
+              { "color": "green", "value": 99 }
+            ]
+          }
+        }
+      }
+    },
+    {
+      "id": 3,
+      "type": "stat",
+      "title": "App-Service-B TCP Socket % (L4 Isolation)",
+      "gridPos": { "h": 5, "w": 6, "x": 12, "y": 0 },
+      "targets": [
+        {
+          "expr": "100 * sum(rate(success{probe=\"app_service_b_tcp\"}[30s])) / clamp_min(sum(rate(total{probe=\"app_service_b_tcp\"}[30s])), 0.001)",
+          "legendFormat": "App-B TCP"
+        }
+      ],
+      "fieldConfig": {
+        "defaults": {
+          "unit": "percent",
+          "thresholds": {
+            "mode": "absolute",
+            "steps": [
+              { "color": "red", "value": null },
+              { "color": "green", "value": 99 }
+            ]
+          }
+        }
+      }
+    },
+    {
+      "id": 4,
+      "type": "stat",
+      "title": "Edge-FRR-FW WAN-Scanner Drops (1m)",
+      "gridPos": { "h": 5, "w": 6, "x": 18, "y": 0 },
+      "targets": [
+        {
+          "expr": "increase(node_netfilter_fw_wan_drops_total{node=\"Edge-FRR-FW\"}[1m])",
+          "legendFormat": "WAN Drops"
+        }
+      ]
+    },
+    {
+      "id": 5,
+      "type": "timeseries",
+      "title": "Live Synthetic Probe Success Rate (%) — Outage & Auto-Recovery Timeline",
+      "gridPos": { "h": 9, "w": 16, "x": 0, "y": 5 },
+      "targets": [
+        {
+          "expr": "100 * sum by (probe, dst) (rate(success{job=\"cloudprober\"}[30s])) / clamp_min(sum by (probe, dst) (rate(total{job=\"cloudprober\"}[30s])), 0.001)",
+          "legendFormat": "{{ probe }} ({{ dst }})"
+        }
+      ]
+    },
+    {
+      "id": 6,
+      "type": "alertlist",
+      "title": "Active Firing & Pending Alerts (Prometheus + Grafana Unified)",
+      "gridPos": { "h": 9, "w": 8, "x": 16, "y": 5 },
+      "options": {
+        "showOptions": "current",
+        "stateFilter": { "firing": true, "pending": true, "noData": true, "normal": false }
+      }
+    }
+  ]
+}

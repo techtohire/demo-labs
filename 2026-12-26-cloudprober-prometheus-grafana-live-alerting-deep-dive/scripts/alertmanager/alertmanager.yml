@@ -1,0 +1,55 @@
+# Alertmanager Configuration: Deduplication, Root-Cause Inhibition & Auto-Resolved Recovery
+global:
+  resolve_timeout: 30s
+
+route:
+  receiver: slack-netops-alerts
+  group_by: ["alertname", "dst"]
+  group_wait: 5s
+  group_interval: 15s
+  repeat_interval: 10m
+  routes:
+    - matchers:
+        - team="secops"
+      receiver: secops-webhook
+      group_wait: 5s
+    - matchers:
+        - severity="critical"
+      receiver: pagerduty-critical-oncall
+      group_wait: 5s
+      repeat_interval: 5m
+
+# CRITICAL SRE PATTERN: Root-Cause Inhibition!
+# When L4 TCP socket is DOWN on dst (e.g. App-Service-B killed -> TCP RST),
+# suppress the redundant L7 HTTP alert for the EXACT same `dst`!
+# Result: 1 pinpoint root-cause page instead of a noisy alert storm!
+inhibit_rules:
+  - source_matchers:
+      - alertname="CloudproberTargetTcpDown"
+      - severity="critical"
+    target_matchers:
+      - alertname="CloudproberTargetHttpDown"
+    equal: ["dst"]
+
+  # If Cloudprober itself is unreachable, suppress stale downstream probe alerts
+  - source_matchers:
+      - alertname="CloudproberScraperDown"
+    target_matchers:
+      - team="netops-sre"
+    equal: ["cluster"]
+
+receivers:
+  - name: slack-netops-alerts
+    webhook_configs:
+      - url: "http://alert-sink:8088/hooks/slack-netops"
+        send_resolved: true
+
+  - name: pagerduty-critical-oncall
+    webhook_configs:
+      - url: "http://alert-sink:8088/hooks/pagerduty-oncall"
+        send_resolved: true
+
+  - name: secops-webhook
+    webhook_configs:
+      - url: "http://alert-sink:8088/hooks/secops-siem"
+        send_resolved: true
