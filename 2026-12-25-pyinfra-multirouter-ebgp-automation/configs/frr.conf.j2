@@ -1,0 +1,41 @@
+frr version 10.0
+frr defaults traditional
+hostname {{ host.data.router_name }}
+no ipv6 forwarding
+!
+interface lo
+ ip address {{ host.data.loopback_cidr }}
+!
+{% for lk in host.data.links %}
+interface {{ lk.iface }}
+ description {{ lk.desc }}
+ ip address {{ lk.cidr }}
+!
+{% endfor %}
+ip prefix-list PERMIT-LAB-NETS seq 10 permit 10.140.0.0/16 le 32
+ip prefix-list PERMIT-LAB-NETS seq 20 permit 172.16.140.0/22 le 24
+!
+route-map EBGP-POLICY permit 10
+ match ip address prefix-list PERMIT-LAB-NETS
+!
+router bgp {{ host.data.asn }}
+ bgp router-id {{ host.data.router_id }}
+ no bgp ebgp-requires-policy
+{% for n in host.data.neighbors %}
+ neighbor {{ n.ip }} remote-as {{ n.remote_as }}
+ neighbor {{ n.ip }} description {{ n.desc }}
+ neighbor {{ n.ip }} timers 5 15
+{% endfor %}
+ !
+ address-family ipv4 unicast
+{% for net in host.data.advertised %}
+  network {{ net }}
+{% endfor %}
+{% for n in host.data.neighbors %}
+  neighbor {{ n.ip }} route-map EBGP-POLICY in
+  neighbor {{ n.ip }} route-map EBGP-POLICY out
+{% endfor %}
+ exit-address-family
+!
+line vty
+!

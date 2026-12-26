@@ -1,0 +1,84 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1280 720" width="1280" height="720" font-family="Inter, Segoe UI, Arial, sans-serif">
+  <rect width="1280" height="720" fill="#F8FAFC"/>
+  <rect x="24" y="20" width="1232" height="66" rx="12" fill="#FFFFFF" stroke="#CBD5E1" stroke-width="1.5"/>
+  <text x="48" y="50" font-size="22" font-weight="700" fill="#0F172A">PyInfra Multi-Router 3-AS eBGP Automation &amp; Drift Remediation — GNS3 Lab</text>
+  <text x="48" y="74" font-size="13" fill="#475569">pyinfra-dev/pyinfra (6,185★) Pure-Python SSH Automation over OOB Mgmt 10.140.99.0/24 → AS 65401 ↔ AS 65402 ↔ AS 65403</text>
+
+  <!-- OOB Automation Plane -->
+  <rect x="36" y="106" width="1208" height="170" rx="12" fill="#FAF5FF" stroke="#D8B4FE" stroke-width="1.5" stroke-dasharray="6,4"/>
+  <text x="56" y="132" font-size="13" font-weight="700" fill="#6D28D9">OUT-OF-BAND AUTOMATION PLANE (SSH 22/tcp · 10.140.99.0/24)</text>
+
+  <!-- Data Plane -->
+  <rect x="36" y="300" width="1208" height="252" rx="12" fill="#EFF6FF" stroke="#93C5FD" stroke-width="1.5" stroke-dasharray="6,4"/>
+  <text x="56" y="326" font-size="13" font-weight="700" fill="#1D4ED8">3-AS eBGP DATA PLANE</text>
+  <text x="1224" y="326" font-size="12" font-weight="700" text-anchor="end" fill="#1E40AF">AS 65401 ↔ AS 65402 ↔ AS 65403 · Prefix-List Route-Maps</text>
+
+  <!-- Orthogonal OOB Links -->
+  <line x1="400" y1="200" x2="540" y2="200" stroke="#7C3AED" stroke-width="3"/>
+  <polyline points="640,242 640,290 240,290 240,356" fill="none" stroke="#7C3AED" stroke-width="2.5" stroke-dasharray="5,3"/>
+  <line x1="640" y1="242" x2="640" y2="356" stroke="#7C3AED" stroke-width="2.5" stroke-dasharray="5,3"/>
+  <polyline points="640,242 640,290 1040,290 1040,356" fill="none" stroke="#7C3AED" stroke-width="2.5" stroke-dasharray="5,3"/>
+
+  <!-- Orthogonal eBGP Transit Links -->
+  <line x1="390" y1="436" x2="490" y2="436" stroke="#2563EB" stroke-width="4"/>
+  <line x1="790" y1="436" x2="890" y2="436" stroke="#2563EB" stroke-width="4"/>
+
+  <!-- Link Pills -->
+  <rect x="398" y="404" width="84" height="22" rx="5" fill="#FFFFFF" stroke="#93C5FD"/>
+  <text x="440" y="419" font-size="10.5" font-weight="700" text-anchor="middle" fill="#1D4ED8">.12.0/30</text>
+  <rect x="798" y="404" width="84" height="22" rx="5" fill="#FFFFFF" stroke="#93C5FD"/>
+  <text x="840" y="419" font-size="10.5" font-weight="700" text-anchor="middle" fill="#1D4ED8">.23.0/30</text>
+
+  <!-- PyInfra-Ctrl -->
+  <rect x="70" y="148" width="330" height="104" rx="10" fill="#FFFFFF" stroke="#7C3AED" stroke-width="2.5"/>
+  <rect x="70" y="148" width="330" height="26" rx="10" fill="#7C3AED"/>
+  <text x="235" y="166" font-size="12.5" font-weight="700" text-anchor="middle" fill="#FFFFFF">PyInfra-Ctrl (10.140.99.10/24)</text>
+  <text x="86" y="194" font-size="11" font-weight="600" fill="#0F172A">pyinfra inventory.py deploy_ebgp.py</text>
+  <text x="86" y="214" font-size="10.5" fill="#475569">Parallel SSH • --dry diff • Idempotent drift heal</text>
+  <text x="86" y="234" font-size="10" font-weight="600" fill="#6D28D9">OOB-NAT eth1 DOWN post-install</text>
+
+  <!-- Mgmt-SW -->
+  <rect x="540" y="160" width="200" height="82" rx="10" fill="#FFFFFF" stroke="#9333EA" stroke-width="2"/>
+  <text x="640" y="195" font-size="14" font-weight="800" text-anchor="middle" fill="#6D28D9">Mgmt-SW</text>
+  <text x="640" y="218" font-size="11" text-anchor="middle" fill="#475569">10.140.99.0/24 L2 OOB</text>
+
+  <!-- AS65401-Edge -->
+  <rect x="90" y="356" width="300" height="160" rx="10" fill="#FFFFFF" stroke="#2563EB" stroke-width="2.5"/>
+  <rect x="90" y="356" width="300" height="26" rx="10" fill="#2563EB"/>
+  <text x="240" y="374" font-size="12.5" font-weight="700" text-anchor="middle" fill="#FFFFFF">AS65401-Edge (AS 65401)</text>
+  <text x="240" y="402" font-size="11.5" font-weight="700" text-anchor="middle" fill="#0F172A">Lo0: 10.140.1.1/32 · eth1: .99.11</text>
+  <text x="240" y="424" font-size="10.8" text-anchor="middle" fill="#475569">eth0: 10.140.12.1/30 ↔ AS65402</text>
+  <text x="240" y="446" font-size="10.8" text-anchor="middle" fill="#059669">eth2 LAN: 172.16.141.1/24</text>
+  <text x="240" y="468" font-size="10.5" font-weight="600" text-anchor="middle" fill="#1D4ED8">Route-Map: EBGP-POLICY</text>
+  <text x="240" y="492" font-size="10" text-anchor="middle" fill="#64748B">FRR BGP + OpenSSH Daemon</text>
+
+  <!-- AS65402-Core -->
+  <rect x="490" y="356" width="300" height="160" rx="10" fill="#FFFFFF" stroke="#0284C7" stroke-width="2.5"/>
+  <rect x="490" y="356" width="300" height="26" rx="10" fill="#0284C7"/>
+  <text x="640" y="374" font-size="12.5" font-weight="700" text-anchor="middle" fill="#FFFFFF">AS65402-Core (AS 65402)</text>
+  <text x="640" y="402" font-size="11.5" font-weight="700" text-anchor="middle" fill="#0F172A">Lo0: 10.140.2.2/32 · eth1: .99.12</text>
+  <text x="640" y="424" font-size="10.8" text-anchor="middle" fill="#475569">eth0: .12.2/30 | eth2: .23.1/30</text>
+  <text x="640" y="446" font-size="10.8" text-anchor="middle" fill="#DC2626">Drift Target: Rogue Prefix/Map Edit</text>
+  <text x="640" y="468" font-size="10.5" font-weight="600" text-anchor="middle" fill="#0369A1">Auto-Healed via PyInfra SSH!</text>
+  <text x="640" y="492" font-size="10" text-anchor="middle" fill="#64748B">FRR BGP + OpenSSH Daemon</text>
+
+  <!-- AS65403-Branch -->
+  <rect x="890" y="356" width="300" height="160" rx="10" fill="#FFFFFF" stroke="#059669" stroke-width="2.5"/>
+  <rect x="890" y="356" width="300" height="26" rx="10" fill="#059669"/>
+  <text x="1040" y="374" font-size="12.5" font-weight="700" text-anchor="middle" fill="#FFFFFF">AS65403-Branch (AS 65403)</text>
+  <text x="1040" y="402" font-size="11.5" font-weight="700" text-anchor="middle" fill="#0F172A">Lo0: 10.140.3.3/32 · eth1: .99.13</text>
+  <text x="1040" y="424" font-size="10.8" text-anchor="middle" fill="#475569">eth0: 10.140.23.2/30 ↔ AS65402</text>
+  <text x="1040" y="446" font-size="10.8" text-anchor="middle" fill="#059669">eth2 LAN: 172.16.143.1/24</text>
+  <text x="1040" y="468" font-size="10.5" font-weight="600" text-anchor="middle" fill="#047857">Learns 172.16.141.0/24 via 65402 65401</text>
+  <text x="1040" y="492" font-size="10" text-anchor="middle" fill="#64748B">FRR BGP + OpenSSH Daemon</text>
+
+  <!-- Footer -->
+  <rect x="36" y="574" width="1208" height="118" rx="12" fill="#FFFFFF" stroke="#CBD5E1" stroke-width="1.5"/>
+  <text x="56" y="600" font-size="13" font-weight="700" fill="#0F172A">End-to-End PyInfra Automation Lifecycle Verified Live in GNS3</text>
+  <text x="56" y="624" font-size="12" fill="#7C3AED">1. Parallel SSH Provision:</text>
+  <text x="242" y="624" font-size="12" fill="#334155">PyInfra deploys Jinja2 FRR eBGP + EBGP-POLICY route-maps across all 3 autonomous systems simultaneously in seconds</text>
+  <text x="56" y="648" font-size="12" fill="#059669">2. Zero-Change Idempotency:</text>
+  <text x="242" y="648" font-size="12" fill="#334155">Second PyInfra run confirms 0 template changes across all 3 routers; AS Paths (65402 65403 / 65402 65401) &amp; pings 0% loss</text>
+  <text x="56" y="672" font-size="12" fill="#DC2626">3. Live --dry Drift &amp; Heal:</text>
+  <text x="242" y="672" font-size="12" fill="#334155">Rogue drift injected on AS65402-Core is detected via `pyinfra --dry --diff` and automatically healed back to converged state!</text>
+</svg>

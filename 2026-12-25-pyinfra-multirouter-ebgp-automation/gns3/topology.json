@@ -1,0 +1,64 @@
+{
+  "project_name": "ag-demo-pyinfra-multirouter-ebgp-automation",
+  "project_id": "a82185a1-6bc4-4367-b473-5d3269ae96e0",
+  "nodes": [
+    {
+      "name": "PyInfra-Ctrl",
+      "template": "FRR - LabForge",
+      "interfaces": {
+        "eth0": "10.140.99.10/24"
+      },
+      "role": "PyInfra SSH Controller"
+    },
+    {
+      "name": "AS65401-Edge",
+      "template": "FRR - LabForge",
+      "asn": 65401,
+      "interfaces": {
+        "lo": "10.140.1.1/32",
+        "eth0": "10.140.12.1/30",
+        "eth1": "10.140.99.11/24",
+        "eth2": "172.16.141.1/24"
+      }
+    },
+    {
+      "name": "AS65402-Core",
+      "template": "FRR - LabForge",
+      "asn": 65402,
+      "interfaces": {
+        "lo": "10.140.2.2/32",
+        "eth0": "10.140.12.2/30",
+        "eth1": "10.140.99.12/24",
+        "eth2": "10.140.23.1/30"
+      }
+    },
+    {
+      "name": "AS65403-Branch",
+      "template": "FRR - LabForge",
+      "asn": 65403,
+      "interfaces": {
+        "lo": "10.140.3.3/32",
+        "eth0": "10.140.23.2/30",
+        "eth1": "10.140.99.13/24",
+        "eth2": "172.16.143.1/24"
+      }
+    }
+  ],
+  "links": [
+    {
+      "a": "PyInfra-Ctrl:eth0",
+      "b": "Mgmt-SW",
+      "subnet": "10.140.99.0/24"
+    },
+    {
+      "a": "AS65401-Edge:eth0",
+      "b": "AS65402-Core:eth0",
+      "subnet": "10.140.12.0/30"
+    },
+    {
+      "a": "AS65402-Core:eth2",
+      "b": "AS65403-Branch:eth0",
+      "subnet": "10.140.23.0/30"
+    }
+  ]
+}
