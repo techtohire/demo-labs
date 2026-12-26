@@ -1,0 +1,86 @@
+module openconfig-interface-demo {
+  yang-version "1.1";
+  namespace "http://openconfig.net/yang/interfaces-demo";
+  prefix "oc-if-demo";
+
+  description
+    "Educational OpenConfig-pattern YANG 1.1 model illustrating the twin
+     config/ + state/ container design, reusable groupings, list keys,
+     and typed constraints.";
+
+  revision "2026-12-26" {
+    description "Initial Network Technician OpenConfig YANG lab module.";
+  }
+
+  typedef oc-mtu-type {
+    type uint16 {
+      range "1500..9216";
+    }
+    description "Standard Ethernet / Jumbo frame MTU range in bytes.";
+  }
+
+  grouping interface-common-config {
+    description "Shared leaves reused verbatim in BOTH config/ and state/!";
+    leaf name {
+      type string;
+      description "Interface name (e.g., Ethernet1).";
+    }
+    leaf description {
+      type string;
+      description "Human-readable circuit or peer description.";
+    }
+    leaf mtu {
+      type oc-mtu-type;
+      default 1500;
+      description "Layer 2 / IP MTU in bytes (1500..9216).";
+    }
+    leaf enabled {
+      type boolean;
+      default true;
+      description "Administrative enabled state.";
+    }
+  }
+
+  grouping interface-oper-state {
+    description "Read-only operational leaves present ONLY under state/.";
+    leaf oper-status {
+      type enumeration {
+        enum UP;
+        enum DOWN;
+        enum TESTING;
+      }
+    }
+    container counters {
+      leaf in-octets {
+        type uint64;
+      }
+      leaf out-octets {
+        type uint64;
+      }
+      leaf in-errors {
+        type uint64;
+      }
+    }
+  }
+
+  container interfaces {
+    list interface {
+      key "name";
+      leaf name {
+        type leafref {
+          path "../config/name";
+        }
+      }
+      container config {
+        description "Intended configuration leaves (read-write).";
+        uses interface-common-config;
+      }
+      container state {
+        config false;
+        description "Applied config + live operational telemetry (read-only!).";
+        uses interface-common-config;
+        uses interface-oper-state;
+      }
+    }
+  }
+}

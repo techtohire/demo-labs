@@ -1,0 +1,22 @@
+module vendor-deviation-example {
+  yang-version "1.1";
+  namespace "http://example.com/yang/vendor-deviations";
+  prefix "vendor-dev";
+
+  import openconfig-interface-demo {
+    prefix "oc-if-demo";
+  }
+
+  description
+    "Shows how a router vendor declares a YANG deviation when hardware
+     only supports MTU up to 9000 instead of OpenConfig's canonical 9216.";
+
+  deviation "/oc-if-demo:interfaces/oc-if-demo:interface/oc-if-demo:config/oc-if-demo:mtu" {
+    deviate replace {
+      type uint16 {
+        range "1500..9000";
+      }
+    }
+    description "Hardware platform caps jumbo MTU at 9000 bytes.";
+  }
+}
