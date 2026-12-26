@@ -1,0 +1,39 @@
+<!-- Custom Wazuh Detection Rules: Ransomware Shadow-Copy Wipe, Encoded PowerShell & Mass Encryption -->
+<!-- Place in /var/ossec/etc/rules/local_ransomware_rules.xml and test via /var/ossec/bin/wazuh-logtest -->
+<group name="local,sysmon,ransomware,mitre,">
+
+  <!-- Rule 100510: Shadow Copy Deletion via vssadmin / wmic / wbadmin (MITRE T1490) -->
+  <rule id="100510" level="14">
+    <if_sid>61603</if_sid>
+    <field name="win.eventdata.commandLine" type="pcre2">(?i)(vssadmin.*delete\s+shadows|wmic.*shadowcopy\s+delete|wbadmin.*delete\s+catalog|bcdedit.*recoveryenabled\s+no)</field>
+    <description>CRITICAL RANSOMWARE: Volume Shadow Copy or Recovery Deletion Detected ($(win.eventdata.image))</description>
+    <mitre>
+      <id>T1490</id>
+    </mitre>
+    <group>ransomware_killchain,active_response_trigger,</group>
+  </rule>
+
+  <!-- Rule 100511: Suspicious Encoded PowerShell Spawned by Office/Script Host (MITRE T1059.001) -->
+  <rule id="100511" level="12">
+    <if_sid>61603</if_sid>
+    <field name="win.eventdata.parentImage" type="pcre2">(?i)(winword|excel|outlook|wscript|cscript)\.exe$</field>
+    <field name="win.eventdata.commandLine" type="pcre2">(?i)(-enc|-encodedcommand|downloadstring|iex\s*\()</field>
+    <description>HIGH: Office or Script Host Spawned Encoded PowerShell Downloader</description>
+    <mitre>
+      <id>T1059.001</id>
+    </mitre>
+    <group>ransomware_killchain,</group>
+  </rule>
+
+  <!-- Rule 100520: Rapid Mass File Modification Burst via Wazuh Syscheck FIM (MITRE T1486) -->
+  <rule id="100520" level="15" frequency="25" timeframe="30">
+    <if_matched_sid>550</if_matched_sid>
+    <same_field>agent.id</same_field>
+    <description>CRITICAL RANSOMWARE: 25+ Rapid File Modifications in 30s on Agent $(agent.name) — Triggering Host Isolation</description>
+    <mitre>
+      <id>T1486</id>
+    </mitre>
+    <group>ransomware_killchain,active_response_trigger,</group>
+  </rule>
+
+</group>

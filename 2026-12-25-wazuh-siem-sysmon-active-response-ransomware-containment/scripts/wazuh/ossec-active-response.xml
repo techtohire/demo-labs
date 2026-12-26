@@ -1,0 +1,24 @@
+<!-- Wazuh Manager ossec.conf Active-Response & FIM Realtime Snippet -->
+<!-- Isolates compromised host automatically on Rule 100510 or 100520 while keeping Wazuh Manager reachable -->
+<ossec_config>
+  <syscheck>
+    <disabled>no</disabled>
+    <directories realtime="yes" whodata="yes" check_all="yes">/srv/shares,/var/www,/home</directories>
+    <ignore type="sregex">.log$|.tmp$|.swp$</ignore>
+  </syscheck>
+
+  <command>
+    <name>isolate-ransomware-host</name>
+    <executable>isolate-host.sh</executable>
+    <timeout_allowed>yes</timeout_allowed>
+  </command>
+
+  <active-response>
+    <disabled>no</disabled>
+    <command>isolate-ransomware-host</command>
+    <location>local</location>
+    <rules_id>100510,100520</rules_id>
+    <!-- Auto-expire after 3600s only if SOC has not permanently quarantined the endpoint -->
+    <timeout>3600</timeout>
+  </active-response>
+</ossec_config>
