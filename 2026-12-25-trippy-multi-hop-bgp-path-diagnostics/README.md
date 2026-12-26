@@ -1,40 +1,34 @@
-# Trippy 0.13.0 — Multi-Hop eBGP Path Monitoring, `tc netem` Fault Isolation & Segmented Probe Control Plane in GNS3
+# Trippy 0.13.0 Multi-Hop eBGP Path Monitoring, tc netem Fault Isolation & Segmented Probe Control Plane
 
-- **Featured Open-Source Project:** [fujiapple852/trippy](https://github.com/fujiapple852/trippy) (`v0.13.0`, **8,299★** at discovery)
-- **Category:** Network Monitoring
-- **Why It's Trending:** Written in Rust, Trippy combines `traceroute` and `ping` into a modern multi-protocol (`ICMP`, `UDP`, `TCP`) diagnostic probe with JSON/CSV/TUI reporting, per-hop jitter/loss analytics, and zero runtime dependencies via static `musl` builds.
+Watch the demo: https://www.youtube.com/watch?v=YpQ2fimq_vY
 
-## Learning Objectives
-1. Build a 5-node, 4-subnet live **FRR eBGP (`AS 65101 <-> AS 65102`)** routed fabric inside GNS3.
-2. Lock down perimeter probing with `iptables-nft` on `R1-Access-FRR` so untrusted `WAN-Scanner` (`192.0.2.50`) cannot probe internal transit or application subnets.
-3. Run automated **Trippy 0.13.0 `--mode json`** ICMP and TCP (`:8080`) multi-hop traces to baseline healthy 3-hop routing (`10.91.10.1 -> 10.91.12.2 -> 10.91.20.20`).
-4. Inject live transit link degradation (`tc qdisc replace dev eth0 root netem delay 55ms 5ms loss 25%`) on `R2-Core-FRR` and watch Trippy pinpoint the exact hop where latency and packet loss begin.
-5. Remediate the link impairment, verify SLO recovery, and confirm real wire traffic via `captures/trippy-bgp-path.pcap`.
+## Overview
 
-## Topology Diagram
-![Trippy Multi-Hop eBGP Topology](gns3/topology.png)
+GNS3 Live Masterclass #89 — Trippy Multi-Hop BGP Diagnostics
 
-| Node | Template | Interfaces | Role |
-|---|---|---|---|
-| `NetMon-Trippy-Probe` | `FRR - LabForge` | `eth0: 10.91.10.10/24` | Trippy 0.13.0 Probe & SLO Evaluator |
-| `R1-Access-FRR` | `FRR - LabForge` | `eth0: 10.91.10.1/24`, `eth1: 10.91.12.1/30`, `eth2: 192.0.2.1/24` | AS 65101 eBGP Router & `iptables-nft` Firewall |
-| `R2-Core-FRR` | `FRR - LabForge` | `eth0: 10.91.12.2/30`, `eth1: 10.91.20.1/24` | AS 65102 eBGP Router & `tc netem` Fault Point |
-| `App-Target-Server` | `FRR - LabForge` | `eth0: 10.91.20.20/24` | Target HTTP `:8080` & ICMP Endpoint |
-| `WAN-Scanner` | `FRR - LabForge` | `eth0: 192.0.2.50/24` | Untrusted External Scanner (Blocked) |
+Hands-on GNS3 live lab walkthrough covering Network Monitoring with full automated verification and wire packet capture proof.
 
-## Prerequisites
-- Local GNS3 server (`GNS3_SERVER`, default `http://127.0.0.1:3080`) with `FRR - LabForge` (`frrouting/frr:latest`), `Ethernet switch`, and `NAT` templates
-- Python 3.10+ and Docker CLI access
+Upstream GitHub Repository: https://github.com/fujiapple852/trippy
 
-## Two Ways to Replicate
-- **Option A (Portable Archive):** Open GNS3 -> `File -> Import portable project` -> select `gns3/trippy-multi-hop-bgp-path-diagnostics.gns3project`.
-- **Option B (From Scratch via API):**
-  ```bash
-  export GNS3_SERVER="http://127.0.0.1:3080"
-  python3 scripts/build_gns3_lab.py
-  python3 scripts/setup_lab.py
-  python3 scripts/verify.py
-  ```
+This lab builds a 5-node FRR eBGP routed fabric in GNS3, runs Trippy multi-hop ICMP and TCP/8080 traces to baseline a healthy 3-hop path, injects live tc netem transit degradation and isolates it to the exact hop, then verifies SLO recovery and wire-level proof.
 
-## Verification & Cleanup
-Run `python3 scripts/verify.py` to execute all 6 automated checks (`T1`–`T6`) and populate `captures/verify-output.txt`, `captures/trippy-*.json`, and `captures/trippy-bgp-path.pcap`. Stop all nodes and close the `ag-demo-trippy-multi-hop-bgp-path-diagnostics` project in GNS3 when finished.
+## Contents
+
+- `README.md`
+- `demo-walkthrough.md`
+- `trippy-multi-hop-bgp-path-diagnostics-chapters.txt`
+- `trippy-multi-hop-bgp-path-diagnostics-youtube-description.txt`
+- `scripts/build_gns3_lab.py`
+- `scripts/setup_lab.py`
+- `scripts/verify.py`
+- `configs/app_server.py`
+- `configs/r1-bgp.conf`
+- `configs/r1-firewall.sh`
+- `configs/r2-bgp.conf`
+- `configs/trippy_slo_audit.py`
+- `gns3/topology.json`
+- `gns3/topology.png`
+- `gns3/trippy-multi-hop-bgp-path-diagnostics.gns3`
+- `gns3/trippy-multi-hop-bgp-path-diagnostics.gns3project`
+
+These files accompany the video on the Network Technician channel.
