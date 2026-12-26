@@ -1,0 +1,34 @@
+{
+  "project_name": "ag-demo-pydantic-ai-typed-bgp-intent-agent",
+  "slug": "pydantic-ai-typed-bgp-intent-agent",
+  "nodes": [
+    {
+      "name": "AI-Agent-Controller",
+      "template": "FRR - LabForge",
+      "role": "pydantic/pydantic-ai 2.54.0 typed BGP intent agent with @agent.tool live state inspection & @agent.output_validator ModelRetry guardrails",
+      "interfaces": [{"name": "eth0", "ip": "10.90.10.10/24", "gateway": "10.90.10.1"}]
+    },
+    {
+      "name": "Mgmt-FRR-FW",
+      "template": "FRR - LabForge",
+      "role": "3-Zone AI Control-Plane Firewall (default-drop FORWARD, drops Corp-Untrusted :8080, captures eth1 PCAP)",
+      "interfaces": [
+        {"name": "eth0", "ip": "10.90.10.1/24", "zone": "AI-Agent-Zone"},
+        {"name": "eth1", "ip": "172.16.90.1/24", "zone": "Router-Mgmt-DMZ"},
+        {"name": "eth2", "ip": "10.90.30.1/24", "zone": "Corp-Untrusted"}
+      ]
+    },
+    {
+      "name": "Core-FRR-Router",
+      "template": "FRR - LabForge",
+      "role": "Real FRR bgpd (AS 65101) + Bearer-authenticated BGP Control API (:8080) with defense-in-depth prefix validation",
+      "interfaces": [{"name": "eth0", "ip": "172.16.90.10/24", "gateway": "172.16.90.1"}]
+    },
+    {
+      "name": "Corp-Untrusted",
+      "template": "FRR - LabForge",
+      "role": "Unauthorized corporate host dropped cold from Core-FRR-Router :8080",
+      "interfaces": [{"name": "eth0", "ip": "10.90.30.10/24", "gateway": "10.90.30.1"}]
+    }
+  ]
+}
