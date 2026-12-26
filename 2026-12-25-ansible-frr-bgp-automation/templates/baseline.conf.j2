@@ -1,0 +1,15 @@
+frr defaults traditional
+hostname {{ inventory_hostname }}
+log syslog informational
+service integrated-vtysh-config
+!
+interface lo
+ description Router-ID loopback
+ ip address {{ me.loopback }}
+!
+{% for i in me.interfaces %}
+interface {{ i.name }}
+ description {{ i.description }}
+ ip address {{ i.address }}
+!
+{% endfor %}

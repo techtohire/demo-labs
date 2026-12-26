@@ -1,0 +1,16 @@
+---
+- name: Run automated BGP validation
+  hosts: localhost
+  gather_facts: false
+  vars:
+    validation_mode: post
+  tasks:
+    - name: "Validate lab state ({{ validation_mode }})"
+      ansible.builtin.command: "python3 {{ playbook_dir }}/tests/validate.py --mode {{ validation_mode }} --vars {{ playbook_dir }}/group_vars/all.yml"
+      register: validation
+      changed_when: false
+      failed_when: validation.rc != 0
+
+    - name: Show validation report
+      ansible.builtin.debug:
+        var: validation.stdout_lines

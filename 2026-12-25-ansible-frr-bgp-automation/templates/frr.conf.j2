@@ -1,0 +1,36 @@
+frr defaults traditional
+hostname {{ inventory_hostname }}
+log syslog informational
+service integrated-vtysh-config
+!
+interface lo
+ description Router-ID loopback
+ ip address {{ me.loopback }}
+!
+{% for i in me.interfaces %}
+interface {{ i.name }}
+ description {{ i.description }}
+ ip address {{ i.address }}
+!
+{% endfor %}
+router bgp {{ me.asn }}
+ bgp router-id {{ me.router_id }}
+ no bgp ebgp-requires-policy
+{% for n in me.neighbors %}
+ neighbor {{ n.address }} remote-as {{ n.remote_as }}
+ neighbor {{ n.address }} description {{ n.description }}
+{% if n.weight is defined %}
+ neighbor {{ n.address }} weight {{ n.weight }}
+{% endif %}
+{% endfor %}
+ !
+ address-family ipv4 unicast
+  network {{ me.loopback }}
+{% for n in me.neighbors %}
+  neighbor {{ n.address }} activate
+{% if n.next_hop_self | default(false) %}
+  neighbor {{ n.address }} next-hop-self
+{% endif %}
+{% endfor %}
+ exit-address-family
+!

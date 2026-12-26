@@ -1,0 +1,16 @@
+---
+- name: Generate and deploy BGP configuration from the Jinja2 template
+  hosts: frr
+  gather_facts: false
+  vars:
+    me: "{{ lab_routers[inventory_hostname] }}"
+  tasks:
+    - name: Render frr.conf from templates/frr.conf.j2
+      ansible.builtin.template:
+        src: frr.conf.j2
+        dest: "{{ playbook_dir }}/configs/{{ inventory_hostname }}/frr.conf"
+
+    - name: Apply the new configuration with frr-reload
+      ansible.builtin.command: "docker exec {{ container_name }} /usr/lib/frr/frr-reload.py --reload /etc/frr/frr.conf"
+      register: reload
+      changed_when: true
