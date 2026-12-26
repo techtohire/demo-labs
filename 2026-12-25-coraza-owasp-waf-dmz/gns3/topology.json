@@ -1,0 +1,59 @@
+{
+  "project_name": "ag-demo-coraza-owasp-waf-dmz",
+  "slug": "coraza-owasp-waf-dmz",
+  "category": "Network Security",
+  "upstream_repo": "https://github.com/corazawaf/coraza",
+  "nodes": [
+    {
+      "name": "WAN-Client",
+      "template": "FRR - LabForge",
+      "node_type": "docker",
+      "interfaces": [{"name": "eth0", "ip": "203.0.113.10/24", "gateway": "203.0.113.1"}],
+      "role": "Untrusted WAN client sending clean API calls, direct bypass tests & 5 OWASP Top 10 attacks"
+    },
+    {
+      "name": "Edge-BGP",
+      "template": "FRR - LabForge",
+      "node_type": "docker",
+      "asn": 65090,
+      "router_id": "10.255.255.90",
+      "interfaces": [
+        {"name": "eth0", "ip": "203.0.113.1/24", "zone": "WAN"},
+        {"name": "eth1", "ip": "10.255.90.1/30", "zone": "eBGP Transit"}
+      ],
+      "role": "Enterprise WAN Edge eBGP router (AS 65090)"
+    },
+    {
+      "name": "WAF-GW",
+      "template": "FRR - LabForge",
+      "node_type": "docker",
+      "asn": 65091,
+      "router_id": "10.255.255.91",
+      "interfaces": [
+        {"name": "eth0", "ip": "10.255.90.2/30", "zone": "eBGP Transit"},
+        {"name": "eth1", "ip": "172.16.90.1/24", "zone": "Protected DMZ"},
+        {"name": "eth2", "ip": "DHCP (OOB-NAT setup only; shut post-deploy)", "zone": "OOB"}
+      ],
+      "role": "FRR eBGP DMZ Gateway (AS 65091) + Caddy OWASP Coraza WAF (CRS v4) + anti-bypass nftables"
+    },
+    {
+      "name": "App-Backend",
+      "template": "FRR - LabForge",
+      "node_type": "docker",
+      "interfaces": [{"name": "eth0", "ip": "172.16.90.10/24", "gateway": "172.16.90.1"}],
+      "role": "Protected backend web API on 172.16.90.10:8080 tracking total hits"
+    },
+    {
+      "name": "OOB-NAT",
+      "template": "NAT",
+      "node_type": "nat",
+      "role": "Isolated OOB download cloud for Caddy+Coraza setup"
+    }
+  ],
+  "links": [
+    {"a": "WAN-Client[eth0]", "b": "Edge-BGP[eth0]", "subnet": "203.0.113.0/24 (WAN)"},
+    {"a": "Edge-BGP[eth1]", "b": "WAF-GW[eth0]", "subnet": "10.255.90.0/30 (eBGP AS 65090 <-> AS 65091)"},
+    {"a": "WAF-GW[eth1]", "b": "App-Backend[eth0]", "subnet": "172.16.90.0/24 (Protected DMZ)"},
+    {"a": "WAF-GW[eth2]", "b": "OOB-NAT[nat0]", "subnet": "OOB setup only"}
+  ]
+}

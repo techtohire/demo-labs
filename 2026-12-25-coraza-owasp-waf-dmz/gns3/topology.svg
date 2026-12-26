@@ -1,0 +1,51 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1360 520" width="1360" height="520" style="background:#F8FAFC; font-family: system-ui, -apple-system, sans-serif;">
+  <text x="40" y="42" font-size="22" font-weight="900" fill="#0F172A">OWASP Coraza Layer 7 WAF &amp; CRS v4 Routed DMZ Protection Lab (GNS3)</text>
+  <text x="40" y="66" font-size="13.5" font-weight="600" fill="#475569">FRR eBGP (AS 65090 ↔ AS 65091) + Caddy OWASP Coraza WAF (CRS v4) + Anti-Bypass nftables Firewall</text>
+
+  <rect x="30" y="90" width="290" height="390" rx="16" fill="#FEF2F2" stroke="#FECACA" stroke-width="2"/>
+  <text x="50" y="118" font-size="13.5" font-weight="900" fill="#991B1B">UNTRUSTED WAN (203.0.113.0/24)</text>
+
+  <rect x="360" y="90" width="610" height="390" rx="16" fill="#FAF5FF" stroke="#DDD6FE" stroke-width="2"/>
+  <text x="380" y="118" font-size="13.5" font-weight="900" fill="#6D28D9">eBGP PERIMETER &amp; OWASP CORAZA L7 WAF GATEWAY</text>
+
+  <rect x="1010" y="90" width="320" height="390" rx="16" fill="#ECFDF5" stroke="#A7F3D0" stroke-width="2"/>
+  <text x="1030" y="118" font-size="13.5" font-weight="900" fill="#065F46">PROTECTED APP DMZ (172.16.90.0/24)</text>
+
+  <line x1="290" y1="265" x2="400" y2="265" stroke="#DC2626" stroke-width="4"/>
+  <line x1="600" y1="265" x2="690" y2="265" stroke="#0284C7" stroke-width="4"/>
+  <line x1="935" y1="265" x2="1055" y2="265" stroke="#059669" stroke-width="4"/>
+  <line x1="812" y1="345" x2="812" y2="395" stroke="#94A3B8" stroke-width="2.5" stroke-dasharray="6 4"/>
+
+  <rect x="598" y="208" width="94" height="24" rx="6" fill="#FFFFFF" stroke="#BAE6FD" stroke-width="1.5"/>
+  <text x="645" y="224" text-anchor="middle" font-size="11" font-weight="800" fill="#0369A1">10.255.90.0/30</text>
+
+  <rect x="60" y="200" width="230" height="130" rx="14" fill="#FFFFFF" stroke="#DC2626" stroke-width="3"/>
+  <text x="175" y="236" text-anchor="middle" font-size="17" font-weight="900" fill="#991B1B">WAN-Client</text>
+  <text x="175" y="260" text-anchor="middle" font-size="13.5" font-weight="800" fill="#DC2626">203.0.113.10/24</text>
+  <text x="175" y="284" text-anchor="middle" font-size="12" font-weight="700" fill="#334155">Clean API + 5 OWASP Attacks</text>
+  <text x="175" y="306" text-anchor="middle" font-size="11.5" font-weight="800" fill="#B91C1C">SQLi • XSS • LFI • RCE • Log4Shell</text>
+
+  <rect x="400" y="200" width="200" height="130" rx="14" fill="#FFFFFF" stroke="#0284C7" stroke-width="3.5"/>
+  <text x="500" y="236" text-anchor="middle" font-size="17" font-weight="900" fill="#0F172A">Edge-BGP</text>
+  <text x="500" y="260" text-anchor="middle" font-size="13" font-weight="800" fill="#0369A1">FRR eBGP AS 65090</text>
+  <text x="500" y="284" text-anchor="middle" font-size="12" font-weight="700" fill="#334155">eth0 .113.1 | eth1 .90.1</text>
+  <text x="500" y="306" text-anchor="middle" font-size="11.5" font-weight="700" fill="#64748B">RID 10.255.255.90</text>
+
+  <rect x="690" y="185" width="245" height="160" rx="14" fill="#FFFFFF" stroke="#7C3AED" stroke-width="3.5"/>
+  <text x="812" y="218" text-anchor="middle" font-size="18" font-weight="900" fill="#0F172A">WAF-GW</text>
+  <text x="812" y="240" text-anchor="middle" font-size="12.5" font-weight="800" fill="#6D28D9">Caddy + OWASP Coraza CRS v4</text>
+  <text x="812" y="262" text-anchor="middle" font-size="11.5" font-weight="700" fill="#334155">AS 65091 • eth0 .90.2 | eth1 172.16.90.1</text>
+  <text x="812" y="282" text-anchor="middle" font-size="11.5" font-weight="700" fill="#334155">WAF VIP :80 → JSON Audit Log</text>
+  <rect x="706" y="298" width="212" height="30" rx="7" fill="#FEF2F2" stroke="#DC2626" stroke-width="1.5"/>
+  <text x="812" y="317" text-anchor="middle" font-size="11" font-weight="900" fill="#991B1B">nftables: Direct Bypass DROPPED</text>
+
+  <rect x="738" y="395" width="148" height="54" rx="10" fill="#FFFFFF" stroke="#94A3B8" stroke-width="2" stroke-dasharray="5 3"/>
+  <text x="812" y="420" text-anchor="middle" font-size="13" font-weight="900" fill="#475569">OOB-NAT</text>
+  <text x="812" y="438" text-anchor="middle" font-size="10.5" font-weight="600" fill="#64748B">Setup Only (eth2 shut)</text>
+
+  <rect x="1055" y="200" width="240" height="130" rx="14" fill="#FFFFFF" stroke="#059669" stroke-width="3.5"/>
+  <text x="1175" y="236" text-anchor="middle" font-size="18" font-weight="900" fill="#0F172A">App-Backend</text>
+  <text x="1175" y="260" text-anchor="middle" font-size="13.5" font-weight="800" fill="#047857">172.16.90.10:8080</text>
+  <text x="1175" y="284" text-anchor="middle" font-size="12" font-weight="700" fill="#334155">Protected Backend API</text>
+  <text x="1175" y="306" text-anchor="middle" font-size="11.5" font-weight="800" fill="#059669">0 Attacks Reach Backend!</text>
+</svg>

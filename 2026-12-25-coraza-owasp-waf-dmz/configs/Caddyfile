@@ -1,0 +1,21 @@
+{
+    order coraza_waf first
+    auto_https off
+}
+
+http://172.16.90.1:80, http://10.255.90.2:80 {
+    coraza_waf {
+        load_owasp_crs
+        directives `
+            Include @coraza.conf-recommended
+            Include @crs-setup.conf.example
+            Include @owasp_crs/*.conf
+            SecRuleEngine On
+            SecAuditEngine RelevantOnly
+            SecAuditLogFormat JSON
+            SecAuditLog /var/log/coraza-audit.log
+            SecAuditLogParts ABIJDEFHZ
+        `
+    }
+    reverse_proxy 172.16.90.10:8080
+}
