@@ -1,0 +1,97 @@
+# Declarative Multi-Vendor Source of Truth for Netmiko Lab
+# Credentials can be overridden via LAB_SSH_USER / LAB_SSH_PASS environment variables
+globals:
+  ntp_server: "10.99.0.10"
+  snmp_community: "LAB-RO-TELEMETRY"
+  domain_name: "lab.example.internal"
+  ospf_process: 10
+  ospf_area: "0"
+
+devices:
+  IOS-R1:
+    device_type: cisco_ios
+    mgmt_ip: 10.99.0.11
+    router_id: 10.255.0.11
+    loopback0:
+      ip: 10.255.0.11
+      mask: 255.255.255.255
+      prefix: 32
+    interfaces:
+      - name: GigabitEthernet0/1
+        description: "TO-CEOS-S1-Et1"
+        ip: 10.10.1.1
+        mask: 255.255.255.252
+        prefix: 30
+        ospf_network: point-to-point
+      - name: GigabitEthernet0/2
+        description: "TO-IOS-R2-Gi0/2"
+        ip: 10.10.2.1
+        mask: 255.255.255.252
+        prefix: 30
+        ospf_network: point-to-point
+
+  IOS-R2:
+    device_type: cisco_ios
+    mgmt_ip: 10.99.0.12
+    router_id: 10.255.0.12
+    loopback0:
+      ip: 10.255.0.12
+      mask: 255.255.255.255
+      prefix: 32
+    interfaces:
+      - name: GigabitEthernet0/1
+        description: "TO-CEOS-S2-Et1"
+        ip: 10.10.3.1
+        mask: 255.255.255.252
+        prefix: 30
+        ospf_network: point-to-point
+      - name: GigabitEthernet0/2
+        description: "TO-IOS-R1-Gi0/2"
+        ip: 10.10.2.2
+        mask: 255.255.255.252
+        prefix: 30
+        ospf_network: point-to-point
+
+  CEOS-S1:
+    device_type: arista_eos
+    mgmt_ip: 10.99.0.21
+    router_id: 10.255.0.21
+    loopback0:
+      ip: 10.255.0.21
+      mask: 255.255.255.255
+      prefix: 32
+    interfaces:
+      - name: Ethernet1
+        description: "TO-IOS-R1-Gi0/1"
+        ip: 10.10.1.2
+        mask: 255.255.255.252
+        prefix: 30
+        ospf_network: point-to-point
+      - name: Ethernet2
+        description: "TO-CEOS-S2-Et2"
+        ip: 10.10.4.1
+        mask: 255.255.255.252
+        prefix: 30
+        ospf_network: point-to-point
+
+  CEOS-S2:
+    device_type: arista_eos
+    mgmt_ip: 10.99.0.22
+    router_id: 10.255.0.22
+    loopback0:
+      ip: 10.255.0.22
+      mask: 255.255.255.255
+      prefix: 32
+    interfaces:
+      - name: Ethernet1
+        description: "TO-IOS-R2-Gi0/1"
+        ip: 10.10.3.2
+        mask: 255.255.255.252
+        prefix: 30
+        ospf_network: point-to-point
+      - name: Ethernet2
+        description: "TO-CEOS-S1-Et2"
+        ip: 10.10.4.2
+        mask: 255.255.255.252
+        prefix: 30
+        ospf_network: point-to-point

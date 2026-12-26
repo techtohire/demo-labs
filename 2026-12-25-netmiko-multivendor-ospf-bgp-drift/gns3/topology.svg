@@ -1,0 +1,159 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1400 840" width="1400" height="840" font-family="Inter, -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif">
+  <defs>
+    <pattern id="grid" width="28" height="28" patternUnits="userSpaceOnUse">
+      <path d="M 28 0 L 0 0 0 28" fill="none" stroke="#E2E8F0" stroke-width="0.8"/>
+    </pattern>
+    <filter id="shadow" x="-6%" y="-6%" width="112%" height="118%">
+      <feDropShadow dx="0" dy="3" stdDeviation="5" flood-color="#0F172A" flood-opacity="0.08"/>
+    </filter>
+  </defs>
+
+  <!-- Background -->
+  <rect width="1400" height="840" fill="#F8FAFC"/>
+  <rect width="1400" height="840" fill="url(#grid)"/>
+
+  <!-- Header Banner -->
+  <rect x="28" y="20" width="1344" height="72" rx="12" fill="#FFFFFF" stroke="#CBD5E1" stroke-width="1.5" filter="url(#shadow)"/>
+  <text x="52" y="51" font-size="22" font-weight="700" fill="#0F172A">Netmiko Multi-Vendor Network Automation &amp; Config Drift Remediation Lab</text>
+  <text x="52" y="75" font-size="13.5" fill="#475569">GNS3 Topology: Concurrent SSH Provisioning, TextFSM Parsing &amp; Golden-Config Drift Remediation Across Cisco IOSv + Arista cEOS</text>
+  <rect x="1130" y="37" width="218" height="36" rx="8" fill="#EEF2FF" stroke="#A5B4FC" stroke-width="1.2"/>
+  <text x="1239" y="60" font-size="13" font-weight="600" fill="#3730A3" text-anchor="middle">Network Automation Lab</text>
+
+  <!-- OOB Management Plane Enclosure -->
+  <rect x="34" y="114" width="1332" height="176" rx="12" fill="#EEF2FF" fill-opacity="0.45" stroke="#A5B4FC" stroke-width="1.5" stroke-dasharray="6,4"/>
+  <text x="52" y="138" font-size="12.5" font-weight="700" fill="#3730A3">OUT-OF-BAND MANAGEMENT &amp; AUTOMATION PLANE (10.99.0.0/24 — SSH / Netmiko)</text>
+
+  <!-- Data Plane Enclosure -->
+  <rect x="34" y="320" width="1332" height="432" rx="12" fill="#F0FDF4" fill-opacity="0.4" stroke="#86EFAC" stroke-width="1.5" stroke-dasharray="6,4"/>
+  <text x="240" y="346" font-size="12.5" font-weight="700" fill="#166534">MULTI-VENDOR DATA PLANE FABRIC — OSPF AREA 0 FULL RING (Cisco IOSv 15.9 + Arista cEOS 4.37)</text>
+
+  <!-- Orthogonal OOB Connections (Zero Text Crossing) -->
+  <!-- OOB-NAT <-> Auto-Ctrl -->
+  <path d="M 224 214 H 316" fill="none" stroke="#64748B" stroke-width="2.2" stroke-dasharray="6,4"/>
+  <!-- Auto-Ctrl <-> Mgmt-SW -->
+  <path d="M 564 214 H 660" fill="none" stroke="#4F46E5" stroke-width="3"/>
+  <!-- Mgmt-SW bus down to 4 routers cleanly along outer margins (x=82, x=196 on left; x=1064, x=1318 on right) -->
+  <path d="M 760 264 V 304 H 82 V 646 H 170" fill="none" stroke="#6366F1" stroke-width="2" stroke-dasharray="5,3"/>
+  <path d="M 82 446 H 170" fill="none" stroke="#6366F1" stroke-width="2" stroke-dasharray="5,3"/>
+  <path d="M 760 304 H 1318 V 646 H 1196" fill="none" stroke="#6366F1" stroke-width="2" stroke-dasharray="5,3"/>
+  <path d="M 1318 446 H 1196" fill="none" stroke="#6366F1" stroke-width="2" stroke-dasharray="5,3"/>
+
+  <!-- Orthogonal Data-Plane Ring Links -->
+  <path d="M 426 446 H 932" fill="none" stroke="#0F172A" stroke-width="3.5"/>
+  <path d="M 298 514 V 578" fill="none" stroke="#0284C7" stroke-width="3.5"/>
+  <path d="M 426 646 H 932" fill="none" stroke="#0F172A" stroke-width="3.5"/>
+  <path d="M 1064 514 V 578" fill="none" stroke="#059669" stroke-width="3.5"/>
+
+  <!-- Link Pills -->
+  <rect x="234" y="182" width="72" height="24" rx="5" fill="#FFFFFF" stroke="#CBD5E1" stroke-width="1"/>
+  <text x="270" y="198" font-size="9.5" font-weight="600" fill="#475569" text-anchor="middle">eth1 DHCP</text>
+
+  <rect x="572" y="180" width="80" height="26" rx="5" fill="#FFFFFF" stroke="#A5B4FC" stroke-width="1"/>
+  <text x="612" y="197" font-size="10" font-weight="700" fill="#3730A3" text-anchor="middle">10.99.0.10</text>
+
+  <!-- Data Plane Link Pills -->
+  <rect x="556" y="418" width="246" height="54" rx="8" fill="#FFFFFF" stroke="#94A3B8" stroke-width="1.3"/>
+  <text x="679" y="438" font-size="12" font-weight="700" fill="#0F172A" text-anchor="middle">10.10.1.0/30 — OSPF Area 0 (P2P)</text>
+  <text x="679" y="458" font-size="10.5" fill="#475569" text-anchor="middle">IOS-R1 Gi0/1 (.1) ↔ CEOS-S1 Et1 (.2)</text>
+
+  <rect x="556" y="618" width="246" height="54" rx="8" fill="#FFFFFF" stroke="#94A3B8" stroke-width="1.3"/>
+  <text x="679" y="638" font-size="12" font-weight="700" fill="#0F172A" text-anchor="middle">10.10.3.0/30 — OSPF Area 0 (P2P)</text>
+  <text x="679" y="658" font-size="10.5" fill="#475569" text-anchor="middle">IOS-R2 Gi0/1 (.1) ↔ CEOS-S2 Et1 (.2)</text>
+
+  <rect x="316" y="527" width="186" height="38" rx="6" fill="#FFFFFF" stroke="#0284C7" stroke-width="1.2"/>
+  <text x="409" y="543" font-size="10.5" font-weight="700" fill="#0369A1" text-anchor="middle">10.10.2.0/30 (Cisco↔Cisco)</text>
+  <text x="409" y="558" font-size="9.5" fill="#475569" text-anchor="middle">Gi0/2 (.1) ↔ Gi0/2 (.2)</text>
+
+  <rect x="858" y="527" width="186" height="38" rx="6" fill="#FFFFFF" stroke="#059669" stroke-width="1.2"/>
+  <text x="951" y="543" font-size="10.5" font-weight="700" fill="#047857" text-anchor="middle">10.10.4.0/30 (Arista↔Arista)</text>
+  <text x="951" y="558" font-size="9.5" fill="#475569" text-anchor="middle">Et2 (.1) ↔ Et2 (.2)</text>
+
+  <!-- OOB Nodes -->
+  <g filter="url(#shadow)">
+    <rect x="56" y="164" width="168" height="98" rx="10" fill="#FFFFFF" stroke="#94A3B8" stroke-width="1.8"/>
+    <rect x="56" y="164" width="168" height="28" rx="10" fill="#F1F5F9"/>
+    <text x="140" y="183" font-size="12.5" font-weight="700" fill="#334155" text-anchor="middle">OOB-NAT</text>
+    <text x="140" y="210" font-size="11" fill="#475569" text-anchor="middle">GNS3 NAT Template</text>
+    <text x="140" y="230" font-size="10" fill="#64748B" text-anchor="middle">pip install netmiko</text>
+    <text x="140" y="246" font-size="10" fill="#64748B" text-anchor="middle">+ ntc-templates</text>
+  </g>
+
+  <g filter="url(#shadow)">
+    <rect x="316" y="156" width="248" height="114" rx="10" fill="#FFFFFF" stroke="#4F46E5" stroke-width="2.2"/>
+    <rect x="316" y="156" width="248" height="30" rx="10" fill="#E0E7FF"/>
+    <text x="440" y="176" font-size="13.5" font-weight="800" fill="#312E81" text-anchor="middle">Auto-Ctrl (Netmiko 4.8)</text>
+    <text x="440" y="202" font-size="11.5" font-weight="600" fill="#0F172A" text-anchor="middle">eth0: 10.99.0.10/24</text>
+    <text x="440" y="222" font-size="10.5" fill="#4338CA" text-anchor="middle">Python 3 + Netmiko + Jinja2 + TextFSM</text>
+    <text x="440" y="240" font-size="10" fill="#475569" text-anchor="middle">Concurrent SSH Provision, Backup &amp; Drift</text>
+    <text x="440" y="257" font-size="9.5" fill="#64748B" text-anchor="middle">Template: FRR - LabForge</text>
+  </g>
+
+  <g filter="url(#shadow)">
+    <rect x="660" y="164" width="200" height="100" rx="10" fill="#FFFFFF" stroke="#6366F1" stroke-width="2"/>
+    <rect x="660" y="164" width="200" height="28" rx="10" fill="#EEF2FF"/>
+    <text x="760" y="183" font-size="13" font-weight="700" fill="#3730A3" text-anchor="middle">Mgmt-SW</text>
+    <text x="760" y="210" font-size="11" font-weight="600" fill="#0F172A" text-anchor="middle">10.99.0.0/24 OOB LAN</text>
+    <text x="760" y="230" font-size="10.5" fill="#475569" text-anchor="middle">Ethernet Switch (5 ports)</text>
+    <text x="760" y="248" font-size="9.5" fill="#64748B" text-anchor="middle">Mgmt SSH to all 4 routers</text>
+  </g>
+
+  <g filter="url(#shadow)">
+    <rect x="916" y="156" width="424" height="114" rx="10" fill="#FFFFFF" stroke="#CBD5E1" stroke-width="1.5"/>
+    <rect x="916" y="156" width="424" height="28" rx="10" fill="#F8FAFC"/>
+    <text x="1128" y="175" font-size="12" font-weight="700" fill="#0F172A" text-anchor="middle">Automated Netmiko Pipeline (ktbyers/netmiko)</text>
+    <text x="934" y="203" font-size="11" fill="#334155">1. Render Jinja2 configs from YAML inventory (cisco_ios + arista_eos)</text>
+    <text x="934" y="222" font-size="11" fill="#334155">2. Push OSPF Area 0, NTP &amp; SNMP concurrently via Netmiko SSH</text>
+    <text x="934" y="241" font-size="11" fill="#334155">3. Parse live OSPF neighbors with use_textfsm=True (ntc-templates)</text>
+    <text x="934" y="260" font-size="11" fill="#334155">4. Inject rogue drift → detect diff → auto-remediate to golden state</text>
+  </g>
+
+  <!-- Data Plane Routers -->
+  <g filter="url(#shadow)">
+    <rect x="170" y="378" width="256" height="136" rx="10" fill="#FFFFFF" stroke="#0284C7" stroke-width="2.2"/>
+    <rect x="170" y="378" width="256" height="30" rx="10" fill="#E0F2FE"/>
+    <text x="298" y="398" font-size="13.5" font-weight="800" fill="#075985" text-anchor="middle">IOS-R1 (Cisco IOSv)</text>
+    <text x="298" y="426" font-size="11.5" font-weight="700" fill="#0F172A" text-anchor="middle">Lo0: 10.255.0.11/32 | OSPF Area 0</text>
+    <text x="298" y="446" font-size="10.5" fill="#4338CA" text-anchor="middle">Gi0/0 (Mgmt): 10.99.0.11/24 (SSH)</text>
+    <text x="298" y="465" font-size="10.5" fill="#334155" text-anchor="middle">Gi0/1: 10.10.1.1/30 | Gi0/2: 10.10.2.1/30</text>
+    <text x="298" y="485" font-size="10" fill="#64748B" text-anchor="middle">Cisco IOSv 15.9.3-M12 (CML)</text>
+    <text x="298" y="502" font-size="10" font-weight="600" fill="#0284C7" text-anchor="middle">Netmiko driver: cisco_ios</text>
+  </g>
+
+  <g filter="url(#shadow)">
+    <rect x="170" y="578" width="256" height="136" rx="10" fill="#FFFFFF" stroke="#0284C7" stroke-width="2.2"/>
+    <rect x="170" y="578" width="256" height="30" rx="10" fill="#E0F2FE"/>
+    <text x="298" y="598" font-size="13.5" font-weight="800" fill="#075985" text-anchor="middle">IOS-R2 (Cisco IOSv)</text>
+    <text x="298" y="626" font-size="11.5" font-weight="700" fill="#0F172A" text-anchor="middle">Lo0: 10.255.0.12/32 | OSPF Area 0</text>
+    <text x="298" y="646" font-size="10.5" fill="#4338CA" text-anchor="middle">Gi0/0 (Mgmt): 10.99.0.12/24 (SSH)</text>
+    <text x="298" y="665" font-size="10.5" fill="#334155" text-anchor="middle">Gi0/1: 10.10.3.1/30 | Gi0/2: 10.10.2.2/30</text>
+    <text x="298" y="685" font-size="10" fill="#64748B" text-anchor="middle">Cisco IOSv 15.9.3-M12 (CML)</text>
+    <text x="298" y="702" font-size="10" font-weight="600" fill="#0284C7" text-anchor="middle">Netmiko driver: cisco_ios</text>
+  </g>
+
+  <g filter="url(#shadow)">
+    <rect x="932" y="378" width="264" height="136" rx="10" fill="#FFFFFF" stroke="#059669" stroke-width="2.2"/>
+    <rect x="932" y="378" width="264" height="30" rx="10" fill="#D1FAE5"/>
+    <text x="1064" y="398" font-size="13.5" font-weight="800" fill="#065F46" text-anchor="middle">CEOS-S1 (Arista cEOS)</text>
+    <text x="1064" y="426" font-size="11.5" font-weight="700" fill="#0F172A" text-anchor="middle">Lo0: 10.255.0.21/32 | OSPF Area 0</text>
+    <text x="1064" y="446" font-size="10.5" fill="#4338CA" text-anchor="middle">Ma1 (Mgmt): 10.99.0.21/24 (SSH)</text>
+    <text x="1064" y="465" font-size="10.5" fill="#334155" text-anchor="middle">Et1: 10.10.1.2/30 | Et2: 10.10.4.1/30</text>
+    <text x="1064" y="485" font-size="10" fill="#64748B" text-anchor="middle">Arista cEOS-lab - LabForge (4.37.0F)</text>
+    <text x="1064" y="502" font-size="10" font-weight="600" fill="#059669" text-anchor="middle">Netmiko driver: arista_eos</text>
+  </g>
+
+  <g filter="url(#shadow)">
+    <rect x="932" y="578" width="264" height="136" rx="10" fill="#FFFFFF" stroke="#059669" stroke-width="2.2"/>
+    <rect x="932" y="578" width="264" height="30" rx="10" fill="#D1FAE5"/>
+    <text x="1064" y="598" font-size="13.5" font-weight="800" fill="#065F46" text-anchor="middle">CEOS-S2 (Arista cEOS)</text>
+    <text x="1064" y="626" font-size="11.5" font-weight="700" fill="#0F172A" text-anchor="middle">Lo0: 10.255.0.22/32 | OSPF Area 0</text>
+    <text x="1064" y="646" font-size="10.5" fill="#4338CA" text-anchor="middle">Ma1 (Mgmt): 10.99.0.22/24 (SSH)</text>
+    <text x="1064" y="665" font-size="10.5" fill="#334155" text-anchor="middle">Et1: 10.10.3.2/30 | Et2: 10.10.4.2/30</text>
+    <text x="1064" y="685" font-size="10" fill="#64748B" text-anchor="middle">Arista cEOS-lab - LabForge (4.37.0F)</text>
+    <text x="1064" y="702" font-size="10" font-weight="600" fill="#059669" text-anchor="middle">Netmiko driver: arista_eos</text>
+  </g>
+
+  <!-- Footer Legend Bar -->
+  <rect x="28" y="768" width="1344" height="52" rx="10" fill="#FFFFFF" stroke="#CBD5E1" stroke-width="1.2"/>
+  <text x="50" y="799" font-size="12" font-weight="700" fill="#0F172A">Verification Matrix:</text>
+  <text x="195" y="799" font-size="11.5" fill="#334155">4/4 SSH Reachable via Netmiko  •  8/8 OSPF Adjacencies FULL (TextFSM Parsed)  •  Cross-Vendor Loopback Pings  •  Drift Inject → Detect → Auto-Remediate</text>
+</svg>

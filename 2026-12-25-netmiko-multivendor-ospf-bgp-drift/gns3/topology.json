@@ -1,0 +1,87 @@
+{
+  "project_name": "ag-demo-netmiko-multivendor-ospf-bgp-drift",
+  "title": "Netmiko Multi-Vendor Network Automation & Config Drift Remediation Lab (Cisco IOSv + Arista cEOS)",
+  "category": "Network Automation",
+  "upstream_repo": "https://github.com/ktbyers/netmiko",
+  "nodes": [
+    {
+      "name": "Auto-Ctrl",
+      "template": "FRR - LabForge",
+      "role": "Python Network Automation Controller (Netmiko + Jinja2 + TextFSM)",
+      "interfaces": {
+        "eth0": "10.99.0.10/24 (OOB Management)",
+        "eth1": "DHCP (OOB-NAT for pip install)"
+      }
+    },
+    {
+      "name": "Mgmt-SW",
+      "template": "Ethernet switch",
+      "role": "Out-of-Band Management Switch (10.99.0.0/24)"
+    },
+    {
+      "name": "OOB-NAT",
+      "template": "NAT",
+      "role": "Internet NAT for Python package installation on Auto-Ctrl"
+    },
+    {
+      "name": "IOS-R1",
+      "template": "Cisco IOSv 15.9.3-M12 (CML)",
+      "role": "Cisco IOS Core Router 1 (OSPF Area 0)",
+      "router_id": "10.255.0.11",
+      "interfaces": {
+        "GigabitEthernet0/0": "10.99.0.11/24 (OOB Mgmt / SSH)",
+        "GigabitEthernet0/1": "10.10.1.1/30 -> CEOS-S1:Ethernet1",
+        "GigabitEthernet0/2": "10.10.2.1/30 -> IOS-R2:GigabitEthernet0/2",
+        "Loopback0": "10.255.0.11/32"
+      }
+    },
+    {
+      "name": "IOS-R2",
+      "template": "Cisco IOSv 15.9.3-M12 (CML)",
+      "role": "Cisco IOS Core Router 2 (OSPF Area 0)",
+      "router_id": "10.255.0.12",
+      "interfaces": {
+        "GigabitEthernet0/0": "10.99.0.12/24 (OOB Mgmt / SSH)",
+        "GigabitEthernet0/1": "10.10.3.1/30 -> CEOS-S2:Ethernet1",
+        "GigabitEthernet0/2": "10.10.2.2/30 -> IOS-R1:GigabitEthernet0/2",
+        "Loopback0": "10.255.0.12/32"
+      }
+    },
+    {
+      "name": "CEOS-S1",
+      "template": "Arista cEOS-lab - LabForge",
+      "role": "Arista EOS Spine Switch 1 (OSPF Area 0)",
+      "router_id": "10.255.0.21",
+      "interfaces": {
+        "Management1": "10.99.0.21/24 (OOB Mgmt / SSH)",
+        "Ethernet1": "10.10.1.2/30 -> IOS-R1:GigabitEthernet0/1",
+        "Ethernet2": "10.10.4.1/30 -> CEOS-S2:Ethernet2",
+        "Loopback0": "10.255.0.21/32"
+      }
+    },
+    {
+      "name": "CEOS-S2",
+      "template": "Arista cEOS-lab - LabForge",
+      "role": "Arista EOS Spine Switch 2 (OSPF Area 0)",
+      "router_id": "10.255.0.22",
+      "interfaces": {
+        "Management1": "10.99.0.22/24 (OOB Mgmt / SSH)",
+        "Ethernet1": "10.10.3.2/30 -> IOS-R2:GigabitEthernet0/1",
+        "Ethernet2": "10.10.4.2/30 -> CEOS-S1:Ethernet2",
+        "Loopback0": "10.255.0.22/32"
+      }
+    }
+  ],
+  "links": [
+    {"a": "Auto-Ctrl:eth0", "b": "Mgmt-SW:Ethernet0", "subnet": "10.99.0.0/24", "plane": "OOB Management"},
+    {"a": "IOS-R1:GigabitEthernet0/0", "b": "Mgmt-SW:Ethernet1", "subnet": "10.99.0.0/24", "plane": "OOB Management"},
+    {"a": "IOS-R2:GigabitEthernet0/0", "b": "Mgmt-SW:Ethernet2", "subnet": "10.99.0.0/24", "plane": "OOB Management"},
+    {"a": "CEOS-S1:Management1", "b": "Mgmt-SW:Ethernet3", "subnet": "10.99.0.0/24", "plane": "OOB Management"},
+    {"a": "CEOS-S2:Management1", "b": "Mgmt-SW:Ethernet4", "subnet": "10.99.0.0/24", "plane": "OOB Management"},
+    {"a": "Auto-Ctrl:eth1", "b": "OOB-NAT:nat0", "subnet": "DHCP", "plane": "OOB Internet"},
+    {"a": "IOS-R1:GigabitEthernet0/1", "b": "CEOS-S1:Ethernet1", "subnet": "10.10.1.0/30", "plane": "Data Plane (OSPF Area 0)"},
+    {"a": "IOS-R1:GigabitEthernet0/2", "b": "IOS-R2:GigabitEthernet0/2", "subnet": "10.10.2.0/30", "plane": "Data Plane (OSPF Area 0)"},
+    {"a": "IOS-R2:GigabitEthernet0/1", "b": "CEOS-S2:Ethernet1", "subnet": "10.10.3.0/30", "plane": "Data Plane (OSPF Area 0)"},
+    {"a": "CEOS-S1:Ethernet2", "b": "CEOS-S2:Ethernet2", "subnet": "10.10.4.0/30", "plane": "Data Plane (OSPF Area 0)"}
+  ]
+}

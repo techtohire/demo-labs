@@ -1,0 +1,26 @@
+hostname {{ hostname }}
+ip routing
+dns domain {{ globals.domain_name }}
+ntp server {{ globals.ntp_server }}
+snmp-server community {{ globals.snmp_community }} ro
+!
+interface Loopback0
+   description ROUTER-ID-{{ dev.router_id }}
+   ip address {{ dev.loopback0.ip }}/{{ dev.loopback0.prefix }}
+   ip ospf area 0.0.0.{{ globals.ospf_area }}
+!
+{% for intf in dev.interfaces %}
+interface {{ intf.name }}
+   description {{ intf.description }}
+   no switchport
+   ip address {{ intf.ip }}/{{ intf.prefix }}
+   ip ospf network {{ intf.ospf_network }}
+   ip ospf area 0.0.0.{{ globals.ospf_area }}
+   no shutdown
+!
+{% endfor %}
+router ospf {{ globals.ospf_process }}
+   router-id {{ dev.router_id }}
+   passive-interface Loopback0
+   max-lsa 12000
+!

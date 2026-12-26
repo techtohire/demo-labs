@@ -1,0 +1,23 @@
+hostname {{ hostname }}
+ip domain-name {{ globals.domain_name }}
+ntp server {{ globals.ntp_server }}
+snmp-server community {{ globals.snmp_community }} RO
+!
+interface Loopback0
+ description ROUTER-ID-{{ dev.router_id }}
+ ip address {{ dev.loopback0.ip }} {{ dev.loopback0.mask }}
+ ip ospf {{ globals.ospf_process }} area {{ globals.ospf_area }}
+!
+{% for intf in dev.interfaces %}
+interface {{ intf.name }}
+ description {{ intf.description }}
+ ip address {{ intf.ip }} {{ intf.mask }}
+ ip ospf network {{ intf.ospf_network }}
+ ip ospf {{ globals.ospf_process }} area {{ globals.ospf_area }}
+ no shutdown
+!
+{% endfor %}
+router ospf {{ globals.ospf_process }}
+ router-id {{ dev.router_id }}
+ passive-interface Loopback0
+!
