@@ -1,0 +1,40 @@
+# Production OpenConfig gnmic Configuration (Dual ON_CHANGE + SAMPLE Subscriptions)
+# Run live against a lab router: gnmic --config gnmic-subscribe.yaml subscribe
+username: netops-gnmi
+password: "${GNMI_PASSWORD}"
+encoding: json_ietf
+tls-ca: /etc/gnmic/certs/corp-ca.crt
+timeout: 15s
+
+targets:
+  spine1:
+    address: 10.255.0.1:6030
+  spine2:
+    address: 10.255.0.2:6030
+  leaf1:
+    address: 10.255.1.1:57400
+
+subscriptions:
+  # 1. Event-Driven ON_CHANGE: Sub-second push the instant a link or BGP peer flaps!
+  critical_state_events:
+    mode: stream
+    stream-mode: on_change
+    heartbeat-interval: 60s
+    paths:
+      - /interfaces/interface/state/oper-status
+      - /network-instances/network-instance/protocols/protocol/bgp/neighbors/neighbor/state/session-state
+
+  # 2. Periodic SAMPLE: 10-second 64-bit interface traffic & error counters
+  interface_counters_10s:
+    mode: stream
+    stream-mode: sample
+    sample-interval: 10s
+    paths:
+      - /interfaces/interface/state/counters
+
+outputs:
+  prom_out:
+    type: prometheus
+    listen: ":9804"
+    metric-prefix: "gnmi_oc"
+    export-timestamps: true
