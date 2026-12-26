@@ -1,0 +1,72 @@
+{
+  "project_name": "ag-demo-nebula-zerotrust-overlay-mesh",
+  "title": "Slack Nebula Zero-Trust Encrypted Overlay Mesh & Cryptographic Group Firewall Lab",
+  "category": "Network Security",
+  "upstream_repo": "https://github.com/slackhq/nebula",
+  "nodes": [
+    {
+      "name": "ISP-Core",
+      "template": "FRR - LabForge",
+      "role": "Untrusted Public WAN Transit Router (4 WAN Subnets)",
+      "interfaces": {
+        "eth0": "198.51.100.1/24 (Cloud Lighthouse WAN)",
+        "eth1": "203.0.113.1/24 (Site-A Web WAN)",
+        "eth2": "192.0.2.1/24 (Site-B DB WAN)",
+        "eth3": "198.18.0.1/24 (Remote Contractor WAN)"
+      }
+    },
+    {
+      "name": "Lighthouse",
+      "template": "FRR - LabForge",
+      "role": "Nebula v1.12.0 Lighthouse & Ed25519 Certificate Authority (UDP/4242)",
+      "interfaces": {
+        "eth0": "198.51.100.10/24 (Underlay WAN)",
+        "nebula1": "10.200.0.1/24 (Zero-Trust Overlay)",
+        "eth1": "DHCP (OOB-NAT for Nebula binary download)"
+      },
+      "nebula_groups": ["lighthouse"]
+    },
+    {
+      "name": "OOB-NAT",
+      "template": "NAT",
+      "role": "Out-of-band internet NAT for downloading Nebula v1.12.0"
+    },
+    {
+      "name": "App-Web",
+      "template": "FRR - LabForge",
+      "role": "Site-A Application Node (Overlay TCP/8080; Permitted to DB-Vault TCP/5432)",
+      "interfaces": {
+        "eth0": "203.0.113.10/24 (Underlay WAN)",
+        "nebula1": "10.200.0.10/24 (Zero-Trust Overlay)"
+      },
+      "nebula_groups": ["web"]
+    },
+    {
+      "name": "DB-Vault",
+      "template": "FRR - LabForge",
+      "role": "Site-B Database Vault (Overlay-only TCP/5432; Cryptographic Inbound Group: web ONLY)",
+      "interfaces": {
+        "eth0": "192.0.2.10/24 (Underlay WAN)",
+        "nebula1": "10.200.0.20/24 (Zero-Trust Overlay)"
+      },
+      "nebula_groups": ["db"]
+    },
+    {
+      "name": "Contractor-VM",
+      "template": "FRR - LabForge",
+      "role": "Remote Contractor Endpoint (Allowed to App-Web:8080; Denied DB-Vault by Group Policy)",
+      "interfaces": {
+        "eth0": "198.18.0.10/24 (Underlay WAN)",
+        "nebula1": "10.200.0.30/24 (Zero-Trust Overlay)"
+      },
+      "nebula_groups": ["contractor"]
+    }
+  ],
+  "links": [
+    {"a": "ISP-Core:eth0", "b": "Lighthouse:eth0", "subnet": "198.51.100.0/24", "plane": "Untrusted WAN Underlay"},
+    {"a": "ISP-Core:eth1", "b": "App-Web:eth0", "subnet": "203.0.113.0/24", "plane": "Untrusted WAN Underlay"},
+    {"a": "ISP-Core:eth2", "b": "DB-Vault:eth0", "subnet": "192.0.2.0/24", "plane": "Untrusted WAN Underlay"},
+    {"a": "ISP-Core:eth3", "b": "Contractor-VM:eth0", "subnet": "198.18.0.0/24", "plane": "Untrusted WAN Underlay"},
+    {"a": "Lighthouse:eth1", "b": "OOB-NAT:nat0", "subnet": "DHCP", "plane": "OOB Download"}
+  ]
+}

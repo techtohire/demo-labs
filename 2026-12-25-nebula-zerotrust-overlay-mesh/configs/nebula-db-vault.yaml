@@ -1,0 +1,45 @@
+pki:
+  ca: /etc/nebula/ca.crt
+  cert: /etc/nebula/db-vault.crt
+  key: /etc/nebula/db-vault.key
+
+static_host_map:
+  "10.200.0.1": ["198.51.100.10:4242"]
+
+lighthouse:
+  am_lighthouse: false
+  interval: 60
+  hosts:
+    - "10.200.0.1"
+
+listen:
+  host: 0.0.0.0
+  port: 4242
+
+punchy:
+  punch: true
+
+tun:
+  disabled: false
+  dev: nebula1
+  mtu: 1300
+
+logging:
+  level: info
+  format: text
+
+firewall:
+  outbound:
+    - port: any
+      proto: any
+      host: any
+  # Zero-Trust Cryptographic Identity Firewall:
+  # ONLY peers holding CA-signed certificates with group 'web' may reach DB TCP/5432 or ICMP!
+  # Peers in group 'contractor' are cryptographically denied even with a valid CA cert.
+  inbound:
+    - port: 5432
+      proto: tcp
+      group: web
+    - port: any
+      proto: icmp
+      group: web
