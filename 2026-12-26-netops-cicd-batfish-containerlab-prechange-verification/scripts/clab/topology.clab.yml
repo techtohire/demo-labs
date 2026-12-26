@@ -1,0 +1,29 @@
+# Containerlab 4-Node Leaf-Spine FRRouting Digital Twin
+# Deploy locally (on a Docker host): sudo containerlab deploy -t topology.clab.yml
+# Destroy immediately after tests:   sudo containerlab destroy -t topology.clab.yml --cleanup
+name: netops-leaf-spine-twin
+
+topology:
+  defaults:
+    kind: linux
+    image: frrouting/frr:v10.0.1
+
+  nodes:
+    spine1:
+      binds:
+        - ../configs/baseline/spine1.cfg:/etc/frr/frr.conf:ro
+    spine2:
+      binds:
+        - ../configs/baseline/spine2.cfg:/etc/frr/frr.conf:ro
+    leaf1:
+      binds:
+        - ../configs/baseline/leaf1.cfg:/etc/frr/frr.conf:ro
+    leaf2:
+      binds:
+        - ../configs/baseline/leaf2.cfg:/etc/frr/frr.conf:ro
+
+  links:
+    - endpoints: ["spine1:eth1", "leaf1:eth1"]
+    - endpoints: ["spine1:eth2", "leaf2:eth1"]
+    - endpoints: ["spine2:eth1", "leaf1:eth2"]
+    - endpoints: ["spine2:eth2", "leaf2:eth2"]

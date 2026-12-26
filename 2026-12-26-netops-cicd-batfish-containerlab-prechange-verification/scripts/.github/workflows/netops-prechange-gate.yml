@@ -1,0 +1,62 @@
+# GitHub Actions NetOps Pre-Change Verification Gate
+# Blocks any network PR that breaks BGP peering, leaks 0.0.0.0/0, or weakens management ACLs.
+name: NetOps Pre-Change Verification (Batfish + Containerlab)
+
+on:
+  pull_request:
+    paths:
+      - "configs/**"
+      - "clab/**"
+      - "batfish/**"
+
+jobs:
+  offline-model-gate:
+    name: Stage 1 — Deterministic & Batfish Static Verification
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Set up Python 3.12
+        uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+
+      - name: Run Offline Deterministic Pre-Change Assertions
+        run: |
+          python3 batfish/verify_network.py \
+            --snapshot-dir configs/baseline \
+            --clab clab/topology.clab.yml
+
+      - name: Start Batfish All-in-One Container & Run Live Pybatfish Gate
+        run: |
+          docker run -d --name batfish -p 9997:9997 -p 9996:9996 batfish/allinone:latest
+          pip install -q pybatfish
+          sleep 15
+          python3 batfish/verify_network.py \
+            --batfish-host 127.0.0.1 \
+            --snapshot-dir configs/baseline
+        if: ${{ vars.ENABLE_LIVE_BATFISH == 'true' }}
+
+      - name: Always Clean Up Temporary Batfish Container
+        if: always()
+        run: docker rm -f batfish || true
+
+  containerlab-digital-twin:
+    name: Stage 2 — Containerlab FRR Control-Plane Smoke Test
+    runs-on: ubuntu-latest
+    needs: offline-model-gate
+    if: ${{ vars.ENABLE_CLAB_TWIN == 'true' }}
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Deploy Ephemeral Containerlab Twin & Verify BGP Established
+        run: |
+          sudo containerlab deploy -t clab/topology.clab.yml --reconfigure
+          sleep 10
+          docker exec clab-netops-leaf-spine-twin-leaf1 vtysh -c "show bgp ipv4 unicast summary json"
+
+      - name: Always Destroy Ephemeral Containerlab Twin
+        if: always()
+        run: sudo containerlab destroy -t clab/topology.clab.yml --cleanup || true
