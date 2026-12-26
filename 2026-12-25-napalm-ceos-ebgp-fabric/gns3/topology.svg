@@ -1,0 +1,136 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1400 840" width="1400" height="840" font-family="Inter, -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif">
+  <defs>
+    <pattern id="grid" width="28" height="28" patternUnits="userSpaceOnUse">
+      <path d="M 28 0 L 0 0 0 28" fill="none" stroke="#E2E8F0" stroke-width="0.8"/>
+    </pattern>
+    <filter id="shadow" x="-6%" y="-6%" width="112%" height="118%">
+      <feDropShadow dx="0" dy="3" stdDeviation="5" flood-color="#0F172A" flood-opacity="0.08"/>
+    </filter>
+  </defs>
+
+  <!-- Background -->
+  <rect width="1400" height="840" fill="#F8FAFC"/>
+  <rect width="1400" height="840" fill="url(#grid)"/>
+
+  <!-- Header Banner -->
+  <rect x="28" y="20" width="1344" height="72" rx="12" fill="#FFFFFF" stroke="#CBD5E1" stroke-width="1.5" filter="url(#shadow)"/>
+  <text x="52" y="51" font-size="22" font-weight="700" fill="#0F172A">NAPALM Transactional eBGP Spine-Leaf Automation &amp; Atomic Rollback Lab</text>
+  <text x="52" y="75" font-size="13.5" fill="#475569">GNS3 Topology: Arista cEOS eAPI — load_merge_candidate → compare_config → commit_config → compliance_report → rollback</text>
+  <rect x="1130" y="37" width="218" height="36" rx="8" fill="#EEF2FF" stroke="#A5B4FC" stroke-width="1.2"/>
+  <text x="1239" y="60" font-size="13" font-weight="600" fill="#3730A3" text-anchor="middle">Network Automation Lab</text>
+
+  <!-- OOB Management Plane -->
+  <rect x="34" y="114" width="1332" height="172" rx="12" fill="#EEF2FF" fill-opacity="0.45" stroke="#A5B4FC" stroke-width="1.5" stroke-dasharray="6,4"/>
+  <text x="52" y="138" font-size="12.5" font-weight="700" fill="#3730A3">OUT-OF-BAND eAPI MANAGEMENT PLANE (10.98.0.0/24 — HTTP JSON-RPC / NAPALM eos)</text>
+
+  <!-- Spine-Leaf Data Plane -->
+  <rect x="34" y="316" width="1332" height="430" rx="12" fill="#ECFDF5" fill-opacity="0.45" stroke="#6EE7B7" stroke-width="1.5" stroke-dasharray="6,4"/>
+  <text x="150" y="342" font-size="12.5" font-weight="700" fill="#065F46">ARISTA cEOS 4.37 SPINE-LEAF eBGP FABRIC (AS 65000 / 65001 / 65002)</text>
+
+  <!-- Strictly Orthogonal OOB Links -->
+  <path d="M 224 210 H 316" fill="none" stroke="#64748B" stroke-width="2.2" stroke-dasharray="6,4"/>
+  <path d="M 568 210 H 660" fill="none" stroke="#4F46E5" stroke-width="3"/>
+  <!-- Mgmt-SW bus down to SPINE-1, LEAF-1, LEAF-2 cleanly around titles -->
+  <path d="M 760 262 V 302 H 700 V 370" fill="none" stroke="#6366F1" stroke-width="2" stroke-dasharray="5,3"/>
+  <path d="M 700 302 H 124 V 644 H 200" fill="none" stroke="#6366F1" stroke-width="2" stroke-dasharray="5,3"/>
+  <path d="M 700 302 H 1276 V 644 H 1200" fill="none" stroke="#6366F1" stroke-width="2" stroke-dasharray="5,3"/>
+
+  <!-- Strictly Orthogonal Fabric Links -->
+  <!-- SPINE-1 (Et1) <-> LEAF-1 (Et1) -->
+  <path d="M 564 440 H 352 V 572" fill="none" stroke="#0F172A" stroke-width="3.5"/>
+  <!-- SPINE-1 (Et2) <-> LEAF-2 (Et1) -->
+  <path d="M 836 440 H 1048 V 572" fill="none" stroke="#0F172A" stroke-width="3.5"/>
+
+  <!-- Link Pills -->
+  <rect x="234" y="178" width="72" height="24" rx="5" fill="#FFFFFF" stroke="#CBD5E1" stroke-width="1"/>
+  <text x="270" y="194" font-size="9.5" font-weight="600" fill="#475569" text-anchor="middle">eth1 DHCP</text>
+
+  <rect x="576" y="178" width="76" height="24" rx="5" fill="#FFFFFF" stroke="#A5B4FC" stroke-width="1"/>
+  <text x="614" y="194" font-size="10" font-weight="700" fill="#3730A3" text-anchor="middle">10.98.0.10</text>
+
+  <rect x="242" y="486" width="220" height="44" rx="7" fill="#FFFFFF" stroke="#059669" stroke-width="1.3"/>
+  <text x="352" y="504" font-size="11" font-weight="700" fill="#065F46" text-anchor="middle">10.60.1.0/30 — eBGP (65000↔65001)</text>
+  <text x="352" y="520" font-size="10" fill="#475569" text-anchor="middle">SPINE-1 Et1 (.1) ↔ LEAF-1 Et1 (.2)</text>
+
+  <rect x="938" y="486" width="220" height="44" rx="7" fill="#FFFFFF" stroke="#059669" stroke-width="1.3"/>
+  <text x="1048" y="504" font-size="11" font-weight="700" fill="#065F46" text-anchor="middle">10.60.2.0/30 — eBGP (65000↔65002)</text>
+  <text x="1048" y="520" font-size="10" fill="#475569" text-anchor="middle">SPINE-1 Et2 (.1) ↔ LEAF-2 Et1 (.2)</text>
+
+  <!-- OOB Nodes -->
+  <g filter="url(#shadow)">
+    <rect x="56" y="160" width="168" height="98" rx="10" fill="#FFFFFF" stroke="#94A3B8" stroke-width="1.8"/>
+    <rect x="56" y="160" width="168" height="28" rx="10" fill="#F1F5F9"/>
+    <text x="140" y="179" font-size="12.5" font-weight="700" fill="#334155" text-anchor="middle">OOB-NAT</text>
+    <text x="140" y="206" font-size="11" fill="#475569" text-anchor="middle">GNS3 NAT Template</text>
+    <text x="140" y="226" font-size="10" fill="#64748B" text-anchor="middle">pip install napalm</text>
+    <text x="140" y="242" font-size="10" fill="#64748B" text-anchor="middle">+ pyeapi</text>
+  </g>
+
+  <g filter="url(#shadow)">
+    <rect x="316" y="154" width="252" height="110" rx="10" fill="#FFFFFF" stroke="#4F46E5" stroke-width="2.2"/>
+    <rect x="316" y="154" width="252" height="28" rx="10" fill="#E0E7FF"/>
+    <text x="442" y="173" font-size="13.5" font-weight="800" fill="#312E81" text-anchor="middle">NAPALM-Ctrl (v5.x)</text>
+    <text x="442" y="198" font-size="11.5" font-weight="600" fill="#0F172A" text-anchor="middle">eth0: 10.98.0.10/24</text>
+    <text x="442" y="218" font-size="10.5" fill="#4338CA" text-anchor="middle">NAPALM eos Driver (eAPI HTTP/80)</text>
+    <text x="442" y="236" font-size="10" fill="#475569" text-anchor="middle">Diff, Commit, Compliance &amp; Rollback</text>
+    <text x="442" y="253" font-size="9.5" fill="#64748B" text-anchor="middle">Template: FRR - LabForge</text>
+  </g>
+
+  <g filter="url(#shadow)">
+    <rect x="660" y="160" width="200" height="102" rx="10" fill="#FFFFFF" stroke="#6366F1" stroke-width="2"/>
+    <rect x="660" y="160" width="200" height="28" rx="10" fill="#EEF2FF"/>
+    <text x="760" y="179" font-size="13" font-weight="700" fill="#3730A3" text-anchor="middle">Mgmt-SW</text>
+    <text x="760" y="206" font-size="11" font-weight="600" fill="#0F172A" text-anchor="middle">10.98.0.0/24 OOB LAN</text>
+    <text x="760" y="226" font-size="10.5" fill="#475569" text-anchor="middle">Ethernet Switch</text>
+    <text x="760" y="244" font-size="9.5" fill="#64748B" text-anchor="middle">eAPI to SPINE-1, LEAF-1, LEAF-2</text>
+  </g>
+
+  <g filter="url(#shadow)">
+    <rect x="916" y="154" width="424" height="110" rx="10" fill="#FFFFFF" stroke="#CBD5E1" stroke-width="1.5"/>
+    <rect x="916" y="154" width="424" height="28" rx="10" fill="#F8FAFC"/>
+    <text x="1128" y="173" font-size="12" font-weight="700" fill="#0F172A" text-anchor="middle">NAPALM Transactional Lifecycle</text>
+    <text x="934" y="199" font-size="11" fill="#334155">1. load_merge_candidate() → compare_config() → commit_config()</text>
+    <text x="934" y="218" font-size="11" fill="#334155">2. get_facts() &amp; get_bgp_neighbors() structured telemetry JSON</text>
+    <text x="934" y="237" font-size="11" fill="#334155">3. compliance_report() validates AS 65000/65001/65002 state</text>
+    <text x="934" y="256" font-size="11" fill="#334155">4. Stage Loopback999 → commit → atomic device.rollback()!</text>
+  </g>
+
+  <!-- Fabric Switches -->
+  <g filter="url(#shadow)">
+    <rect x="564" y="370" width="272" height="140" rx="10" fill="#FFFFFF" stroke="#059669" stroke-width="2.5"/>
+    <rect x="564" y="370" width="272" height="32" rx="10" fill="#D1FAE5"/>
+    <text x="700" y="391" font-size="14.5" font-weight="800" fill="#065F46" text-anchor="middle">SPINE-1 (eBGP AS 65000)</text>
+    <text x="700" y="418" font-size="11.5" font-weight="700" fill="#0F172A" text-anchor="middle">Lo0: 10.255.60.1/32 | ECMP 4</text>
+    <text x="700" y="438" font-size="10.5" fill="#4338CA" text-anchor="middle">OOB eAPI: 10.98.0.11/24 (eth0)</text>
+    <text x="700" y="458" font-size="10.5" fill="#334155" text-anchor="middle">Et1: 10.60.1.1/30 | Et2: 10.60.2.1/30</text>
+    <text x="700" y="478" font-size="10" font-weight="600" fill="#047857" text-anchor="middle">Rollback &amp; Compliance Verified</text>
+    <text x="700" y="497" font-size="9.5" fill="#64748B" text-anchor="middle">Arista cEOS-lab - LabForge (4.37.0F)</text>
+  </g>
+
+  <g filter="url(#shadow)">
+    <rect x="200" y="572" width="304" height="144" rx="10" fill="#FFFFFF" stroke="#0284C7" stroke-width="2.2"/>
+    <rect x="200" y="572" width="304" height="30" rx="10" fill="#E0F2FE"/>
+    <text x="352" y="592" font-size="14" font-weight="800" fill="#075985" text-anchor="middle">LEAF-1 (eBGP AS 65001)</text>
+    <text x="352" y="618" font-size="11.5" font-weight="700" fill="#0F172A" text-anchor="middle">Lo0: 10.255.60.11/32</text>
+    <text x="352" y="638" font-size="11" font-weight="700" fill="#0369A1" text-anchor="middle">Lo10 (Tenant-A): 10.61.10.1/24</text>
+    <text x="352" y="658" font-size="10.5" fill="#4338CA" text-anchor="middle">OOB eAPI: 10.98.0.21/24 (eth0)</text>
+    <text x="352" y="678" font-size="10.5" fill="#334155" text-anchor="middle">Et1: 10.60.1.2/30 → SPINE-1</text>
+    <text x="352" y="698" font-size="9.5" fill="#64748B" text-anchor="middle">Arista cEOS-lab - LabForge (4.37.0F)</text>
+  </g>
+
+  <g filter="url(#shadow)">
+    <rect x="896" y="572" width="304" height="144" rx="10" fill="#FFFFFF" stroke="#0284C7" stroke-width="2.2"/>
+    <rect x="896" y="572" width="304" height="30" rx="10" fill="#E0F2FE"/>
+    <text x="1048" y="592" font-size="14" font-weight="800" fill="#075985" text-anchor="middle">LEAF-2 (eBGP AS 65002)</text>
+    <text x="1048" y="618" font-size="11.5" font-weight="700" fill="#0F172A" text-anchor="middle">Lo0: 10.255.60.12/32</text>
+    <text x="1048" y="638" font-size="11" font-weight="700" fill="#0369A1" text-anchor="middle">Lo20 (Tenant-B): 10.62.20.1/24</text>
+    <text x="1048" y="658" font-size="10.5" fill="#4338CA" text-anchor="middle">OOB eAPI: 10.98.0.22/24 (eth0)</text>
+    <text x="1048" y="678" font-size="10.5" fill="#334155" text-anchor="middle">Et1: 10.60.2.2/30 → SPINE-1</text>
+    <text x="1048" y="698" font-size="9.5" fill="#64748B" text-anchor="middle">Arista cEOS-lab - LabForge (4.37.0F)</text>
+  </g>
+
+  <!-- Footer Legend Bar -->
+  <rect x="28" y="766" width="1344" height="54" rx="10" fill="#FFFFFF" stroke="#CBD5E1" stroke-width="1.2"/>
+  <text x="50" y="798" font-size="12" font-weight="700" fill="#0F172A">NAPALM Verification:</text>
+  <text x="200" y="798" font-size="11.5" fill="#334155">1. Pre-Commit Diff + Commit (3/3)  •  2. eBGP Up (AS 65000↔65001/65002)  •  3. compliance_report()=True  •  4. Atomic Rollback  •  5. Tenant-A → Tenant-B Ping</text>
+</svg>

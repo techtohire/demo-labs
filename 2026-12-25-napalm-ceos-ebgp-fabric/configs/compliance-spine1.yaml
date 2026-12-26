@@ -1,0 +1,14 @@
+# NAPALM Compliance Validation Specification for SPINE-1
+- get_facts:
+    hostname: SPINE-1
+    vendor: Arista
+- get_bgp_neighbors:
+    global:
+      router_id: 10.255.60.1
+      peers:
+        10.60.1.2:
+          is_up: true
+          remote_as: 65001
+        10.60.2.2:
+          is_up: true
+          remote_as: 65002

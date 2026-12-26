@@ -1,0 +1,75 @@
+{
+  "project_name": "ag-demo-napalm-ceos-ebgp-fabric",
+  "title": "NAPALM Transactional eBGP Spine-Leaf Automation, Compliance & Rollback Lab (Arista cEOS)",
+  "category": "Network Automation",
+  "upstream_repo": "https://github.com/napalm-automation/napalm",
+  "nodes": [
+    {
+      "name": "NAPALM-Ctrl",
+      "template": "FRR - LabForge",
+      "role": "NAPALM 5.x Automation Controller (eAPI JSON-RPC over OOB LAN)",
+      "interfaces": {
+        "eth0": "10.98.0.10/24 (OOB Management)",
+        "eth1": "DHCP (OOB-NAT for pip install napalm)"
+      }
+    },
+    {
+      "name": "Mgmt-SW",
+      "template": "Ethernet switch",
+      "role": "Out-of-Band eAPI Management Switch (10.98.0.0/24)"
+    },
+    {
+      "name": "OOB-NAT",
+      "template": "NAT",
+      "role": "Internet NAT for installing NAPALM on NAPALM-Ctrl"
+    },
+    {
+      "name": "SPINE-1",
+      "template": "Arista cEOS-lab - LabForge",
+      "role": "Data Center Spine Switch (eBGP AS 65000)",
+      "asn": 65000,
+      "router_id": "10.255.60.1",
+      "interfaces": {
+        "eth0": "10.98.0.11/24 (OOB eAPI)",
+        "Ethernet1": "10.60.1.1/30 -> LEAF-1:Ethernet1",
+        "Ethernet2": "10.60.2.1/30 -> LEAF-2:Ethernet1",
+        "Loopback0": "10.255.60.1/32"
+      }
+    },
+    {
+      "name": "LEAF-1",
+      "template": "Arista cEOS-lab - LabForge",
+      "role": "Data Center Leaf 1 (eBGP AS 65001, Tenant-A 10.61.10.0/24)",
+      "asn": 65001,
+      "router_id": "10.255.60.11",
+      "interfaces": {
+        "eth0": "10.98.0.21/24 (OOB eAPI)",
+        "Ethernet1": "10.60.1.2/30 -> SPINE-1:Ethernet1",
+        "Loopback0": "10.255.60.11/32",
+        "Loopback10": "10.61.10.1/24 (Tenant-A)"
+      }
+    },
+    {
+      "name": "LEAF-2",
+      "template": "Arista cEOS-lab - LabForge",
+      "role": "Data Center Leaf 2 (eBGP AS 65002, Tenant-B 10.62.20.0/24)",
+      "asn": 65002,
+      "router_id": "10.255.60.12",
+      "interfaces": {
+        "eth0": "10.98.0.22/24 (OOB eAPI)",
+        "Ethernet1": "10.60.2.2/30 -> SPINE-1:Ethernet2",
+        "Loopback0": "10.255.60.12/32",
+        "Loopback20": "10.62.20.1/24 (Tenant-B)"
+      }
+    }
+  ],
+  "links": [
+    {"a": "NAPALM-Ctrl:eth0", "b": "Mgmt-SW:Ethernet0", "subnet": "10.98.0.0/24", "plane": "OOB eAPI Management"},
+    {"a": "SPINE-1:eth0", "b": "Mgmt-SW:Ethernet1", "subnet": "10.98.0.0/24", "plane": "OOB eAPI Management"},
+    {"a": "LEAF-1:eth0", "b": "Mgmt-SW:Ethernet2", "subnet": "10.98.0.0/24", "plane": "OOB eAPI Management"},
+    {"a": "LEAF-2:eth0", "b": "Mgmt-SW:Ethernet3", "subnet": "10.98.0.0/24", "plane": "OOB eAPI Management"},
+    {"a": "NAPALM-Ctrl:eth1", "b": "OOB-NAT:nat0", "subnet": "DHCP", "plane": "OOB Internet"},
+    {"a": "SPINE-1:Ethernet1", "b": "LEAF-1:Ethernet1", "subnet": "10.60.1.0/30", "plane": "eBGP Fabric (AS 65000 <-> 65001)"},
+    {"a": "SPINE-1:Ethernet2", "b": "LEAF-2:Ethernet1", "subnet": "10.60.2.0/30", "plane": "eBGP Fabric (AS 65000 <-> 65002)"}
+  ]
+}
