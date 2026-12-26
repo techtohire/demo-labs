@@ -1,0 +1,68 @@
+# Prometheus Multi-Target Scraping: snmp_exporter + blackbox_exporter
+global:
+  scrape_interval: 30s
+  evaluation_interval: 30s
+
+rule_files:
+  - /etc/prometheus/network-alerts.yml
+
+alerting:
+  alertmanagers:
+    - static_configs:
+        - targets: ["alertmanager:9093"]
+
+scrape_configs:
+  - job_name: "snmp_core_switches"
+    scrape_interval: 30s
+    scrape_timeout: 20s
+    static_configs:
+      - targets:
+          - 10.255.0.1   # spine1
+          - 10.255.0.2   # spine2
+          - 10.255.1.1   # leaf1
+          - 10.255.1.2   # leaf2
+    metrics_path: /snmp
+    params:
+      auth: [corp_v3_authpriv]
+      module: [if_mib_64bit, bgp4_mib]
+    relabel_configs:
+      - source_labels: [__address__]
+        target_label: __param_target
+      - source_labels: [__param_target]
+        target_label: instance
+      - target_label: __address__
+        replacement: snmp-exporter:9116
+
+  - job_name: "blackbox_synthetic_https"
+    scrape_interval: 15s
+    metrics_path: /probe
+    params:
+      module: [http_2xx_tls]
+    static_configs:
+      - targets:
+          - https://api.internal.techtohire.com/healthz
+          - https://portal.internal.techtohire.com/
+    relabel_configs:
+      - source_labels: [__address__]
+        target_label: __param_target
+      - source_labels: [__param_target]
+        target_label: instance
+      - target_label: __address__
+        replacement: blackbox-exporter:9115
+
+  - job_name: "blackbox_icmp_wan_gateways"
+    scrape_interval: 15s
+    metrics_path: /probe
+    params:
+      module: [icmp_v4]
+    static_configs:
+      - targets:
+          - 10.255.0.1
+          - 10.255.0.2
+    relabel_configs:
+      - source_labels: [__address__]
+        target_label: __param_target
+      - source_labels: [__param_target]
+        target_label: instance
+      - target_label: __address__
+        replacement: blackbox-exporter:9115

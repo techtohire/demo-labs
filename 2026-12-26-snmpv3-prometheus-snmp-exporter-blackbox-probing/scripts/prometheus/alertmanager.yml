@@ -1,0 +1,34 @@
+# Alertmanager Routing & Inhibition Rules (Prevents Alert Storms During Core Outages)
+global:
+  resolve_timeout: 5m
+
+route:
+  receiver: netops-slack
+  group_by: ["alertname", "instance"]
+  group_wait: 30s
+  group_interval: 5m
+  repeat_interval: 4h
+  routes:
+    - matchers:
+        - severity = "critical"
+      receiver: netops-pagerduty
+
+# Suppress downstream interface & routing noise when the parent router itself is NodeDown!
+inhibit_rules:
+  - source_matchers:
+      - alertname = "NodeDown"
+      - severity = "critical"
+    target_matchers:
+      - scope =~ "interface|routing"
+    equal: ["instance"]
+
+receivers:
+  - name: netops-slack
+    webhook_configs:
+      - url: "http://127.0.0.1:5001/webhook/slack"
+        send_resolved: true
+
+  - name: netops-pagerduty
+    webhook_configs:
+      - url: "http://127.0.0.1:5001/webhook/pagerduty"
+        send_resolved: true

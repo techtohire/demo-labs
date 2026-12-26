@@ -1,0 +1,48 @@
+# Prometheus Network Alerting Rules (Flap-Damped with `for:` & 64-Bit Counter Safe)
+groups:
+  - name: network_availability_and_health
+    rules:
+      - alert: NodeDown
+        expr: probe_success{job="blackbox_icmp_wan_gateways"} == 0
+        for: 1m
+        labels:
+          severity: critical
+          scope: device
+        annotations:
+          summary: "Core network device {{ $labels.instance }} is unreachable via ICMP"
+
+      - alert: InterfaceOperDown
+        expr: ifAdminStatus == 1 and ifOperStatus != 1
+        for: 2m
+        labels:
+          severity: warning
+          scope: interface
+        annotations:
+          summary: "Admin-up interface {{ $labels.ifName }} on {{ $labels.instance }} is DOWN"
+
+      - alert: InterfaceHighErrorRate
+        expr: rate(ifInErrors[5m]) + rate(ifOutErrors[5m]) > 5
+        for: 3m
+        labels:
+          severity: warning
+          scope: interface
+        annotations:
+          summary: "CRC/framing errors > 5/sec on {{ $labels.instance }} {{ $labels.ifName }}"
+
+      - alert: BgpPeerNotEstablished
+        expr: bgpPeerState != 6
+        for: 1m
+        labels:
+          severity: critical
+          scope: routing
+        annotations:
+          summary: "BGP peer {{ $labels.bgpPeerRemoteAddr }} on {{ $labels.instance }} left Established (state={{ $value }})"
+
+      - alert: TlsCertificateExpiringSoon
+        expr: (probe_ssl_earliest_cert_expiry - time()) / 86400 < 14
+        for: 10m
+        labels:
+          severity: warning
+          scope: synthetic
+        annotations:
+          summary: "TLS certificate for {{ $labels.instance }} expires in < 14 days"

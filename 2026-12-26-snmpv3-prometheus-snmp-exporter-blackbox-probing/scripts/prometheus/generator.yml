@@ -1,0 +1,42 @@
+# Prometheus snmp_exporter Generator Configuration (MIB -> snmp.yml)
+# Run: snmp_exporter_generator generate -g generator.yml -o snmp.yml
+auths:
+  corp_v3_authpriv:
+    version: 3
+    security_level: authPriv
+    username: prom-poller
+    auth_protocol: SHA256
+    password: "${SNMP_AUTH_PASS}"
+    priv_protocol: AES
+    priv_password: "${SNMP_PRIV_PASS}"
+
+modules:
+  if_mib_64bit:
+    walk:
+      - sysUpTime
+      - ifXTable          # 64-bit HC counters (ifHCInOctets / ifHCOutOctets — prevents 32-bit wrap!)
+      - ifOperStatus
+      - ifAdminStatus
+      - ifInErrors
+      - ifOutErrors
+      - ifInDiscards
+      - ifOutDiscards
+    max_repetitions: 25
+    retries: 2
+    timeout: 5s
+    lookups:
+      - source_indexes: [ifIndex]
+        lookup: ifAlias
+      - source_indexes: [ifIndex]
+        lookup: ifName
+
+  bgp4_mib:
+    walk:
+      - bgpPeerState
+      - bgpPeerRemoteAs
+      - bgpPeerFsmEstablishedTransitions
+      - bgpPeerInUpdates
+      - bgpPeerOutUpdates
+    max_repetitions: 15
+    retries: 2
+    timeout: 5s
