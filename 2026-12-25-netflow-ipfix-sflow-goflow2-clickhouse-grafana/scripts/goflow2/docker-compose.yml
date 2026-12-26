@@ -1,0 +1,34 @@
+# Lab Reference Stack: GoFlow2 (NetFlow v9 + IPFIX + sFlow) -> ClickHouse -> Grafana
+# Uses high-throughput UDP receive buffers (net.core.rmem_max) to avoid kernel socket drops.
+services:
+  goflow2:
+    image: netsampler/goflow2:v2.2.0
+    container_name: goflow2-collector
+    restart: unless-stopped
+    command:
+      - "-listen=netflow://:2055,netflow://:4739,sflow://:6343"
+      - "-format=json"
+      - "-transport=file"
+      - "-transport.file=/var/log/goflow2/flows.jsonl"
+      - "-metrics.addr=:8080"
+    ports:
+      - "2055:2055/udp"   # NetFlow v5 / v9
+      - "4739:4739/udp"   # IPFIX (RFC 7011)
+      - "6343:6343/udp"   # sFlow v5
+      - "8080:8080/tcp"   # Prometheus collector self-metrics
+    volumes:
+      - ./data/goflow2:/var/log/goflow2
+
+  clickhouse:
+    image: clickhouse/clickhouse-server:24.8
+    container_name: clickhouse-flows
+    restart: unless-stopped
+    ports:
+      - "8123:8123/tcp"
+      - "9000:9000/tcp"
+    volumes:
+      - ../clickhouse/flows_schema.sql:/docker-entrypoint-initdb.d/01_flows_schema.sql:ro
+      - clickhouse_data:/var/lib/clickhouse
+
+volumes:
+  clickhouse_data:
