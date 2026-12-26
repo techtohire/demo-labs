@@ -1,0 +1,105 @@
+{
+  "version": "2021.12",
+  "core-network-configuration": {
+    "vpn-ecmp-support": true,
+    "dns-support": true,
+    "security-group-referencing-support": true,
+    "asn-ranges": [
+      "65100-65199"
+    ],
+    "edge-locations": [
+      {
+        "location": "us-east-1",
+        "asn": 65101
+      },
+      {
+        "location": "eu-west-1",
+        "asn": 65102
+      }
+    ]
+  },
+  "segments": [
+    {
+      "name": "prod",
+      "description": "Production workload VPCs requiring centralized east-west and egress inspection",
+      "isolate-attachments": false,
+      "require-attachment-acceptance": true
+    },
+    {
+      "name": "dev",
+      "description": "Non-production VPCs strictly isolated from prod unless inspected",
+      "isolate-attachments": true,
+      "require-attachment-acceptance": false
+    },
+    {
+      "name": "shared",
+      "description": "Shared DNS, Active Directory and telemetry services",
+      "isolate-attachments": false,
+      "require-attachment-acceptance": true
+    }
+  ],
+  "network-function-groups": [
+    {
+      "name": "nfg-central-inspection",
+      "description": "AWS Network Firewall / NGFW Inspection VPCs in us-east-1 and eu-west-1",
+      "require-attachment-acceptance": true
+    }
+  ],
+  "segment-actions": [
+    {
+      "action": "send-via",
+      "segment": "prod",
+      "mode": "dual-hop",
+      "when-sent-to": {
+        "segments": [
+          "shared"
+        ]
+      },
+      "via": {
+        "network-function-groups": [
+          "nfg-central-inspection"
+        ]
+      }
+    },
+    {
+      "action": "send-to",
+      "segment": "prod",
+      "via": {
+        "network-function-groups": [
+          "nfg-central-inspection"
+        ]
+      }
+    }
+  ],
+  "attachment-policies": [
+    {
+      "rule-number": 100,
+      "description": "Map tagged Inspection VPC attachments into the Network Function Group",
+      "conditions": [
+        {
+          "type": "tag-value",
+          "operator": "equals",
+          "key": "NetworkFunctionGroup",
+          "value": "nfg-central-inspection"
+        }
+      ],
+      "action": {
+        "add-to-network-function-group": "nfg-central-inspection"
+      }
+    },
+    {
+      "rule-number": 200,
+      "description": "Automatically map VPC & Connect attachments by Segment tag (prod/dev/shared)",
+      "conditions": [
+        {
+          "type": "tag-exists",
+          "key": "Segment"
+        }
+      ],
+      "action": {
+        "association-method": "tag",
+        "tag-value-of-key": "Segment"
+      }
+    }
+  ]
+}
