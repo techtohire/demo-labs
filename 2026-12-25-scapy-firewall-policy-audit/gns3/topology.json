@@ -1,0 +1,79 @@
+{
+  "project_name": "ag-demo-scapy-firewall-policy-audit",
+  "title": "Scapy Packet-Level Firewall Policy, Stateful Filter & Strict uRPF Audit Lab",
+  "category": "Open-Source Security Tools",
+  "upstream_repo": "https://github.com/secdev/scapy",
+  "nodes": [
+    {
+      "name": "Scapy-Auditor",
+      "template": "FRR - LabForge",
+      "role": "Scapy 2.8 Packet Crafting & Firewall Compliance Auditor (WAN Untrusted)",
+      "interfaces": {
+        "eth0": "198.51.100.10/24",
+        "eth1": "DHCP (OOB-SW -> OOB-NAT for pip install scapy)"
+      },
+      "default_gateway": "198.51.100.1"
+    },
+    {
+      "name": "OOB-SW",
+      "template": "Ethernet switch",
+      "role": "Out-of-band package-install switch isolated from data-plane OSPF"
+    },
+    {
+      "name": "OOB-NAT",
+      "template": "NAT",
+      "role": "Out-of-band internet NAT for installing Scapy & nftables"
+    },
+    {
+      "name": "Perimeter-FW",
+      "template": "FRR - LabForge",
+      "role": "Stateful nftables Zone Firewall + Strict uRPF (RFC 3704) + OSPF Area 0 Router",
+      "router_id": "10.255.255.30",
+      "interfaces": {
+        "lo": "10.255.255.30/32",
+        "eth0": "198.51.100.1/24 (WAN Untrusted)",
+        "eth1": "172.16.30.1/24 (DMZ Web/TLS)",
+        "eth2": "10.255.30.1/30 (OSPF Transit to Corp-R1)",
+        "eth3": "DHCP (OOB-SW -> OOB-NAT for apk add nftables)"
+      }
+    },
+    {
+      "name": "DMZ-App",
+      "template": "FRR - LabForge",
+      "role": "DMZ Application Server (TCP/443 & 8080 allowed; TCP/8443 open on host, filtered by Perimeter-FW)",
+      "interfaces": {
+        "eth0": "172.16.30.10/24"
+      },
+      "default_gateway": "172.16.30.1"
+    },
+    {
+      "name": "Corp-R1",
+      "template": "FRR - LabForge",
+      "role": "Internal Corp OSPF Area 0 Distribution Router",
+      "router_id": "10.255.255.31",
+      "interfaces": {
+        "lo": "10.255.255.31/32",
+        "eth0": "10.255.30.2/30 (OSPF Transit to Perimeter-FW)",
+        "eth1": "10.30.40.1/24 (Corp Protected LAN)"
+      }
+    },
+    {
+      "name": "Corp-DB",
+      "template": "FRR - LabForge",
+      "role": "Protected Corp Database Server (TCP/5432 allowed from DMZ-App only; blocked from WAN)",
+      "interfaces": {
+        "eth0": "10.30.40.10/24"
+      },
+      "default_gateway": "10.30.40.1"
+    }
+  ],
+  "links": [
+    {"a": "Scapy-Auditor:eth0", "b": "Perimeter-FW:eth0", "subnet": "198.51.100.0/24", "zone": "WAN Untrusted"},
+    {"a": "Perimeter-FW:eth1", "b": "DMZ-App:eth0", "subnet": "172.16.30.0/24", "zone": "DMZ"},
+    {"a": "Perimeter-FW:eth2", "b": "Corp-R1:eth0", "subnet": "10.255.30.0/30", "zone": "OSPF Area 0 Transit"},
+    {"a": "Corp-R1:eth1", "b": "Corp-DB:eth0", "subnet": "10.30.40.0/24", "zone": "Corp Protected LAN"},
+    {"a": "OOB-NAT:nat0", "b": "OOB-SW:Ethernet0", "subnet": "DHCP", "zone": "OOB Package Install"},
+    {"a": "Scapy-Auditor:eth1", "b": "OOB-SW:Ethernet1", "subnet": "DHCP", "zone": "OOB Package Install"},
+    {"a": "Perimeter-FW:eth3", "b": "OOB-SW:Ethernet2", "subnet": "DHCP", "zone": "OOB Package Install"}
+  ]
+}
