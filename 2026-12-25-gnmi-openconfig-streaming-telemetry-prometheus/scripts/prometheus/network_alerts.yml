@@ -1,0 +1,38 @@
+groups:
+  - name: network_streaming_telemetry
+    rules:
+      - alert: InterfaceCRCErrorsRising
+        expr: rate(if_counters_in_errors[2m]) > 0
+        for: 30s
+        labels:
+          severity: warning
+        annotations:
+          summary: "CRC / input errors rising on {{ $labels.source }} {{ $labels.name }}"
+          description: "Sustained interface input errors detected via gNMI OpenConfig counters."
+
+      - alert: BGPNeighborDown
+        expr: bgp_state_session_state{session_state!="ESTABLISHED"} == 1
+        for: 10s
+        labels:
+          severity: critical
+        annotations:
+          summary: "BGP peer {{ $labels.neighbor_address }} down on {{ $labels.source }}"
+          description: "OpenConfig ON_CHANGE event reported BGP neighbor left ESTABLISHED state."
+
+      - alert: OpticalRxPowerLow
+        expr: optics_dom_instant < -14
+        for: 2m
+        labels:
+          severity: warning
+        annotations:
+          summary: "Low optical Rx power ({{ $value }} dBm) on {{ $labels.source }} {{ $labels.name }}"
+          description: "Transceiver input optical light level dropped below -14 dBm threshold."
+
+      - alert: TelemetryCollectorDown
+        expr: up{job="gnmi-collectors"} == 0
+        for: 30s
+        labels:
+          severity: critical
+        annotations:
+          summary: "gNMI collector target {{ $labels.instance }} unreachable"
+          description: "Prometheus cannot scrape Telegraf collector; verify HA failover."
