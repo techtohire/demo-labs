@@ -1,0 +1,83 @@
+# Envoy ZTNA & Service-Mesh mTLS Proxy Configuration (TLS 1.3 + SPIFFE SAN + HTTP RBAC)
+# Enforces strict client certificate verification (require_client_certificate: true),
+# validates exact SPIFFE URI SAN identity, and applies L7 HTTP method/path RBAC.
+static_resources:
+  listeners:
+    - name: ztna_ledger_mtls_listener
+      address:
+        socket_address:
+          address: 0.0.0.0
+          port_value: 8443
+      filter_chains:
+        - transport_socket:
+            name: envoy.transport_sockets.tls
+            typed_config:
+              "@type": type.googleapis.com/envoy.extensions.transport_sockets.tls.v3.DownstreamTlsContext
+              require_client_certificate: true
+              common_tls_context:
+                tls_params:
+                  tls_minimum_protocol_version: TLSv1_3
+                  tls_maximum_protocol_version: TLSv1_3
+                tls_certificates:
+                  - certificate_chain:
+                      filename: /run/spire/certs/svid.pem
+                    private_key:
+                      filename: /run/spire/certs/svid_key.pem
+                validation_context:
+                  trusted_ca:
+                    filename: /run/spire/certs/bundle.pem
+                  match_typed_subject_alt_names:
+                    - san_type: URI
+                      matcher:
+                        exact: "spiffe://prod.internal/ns/payments/sa/checkout-api"
+          filters:
+            - name: envoy.filters.network.http_connection_manager
+              typed_config:
+                "@type": type.googleapis.com/envoy.extensions.filters.network.http_connection_manager.v3.HttpConnectionManager
+                stat_prefix: ztna_ledger_https
+                route_config:
+                  name: ledger_local_route
+                  virtual_hosts:
+                    - name: ledger_service
+                      domains: ["ledger.payments.svc.cluster.local", "*"]
+                      routes:
+                        - match: { prefix: "/v1/ledger/" }
+                          route: { cluster: ledger_backend_local }
+                http_filters:
+                  - name: envoy.filters.http.rbac
+                    typed_config:
+                      "@type": type.googleapis.com/envoy.extensions.filters.http.rbac.v3.RBAC
+                      rules:
+                        action: ALLOW
+                        policies:
+                          allow-checkout-ledger-ops:
+                            permissions:
+                              - and_rules:
+                                  rules:
+                                    - header: { name: ":method", exact_match: "POST" }
+                                    - url_path: { path: { exact: "/v1/ledger/commit" } }
+                              - and_rules:
+                                  rules:
+                                    - header: { name: ":method", exact_match: "GET" }
+                                    - url_path: { path: { exact: "/v1/ledger/balance" } }
+                            principals:
+                              - authenticated:
+                                  principal_name:
+                                    exact: "spiffe://prod.internal/ns/payments/sa/checkout-api"
+                  - name: envoy.filters.http.router
+                    typed_config:
+                      "@type": type.googleapis.com/envoy.extensions.filters.http.router.v3.Router
+
+  clusters:
+    - name: ledger_backend_local
+      connect_timeout: 0.5s
+      type: STATIC
+      load_assignment:
+        cluster_name: ledger_backend_local
+        endpoints:
+          - lb_endpoints:
+              - endpoint:
+                  address:
+                    socket_address:
+                      address: 127.0.0.1
+                      port_value: 8080

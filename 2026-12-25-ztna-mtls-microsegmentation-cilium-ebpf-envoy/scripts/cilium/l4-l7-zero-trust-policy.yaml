@@ -1,0 +1,72 @@
+# Production Cilium L3/L4/L7 Zero-Trust Microsegmentation Policies
+# Applies to namespace: payments
+# Enforces default-deny ingress/egress, cryptographic pod identity matching,
+# DNS-aware FQDN egress, and Envoy-backed L7 HTTP method/path RBAC.
+---
+apiVersion: cilium.io/v2
+kind: CiliumNetworkPolicy
+metadata:
+  name: payments-default-deny
+  namespace: payments
+spec:
+  endpointSelector: {}
+  ingress:
+    - {}
+  egress:
+    - toEndpoints:
+        - matchLabels:
+            k8s:io.kubernetes.pod.namespace: kube-system
+            k8s-app: kube-dns
+      toPorts:
+        - ports:
+            - port: "53"
+              protocol: UDP
+          rules:
+            dns:
+              - matchPattern: "*"
+---
+apiVersion: cilium.io/v2
+kind: CiliumNetworkPolicy
+metadata:
+  name: ledger-api-l4-l7-zero-trust
+  namespace: payments
+spec:
+  description: "Allow only checkout-api SPIFFE/Cilium identity to POST/GET ledger endpoints over mTLS"
+  endpointSelector:
+    matchLabels:
+      app: ledger-api
+      tier: backend
+  ingress:
+    - fromEndpoints:
+        - matchLabels:
+            k8s:io.kubernetes.pod.namespace: payments
+            app: checkout-api
+      authentication:
+        mode: "required"
+      toPorts:
+        - ports:
+            - port: "8443"
+              protocol: TCP
+          rules:
+            http:
+              - method: "GET"
+                path: "/v1/ledger/balance$"
+              - method: "POST"
+                path: "/v1/ledger/commit$"
+  egress:
+    - toEndpoints:
+        - matchLabels:
+            k8s:io.kubernetes.pod.namespace: payments
+            app: payments-db
+      authentication:
+        mode: "required"
+      toPorts:
+        - ports:
+            - port: "5432"
+              protocol: TCP
+    - toFQDNs:
+        - matchName: "kms.us-east-1.amazonaws.com"
+      toPorts:
+        - ports:
+            - port: "443"
+              protocol: TCP
