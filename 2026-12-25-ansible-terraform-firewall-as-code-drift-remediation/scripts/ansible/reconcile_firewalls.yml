@@ -1,0 +1,43 @@
+---
+# Ansible Playbook: Reconcile On-Premises PAN-OS NGFW Against Shared YAML Intent & Detect Drift
+# Run in check mode for safe scheduled drift audits:
+#   ansible-playbook -i inventory.ini reconcile_firewalls.yml --check --diff
+- name: Reconcile On-Premises Firewalls From GitOps YAML Intent
+  hosts: panos_firewalls
+  gather_facts: false
+  vars:
+    intent_catalog_path: "../policy/firewall-intent.yaml"
+
+  tasks:
+    - name: Load shared multi-cloud firewall intent YAML
+      ansible.builtin.include_vars:
+        file: "{{ intent_catalog_path }}"
+        name: fw_intent
+
+    - name: Enforce security rules declaratively on PAN-OS NGFW
+      paloaltonetworks.panos.panos_security_rule:
+        provider:
+          ip_address: "{{ ansible_host }}"
+          api_key: "{{ lookup('env', 'PANOS_API_KEY') }}"
+        rule_name: "{{ item.name }}"
+        source_zone: ["any"]
+        destination_zone: ["any"]
+        source_ip: "{{ item.source_cidrs }}"
+        destination_ip: "{{ item.destination_cidrs }}"
+        application: ["any"]
+        service: "{{ item.ports | map('regex_replace', '^(.*)$', 'tcp-\\1') | list }}"
+        action: "{{ 'allow' if item.action == 'allow' else 'deny' }}"
+        log_end: "{{ item.logging | bool }}"
+        description: "{{ item.description }} [GitOps]"
+        state: present
+      loop: "{{ fw_intent.rules }}"
+      register: panos_changes
+
+    - name: Commit validated configuration changes when drift is remediated
+      paloaltonetworks.panos.panos_commit_firewall:
+        provider:
+          ip_address: "{{ ansible_host }}"
+          api_key: "{{ lookup('env', 'PANOS_API_KEY') }}"
+      when:
+        - panos_changes.changed
+        - not ansible_check_mode
