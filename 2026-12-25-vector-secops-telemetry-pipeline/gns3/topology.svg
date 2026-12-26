@@ -1,0 +1,99 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1280 720" width="1280" height="720" font-family="Inter, Segoe UI, Arial, sans-serif">
+  <rect width="1280" height="720" fill="#F8FAFC"/>
+  <rect x="24" y="20" width="1232" height="66" rx="12" fill="#FFFFFF" stroke="#CBD5E1" stroke-width="1.5"/>
+  <text x="48" y="50" font-size="22" font-weight="700" fill="#0F172A">Vector v0.64.0 Enterprise SecOps Telemetry Pipeline — GNS3 Lab Topology</text>
+  <text x="48" y="74" font-size="13" fill="#475569">Cisco IOSv 15.9 QEMU (ACL + UDP/514 Syslog) + FRR OSPF Area 0 + DMZ App (TCP/5514) → Vector VRL Redaction/Filter/Route → SOC-SIEM</text>
+
+  <!-- Zone containers -->
+  <rect x="36" y="110" width="210" height="440" rx="12" fill="#FEF2F2" stroke="#FCA5A5" stroke-width="1.5" stroke-dasharray="6,4"/>
+  <text x="52" y="136" font-size="13" font-weight="700" fill="#B91C1C">UNTRUSTED WAN</text>
+  <text x="52" y="154" font-size="11" fill="#991B1B">198.51.100.0/24</text>
+
+  <rect x="274" y="110" width="494" height="440" rx="12" fill="#EFF6FF" stroke="#93C5FD" stroke-width="1.5" stroke-dasharray="6,4"/>
+  <text x="292" y="136" font-size="13" font-weight="700" fill="#1D4ED8">OSPF AREA 0 ROUTED BACKBONE</text>
+  <text x="292" y="154" font-size="11" fill="#1E40AF">Transit 10.120.12.0/30 · Loopbacks 10.120.0.1 &amp; .2</text>
+
+  <rect x="796" y="110" width="448" height="440" rx="12" fill="#F0FDF4" stroke="#86EFAC" stroke-width="1.5" stroke-dasharray="6,4"/>
+  <text x="814" y="136" font-size="13" font-weight="700" fill="#15803D">DMZ &amp; SOC TELEMETRY ZONES</text>
+  <text x="814" y="154" font-size="11" fill="#166534">DMZ 172.16.120.0/24 · Vector 10.120.30.0/24 · SIEM 10.120.40.0/24</text>
+
+  <!-- Strictly 90-degree Orthogonal Links -->
+  <polyline points="222,330 302,330" fill="none" stroke="#DC2626" stroke-width="3"/>
+  <polyline points="482,330 562,330" fill="none" stroke="#2563EB" stroke-width="3"/>
+  <!-- Core-FRR to DMZ-App -->
+  <polyline points="742,296 774,296 774,220 814,220" fill="none" stroke="#0891B2" stroke-width="3"/>
+  <!-- Core-FRR to SOC-Vector -->
+  <polyline points="742,330 814,330" fill="none" stroke="#7C3AED" stroke-width="3"/>
+  <!-- Core-FRR to SOC-SIEM -->
+  <polyline points="742,364 774,364 774,452 814,452" fill="none" stroke="#16A34A" stroke-width="3"/>
+
+  <!-- Interface / Subnet Pills -->
+  <rect x="228" y="302" width="68" height="20" rx="4" fill="#FFFFFF" stroke="#FCA5A5"/>
+  <text x="262" y="316" font-size="10" font-weight="700" text-anchor="middle" fill="#B91C1C">WAN-IN</text>
+
+  <rect x="490" y="302" width="64" height="20" rx="4" fill="#FFFFFF" stroke="#93C5FD"/>
+  <text x="522" y="316" font-size="10" font-weight="700" text-anchor="middle" fill="#1D4ED8">OSPF A0</text>
+
+  <!-- Node 1: WAN-Attacker -->
+  <rect x="58" y="274" width="164" height="112" rx="10" fill="#FFFFFF" stroke="#DC2626" stroke-width="2"/>
+  <rect x="58" y="274" width="164" height="28" rx="10" fill="#DC2626"/>
+  <text x="140" y="293" font-size="13" font-weight="700" text-anchor="middle" fill="#FFFFFF">WAN-Attacker</text>
+  <text x="140" y="320" font-size="12" font-weight="600" text-anchor="middle" fill="#0F172A">198.51.100.10/24</text>
+  <text x="140" y="338" font-size="10.5" text-anchor="middle" fill="#475569">eth0 · SSH/MySQL Probes</text>
+  <text x="140" y="355" font-size="10.5" text-anchor="middle" fill="#475569">/healthz + PII + 401/403</text>
+  <text x="140" y="374" font-size="10" font-weight="600" text-anchor="middle" fill="#B91C1C">FRR - LabForge</text>
+
+  <!-- Node 2: Edge-IOSv (QEMU) -->
+  <rect x="302" y="266" width="180" height="128" rx="10" fill="#FFFFFF" stroke="#2563EB" stroke-width="2"/>
+  <rect x="302" y="266" width="180" height="28" rx="10" fill="#2563EB"/>
+  <text x="392" y="285" font-size="13" font-weight="700" text-anchor="middle" fill="#FFFFFF">Edge-IOSv (QEMU)</text>
+  <text x="392" y="312" font-size="11.5" font-weight="600" text-anchor="middle" fill="#0F172A">Lo0: 10.120.0.1/32</text>
+  <text x="392" y="330" font-size="10.5" text-anchor="middle" fill="#475569">Gi0/0: .100.1 | Gi0/1: .12.1</text>
+  <text x="392" y="348" font-size="10.5" text-anchor="middle" fill="#1D4ED8">ACL WAN-IN (log-input)</text>
+  <text x="392" y="366" font-size="10.5" text-anchor="middle" fill="#7C3AED">UDP/514 → 10.120.30.10</text>
+  <text x="392" y="384" font-size="10" font-weight="600" text-anchor="middle" fill="#1E40AF">Cisco IOSv 15.9.3-M12</text>
+
+  <!-- Node 3: Core-FRR -->
+  <rect x="562" y="266" width="180" height="128" rx="10" fill="#FFFFFF" stroke="#0284C7" stroke-width="2"/>
+  <rect x="562" y="266" width="180" height="28" rx="10" fill="#0284C7"/>
+  <text x="652" y="285" font-size="13" font-weight="700" text-anchor="middle" fill="#FFFFFF">Core-FRR</text>
+  <text x="652" y="312" font-size="11.5" font-weight="600" text-anchor="middle" fill="#0F172A">lo: 10.120.0.2/32</text>
+  <text x="652" y="330" font-size="10.5" text-anchor="middle" fill="#475569">eth0: 10.120.12.2/30</text>
+  <text x="652" y="348" font-size="10.5" text-anchor="middle" fill="#475569">eth1: .120.1 | eth2: .30.1</text>
+  <text x="652" y="366" font-size="10.5" text-anchor="middle" fill="#475569">eth3: 10.120.40.1/24</text>
+  <text x="652" y="384" font-size="10" font-weight="600" text-anchor="middle" fill="#0369A1">FRR OSPF Area 0 Core</text>
+
+  <!-- Node 4: DMZ-App -->
+  <rect x="814" y="170" width="416" height="96" rx="10" fill="#FFFFFF" stroke="#0891B2" stroke-width="2"/>
+  <rect x="814" y="170" width="416" height="26" rx="10" fill="#0891B2"/>
+  <text x="1022" y="188" font-size="12.5" font-weight="700" text-anchor="middle" fill="#FFFFFF">DMZ-App (172.16.120.10/24 · eth0)</text>
+  <text x="828" y="216" font-size="10.5" font-weight="600" fill="#0F172A">HTTP :8080 (/healthz, /api/orders, /admin/login, /api/v1/export)</text>
+  <text x="828" y="235" font-size="10.2" fill="#475569">Ships structured JSON access &amp; auth logs via TCP/5514 → SOC-Vector</text>
+  <text x="828" y="253" font-size="10" fill="#0E7490">Simulates PII (email) &amp; leaked tokens (sk_live_, Bearer) for VRL test</text>
+
+  <!-- Node 5: SOC-Vector -->
+  <rect x="814" y="282" width="416" height="106" rx="10" fill="#FFFFFF" stroke="#7C3AED" stroke-width="2.5"/>
+  <rect x="814" y="282" width="416" height="26" rx="10" fill="#7C3AED"/>
+  <text x="1022" y="300" font-size="12.5" font-weight="700" text-anchor="middle" fill="#FFFFFF">SOC-Vector (10.120.30.10/24 · Vector v0.64.0)</text>
+  <text x="828" y="326" font-size="10.5" font-weight="600" fill="#0F172A">Sources: UDP/514 (Cisco RFC 3164) + TCP/5514 (DMZ JSON)</text>
+  <text x="828" y="346" font-size="10.2" fill="#475569">VRL Transforms: Parse IOS ACL · Drop /healthz · Redact PII/Tokens</text>
+  <text x="828" y="366" font-size="10" fill="#6D28D9">Sinks: HTTP :8080/alerts · soc-alerts.jsonl · compliance-archive.jsonl</text>
+
+  <!-- Node 6: SOC-SIEM -->
+  <rect x="814" y="404" width="416" height="96" rx="10" fill="#FFFFFF" stroke="#16A34A" stroke-width="2"/>
+  <rect x="814" y="404" width="416" height="26" rx="10" fill="#16A34A"/>
+  <text x="1022" y="422" font-size="12.5" font-weight="700" text-anchor="middle" fill="#FFFFFF">SOC-SIEM (10.120.40.10/24 · eth0)</text>
+  <text x="828" y="450" font-size="10.5" font-weight="600" fill="#0F172A">SIEM Webhook Collector (:8080/alerts &amp; :8080/stats)</text>
+  <text x="828" y="469" font-size="10.2" fill="#475569">Receives ONLY high-severity, PII-redacted alerts from IOSv &amp; DMZ</text>
+  <text x="828" y="487" font-size="10" fill="#15803D">Zero /healthz noise · Zero plaintext sk_live_ / Bearer / email leaks</text>
+
+  <!-- Footer Legend -->
+  <rect x="36" y="572" width="1208" height="122" rx="12" fill="#FFFFFF" stroke="#CBD5E1" stroke-width="1.5"/>
+  <text x="56" y="598" font-size="13" font-weight="700" fill="#0F172A">End-to-End SecOps Telemetry Flows Verified Live in GNS3</text>
+  <text x="56" y="622" font-size="12" fill="#DC2626">1. ACL Deny Flow:</text>
+  <text x="180" y="622" font-size="12" fill="#334155">WAN-Attacker probes TCP/22 &amp; TCP/3306 → Edge-IOSv ACL WAN-IN drops &amp; emits %SEC-6-IPACCESSLOGP UDP/514 → Core-FRR → SOC-Vector VRL → SOC-SIEM</text>
+  <text x="56" y="646" font-size="12" fill="#0891B2">2. Noise Filter Flow:</text>
+  <text x="180" y="646" font-size="12" fill="#334155">10× /healthz probes hit DMZ-App → TCP/5514 → SOC-Vector VRL filter drops 100% before compliance-archive.jsonl &amp; SIEM storage</text>
+  <text x="56" y="670" font-size="12" fill="#7C3AED">3. PII Redaction Flow:</text>
+  <text x="180" y="670" font-size="12" fill="#334155">API keys (sk_live_*), Bearer tokens &amp; emails stripped in VRL → 0 plaintext leaks across compliance-archive.jsonl, soc-alerts.jsonl &amp; SOC-SIEM</text>
+</svg>

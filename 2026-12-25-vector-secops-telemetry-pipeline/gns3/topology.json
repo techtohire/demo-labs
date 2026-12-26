@@ -1,0 +1,86 @@
+{
+  "project_name": "ag-demo-vector-secops-telemetry-pipeline",
+  "project_id": "9ffd014a-c1f2-4677-967b-f2e179dcd2c5",
+  "nodes": [
+    {
+      "name": "WAN-Attacker",
+      "template": "FRR - LabForge",
+      "interfaces": {
+        "eth0": "198.51.100.10/24"
+      }
+    },
+    {
+      "name": "Edge-IOSv",
+      "template": "Cisco IOSv 15.9.3-M12 (CML)",
+      "interfaces": {
+        "Loopback0": "10.120.0.1/32",
+        "Gi0/0": "198.51.100.1/24",
+        "Gi0/1": "10.120.12.1/30"
+      },
+      "ospf_area": 0
+    },
+    {
+      "name": "Core-FRR",
+      "template": "FRR - LabForge",
+      "interfaces": {
+        "lo": "10.120.0.2/32",
+        "eth0": "10.120.12.2/30",
+        "eth1": "172.16.120.1/24",
+        "eth2": "10.120.30.1/24",
+        "eth3": "10.120.40.1/24"
+      },
+      "ospf_area": 0
+    },
+    {
+      "name": "DMZ-App",
+      "template": "FRR - LabForge",
+      "interfaces": {
+        "eth0": "172.16.120.10/24"
+      },
+      "service": "HTTP :8080 -> TCP/5514 JSON telemetry"
+    },
+    {
+      "name": "SOC-Vector",
+      "template": "FRR - LabForge",
+      "interfaces": {
+        "eth0": "10.120.30.10/24"
+      },
+      "service": "Vector v0.64.0 (UDP/514 Cisco syslog + TCP/5514 DMZ JSON -> VRL -> HTTP :8080/alerts)"
+    },
+    {
+      "name": "SOC-SIEM",
+      "template": "FRR - LabForge",
+      "interfaces": {
+        "eth0": "10.120.40.10/24"
+      },
+      "service": "SIEM Webhook Receiver (:8080/alerts, :8080/stats)"
+    }
+  ],
+  "links": [
+    {
+      "a": "WAN-Attacker:eth0",
+      "b": "Edge-IOSv:Gi0/0",
+      "subnet": "198.51.100.0/24"
+    },
+    {
+      "a": "Edge-IOSv:Gi0/1",
+      "b": "Core-FRR:eth0",
+      "subnet": "10.120.12.0/30"
+    },
+    {
+      "a": "Core-FRR:eth1",
+      "b": "DMZ-App:eth0",
+      "subnet": "172.16.120.0/24"
+    },
+    {
+      "a": "Core-FRR:eth2",
+      "b": "SOC-Vector:eth0",
+      "subnet": "10.120.30.0/24"
+    },
+    {
+      "a": "Core-FRR:eth3",
+      "b": "SOC-SIEM:eth0",
+      "subnet": "10.120.40.0/24"
+    }
+  ]
+}

@@ -1,0 +1,173 @@
+api:
+  enabled: true
+  address: 127.0.0.1:8686
+
+sources:
+  cisco_syslog:
+    type: socket
+    address: 0.0.0.0:514
+    mode: udp
+
+  dmz_app_logs:
+    type: socket
+    address: 0.0.0.0:5514
+    mode: tcp
+
+transforms:
+  parse_cisco_ios:
+    type: remap
+    inputs:
+      - cisco_syslog
+    source: |
+      raw = string!(.message)
+      .event_source = "edge-iosv"
+      .vendor = "cisco"
+      .product = "iosv-15.9"
+
+      # Extract Cisco %FACILITY-SEV-MNEMONIC: detail
+      parsed, err = parse_regex(raw, r'%(?P<facility>[A-Z0-9_]+)-(?P<ios_sev>\d)-(?P<mnemonic>[A-Z0-9_]+):\s*(?P<detail>.*)$')
+      if err == null {
+        .cisco_facility = parsed.facility
+        .cisco_ios_sev = to_int!(parsed.ios_sev)
+        .cisco_mnemonic = parsed.mnemonic
+        .detail = parsed.detail
+      } else {
+        .cisco_facility = "UNKNOWN"
+        .cisco_ios_sev = 6
+        .cisco_mnemonic = "GENERIC"
+        .detail = raw
+      }
+
+      # Parse IPACCESSLOGP / IPACCESSLOGDP ACL hits
+      detail_str = string(.detail) ?? ""
+      acl, acl_err = parse_regex(detail_str, r'list (?P<acl>\S+) (?P<action>denied|permitted) (?P<proto>\w+) (?P<src_ip>\d+\.\d+\.\d+\.\d+)\((?P<src_port>\d+)\).*?-> (?P<dst_ip>\d+\.\d+\.\d+\.\d+)\((?P<dst_port>\d+)\)')
+      if acl_err == null {
+        .acl_name = acl.acl
+        .action = acl.action
+        .protocol = acl.proto
+        .src_ip = acl.src_ip
+        .src_port = to_int!(acl.src_port)
+        .dst_ip = acl.dst_ip
+        .dst_port = to_int!(acl.dst_port)
+        .category = "network_acl"
+        .severity = if .action == "denied" { "high" } else { "info" }
+      } else if .cisco_mnemonic == "CONFIG_I" {
+        .category = "config_audit"
+        .action = "config_change"
+        .severity = "high"
+      } else if .cisco_mnemonic == "ADJCHG" {
+        .category = "routing_ospf"
+        .action = "ospf_state"
+        .severity = "medium"
+      } else {
+        .category = "router_system"
+        .action = "log"
+        .severity = "info"
+      }
+
+      # Redact any accidental credential tokens in router messages
+      .message = replace(raw, r'sk_live_[A-Za-z0-9]+', "[REDACTED_API_KEY]")
+
+  parse_dmz_json:
+    type: remap
+    inputs:
+      - dmz_app_logs
+    source: |
+      parsed, err = parse_json(string!(.message))
+      if err == null && is_object(parsed) {
+        . = merge!(., parsed)
+      }
+      .event_source = "dmz-app"
+      .vendor = "enterprise-dmz"
+      .category = "http_access"
+
+  drop_healthcheck_noise:
+    type: filter
+    inputs:
+      - parse_dmz_json
+    condition: |
+      path = string(.path) ?? ""
+      path != "/healthz"
+
+  redact_and_classify_dmz:
+    type: remap
+    inputs:
+      - drop_healthcheck_noise
+    source: |
+      # VRL PII & Credential Redaction BEFORE storage or SIEM forwarding
+      q = string(.query) ?? ""
+      if q != "" {
+        q = replace(q, r'sk_live_[A-Za-z0-9]+', "[REDACTED_API_KEY]")
+        q = replace(q, r'[A-Za-z0-9._%+\-]+@[A-Za-z0-9.\-]+\.[A-Za-z]{2,}', "[REDACTED_EMAIL]")
+        .query = q
+      }
+
+      auth = string(.auth_header) ?? ""
+      if auth != "" {
+        .auth_header = replace(auth, r'Bearer\s+[A-Za-z0-9._\-]+', "Bearer [REDACTED_TOKEN]")
+      }
+
+      bp = string(.body_preview) ?? ""
+      if bp != "" {
+        bp = replace(bp, r'sk_live_[A-Za-z0-9]+', "[REDACTED_API_KEY]")
+        bp = replace(bp, r'[A-Za-z0-9._%+\-]+@[A-Za-z0-9.\-]+\.[A-Za-z]{2,}', "[REDACTED_EMAIL]")
+        .body_preview = bp
+      }
+
+      msg = string(.message) ?? ""
+      if msg != "" {
+        msg = replace(msg, r'sk_live_[A-Za-z0-9]+', "[REDACTED_API_KEY]")
+        msg = replace(msg, r'Bearer\s+[A-Za-z0-9._\-]+', "Bearer [REDACTED_TOKEN]")
+        msg = replace(msg, r'[A-Za-z0-9._%+\-]+@[A-Za-z0-9.\-]+\.[A-Za-z]{2,}', "[REDACTED_EMAIL]")
+        .message = msg
+      }
+      .pii_redacted = true
+
+      status = to_int(.status) ?? 200
+      if status == 401 || status == 403 {
+        .severity = "high"
+        .action = "http_auth_denied"
+        .alert_reason = if status == 401 { "admin_bruteforce_401" } else { "unauthorized_export_403" }
+      } else {
+        .severity = "info"
+        .action = "http_allowed"
+      }
+
+  route_secops:
+    type: route
+    reroute_unmatched: false
+    inputs:
+      - parse_cisco_ios
+      - redact_and_classify_dmz
+    route:
+      high_severity: '.severity == "high"'
+
+sinks:
+  siem_webhook:
+    type: http
+    inputs:
+      - route_secops.high_severity
+    uri: http://10.120.40.10:8080/alerts
+    method: post
+    encoding:
+      codec: json
+    batch:
+      max_events: 1
+      timeout_secs: 1
+
+  soc_alerts_file:
+    type: file
+    inputs:
+      - route_secops.high_severity
+    path: /var/log/vector/soc-alerts.jsonl
+    encoding:
+      codec: json
+
+  compliance_archive:
+    type: file
+    inputs:
+      - parse_cisco_ios
+      - redact_and_classify_dmz
+    path: /var/log/vector/compliance-archive.jsonl
+    encoding:
+      codec: json
