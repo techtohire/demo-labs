@@ -1,0 +1,79 @@
+{
+  "project_name": "ag-demo-watchyourlan-rogue-device-secops",
+  "title": "WatchYourLAN Multi-Segment SecOps Asset Discovery & Automated Rogue-Host Quarantine Lab",
+  "category": "Security Operations (SecOps)",
+  "upstream_repo": "https://github.com/aceberg/WatchYourLAN",
+  "nodes": [
+    {
+      "name": "Core-Router",
+      "template": "FRR - LabForge",
+      "role": "Enterprise L3 Gateway & Automated SOC PBR/Blackhole Quarantine Enforcer",
+      "interfaces": {
+        "eth0": "10.40.10.1/24 (User-LAN Gateway)",
+        "eth1": "10.40.20.1/24 (Server-LAN Gateway)"
+      }
+    },
+    {
+      "name": "WYL-Sensor",
+      "template": "FRR - LabForge",
+      "role": "Dual-Homed WatchYourLAN v2.1.4 SecOps Sensor + SOC Webhook Receiver (:8840 / :9900)",
+      "interfaces": {
+        "eth0": "10.40.10.5/24 (User-LAN ARP Scanner)",
+        "eth1": "10.40.20.5/24 (Server-LAN ARP Scanner)",
+        "eth2": "DHCP (OOB-NAT for WatchYourLAN install only)"
+      }
+    },
+    {
+      "name": "OOB-NAT",
+      "template": "NAT",
+      "role": "Out-of-band internet NAT for installing WatchYourLAN v2.1.4 & arp-scan"
+    },
+    {
+      "name": "User-SW",
+      "template": "Ethernet switch",
+      "role": "User Access Switch (10.40.10.0/24)"
+    },
+    {
+      "name": "Server-SW",
+      "template": "Ethernet switch",
+      "role": "Server Segment Switch (10.40.20.0/24)"
+    },
+    {
+      "name": "Workstation-1",
+      "template": "FRR - LabForge",
+      "role": "Authorized Corporate Workstation (Known=1)",
+      "interfaces": {
+        "eth0": "10.40.10.11/24"
+      },
+      "default_gateway": "10.40.10.1"
+    },
+    {
+      "name": "Rogue-Laptop",
+      "template": "FRR - LabForge",
+      "role": "Unauthorized Rogue Device Plugged Into User-SW (Known=0 -> Auto-Quarantined)",
+      "interfaces": {
+        "eth0": "10.40.10.99/24"
+      },
+      "default_gateway": "10.40.10.1"
+    },
+    {
+      "name": "App-Server-1",
+      "template": "FRR - LabForge",
+      "role": "Protected Internal Application Server (TCP/8000, Known=1)",
+      "interfaces": {
+        "eth0": "10.40.20.11/24"
+      },
+      "default_gateway": "10.40.20.1"
+    }
+  ],
+  "links": [
+    {"a": "Core-Router:eth0", "b": "User-SW:Ethernet0", "subnet": "10.40.10.0/24", "zone": "User-LAN"},
+    {"a": "WYL-Sensor:eth0", "b": "User-SW:Ethernet1", "subnet": "10.40.10.0/24", "zone": "User-LAN"},
+    {"a": "Workstation-1:eth0", "b": "User-SW:Ethernet2", "subnet": "10.40.10.0/24", "zone": "User-LAN"},
+    {"a": "Rogue-Laptop:eth0", "b": "User-SW:Ethernet3", "subnet": "10.40.10.0/24", "zone": "User-LAN"},
+    {"a": "Core-Router:eth1", "b": "Server-SW:Ethernet0", "subnet": "10.40.20.0/24", "zone": "Server-LAN"},
+    {"a": "WYL-Sensor:eth1", "b": "Server-SW:Ethernet1", "subnet": "10.40.20.0/24", "zone": "Server-LAN"},
+    {"a": "App-Server-1:eth0", "b": "Server-SW:Ethernet2", "subnet": "10.40.20.0/24", "zone": "Server-LAN"},
+    {"a": "WYL-Sensor:eth2", "b": "OOB-NAT:nat0", "subnet": "DHCP", "zone": "OOB Package Install"}
+  ]
+}
