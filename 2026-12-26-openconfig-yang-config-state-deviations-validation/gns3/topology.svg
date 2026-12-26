@@ -1,0 +1,148 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1280" height="720" viewBox="0 0 1280 720">
+  <defs>
+    <marker id="arrBlue" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse">
+      <path d="M 0 1 L 10 5 L 0 9 z" fill="#1D4ED8"/>
+    </marker>
+    <marker id="arrPurple" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse">
+      <path d="M 0 1 L 10 5 L 0 9 z" fill="#7C3AED"/>
+    </marker>
+    <marker id="arrRed" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse">
+      <path d="M 0 1 L 10 5 L 0 9 z" fill="#DC2626"/>
+    </marker>
+  </defs>
+
+  <rect width="1280" height="720" fill="#F8FAFC"/>
+
+  <!-- Header -->
+  <rect x="0" y="0" width="1280" height="74" fill="#FFFFFF"/>
+  <line x1="0" y1="74" x2="1280" y2="74" stroke="#CBD5E1" stroke-width="1.5"/>
+  <text x="32" y="33" font-family="Inter,DejaVu Sans,Arial,sans-serif" font-size="21.5" font-weight="700" fill="#0F172A">OpenConfig YANG Deep Dive: config/state, Vendor Deviations &amp; Validation</text>
+  <text x="32" y="56" font-family="Inter,DejaVu Sans,Arial,sans-serif" font-size="13" fill="#475569">Dual Real Arista cEOS 4.37.0F eBGP Fabric • pyang + yangson Gate • 303 Models (133 OC, 43 Deviations, 37 Augments) • gNMIc v0.50.0</text>
+  <rect x="960" y="19" width="290" height="36" rx="18" fill="#EFF6FF" stroke="#2563EB" stroke-width="1.5"/>
+  <text x="1105" y="42" text-anchor="middle" font-family="Inter,DejaVu Sans,Arial,sans-serif" font-size="12.5" font-weight="700" fill="#1D4ED8">OpenConfig + cEOS • 6/6 PASS</text>
+
+  <!-- Zone 1: Automation LAN -->
+  <rect x="28" y="96" width="275" height="350" rx="12" fill="#EFF6FF" stroke="#93C5FD" stroke-width="1.5" stroke-dasharray="6,4"/>
+  <text x="44" y="121" font-family="Inter,DejaVu Sans,Arial,sans-serif" font-size="12" font-weight="700" fill="#1E40AF">AUTOMATION LAN (10.140.10.0/24)</text>
+
+  <!-- Zone 2: Perimeter FW + Mgmt Fabric -->
+  <rect x="330" y="96" width="465" height="350" rx="12" fill="#F5F3FF" stroke="#C4B5FD" stroke-width="1.5" stroke-dasharray="6,4"/>
+  <text x="346" y="121" font-family="Inter,DejaVu Sans,Arial,sans-serif" font-size="12" font-weight="700" fill="#5B21B6">PERIMETER FW &amp; gNMI MGMT FABRIC (10.140.20.0/24)</text>
+
+  <!-- Zone 3: Dual Arista cEOS eBGP Fabric -->
+  <rect x="822" y="96" width="428" height="395" rx="12" fill="#ECFDF5" stroke="#6EE7B7" stroke-width="1.5" stroke-dasharray="6,4"/>
+  <text x="838" y="121" font-family="Inter,DejaVu Sans,Arial,sans-serif" font-size="12" font-weight="700" fill="#065F46">ARISTA cEOS 4.37.0F FABRIC (172.16.140.0/30)</text>
+
+  <!-- Zone 4: Untrusted WAN -->
+  <rect x="28" y="472" width="320" height="162" rx="12" fill="#FEF2F2" stroke="#FCA5A5" stroke-width="1.5" stroke-dasharray="6,4"/>
+  <text x="44" y="497" font-family="Inter,DejaVu Sans,Arial,sans-serif" font-size="12" font-weight="700" fill="#991B1B">UNTRUSTED WAN (198.51.100.0/24)</text>
+
+  <!-- Orthogonal Links -->
+  <!-- Controller -> Edge-FRR-FW -->
+  <line x1="283" y1="265" x2="352" y2="265" stroke="#1D4ED8" stroke-width="3" marker-end="url(#arrBlue)"/>
+  <rect x="286" y="232" width="62" height="22" rx="4" fill="#FFFFFF" stroke="#93C5FD" stroke-width="1"/>
+  <text x="317" y="247" text-anchor="middle" font-family="DejaVu Sans Mono,monospace" font-size="10" font-weight="700" fill="#1E40AF">:6030</text>
+
+  <!-- Edge-FRR-FW -> Mgmt-Switch -->
+  <line x1="590" y1="265" x2="652" y2="265" stroke="#1D4ED8" stroke-width="3" marker-end="url(#arrBlue)"/>
+  <rect x="593" y="232" width="56" height="22" rx="4" fill="#FFFFFF" stroke="#C4B5FD" stroke-width="1"/>
+  <text x="621" y="247" text-anchor="middle" font-family="DejaVu Sans Mono,monospace" font-size="9.5" font-weight="700" fill="#5B21B6">PCAP</text>
+
+  <!-- Mgmt-Switch -> Arista-cEOS1 (orthogonal elbow) -->
+  <polyline points="776,245 812,245 812,208 850,208" fill="none" stroke="#1D4ED8" stroke-width="3" marker-end="url(#arrBlue)"/>
+  <!-- Mgmt-Switch -> Arista-cEOS2 (orthogonal elbow) -->
+  <polyline points="776,285 812,285 812,402 850,402" fill="none" stroke="#1D4ED8" stroke-width="3" marker-end="url(#arrBlue)"/>
+
+  <!-- Arista-cEOS1 <-> Arista-cEOS2 (eBGP data plane) -->
+  <line x1="1038" y1="286" x2="1038" y2="334" stroke="#7C3AED" stroke-width="3.5" marker-start="url(#arrPurple)" marker-end="url(#arrPurple)"/>
+  <rect x="1050" y="297" width="178" height="24" rx="5" fill="#FFFFFF" stroke="#C4B5FD" stroke-width="1.2"/>
+  <text x="1139" y="313" text-anchor="middle" font-family="DejaVu Sans Mono,monospace" font-size="10" font-weight="700" fill="#5B21B6">eBGP Estab (.1 ↔ .2)</text>
+
+  <!-- WAN-Attacker -> Edge-FRR-FW (BLOCKED) -->
+  <polyline points="325,565 468,565 468,365" fill="none" stroke="#DC2626" stroke-width="3" stroke-dasharray="7,5" marker-end="url(#arrRed)"/>
+  <rect x="366" y="420" width="204" height="24" rx="5" fill="#FEE2E2" stroke="#EF4444" stroke-width="1.2"/>
+  <text x="468" y="436" text-anchor="middle" font-family="Inter,DejaVu Sans,Arial,sans-serif" font-size="10.5" font-weight="700" fill="#B91C1C">DROPPED: WAN :6030 (16 pkts)</text>
+
+  <!-- Node 1: NetOps-YANG-Controller -->
+  <rect x="46" y="142" width="237" height="282" rx="10" fill="#FFFFFF" stroke="#2563EB" stroke-width="2"/>
+  <rect x="46" y="142" width="237" height="36" rx="10" fill="#1D4ED8"/>
+  <rect x="46" y="164" width="237" height="14" fill="#1D4ED8"/>
+  <text x="164" y="165" text-anchor="middle" font-family="Inter,DejaVu Sans,Arial,sans-serif" font-size="13.5" font-weight="700" fill="#FFFFFF">NetOps-YANG-Controller</text>
+  <text x="60" y="198" font-family="DejaVu Sans Mono,monospace" font-size="11" fill="#1E293B">eth0: 10.140.10.10/24</text>
+  <text x="60" y="220" font-family="Inter,DejaVu Sans,Arial,sans-serif" font-size="11.5" font-weight="700" fill="#1D4ED8">OpenConfig YANG Toolchain:</text>
+  <text x="60" y="240" font-family="Inter,DejaVu Sans,Arial,sans-serif" font-size="11" fill="#334155">• pyang 2.7.1 tree + deviations</text>
+  <text x="60" y="258" font-family="Inter,DejaVu Sans,Arial,sans-serif" font-size="11" fill="#334155">• yangson RFC 7951 JSON gate</text>
+  <text x="60" y="276" font-family="Inter,DejaVu Sans,Arial,sans-serif" font-size="11" fill="#334155">• gnmic v0.50.0 gNMI client</text>
+  <text x="60" y="300" font-family="Inter,DejaVu Sans,Arial,sans-serif" font-size="11" font-weight="700" fill="#B91C1C">Pre-Flight Rejects:</text>
+  <text x="60" y="318" font-family="Inter,DejaVu Sans,Arial,sans-serif" font-size="10.8" fill="#B91C1C">• Read-only /state write</text>
+  <text x="60" y="336" font-family="Inter,DejaVu Sans,Arial,sans-serif" font-size="10.8" fill="#B91C1C">• uint16 MTU 70000 overflow</text>
+  <text x="60" y="354" font-family="Inter,DejaVu Sans,Arial,sans-serif" font-size="10.8" fill="#B91C1C">• Unknown vendor leaf</text>
+  <text x="60" y="382" font-family="Inter,DejaVu Sans,Arial,sans-serif" font-size="10.8" fill="#065F46">• Deviation removes loopback</text>
+  <text x="60" y="406" font-family="DejaVu Sans Mono,monospace" font-size="10" fill="#475569">official openconfig/public</text>
+
+  <!-- Node 2: Edge-FRR-FW -->
+  <rect x="352" y="168" width="238" height="196" rx="10" fill="#FFFFFF" stroke="#0F172A" stroke-width="2"/>
+  <rect x="352" y="168" width="238" height="34" rx="10" fill="#0F172A"/>
+  <rect x="352" y="188" width="238" height="14" fill="#0F172A"/>
+  <text x="471" y="190" text-anchor="middle" font-family="Inter,DejaVu Sans,Arial,sans-serif" font-size="13.5" font-weight="700" fill="#FFFFFF">Edge-FRR-FW</text>
+  <text x="366" y="222" font-family="DejaVu Sans Mono,monospace" font-size="10.5" fill="#1E293B">eth0: 10.140.10.1/24</text>
+  <text x="366" y="240" font-family="DejaVu Sans Mono,monospace" font-size="10.5" fill="#1E293B">eth1: 10.140.20.1/24</text>
+  <text x="366" y="258" font-family="DejaVu Sans Mono,monospace" font-size="10.5" fill="#1E293B">eth2: 198.51.100.1/24</text>
+  <text x="366" y="282" font-family="Inter,DejaVu Sans,Arial,sans-serif" font-size="11" font-weight="700" fill="#0F172A">iptables-nft Policy:</text>
+  <text x="366" y="300" font-family="Inter,DejaVu Sans,Arial,sans-serif" font-size="10.8" fill="#065F46">• PERMIT Ctrl → :6030</text>
+  <text x="366" y="318" font-family="Inter,DejaVu Sans,Arial,sans-serif" font-size="10.8" fill="#B91C1C">• DROP WAN → Fabric</text>
+  <text x="366" y="344" font-family="DejaVu Sans Mono,monospace" font-size="10" fill="#5B21B6">PCAP: 63 KB • 0 WAN</text>
+
+  <!-- Node 3: Mgmt-Switch -->
+  <rect x="652" y="218" width="124" height="94" rx="10" fill="#FFFFFF" stroke="#7C3AED" stroke-width="2"/>
+  <rect x="652" y="218" width="124" height="30" rx="10" fill="#6D28D9"/>
+  <rect x="652" y="234" width="124" height="14" fill="#6D28D9"/>
+  <text x="714" y="238" text-anchor="middle" font-family="Inter,DejaVu Sans,Arial,sans-serif" font-size="12.5" font-weight="700" fill="#FFFFFF">Mgmt-Switch</text>
+  <text x="714" y="272" text-anchor="middle" font-family="DejaVu Sans Mono,monospace" font-size="10.5" fill="#334155">10.140.20/24</text>
+  <text x="714" y="294" text-anchor="middle" font-family="Inter,DejaVu Sans,Arial,sans-serif" font-size="10.5" fill="#5B21B6">L2 gNMI Plane</text>
+
+  <!-- Node 4: Arista-cEOS1 -->
+  <rect x="850" y="138" width="380" height="148" rx="10" fill="#FFFFFF" stroke="#059669" stroke-width="2"/>
+  <rect x="850" y="138" width="380" height="34" rx="10" fill="#059669"/>
+  <rect x="850" y="158" width="380" height="14" fill="#059669"/>
+  <text x="1040" y="160" text-anchor="middle" font-family="Inter,DejaVu Sans,Arial,sans-serif" font-size="13.5" font-weight="700" fill="#FFFFFF">Arista-cEOS1 (4.37.0F • AS 65401)</text>
+  <text x="866" y="192" font-family="DejaVu Sans Mono,monospace" font-size="10.8" fill="#1E293B">eth0: 10.140.20.11:6030  Et1: 172.16.140.1/30</text>
+  <text x="866" y="212" font-family="Inter,DejaVu Sans,Arial,sans-serif" font-size="11" font-weight="700" fill="#065F46">Capabilities: 303 Models (133 OC • 43 Devs • 37 Augs)</text>
+  <text x="866" y="230" font-family="Inter,DejaVu Sans,Arial,sans-serif" font-size="11" fill="#334155">• Set /config/description → /state converges live!</text>
+  <text x="866" y="248" font-family="Inter,DejaVu Sans,Arial,sans-serif" font-size="11" fill="#B91C1C">• Set /state/oper-status → REJECTED (read-only!)</text>
+  <text x="866" y="268" font-family="DejaVu Sans Mono,monospace" font-size="10" fill="#0F766E">arista-intf-augments + arista-bgp-augments live</text>
+
+  <!-- Node 5: Arista-cEOS2 -->
+  <rect x="850" y="334" width="380" height="136" rx="10" fill="#FFFFFF" stroke="#059669" stroke-width="2"/>
+  <rect x="850" y="334" width="380" height="34" rx="10" fill="#059669"/>
+  <rect x="850" y="354" width="380" height="14" fill="#059669"/>
+  <text x="1040" y="356" text-anchor="middle" font-family="Inter,DejaVu Sans,Arial,sans-serif" font-size="13.5" font-weight="700" fill="#FFFFFF">Arista-cEOS2 (4.37.0F • AS 65402)</text>
+  <text x="866" y="388" font-family="DejaVu Sans Mono,monospace" font-size="10.8" fill="#1E293B">eth0: 10.140.20.12:6030  Et1: 172.16.140.2/30</text>
+  <text x="866" y="408" font-family="Inter,DejaVu Sans,Arial,sans-serif" font-size="11" fill="#065F46">• OpenConfig BGP state: ESTABLISHED (Lo0 .255.2/32)</text>
+  <text x="866" y="426" font-family="Inter,DejaVu Sans,Arial,sans-serif" font-size="11" fill="#334155">• gNMI Capabilities: 303 YANG modules verified</text>
+  <text x="866" y="448" font-family="DejaVu Sans Mono,monospace" font-size="10" fill="#0F766E">PCAP: 66 gNMI pkts | cEOS1: 133 gNMI pkts</text>
+
+  <!-- Node 6: WAN-Attacker -->
+  <rect x="48" y="516" width="277" height="96" rx="10" fill="#FFFFFF" stroke="#DC2626" stroke-width="2"/>
+  <rect x="48" y="516" width="277" height="30" rx="10" fill="#DC2626"/>
+  <rect x="48" y="532" width="277" height="14" fill="#DC2626"/>
+  <text x="186" y="536" text-anchor="middle" font-family="Inter,DejaVu Sans,Arial,sans-serif" font-size="12.5" font-weight="700" fill="#FFFFFF">WAN-Attacker (198.51.100.20)</text>
+  <text x="62" y="568" font-family="Inter,DejaVu Sans,Arial,sans-serif" font-size="11" fill="#991B1B">• Probes cEOS1 &amp; cEOS2 :6030 → BLOCKED</text>
+  <text x="62" y="590" font-family="DejaVu Sans Mono,monospace" font-size="10.5" fill="#991B1B">T1: drops=16 | T6: wan_pkts=0</text>
+
+  <!-- Live Verification Results Panel (Bottom Right) -->
+  <rect x="520" y="508" width="730" height="136" rx="10" fill="#FFFFFF" stroke="#CBD5E1" stroke-width="1.5"/>
+  <rect x="520" y="508" width="730" height="28" rx="10" fill="#0F172A"/>
+  <rect x="520" y="524" width="730" height="12" fill="#0F172A"/>
+  <text x="536" y="527" font-family="Inter,DejaVu Sans,Arial,sans-serif" font-size="12" font-weight="700" fill="#FFFFFF">Live Dual-Arista cEOS GNS3 Verification (6/6 PASS)</text>
+  <text x="536" y="555" font-family="DejaVu Sans Mono,monospace" font-size="10.8" fill="#065F46">T1-T2 FW + pyang    : WAN blocked (16) | rw config / ro state + deviation OK</text>
+  <text x="536" y="574" font-family="DejaVu Sans Mono,monospace" font-size="10.8" fill="#B45309">T3 yangson Gate     : valid=OK | /state write, MTU 70000 &amp; bogus leaf REJECT</text>
+  <text x="536" y="593" font-family="DejaVu Sans Mono,monospace" font-size="10.8" fill="#065F46">T4 gNMI Capabilities: 303 models (133 OC, 43 Arista Devs, 37 Arista Augs)</text>
+  <text x="536" y="612" font-family="DejaVu Sans Mono,monospace" font-size="10.8" fill="#065F46">T5-T6 Set/BGP/PCAP  : config→state OK, RO reject, eBGP Estab | 63KB 0 WAN</text>
+
+  <!-- Footer -->
+  <rect x="0" y="662" width="1280" height="58" fill="#FFFFFF"/>
+  <line x1="0" y1="662" x2="1280" y2="662" stroke="#CBD5E1" stroke-width="1.5"/>
+  <text x="32" y="687" font-family="Inter,DejaVu Sans,Arial,sans-serif" font-size="12" font-weight="600" fill="#334155">Legend:  ─── Blue: Authorized gNMI (:6030)   ─── Purple: Dual-cEOS eBGP (AS 65401 ↔ AS 65402)   - - - Red: Firewall-Dropped WAN</text>
+  <text x="32" y="707" font-family="Inter,DejaVu Sans,Arial,sans-serif" font-size="11.5" fill="#64748B">Companion GNS3 Lab for https://www.youtube.com/watch?v=XfEycfGXl0s • Archive: openconfig-yang-config-state-deviations-validation.gns3project</text>
+</svg>

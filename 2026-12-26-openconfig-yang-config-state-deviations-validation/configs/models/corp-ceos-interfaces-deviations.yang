@@ -1,0 +1,30 @@
+module corp-ceos-interfaces-deviations {
+  yang-version 1.1;
+  namespace "http://corp.internal/yang/ceos-interfaces-deviations";
+  prefix corp-ceos-dev;
+
+  import openconfig-interfaces {
+    prefix oc-if;
+  }
+
+  organization "Corp NetOps";
+  description "Vendor deviations modeling real Arista cEOS OpenConfig constraints.";
+
+  revision "2026-12-26" {
+    description "Initial cEOS OpenConfig deviation profile.";
+  }
+
+  deviation "/oc-if:interfaces/oc-if:interface/oc-if:config/oc-if:loopback-mode" {
+    description "loopback-mode leaf is not supported on cEOS virtual interfaces.";
+    deviate not-supported;
+  }
+
+  deviation "/oc-if:interfaces/oc-if:interface/oc-if:config/oc-if:mtu" {
+    description "cEOS enforces Ethernet MTU bounds of 68..9214 bytes.";
+    deviate replace {
+      type uint16 {
+        range "68..9214";
+      }
+    }
+  }
+}

@@ -1,0 +1,53 @@
+{
+  "project_name": "ag-demo-openconfig-yang-config-state-deviations-validation",
+  "nodes": [
+    {
+      "name": "NetOps-YANG-Controller",
+      "template": "FRR - LabForge (frrouting/frr:latest)",
+      "zone": "Automation LAN",
+      "interfaces": {"eth0": "10.140.10.10/24"}
+    },
+    {
+      "name": "Edge-FRR-FW",
+      "template": "FRR - LabForge (frrouting/frr:latest)",
+      "zone": "Perimeter Firewall",
+      "interfaces": {
+        "eth0": "10.140.10.1/24",
+        "eth1": "10.140.20.1/24",
+        "eth2": "198.51.100.1/24"
+      }
+    },
+    {
+      "name": "Mgmt-Switch",
+      "template": "Ethernet switch (GNS3 built-in)",
+      "zone": "gNMI Mgmt Fabric",
+      "interfaces": {"p0": "Edge-FRR-FW", "p1": "Arista-cEOS1", "p2": "Arista-cEOS2"}
+    },
+    {
+      "name": "Arista-cEOS1",
+      "template": "Arista cEOS-lab - LabForge (ceos:4.37.0F)",
+      "zone": "OpenConfig Fabric (AS 65401)",
+      "interfaces": {"eth0": "10.140.20.11/24", "Ethernet1": "172.16.140.1/30", "Loopback0": "10.140.255.1/32"}
+    },
+    {
+      "name": "Arista-cEOS2",
+      "template": "Arista cEOS-lab - LabForge (ceos:4.37.0F)",
+      "zone": "OpenConfig Fabric (AS 65402)",
+      "interfaces": {"eth0": "10.140.20.12/24", "Ethernet1": "172.16.140.2/30", "Loopback0": "10.140.255.2/32"}
+    },
+    {
+      "name": "WAN-Attacker",
+      "template": "FRR - LabForge (frrouting/frr:latest)",
+      "zone": "Untrusted WAN",
+      "interfaces": {"eth0": "198.51.100.20/24"}
+    }
+  ],
+  "links": [
+    {"a": "NetOps-YANG-Controller:eth0", "b": "Edge-FRR-FW:eth0", "subnet": "10.140.10.0/24"},
+    {"a": "Edge-FRR-FW:eth1", "b": "Mgmt-Switch:p0", "subnet": "10.140.20.0/24"},
+    {"a": "Mgmt-Switch:p1", "b": "Arista-cEOS1:eth0", "subnet": "10.140.20.0/24"},
+    {"a": "Mgmt-Switch:p2", "b": "Arista-cEOS2:eth0", "subnet": "10.140.20.0/24"},
+    {"a": "Arista-cEOS1:Ethernet1", "b": "Arista-cEOS2:Ethernet1", "subnet": "172.16.140.0/30 (eBGP AS 65401 ↔ AS 65402)"},
+    {"a": "Edge-FRR-FW:eth2", "b": "WAN-Attacker:eth0", "subnet": "198.51.100.0/24"}
+  ]
+}
