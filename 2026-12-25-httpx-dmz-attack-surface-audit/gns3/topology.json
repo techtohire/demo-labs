@@ -1,0 +1,65 @@
+{
+  "project_name": "ag-demo-httpx-dmz-attack-surface-audit",
+  "project_id": "63fec519-88ee-40a5-b9d0-933758fc2b64",
+  "nodes": [
+    {
+      "name": "Recon-Scanner",
+      "template": "FRR - LabForge",
+      "interfaces": {
+        "eth0": "198.51.100.10/24"
+      },
+      "tool": "ProjectDiscovery httpx v1.13.1"
+    },
+    {
+      "name": "Edge-FRR",
+      "template": "FRR - LabForge",
+      "interfaces": {
+        "lo": "10.150.0.1/32",
+        "eth0": "198.51.100.1/24",
+        "eth1": "10.150.12.1/30"
+      },
+      "ospf_area": 0,
+      "security": "nftables dmz_harden (allows ONLY :8443; drops :80, :8080, :9090)"
+    },
+    {
+      "name": "Core-IOSv",
+      "template": "Cisco IOSv 15.9.3-M12 (CML)",
+      "interfaces": {
+        "Loopback0": "10.150.0.2/32",
+        "Gi0/0": "10.150.12.2/30",
+        "Gi0/1": "172.16.150.1/24"
+      },
+      "ospf_area": 0
+    },
+    {
+      "name": "DMZ-Targets",
+      "template": "FRR - LabForge",
+      "interfaces": {
+        "eth0": "172.16.150.10/24"
+      },
+      "services": [
+        ":80 Legacy Apache",
+        ":8080 Swagger Express",
+        ":8443 Hardened HTTPS (TLS)",
+        ":9090 Prometheus Debug"
+      ]
+    }
+  ],
+  "links": [
+    {
+      "a": "Recon-Scanner:eth0",
+      "b": "Edge-FRR:eth0",
+      "subnet": "198.51.100.0/24"
+    },
+    {
+      "a": "Edge-FRR:eth1",
+      "b": "Core-IOSv:Gi0/0",
+      "subnet": "10.150.12.0/30"
+    },
+    {
+      "a": "Core-IOSv:Gi0/1",
+      "b": "DMZ-Targets:eth0",
+      "subnet": "172.16.150.0/24"
+    }
+  ]
+}
