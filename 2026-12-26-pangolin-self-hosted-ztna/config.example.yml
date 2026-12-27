@@ -1,0 +1,25 @@
+app:
+  dashboard_url: https://gate.lab.test
+  log_level: info
+  telemetry: {anonymous_usage: false}
+domains:
+  domain1:
+    base_domain: lab.test
+server:
+  secret: "REPLACE_AT_RUNTIME"
+  cors:
+    origins: ["https://gate.lab.test"]
+    methods: [GET, POST, PUT, DELETE, PATCH]
+    allowed_headers: [X-CSRF-Token, Content-Type]
+    credentials: false
+gerbil:
+  base_endpoint: gate.lab.test
+  start_port: 51820
+orgs:
+  subnet_group: 10.65.0.0/20
+  block_size: 24
+flags:
+  require_email_verification: false
+  disable_signup_without_invite: true
+  disable_user_create_org: false
+  allow_raw_resources: true

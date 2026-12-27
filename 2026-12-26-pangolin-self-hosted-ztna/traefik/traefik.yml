@@ -1,0 +1,17 @@
+providers:
+  http:
+    endpoint: http://pangolin:3001/api/v1/traefik-config
+    pollInterval: 2s
+  file:
+    filename: /etc/traefik/routes.yml
+experimental:
+  plugins:
+    badger:
+      moduleName: github.com/fosrl/badger
+      version: v1.2.0
+entryPoints:
+  web: {address: ":80"}
+  websecure: {address: ":443"}
+  tcp-22222: {address: ":22222"}
+ping: {entryPoint: web}
+log: {level: INFO}

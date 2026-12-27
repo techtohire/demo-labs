@@ -1,0 +1,23 @@
+http:
+  routers:
+    dashboard:
+      rule: "Host(`gate.lab.test`)"
+      entryPoints: [websecure]
+      tls: {}
+      service: ui
+    api:
+      rule: "Host(`gate.lab.test`) && PathPrefix(`/api/v1`)"
+      entryPoints: [websecure]
+      tls: {}
+      service: api
+    connector:
+      rule: "Host(`gate.lab.test`) && PathPrefix(`/api/v1`)"
+      entryPoints: [web]
+      service: api
+  services:
+    ui:
+      loadBalancer:
+        servers: [{url: "http://pangolin:3002"}]
+    api:
+      loadBalancer:
+        servers: [{url: "http://pangolin:3000"}]

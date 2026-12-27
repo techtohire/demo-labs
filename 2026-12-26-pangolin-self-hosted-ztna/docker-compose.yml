@@ -1,0 +1,85 @@
+name: pangolin-ztna-demo
+x-labels: &labels {lab: pangolin-ztna-demo}
+services:
+  pangolin:
+    image: fosrl/pangolin:1.10.2
+    labels: *labels
+    volumes:
+      - state:/app/config
+      - ${LAB_STATE:?run source tools.sh}/config.yml:/app/config/config.yml:ro
+    networks:
+      edge: {ipv4_address: 10.64.1.10}
+    healthcheck:
+      test: [CMD, curl, -fsS, http://localhost:3001/api/v1/]
+      interval: 3s
+      retries: 20
+  gerbil:
+    image: fosrl/gerbil:1.2.2
+    labels: *labels
+    depends_on:
+      pangolin: {condition: service_healthy}
+    cap_add: [NET_ADMIN]
+    command:
+      - --reachableAt=http://gerbil:3003
+      - --generateAndSaveKeyTo=/tmp/key
+      - --remoteConfig=http://pangolin:3001/api/v1/
+    networks:
+      edge:
+        ipv4_address: 10.64.1.20
+        aliases: [gate.lab.test, app.lab.test]
+    ports:
+      - 127.0.0.1:80:80
+      - 127.0.0.1:443:443
+      - 127.0.0.1:22222:22222
+  traefik:
+    image: traefik:v3.5.3
+    labels: *labels
+    network_mode: service:gerbil
+    volumes:
+      - ./traefik:/etc/traefik:ro
+    healthcheck:
+      test: [CMD, traefik, healthcheck, --ping]
+      interval: 5s
+  web:
+    image: nginx:1.27-alpine
+    labels: *labels
+    volumes:
+      - ./index.html:/usr/share/nginx/html/index.html:ro
+    networks:
+      site: {ipv4_address: 10.64.2.10}
+  ssh:
+    image: python:3.12-alpine
+    labels: *labels
+    command: python -u /banner.py
+    volumes: [./banner.py:/banner.py:ro]
+    networks:
+      site: {ipv4_address: 10.64.2.11}
+  visitor:
+    image: alpine:3.22
+    labels: *labels
+    command: sleep infinity
+    networks:
+      edge: {ipv4_address: 10.64.1.30}
+  newt:
+    image: fosrl/newt:1.5.0
+    labels: *labels
+    environment:
+      PANGOLIN_ENDPOINT: http://gate.lab.test
+      NEWT_ID: ${NEWT_ID:-}
+      NEWT_SECRET: ${NEWT_SECRET:-}
+    networks:
+      edge: {ipv4_address: 10.64.1.40}
+      site: {ipv4_address: 10.64.2.20}
+networks:
+  edge:
+    labels: *labels
+    ipam:
+      config: [{subnet: 10.64.1.0/24}]
+  site:
+    internal: true
+    labels: *labels
+    ipam:
+      config: [{subnet: 10.64.2.0/24}]
+volumes:
+  state:
+    labels: *labels
