@@ -1,0 +1,18 @@
+router ospf 1
+ router-id {{ host['router_id'] }}
+ passive-interface GigabitEthernet0/0
+ network {{ host['router_id'] }} 0.0.0.0 area {{ host['ospf_area'] }}
+ network 10.180.12.0 0.0.0.3 area {{ host['ospf_area'] }}
+exit
+interface Loopback0
+ description Nornir-Managed Loopback
+ ip address {{ host['router_id'] }} 255.255.255.255
+exit
+interface {{ host['transit_if'] }}
+ description To Arista-cEOS-R2 Ethernet1
+ ip address {{ host['transit_ip'] }} {{ host['transit_mask'] }}
+ ip ospf network point-to-point
+ ip ospf mtu-ignore
+ no shutdown
+exit
+ntp server {{ host['golden_ntp'] }}

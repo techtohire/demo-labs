@@ -1,0 +1,29 @@
+ip routing
+!
+interface Loopback0
+   description Nornir-Managed Loopback
+   ip address {{ host.data.loopback_ip }}
+   ip ospf area 0.0.0.0
+!
+interface {{ host.data.west_if }}
+   description To Cisco-IOSv-R1 Gi0/1
+   no switchport
+   ip address {{ host.data.west_cidr }}
+   ip ospf network point-to-point
+   ip ospf area 0.0.0.0
+   no shutdown
+!
+interface {{ host.data.east_if }}
+   description To FRR-R3 eth1
+   no switchport
+   ip address {{ host.data.east_cidr }}
+   ip ospf network point-to-point
+   ip ospf area 0.0.0.0
+   no shutdown
+!
+router ospf 1
+   router-id {{ host.data.router_id }}
+   passive-interface Management1
+   max-lsa 12000
+exit
+ntp server {{ host.data.golden_ntp }}

@@ -1,0 +1,13 @@
+---
+inventory:
+  plugin: SimpleInventory
+  options:
+    host_file: /opt/nornir-lab/inventory/hosts.yaml
+    group_file: /opt/nornir-lab/inventory/groups.yaml
+    defaults_file: /opt/nornir-lab/inventory/defaults.yaml
+runner:
+  plugin: threaded
+  options:
+    num_workers: 10
+logging:
+  enabled: false

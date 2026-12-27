@@ -1,0 +1,53 @@
+{
+  "project": "ag-demo-nornir-multivendor-fabric-automation",
+  "nodes": [
+    {
+      "name": "Nornir-Ctrl",
+      "node_type": "docker",
+      "x": -360,
+      "y": -180
+    },
+    {
+      "name": "Mgmt-SW",
+      "node_type": "ethernet_switch",
+      "x": 0,
+      "y": -180
+    },
+    {
+      "name": "NAT-SW",
+      "node_type": "ethernet_switch",
+      "x": -180,
+      "y": -340
+    },
+    {
+      "name": "OOB-NAT",
+      "node_type": "nat",
+      "x": -360,
+      "y": -340
+    },
+    {
+      "name": "Cisco-IOSv-R1",
+      "node_type": "qemu",
+      "x": -320,
+      "y": 120
+    },
+    {
+      "name": "Arista-cEOS-R2",
+      "node_type": "docker",
+      "x": 0,
+      "y": 120
+    },
+    {
+      "name": "FRR-R3",
+      "node_type": "docker",
+      "x": 320,
+      "y": 120
+    }
+  ],
+  "links": 9,
+  "subnets": {
+    "oob_mgmt": "10.180.99.0/24 (Nornir-Ctrl .10, Cisco-IOSv-R1 .11, Arista-cEOS-R2 .12, FRR-R3 .13)",
+    "ospf_west": "10.180.12.0/30 (Cisco-IOSv-R1 Gi0/1 .1 <-> Arista-cEOS-R2 Eth1 .2)",
+    "ospf_east": "10.180.23.0/30 (Arista-cEOS-R2 Eth2 .1 <-> FRR-R3 eth1 .2)"
+  }
+}

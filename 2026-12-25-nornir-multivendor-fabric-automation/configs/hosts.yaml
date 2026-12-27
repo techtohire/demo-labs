@@ -1,0 +1,40 @@
+---
+cisco-iosv-r1:
+  hostname: 10.180.99.11
+  groups:
+    - cisco_ios
+  data:
+    role: edge-iosv
+    router_id: 10.180.0.1
+    loopback_ip: 10.180.0.1/32
+    transit_if: GigabitEthernet0/1
+    transit_ip: 10.180.12.1
+    transit_mask: 255.255.255.252
+    golden_ntp: 10.180.99.10
+    golden_banner: "AUTHORIZED-NORNIR-MANAGED-IOSV"
+
+arista-ceos-r2:
+  hostname: 10.180.99.12
+  groups:
+    - arista_eos
+  data:
+    role: core-ceos
+    router_id: 10.180.0.2
+    loopback_ip: 10.180.0.2/32
+    west_if: Ethernet1
+    west_cidr: 10.180.12.2/30
+    east_if: Ethernet2
+    east_cidr: 10.180.23.1/30
+    golden_ntp: 10.180.99.10
+
+frr-r3:
+  hostname: 10.180.99.13
+  groups:
+    - linux_frr
+  data:
+    role: branch-frr
+    router_id: 10.180.0.3
+    loopback_ip: 10.180.0.3/32
+    transit_if: eth1
+    transit_cidr: 10.180.23.2/30
+    golden_ntp: 10.180.99.10

@@ -1,0 +1,22 @@
+frr defaults traditional
+hostname frr-r3
+log syslog informational
+service integrated-vtysh-config
+!
+interface lo
+ ip address {{ host.data.loopback_ip }}
+ ip ospf area 0
+!
+interface {{ host.data.transit_if }}
+ description To Arista-cEOS-R2 Ethernet3
+ ip address {{ host.data.transit_cidr }}
+ ip ospf network point-to-point
+ ip ospf mtu-ignore
+ ip ospf area 0
+!
+router ospf
+ ospf router-id {{ host.data.router_id }}
+ passive-interface eth0
+!
+line vty
+!

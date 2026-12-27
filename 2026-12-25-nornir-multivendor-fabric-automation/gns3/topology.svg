@@ -1,0 +1,78 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1280 720" width="1280" height="720" font-family="DejaVu Sans, Arial, sans-serif">
+  <rect width="1280" height="720" fill="#F8FAFC"/>
+  <rect x="24" y="20" width="1232" height="74" rx="14" fill="#0F172A"/>
+  <text x="52" y="54" font-size="24" font-weight="900" fill="#FFFFFF">Nornir v3.7.0 Concurrent 3-Vendor OSPF Automation &amp; Drift Remediation Lab</text>
+  <text x="52" y="79" font-size="14" font-weight="700" fill="#93C5FD">nornir-automation/nornir (1,647★) • Cisco IOSv 15.9 (QEMU) ↔ Arista cEOS 4.37 ↔ FRRouting • Isolated OOB SSH Plane</text>
+
+  <!-- OOB Management Zone -->
+  <rect x="36" y="116" width="1208" height="236" rx="16" fill="#EFF6FF" stroke="#BFDBFE" stroke-width="2"/>
+  <text x="640" y="144" text-anchor="middle" font-size="14" font-weight="900" fill="#1D4ED8">ISOLATED OOB MANAGEMENT PLANE (10.180.99.0/24 — SSHv2 Parallel Threads)</text>
+
+  <!-- Data Plane Zone -->
+  <rect x="36" y="374" width="1208" height="310" rx="16" fill="#ECFDF5" stroke="#A7F3D0" stroke-width="2"/>
+
+  <!-- Orthogonal Links -->
+  <path d="M 380 230 H 540" fill="none" stroke="#2563EB" stroke-width="3.5"/>
+  <path d="M 640 278 V 330 H 220 V 450" fill="none" stroke="#2563EB" stroke-width="3" stroke-dasharray="7 5"/>
+  <path d="M 640 278 V 450" fill="none" stroke="#2563EB" stroke-width="3" stroke-dasharray="7 5"/>
+  <path d="M 640 278 V 330 H 1060 V 450" fill="none" stroke="#2563EB" stroke-width="3" stroke-dasharray="7 5"/>
+
+  <rect x="366" y="384" width="548" height="26" rx="8" fill="#ECFDF5"/>
+  <text x="640" y="402" text-anchor="middle" font-size="14" font-weight="900" fill="#047857">3-VENDOR OSPF AREA 0 DATA PLANE (Cisco IOSv ↔ Arista cEOS ↔ FRR)</text>
+
+  <!-- OSPF Transit Links -->
+  <path d="M 340 536 H 510" fill="none" stroke="#059669" stroke-width="4.5"/>
+  <path d="M 770 536 H 940" fill="none" stroke="#059669" stroke-width="4.5"/>
+
+  <!-- Nornir-Ctrl -->
+  <rect x="92" y="170" width="288" height="122" rx="14" fill="#FFFFFF" stroke="#1D4ED8" stroke-width="3"/>
+  <text x="236" y="202" text-anchor="middle" font-size="19" font-weight="900" fill="#0F172A">Nornir-Ctrl</text>
+  <text x="236" y="226" text-anchor="middle" font-size="14" font-weight="800" fill="#1D4ED8">eth0: 10.180.99.10/24</text>
+  <text x="236" y="248" text-anchor="middle" font-size="13" font-weight="700" fill="#334155">Nornir v3.7.0 + nornir-netmiko</text>
+  <text x="236" y="270" text-anchor="middle" font-size="12.5" font-weight="700" fill="#047857">Jinja2 + Git Backups + Audit</text>
+
+  <!-- Mgmt-SW -->
+  <rect x="540" y="190" width="200" height="88" rx="14" fill="#FFFFFF" stroke="#0284C7" stroke-width="2.5"/>
+  <text x="640" y="226" text-anchor="middle" font-size="18" font-weight="900" fill="#0F172A">Mgmt-SW</text>
+  <text x="640" y="250" text-anchor="middle" font-size="13" font-weight="700" fill="#0369A1">L2 OOB Switch (.99.0/24)</text>
+
+  <!-- Git / Verification Badge -->
+  <rect x="850" y="176" width="346" height="110" rx="14" fill="#FFFFFF" stroke="#7C3AED" stroke-width="2.5"/>
+  <text x="1023" y="206" text-anchor="middle" font-size="15.5" font-weight="900" fill="#6D28D9">Concurrent Threaded Pipeline</text>
+  <text x="1023" y="230" text-anchor="middle" font-size="13" font-weight="700" fill="#334155">1. Provision 3 NOS Jinja2 Templates</text>
+  <text x="1023" y="250" text-anchor="middle" font-size="13" font-weight="700" fill="#334155">2. Git Backup + Drift Audit (Rogue Detect)</text>
+  <text x="1023" y="270" text-anchor="middle" font-size="13" font-weight="700" fill="#047857">3. Surgical Auto-Remediation + PCAP</text>
+
+  <!-- Cisco-IOSv-R1 -->
+  <rect x="100" y="450" width="240" height="172" rx="14" fill="#FFFFFF" stroke="#0284C7" stroke-width="3"/>
+  <text x="220" y="482" text-anchor="middle" font-size="19" font-weight="900" fill="#0F172A">Cisco-IOSv-R1</text>
+  <text x="220" y="504" text-anchor="middle" font-size="13" font-weight="800" fill="#0284C7">Cisco IOSv 15.9 (QEMU)</text>
+  <text x="220" y="528" text-anchor="middle" font-size="13" font-weight="700" fill="#1D4ED8">Gi0/0 Mgmt: 10.180.99.11</text>
+  <text x="220" y="550" text-anchor="middle" font-size="13" font-weight="700" fill="#047857">Gi0/1 OSPF: 10.180.12.1/30</text>
+  <text x="220" y="572" text-anchor="middle" font-size="13" font-weight="700" fill="#334155">Lo0: 10.180.0.1/32</text>
+  <text x="220" y="598" text-anchor="middle" font-size="12" font-weight="800" fill="#B45309">QEMU Screen Captured via MCP</text>
+
+  <!-- Arista-cEOS-R2 -->
+  <rect x="510" y="450" width="260" height="172" rx="14" fill="#FFFFFF" stroke="#059669" stroke-width="3"/>
+  <text x="640" y="482" text-anchor="middle" font-size="19" font-weight="900" fill="#0F172A">Arista-cEOS-R2</text>
+  <text x="640" y="504" text-anchor="middle" font-size="13" font-weight="800" fill="#059669">Arista cEOS-lab 4.37.0F</text>
+  <text x="640" y="528" text-anchor="middle" font-size="13" font-weight="700" fill="#1D4ED8">Mgmt1: 10.180.99.12</text>
+  <text x="640" y="550" text-anchor="middle" font-size="13" font-weight="700" fill="#047857">Eth1: .12.2/30 | Eth2: .23.1/30</text>
+  <text x="640" y="572" text-anchor="middle" font-size="13" font-weight="700" fill="#334155">Lo0: 10.180.0.2/32</text>
+  <text x="640" y="598" text-anchor="middle" font-size="12" font-weight="800" fill="#047857">OSPF Area 0 Core Transit</text>
+
+  <!-- FRR-R3 -->
+  <rect x="940" y="450" width="240" height="172" rx="14" fill="#FFFFFF" stroke="#7C3AED" stroke-width="3"/>
+  <text x="1060" y="482" text-anchor="middle" font-size="19" font-weight="900" fill="#0F172A">FRR-R3</text>
+  <text x="1060" y="504" text-anchor="middle" font-size="13" font-weight="800" fill="#6D28D9">FRRouting (Alpine Linux)</text>
+  <text x="1060" y="528" text-anchor="middle" font-size="13" font-weight="700" fill="#1D4ED8">eth0 Mgmt: 10.180.99.13</text>
+  <text x="1060" y="550" text-anchor="middle" font-size="13" font-weight="700" fill="#047857">eth1 OSPF: 10.180.23.2/30</text>
+  <text x="1060" y="572" text-anchor="middle" font-size="13" font-weight="700" fill="#334155">lo: 10.180.0.3/32</text>
+  <text x="1060" y="598" text-anchor="middle" font-size="12" font-weight="800" fill="#6D28D9">OpenSSH + vtysh Managed</text>
+
+  <!-- Link Labels -->
+  <rect x="358" y="506" width="134" height="24" rx="6" fill="#FFFFFF" stroke="#059669" stroke-width="1.5"/>
+  <text x="425" y="522" text-anchor="middle" font-size="12" font-weight="800" fill="#047857">10.180.12.0/30</text>
+  <rect x="788" y="506" width="134" height="24" rx="6" fill="#FFFFFF" stroke="#059669" stroke-width="1.5"/>
+  <text x="855" y="522" text-anchor="middle" font-size="12" font-weight="800" fill="#047857">10.180.23.0/30</text>
+</svg>
