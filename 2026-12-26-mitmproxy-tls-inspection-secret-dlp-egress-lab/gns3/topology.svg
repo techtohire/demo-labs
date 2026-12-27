@@ -1,0 +1,116 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1280 720" width="1280" height="720" font-family="Inter, Segoe UI, Arial, sans-serif">
+  <defs>
+    <marker id="arr-blue" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse">
+      <path d="M 0 1 L 10 5 L 0 9 z" fill="#2563EB"/>
+    </marker>
+    <marker id="arr-red" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse">
+      <path d="M 0 1 L 10 5 L 0 9 z" fill="#DC2626"/>
+    </marker>
+    <marker id="arr-green" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse">
+      <path d="M 0 1 L 10 5 L 0 9 z" fill="#059669"/>
+    </marker>
+    <filter id="shadow" x="-5%" y="-5%" width="110%" height="110%">
+      <feDropShadow dx="0" dy="2" stdDeviation="3" flood-color="#0F172A" flood-opacity="0.08"/>
+    </filter>
+  </defs>
+
+  <rect width="1280" height="720" fill="#F8FAFC"/>
+
+  <!-- Header -->
+  <rect x="28" y="20" width="1224" height="74" rx="12" fill="#FFFFFF" stroke="#CBD5E1" stroke-width="1.5" filter="url(#shadow)"/>
+  <text x="50" y="52" font-size="22" font-weight="800" fill="#0F172A">mitmproxy/mitmproxy v12.3.2 — Enterprise TLS Inspection &amp; Secret-Exfiltration DLP Lab</text>
+  <text x="50" y="77" font-size="13.5" fill="#475569">4-Node Mandatory Hairpin GNS3 Topology  |  Dual-Leg Verified TLS Decryption + Live Python DLP Addon + Zero Leakage Proof</text>
+
+  <!-- Zone Boxes -->
+  <rect x="28" y="116" width="300" height="420" rx="12" fill="#EFF6FF" stroke="#93C5FD" stroke-width="1.5" stroke-dasharray="6,4"/>
+  <text x="44" y="140" font-size="12" font-weight="700" fill="#1D4ED8">CORPORATE LAN (10.167.10.0/24)</text>
+
+  <rect x="360" y="116" width="560" height="190" rx="12" fill="#ECFDF5" stroke="#6EE7B7" stroke-width="1.5" stroke-dasharray="6,4"/>
+  <text x="376" y="140" font-size="12" font-weight="700" fill="#047857">SECURITY TLS INSPECTION DMZ (10.167.20.0/24)</text>
+
+  <rect x="952" y="116" width="300" height="420" rx="12" fill="#FFF7ED" stroke="#FDBA74" stroke-width="1.5" stroke-dasharray="6,4"/>
+  <text x="968" y="140" font-size="12" font-weight="700" fill="#C2410C">EXTERNAL SAAS (10.167.30.0/24)</text>
+
+  <!-- Orthogonal Physical Links -->
+  <path d="M 304 416 L 496 416" fill="none" stroke="#2563EB" stroke-width="3.2"/>
+  <path d="M 640 356 L 640 284" fill="none" stroke="#059669" stroke-width="3.2"/>
+  <path d="M 784 416 L 976 416" fill="none" stroke="#EA580C" stroke-width="3.5"/>
+
+  <!-- Direct Bypass Blocked Overlay (Red Dashed) -->
+  <path d="M 304 468 L 966 468" fill="none" stroke="#DC2626" stroke-width="2.2" stroke-dasharray="7,5" marker-end="url(#arr-red)"/>
+  <rect x="526" y="486" width="228" height="32" rx="6" fill="#FEF2F2" stroke="#DC2626" stroke-width="1.4"/>
+  <text x="640" y="506" text-anchor="middle" font-size="11.5" font-weight="800" fill="#B91C1C">DIRECT BYPASS DROPPED (iptables)</text>
+
+  <!-- Hairpin Leg 1 (Client -> Mitmproxy) -->
+  <path d="M 304 374 L 420 374 L 420 220 L 494 220" fill="none" stroke="#2563EB" stroke-width="2.2" marker-end="url(#arr-blue)"/>
+  <rect x="336" y="324" width="144" height="36" rx="6" fill="#FFFFFF" stroke="#93C5FD" stroke-width="1.2"/>
+  <text x="408" y="340" text-anchor="middle" font-size="10.5" font-weight="700" fill="#1D4ED8">Leg 1: CONNECT :8080</text>
+  <text x="408" y="354" text-anchor="middle" font-size="10" fill="#1E3A8A">Mitmproxy CA Verified</text>
+
+  <!-- Hairpin Leg 2 (Mitmproxy -> SaaS) -->
+  <path d="M 786 220 L 862 220 L 862 374 L 966 374" fill="none" stroke="#059669" stroke-width="2.2" marker-end="url(#arr-green)"/>
+  <rect x="798" y="324" width="144" height="36" rx="6" fill="#FFFFFF" stroke="#6EE7B7" stroke-width="1.2"/>
+  <text x="870" y="340" text-anchor="middle" font-size="10.5" font-weight="700" fill="#047857">Leg 2: Clean TLS :443</text>
+  <text x="870" y="354" text-anchor="middle" font-size="10" fill="#065F46">SaaS CA Verified</text>
+
+  <!-- PCAP Tap Badge -->
+  <rect x="822" y="402" width="114" height="26" rx="6" fill="#FFFBEB" stroke="#D97706" stroke-width="1.4"/>
+  <text x="879" y="419" text-anchor="middle" font-size="11" font-weight="700" fill="#B45309">PCAP TAP (eth2)</text>
+
+  <!-- Node 1: Corp-Workstation -->
+  <g filter="url(#shadow)">
+    <rect x="52" y="346" width="252" height="140" rx="10" fill="#FFFFFF" stroke="#2563EB" stroke-width="2.2"/>
+    <rect x="52" y="346" width="252" height="30" rx="10" fill="#2563EB"/>
+    <rect x="52" y="366" width="252" height="10" fill="#2563EB"/>
+    <text x="178" y="366" text-anchor="middle" font-size="13.5" font-weight="800" fill="#FFFFFF">Corp-Workstation</text>
+    <text x="178" y="396" text-anchor="middle" font-size="12" font-weight="700" fill="#1E293B">eth0: 10.167.10.10/24</text>
+    <text x="178" y="416" text-anchor="middle" font-size="11" fill="#475569">Trusts mitmproxy-ca-cert.pem</text>
+    <text x="178" y="435" text-anchor="middle" font-size="11" fill="#475569">Clean POST + AWS/Bearer Exfil Tests</text>
+    <text x="178" y="454" text-anchor="middle" font-size="11" font-weight="600" fill="#1D4ED8">Proxy: 10.167.20.10:8080</text>
+  </g>
+
+  <!-- Node 2: Mitmproxy-TLS-Gateway -->
+  <g filter="url(#shadow)">
+    <rect x="504" y="156" width="272" height="128" rx="10" fill="#FFFFFF" stroke="#059669" stroke-width="2.4"/>
+    <rect x="504" y="156" width="272" height="30" rx="10" fill="#059669"/>
+    <rect x="504" y="176" width="272" height="10" fill="#059669"/>
+    <text x="640" y="176" text-anchor="middle" font-size="13.5" font-weight="800" fill="#FFFFFF">Mitmproxy-TLS-Gateway</text>
+    <text x="640" y="205" text-anchor="middle" font-size="12" font-weight="700" fill="#1E293B">eth0: 10.167.20.10/24  |  :8080</text>
+    <text x="640" y="225" text-anchor="middle" font-size="11.5" fill="#475569">mitmdump v12.3.2 + dlp_guard.py</text>
+    <text x="640" y="244" text-anchor="middle" font-size="11" fill="#047857">HTTP 403 Block on AWS / Bearer / Custom</text>
+    <text x="640" y="263" text-anchor="middle" font-size="11" font-weight="600" fill="#1E293B">Auth DLP Policy API :9090 (401/200)</text>
+  </g>
+
+  <!-- Node 3: Edge-Firewall -->
+  <g filter="url(#shadow)">
+    <rect x="496" y="356" width="288" height="106" rx="10" fill="#FFFFFF" stroke="#0F172A" stroke-width="2.4"/>
+    <rect x="496" y="356" width="288" height="28" rx="10" fill="#0F172A"/>
+    <rect x="496" y="374" width="288" height="10" fill="#0F172A"/>
+    <text x="640" y="375" text-anchor="middle" font-size="13.5" font-weight="800" fill="#FFFFFF">Edge-Firewall (Hairpin Enforcer)</text>
+    <text x="640" y="402" text-anchor="middle" font-size="11" font-weight="700" fill="#1E293B">eth0 .10.1  |  eth1 .20.1  |  eth2 .30.1</text>
+    <text x="640" y="422" text-anchor="middle" font-size="11" fill="#B91C1C">iptables-nft DROP 10.167.10.0/24 -&gt; .30.0/24</text>
+    <text x="640" y="442" text-anchor="middle" font-size="11" fill="#475569">Permits ONLY Hairpin via .20.10:8080</text>
+  </g>
+
+  <!-- Node 4: External-SaaS-API -->
+  <g filter="url(#shadow)">
+    <rect x="976" y="346" width="252" height="140" rx="10" fill="#FFFFFF" stroke="#EA580C" stroke-width="2.2"/>
+    <rect x="976" y="346" width="252" height="30" rx="10" fill="#EA580C"/>
+    <rect x="976" y="366" width="252" height="10" fill="#EA580C"/>
+    <text x="1102" y="366" text-anchor="middle" font-size="13.5" font-weight="800" fill="#FFFFFF">External-SaaS-API</text>
+    <text x="1102" y="396" text-anchor="middle" font-size="12" font-weight="700" fill="#1E293B">eth0: 10.167.30.10/24</text>
+    <text x="1102" y="416" text-anchor="middle" font-size="11.5" fill="#475569">saas.external.lab (TLS 1.3 :443)</text>
+    <text x="1102" y="435" text-anchor="middle" font-size="11" fill="#475569">Logs Received Bodies + DLP Header</text>
+    <text x="1102" y="454" text-anchor="middle" font-size="11" font-weight="700" fill="#C2410C">0 Secrets Ever Received on Server</text>
+  </g>
+
+  <!-- Bottom Matrix -->
+  <rect x="28" y="562" width="1224" height="132" rx="12" fill="#FFFFFF" stroke="#CBD5E1" stroke-width="1.5" filter="url(#shadow)"/>
+  <text x="48" y="590" font-size="14" font-weight="800" fill="#0F172A">End-to-End Verification Matrix (6/6 Automated Checks)</text>
+  <text x="48" y="616" font-size="12" font-weight="700" fill="#B91C1C">1. Hairpin &amp; CA Trust:</text>
+  <text x="190" y="616" font-size="12" fill="#334155">Direct Workstation -&gt; SaaS HTTPS dropped by Edge-Firewall; untrusted client rejected by TLS CA verification.</text>
+  <text x="48" y="641" font-size="12" font-weight="700" fill="#047857">2-3. TLS DLP Inspect:</text>
+  <text x="190" y="641" font-size="12" fill="#334155">Clean HTTPS POST tagged X-DLP-Inspected -&gt; 200 OK; AWS AKIA key &amp; prod Bearer token blocked HTTP 403 inside TLS.</text>
+  <text x="48" y="666" font-size="12" font-weight="700" fill="#1D4ED8">4-6. Live Policy &amp; PCAP:</text>
+  <text x="198" y="666" font-size="12" fill="#334155">Auth API (401/200) hot-blocks Project-Orion-X99; 0 secrets on External-SaaS-API; PCAP proves 0 bypass &amp; 0 WAN packets.</text>
+</svg>

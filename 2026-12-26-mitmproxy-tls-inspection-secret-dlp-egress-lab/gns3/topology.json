@@ -1,0 +1,41 @@
+{
+  "project_name": "ag-demo-mitmproxy-tls-inspection-secret-dlp-egress-lab",
+  "nodes": [
+    {
+      "name": "Corp-Workstation",
+      "template": "FRR - LabForge",
+      "role": "Corporate HTTPS client trusting Mitmproxy Enterprise CA (attempts bypass, clean upload & secret exfil)",
+      "interfaces": {"eth0": "10.167.10.10/24"},
+      "gateway": "10.167.10.1"
+    },
+    {
+      "name": "Edge-Firewall",
+      "template": "FRR - LabForge",
+      "role": "3-Zone Hairpin Egress Firewall enforcing iptables-nft DROP on direct Workstation -> External bypass",
+      "interfaces": {
+        "eth0": "10.167.10.1/24",
+        "eth1": "10.167.20.1/24",
+        "eth2": "10.167.30.1/24"
+      }
+    },
+    {
+      "name": "Mitmproxy-TLS-Gateway",
+      "template": "BIRD - LabForge",
+      "role": "mitmdump v12.3.2 TLS Inspection Gateway (:8080) with Python DLP addon & authenticated Policy API (:9090)",
+      "interfaces": {"eth0": "10.167.20.10/24"},
+      "gateway": "10.167.20.1"
+    },
+    {
+      "name": "External-SaaS-API",
+      "template": "FRR - LabForge",
+      "role": "External HTTPS TLS 1.3 SaaS API (saas.external.lab:443) verifying zero secret leakage",
+      "interfaces": {"eth0": "10.167.30.10/24"},
+      "gateway": "10.167.30.1"
+    }
+  ],
+  "links": [
+    {"a": "Corp-Workstation:eth0", "b": "Edge-Firewall:eth0", "subnet": "10.167.10.0/24", "zone": "Corp LAN"},
+    {"a": "Mitmproxy-TLS-Gateway:eth0", "b": "Edge-Firewall:eth1", "subnet": "10.167.20.0/24", "zone": "TLS Inspection DMZ"},
+    {"a": "External-SaaS-API:eth0", "b": "Edge-Firewall:eth2", "subnet": "10.167.30.0/24", "zone": "External SaaS"}
+  ]
+}
