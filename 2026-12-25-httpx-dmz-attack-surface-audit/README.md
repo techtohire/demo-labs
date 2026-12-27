@@ -1,38 +1,20 @@
-# ProjectDiscovery httpx v1.13.1 Routed DMZ Attack-Surface Discovery & Hardening Audit Lab in GNS3
+# ProjectDiscovery httpx v1.13.1 Routed DMZ Attack-Surface Discovery & nftables Hardening Audit Lab
 
-- **Featured Open-Source Project:** [projectdiscovery/httpx](https://github.com/projectdiscovery/httpx) (**10,784★** on GitHub at discovery, actively maintained Go HTTP security prober, v1.13.1)
-- **Category:** Open-Source Security Tools
-- **Date:** 2026-12-25
-- **GNS3 Project Name:** `ag-demo-httpx-dmz-attack-surface-audit`
+Watch the demo: https://www.youtube.com/watch?v=Gje2TRdLvfE
 
-## Overview & Learning Objectives
+## Overview
 
-Shadow HTTP services, forgotten legacy admin portals (`Apache/2.4.49`), internal Swagger docs (`:8080`), and exposed Prometheus debug endpoints (`:9090`) are among the fastest ways external attackers breach enterprise DMZs. **ProjectDiscovery `httpx`** automates high-speed HTTP probing, status/title/server/technology fingerprinting, and TLS certificate extraction (`-tls-grab`) across routed networks.
+Comprehensive hands-on live Open-Source Security Tools masterclass in GNS3 powered by ProjectDiscovery httpx (projectdiscovery/httpx — 10,784+ stars on GitHub). Run external HTTP/HTTPS fingerprinting and TLS 1.3 certificate extraction across a real cross-vendor OSPF Area 0 perimeter (Edge-FRR + Cisco IOSv 15.9 QEMU Core-IOSv), expose 4 DMZ services, apply live nftables hardening, and prove a 75% attack-surface reduction (4 to 1 hardened HTTPS port). Pre-hardening httpx discovery exposes all 4 DMZ services (:80 Apache/2.4.49 + PHP/7.4.33, :8080 Swagger Express/Uvicorn, :8443 Hardened TLS 1.3 HSTS, and :9090 Prometheus Debug Pprof); post-hardening, only TCP/8443 is permitted while shadow ports {80, 8080, 9090} are dropped.
 
-In this hands-on GNS3 lab, you run `httpx v1.13.1` from an external WAN recon host across an **OSPF Area 0** perimeter (`Edge-FRR` + **Cisco IOSv 15.9.3-M12 QEMU** `Core-IOSv`) targeting a 4-service DMZ server (`172.16.150.10`):
-- **Pre-Hardening Audit:** Discover all 4 exposed DMZ ports (`:80`, `:8080`, `:8443`, `:9090`) with structured JSON telemetry (`-sc -title -server -td -cl -tls-grab -json`).
-- **TLS Certificate Fingerprinting:** Extract exact X.509 `CN=dmz-portal.corp.example` and Subject Alternative Names directly from `:8443`.
-- **Live Perimeter Hardening:** Apply `Edge-FRR` `nftables` policy permitting ONLY hardened HTTPS (`:8443`) while dropping & counting shadow ports `{80, 8080, 9090}`.
-- **Post-Hardening Re-Audit:** Prove a **75% attack-surface reduction (4 → 1 port)** via `httpx` JSON diff, kernel `nftables` drop counters, and live PCAP wire evidence.
+Upstream open-source project: ProjectDiscovery httpx on GitHub: https://github.com/projectdiscovery/httpx
 
-## Lab Topology
+## Contents
 
-![ProjectDiscovery httpx DMZ Audit Topology](gns3/topology.png)
+- scripts/ — build_gns3_lab.py, capture_iosv_screens.py, deploy_lab.py, verify.py
+- configs/ — core-iosv.cfg, dmz_services.py, edge-frr.conf, edge-frr-nftables-hardened.conf
+- gns3/ — httpx-dmz-attack-surface-audit.gns3, httpx-dmz-attack-surface-audit.gns3project, topology.json, topology.png, topology.svg
+- demo-walkthrough.md
+- httpx-dmz-attack-surface-audit-chapters.txt
+- httpx-dmz-attack-surface-audit-youtube-description.txt
 
-## Replication Paths
-
-### Option A: Import the Portable GNS3 Project
-1. In GNS3, select **File → Import portable project** and open `gns3/httpx-dmz-attack-surface-audit.gns3project`.
-2. Start all nodes and run `python3 scripts/deploy_lab.py` then `python3 scripts/verify.py`.
-
-### Option B: Build from Scratch via REST API
-```bash
-export GNS3_SERVER=http://127.0.0.1:3080
-python3 scripts/build_gns3_lab.py
-python3 scripts/deploy_lab.py
-python3 scripts/verify.py
-```
-
-## Cleanup
-
-Stop all nodes and close the GNS3 project (`ag-demo-httpx-dmz-attack-surface-audit`) when finished.
+These files accompany the video on the Network Technician channel.
