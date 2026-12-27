@@ -1,0 +1,55 @@
+{
+  "project_name": "ag-demo-hayabusa-sigma-dfir-timeline-threat-hunting-quarantine-lab",
+  "nodes": [
+    {
+      "name": "Hayabusa-SOC-Hunter",
+      "template": "FRR - LabForge",
+      "role": "Yamato-Security/hayabusa v4.6.0 (4,412 Sigma+Hayabusa rules) + Telemetry Collector (:8514) & SOAR Containment Controller",
+      "interfaces": {"eth0": "10.181.10.10/24"},
+      "gateway": "10.181.10.1"
+    },
+    {
+      "name": "Edge-Firewall-FRR",
+      "template": "FRR - LabForge",
+      "role": "Segmented L3 Firewall (iptables-nft) + Authenticated Containment API (:9000/block)",
+      "interfaces": {
+        "eth0": "10.181.10.1/24",
+        "eth1": "10.181.20.1/24",
+        "eth2": "10.181.30.1/24"
+      }
+    },
+    {
+      "name": "DMZ-Switch",
+      "template": "Ethernet switch",
+      "role": "DMZ L2 Broadcast Segment (10.181.20.0/24) connecting Edge-Firewall to DMZ workloads"
+    },
+    {
+      "name": "DMZ-App-Clean",
+      "template": "FRR - LabForge",
+      "role": "Healthy DMZ Workload shipping benign Sysmon JSONL telemetry (0 Hayabusa alerts, stays online)",
+      "interfaces": {"eth0": "10.181.20.10/24"},
+      "gateway": "10.181.20.1"
+    },
+    {
+      "name": "DMZ-App-Breached",
+      "template": "FRR - LabForge",
+      "role": "Compromised DMZ Workload shipping attack telemetry (mklink shadow copy, Base64 PowerShell IEX, certutil download) & C2 beacons",
+      "interfaces": {"eth0": "10.181.20.20/24"},
+      "gateway": "10.181.20.1"
+    },
+    {
+      "name": "External-C2-Drop",
+      "template": "FRR - LabForge",
+      "role": "Simulated External C2 Listener (TCP :4444) blocked surgically after Hayabusa Sigma detection",
+      "interfaces": {"eth0": "10.181.30.10/24"},
+      "gateway": "10.181.30.1"
+    }
+  ],
+  "links": [
+    {"a": "Hayabusa-SOC-Hunter:eth0", "b": "Edge-Firewall-FRR:eth0", "subnet": "10.181.10.0/24", "zone": "SOC DFIR Hunting VLAN"},
+    {"a": "Edge-Firewall-FRR:eth1", "b": "DMZ-Switch:port0", "subnet": "10.181.20.0/24", "zone": "DMZ Uplink"},
+    {"a": "DMZ-App-Clean:eth0", "b": "DMZ-Switch:port1", "subnet": "10.181.20.0/24", "zone": "DMZ Clean Workload"},
+    {"a": "DMZ-App-Breached:eth0", "b": "DMZ-Switch:port2", "subnet": "10.181.20.0/24", "zone": "DMZ Compromised Workload"},
+    {"a": "Edge-Firewall-FRR:eth2", "b": "External-C2-Drop:eth0", "subnet": "10.181.30.0/24", "zone": "Untrusted External C2"}
+  ]
+}

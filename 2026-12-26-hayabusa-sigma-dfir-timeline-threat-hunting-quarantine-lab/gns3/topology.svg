@@ -1,0 +1,87 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1280 720" width="1280" height="720" font-family="DejaVu Sans, Arial, sans-serif">
+  <rect width="1280" height="720" fill="#F8FAFC"/>
+  <rect x="24" y="18" width="1232" height="68" rx="12" fill="#FFFFFF" stroke="#CBD5E1" stroke-width="2"/>
+  <text x="640" y="48" text-anchor="middle" font-size="22" font-weight="800" fill="#0F172A">Yamato-Security/hayabusa v4.6.0 — Sigma DFIR Timeline &amp; Automated C2 Containment</text>
+  <text x="640" y="72" text-anchor="middle" font-size="13.5" font-weight="700" fill="#475569">6-Node GNS3 SecOps Lab • 4,412 Official Hayabusa &amp; SigmaHQ Rules • Live Telemetry Ingest → Authenticated iptables-nft Block</text>
+
+  <!-- Zone Frames -->
+  <rect x="24" y="106" width="320" height="588" rx="12" fill="#EFF6FF" stroke="#93C5FD" stroke-width="1.8" stroke-dasharray="6,4"/>
+  <text x="36" y="132" font-size="11.8" font-weight="800" fill="#1D4ED8">SOC DFIR HUNTING VLAN (10.181.10.0/24)</text>
+
+  <rect x="368" y="106" width="340" height="588" rx="12" fill="#FFFBEB" stroke="#FCD34D" stroke-width="1.8" stroke-dasharray="6,4"/>
+  <text x="386" y="132" font-size="13" font-weight="800" fill="#B45309">FIREWALL &amp; EXTERNAL C2 SEGMENT</text>
+
+  <rect x="732" y="106" width="524" height="588" rx="12" fill="#ECFDF5" stroke="#6EE7B7" stroke-width="1.8" stroke-dasharray="6,4"/>
+  <text x="750" y="132" font-size="13" font-weight="800" fill="#047857">DMZ APPLICATION SEGMENT (10.181.20.0/24)</text>
+
+  <!-- Orthogonal Links -->
+  <path d="M316,296 H412" fill="none" stroke="#2563EB" stroke-width="4"/>
+  <path d="M664,296 H764" fill="none" stroke="#059669" stroke-width="4"/>
+  <path d="M538,392 V492" fill="none" stroke="#DC2626" stroke-width="4" stroke-dasharray="8,5"/>
+  <path d="M864,296 H904 V242 H942" fill="none" stroke="#059669" stroke-width="4"/>
+  <path d="M864,296 H904 V448 H942" fill="none" stroke="#DC2626" stroke-width="4"/>
+
+  <!-- Hayabusa-SOC-Hunter -->
+  <rect x="52" y="206" width="264" height="196" rx="12" fill="#FFFFFF" stroke="#2563EB" stroke-width="2.6"/>
+  <rect x="52" y="206" width="264" height="34" rx="12" fill="#2563EB"/><rect x="52" y="228" width="264" height="12" fill="#2563EB"/>
+  <text x="184" y="229" text-anchor="middle" font-size="15" font-weight="800" fill="#FFFFFF">Hayabusa-SOC-Hunter</text>
+  <text x="184" y="262" text-anchor="middle" font-size="12.5" font-weight="700" fill="#1E293B">eth0: 10.181.10.10/24</text>
+  <text x="184" y="286" text-anchor="middle" font-size="12" font-weight="700" fill="#1D4ED8">hayabusa v4.6.0 (Rust Static)</text>
+  <text x="184" y="310" text-anchor="middle" font-size="12" font-weight="700" fill="#7C3AED">4,412 Official Sigma Rules</text>
+  <text x="184" y="334" text-anchor="middle" font-size="11.5" fill="#334155">HTTP Collector :8514/ingest</text>
+  <text x="184" y="358" text-anchor="middle" font-size="11.5" font-weight="700" fill="#047857">JSONL Timeline + HTML Report</text>
+  <text x="184" y="382" text-anchor="middle" font-size="11" fill="#475569">Triggers Auth FW Containment</text>
+
+  <!-- Edge-Firewall-FRR -->
+  <rect x="412" y="200" width="252" height="192" rx="12" fill="#FFFFFF" stroke="#0F172A" stroke-width="2.6"/>
+  <rect x="412" y="200" width="252" height="34" rx="12" fill="#0F172A"/><rect x="412" y="222" width="252" height="12" fill="#0F172A"/>
+  <text x="538" y="223" text-anchor="middle" font-size="15" font-weight="800" fill="#FFFFFF">Edge-Firewall-FRR</text>
+  <text x="538" y="256" text-anchor="middle" font-size="12" font-weight="700" fill="#1E293B">eth0: .10.1 | eth1: .20.1</text>
+  <text x="538" y="278" text-anchor="middle" font-size="12" font-weight="700" fill="#1E293B">eth2: 10.181.30.1/24</text>
+  <text x="538" y="306" text-anchor="middle" font-size="12" font-weight="800" fill="#7C3AED">Auth Policy API (:9000/block)</text>
+  <text x="538" y="330" text-anchor="middle" font-size="12" font-weight="800" fill="#DC2626">DROP Breached → C2 (:4444)</text>
+  <text x="538" y="354" text-anchor="middle" font-size="11.5" font-weight="700" fill="#047857">ALLOW Clean + SOC Telemetry</text>
+  <text x="538" y="378" text-anchor="middle" font-size="11" fill="#475569">X-API-Key Enforced (401/200)</text>
+
+  <!-- External-C2-Drop -->
+  <rect x="412" y="492" width="252" height="150" rx="12" fill="#FFFFFF" stroke="#DC2626" stroke-width="2.6"/>
+  <rect x="412" y="492" width="252" height="34" rx="12" fill="#DC2626"/><rect x="412" y="514" width="252" height="12" fill="#DC2626"/>
+  <text x="538" y="515" text-anchor="middle" font-size="15" font-weight="800" fill="#FFFFFF">External-C2-Drop</text>
+  <text x="538" y="548" text-anchor="middle" font-size="12.5" font-weight="700" fill="#1E293B">eth0: 10.181.30.10/24</text>
+  <text x="538" y="574" text-anchor="middle" font-size="12" font-weight="700" fill="#B91C1C">C2 Listener TCP :4444</text>
+  <text x="538" y="598" text-anchor="middle" font-size="11.5" fill="#334155">Pre-Hunt: Beacons Reach C2</text>
+  <text x="538" y="622" text-anchor="middle" font-size="11.5" font-weight="800" fill="#047857">Post-Hunt: 100% DROPPED</text>
+
+  <!-- DMZ-Switch -->
+  <rect x="764" y="246" width="100" height="100" rx="12" fill="#FFFFFF" stroke="#059669" stroke-width="2.4"/>
+  <rect x="764" y="246" width="100" height="28" rx="12" fill="#059669"/><rect x="764" y="264" width="100" height="10" fill="#059669"/>
+  <text x="814" y="265" text-anchor="middle" font-size="12" font-weight="800" fill="#FFFFFF">DMZ-SW</text>
+  <text x="814" y="300" text-anchor="middle" font-size="11.5" font-weight="700" fill="#1E293B">L2 Switch</text>
+  <text x="814" y="324" text-anchor="middle" font-size="11" fill="#475569">.20.0/24</text>
+
+  <!-- DMZ-App-Clean -->
+  <rect x="942" y="170" width="286" height="148" rx="12" fill="#FFFFFF" stroke="#059669" stroke-width="2.6"/>
+  <rect x="942" y="170" width="286" height="32" rx="12" fill="#059669"/><rect x="942" y="192" width="286" height="10" fill="#059669"/>
+  <text x="1085" y="191" text-anchor="middle" font-size="14.5" font-weight="800" fill="#FFFFFF">DMZ-App-Clean (Healthy)</text>
+  <text x="1085" y="224" text-anchor="middle" font-size="12" font-weight="700" fill="#1E293B">eth0: 10.181.20.10/24</text>
+  <text x="1085" y="248" text-anchor="middle" font-size="11.5" font-weight="700" fill="#047857">Benign nginx.exe Telemetry</text>
+  <text x="1085" y="272" text-anchor="middle" font-size="11.5" font-weight="800" fill="#047857">0 Hayabusa False Positives</text>
+  <text x="1085" y="296" text-anchor="middle" font-size="11" fill="#475569">Stays 100% Online Post-Block</text>
+
+  <!-- DMZ-App-Breached -->
+  <rect x="942" y="370" width="286" height="172" rx="12" fill="#FFFFFF" stroke="#DC2626" stroke-width="2.6"/>
+  <rect x="942" y="370" width="286" height="32" rx="12" fill="#DC2626"/><rect x="942" y="392" width="286" height="10" fill="#DC2626"/>
+  <text x="1085" y="391" text-anchor="middle" font-size="14.5" font-weight="800" fill="#FFFFFF">DMZ-App-Breached (Isolated)</text>
+  <text x="1085" y="424" text-anchor="middle" font-size="12" font-weight="700" fill="#1E293B">eth0: 10.181.20.20/24</text>
+  <text x="1085" y="448" text-anchor="middle" font-size="11.5" font-weight="700" fill="#B91C1C">mklink ShadowCopy + PS Base64</text>
+  <text x="1085" y="472" text-anchor="middle" font-size="11.5" font-weight="700" fill="#B91C1C">certutil.exe Direct-IP Download</text>
+  <text x="1085" y="496" text-anchor="middle" font-size="11.5" font-weight="800" fill="#7C3AED">Multiple HIGH Sigma Detections</text>
+  <text x="1085" y="520" text-anchor="middle" font-size="11" fill="#475569">C2 Blocked • Telemetry Preserved</text>
+
+  <!-- Legend -->
+  <rect x="52" y="582" width="264" height="84" rx="10" fill="#FFFFFF" stroke="#CBD5E1" stroke-width="1.5"/>
+  <text x="68" y="606" font-size="12" font-weight="800" fill="#0F172A">LIVE WORKFLOW LEGEND</text>
+  <text x="68" y="628" font-size="11" font-weight="700" fill="#1D4ED8">1. DMZ ships Sysmon JSONL → :8514</text>
+  <text x="68" y="646" font-size="11" font-weight="700" fill="#7C3AED">2. Hayabusa hunts 4,412 Sigma rules</text>
+  <text x="68" y="662" font-size="11" font-weight="700" fill="#DC2626">3. Auth FW API blocks Breached→C2</text>
+</svg>
