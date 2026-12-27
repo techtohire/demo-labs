@@ -1,64 +1,49 @@
-# mitmproxy/mitmproxy v12.3.2 — Enterprise TLS Inspection, Secret-Exfiltration DLP & Egress Enforcement Lab
+# mitmproxy/mitmproxy v12.3.2 Enterprise TLS Inspection, Secret-Exfiltration DLP & Egress Enforcement
 
-- **Upstream Repository:** [mitmproxy/mitmproxy](https://github.com/mitmproxy/mitmproxy) (**48,108★** at discovery time, MIT)
-- **Category:** Network Security / TLS Inspection & Data Loss Prevention (DLP)
-- **GNS3 Project:** `ag-demo-mitmproxy-tls-inspection-secret-dlp-egress-lab`
+Watch the demo: https://www.youtube.com/watch?v=GNEuABxBv_Q
 
-## Overview & Learning Objectives
+## Overview
 
-[Mitmproxy](https://github.com/mitmproxy/mitmproxy) is one of the world's most popular open-source TLS-capable intercepting HTTP/HTTPS proxies and programmable Python traffic-inspection engines. In enterprise security architectures, outbound HTTPS encryption blinds traditional perimeter firewalls to credential leaks — unless traffic is forced through a TLS-inspecting security gateway.
+GNS3 Live Masterclass #160 — mitmproxy v12.3.2 Enterprise TLS Inspection & DLP
 
-In this air-gapped 4-node GNS3 lab, you enforce a **mandatory hairpin TLS egress architecture** on `Edge-Firewall` (`iptables-nft`), deploy **`mitmdump v12.3.2`** with full **dual-leg certificate verification** (Enterprise Root CA on the client leg + SaaS Root CA on the upstream leg), run a programmable Python DLP addon (`configs/dlp_guard.py`) that blocks AWS keys, production Bearer tokens, and hot-reloaded custom codenames inside encrypted HTTPS payloads with `HTTP 403`, and prove zero secret leakage on both `External-SaaS-API` and a live GNS3 wire PCAP.
+Hands-on GNS3 live lab walkthrough covering Network Security with full automated verification and wire packet capture proof.
 
-## Topology Diagram
+Upstream GitHub Repository: https://github.com/mitmproxy/mitmproxy
+Full Networking, Routing, Automation & Security Courses on Udemy: https://www.udemy.com/user/ccai/
+Engineering Guides & Career Mentorship: https://www.techtohire.com/about
 
-![Mitmproxy TLS Inspection & DLP Topology](gns3/topology.png)
+Chapters:
+00:00 Intro: Enterprise TLS Inspection & Secret DLP with mitmproxy v12.3.2
+02:14 4-Node Mandatory Hairpin TLS Architecture & Dual-Leg PKI
+03:52 Hop-by-Hop Walk #1: Clean HTTPS Upload Across Dual-Leg Verified TLS
+05:41 Hop-by-Hop Walk #2: Direct Bypass Drop & Encrypted Secret Blocking (HTTP 403)
+07:31 Dual-Leg TLS Trust Architecture: Why Upstream CA Verification Matters
+08:50 Deep Dive: Programmable Python DLP Addon & Embedded Policy API (configs/dlp_guard.py)
+10:18 Deep Dive: Mandatory Hairpin Firewall & Dual-Leg PKI Setup (scripts/setup_lab.py)
+11:26 Deep Dive: External TLS 1.3 SaaS Receiver (configs/external-saas-https.py)
+12:26 Automated GNS3 Topology Deployment & Portable Replication
+13:30 Live Verification (Checks 1–3): Hairpin Drop, Clean Tag & Secret 403 Blocks
+14:44 Live Verification (Checks 4–6): Hot Policy Reload, Zero Leakage & 31.6 KB Wire PCAP
+16:11 Knowledge Check Quiz: Test Your TLS Inspection & DLP Mastery (3 Questions)
+19:21 Production Enterprise Blueprint, Replication & Outro
 
-### Node, Interface & IP Table
+Check out our full Udemy catalog at https://www.udemy.com/user/ccai/ and visit https://www.techtohire.com/about!
 
-| Node | GNS3 Template | Interface | IPv4 / CIDR | Role |
-|---|---|---|---|---|
-| `Corp-Workstation` | `FRR - LabForge` | `eth0` | `10.167.10.10/24` | HTTPS client trusting Enterprise Mitmproxy CA |
-| `Edge-Firewall` | `FRR - LabForge` | `eth0` / `eth1` / `eth2` | `.10.1` / `.20.1` / `.30.1` | 3-zone L3 router enforcing mandatory hairpin proxy (`iptables-nft`) |
-| `Mitmproxy-TLS-Gateway` | `BIRD - LabForge` | `eth0` | `10.167.20.10/24` | `mitmdump v12.3.2` (`:8080`), `dlp_guard.py` addon & Policy API (`:9090`) |
-| `External-SaaS-API` | `FRR - LabForge` | `eth0` | `10.167.30.10/24` | TLS 1.3 HTTPS server (`saas.external.lab:443`) verifying zero leakage |
+## Contents
 
-## Prerequisites
+- `README.md`
+- `configs/dlp_guard.py`
+- `configs/external-saas-https.py`
+- `demo-walkthrough.md`
+- `gns3/mitmproxy-tls-inspection-secret-dlp-egress-lab.gns3`
+- `gns3/mitmproxy-tls-inspection-secret-dlp-egress-lab.gns3project`
+- `gns3/topology.json`
+- `gns3/topology.png`
+- `gns3/topology.svg`
+- `mitmproxy-tls-inspection-secret-dlp-egress-lab-chapters.txt`
+- `mitmproxy-tls-inspection-secret-dlp-egress-lab-youtube-description.txt`
+- `scripts/build_gns3_lab.py`
+- `scripts/setup_lab.py`
+- `scripts/verify.py`
 
-- Local GNS3 server (`GNS3_SERVER`, default `http://127.0.0.1:3080`)
-- GNS3 Docker templates: `FRR - LabForge` and `BIRD - LabForge`
-- Python 3.9+, `openssl` CLI, and official Linux x86_64 `mitmdump` (`v12.3.2`) binary in `MITMPROXY_BIN_DIR` (default `/usr/local/bin`)
-
-## Replication Paths
-
-### Option A — Import Portable GNS3 Project
-1. Import `gns3/mitmproxy-tls-inspection-secret-dlp-egress-lab.gns3project` via **File → Import portable project**.
-2. Start all 4 nodes, then run `scripts/setup_lab.py` and `scripts/verify.py`.
-
-### Option B — Build From Scratch via GNS3 REST API
-```bash
-export GNS3_SERVER="http://127.0.0.1:3080"
-export MITMPROXY_BIN_DIR="/path/to/mitmproxy-12.3.2"
-
-python3 scripts/build_gns3_lab.py
-python3 scripts/setup_lab.py
-python3 scripts/verify.py
-```
-
-## Verification Checks (`scripts/verify.py`)
-
-1. **Hairpin Bypass Blocked & CA Trust Enforced:** Direct `Corp-Workstation → External-SaaS-API` HTTPS dropped by `Edge-Firewall`; untrusted client rejected by TLS certificate verification.
-2. **Clean HTTPS Inspected & Tagged:** Valid HTTPS POST succeeds (`200 OK`) with `X-DLP-Inspected: mitmproxy-12.3.2` and upstream TLS verified against `saas-ca.pem`.
-3. **Secret Exfiltration Blocked Inside TLS:** Encrypted POST payloads containing AWS `AKIA...` keys or `Bearer sk-prod-...` headers return `HTTP 403 Forbidden` before reaching `External-SaaS-API`.
-4. **Authenticated Dynamic Policy Hot-Reload:** Unauthenticated `POST /dlp-policy` returns `401`; authenticated `X-API-Key` call returns `200` and hot-blocks `Project-Orion-X99` with zero proxy restart.
-5. **Zero Leakage Audit:** `External-SaaS-API` log proves zero secrets arrived; `mitmproxy-dlp-sample.jsonl` records every `ALLOW` and `BLOCK` decision.
-6. **Wire PCAP Forensics:** `captures/mitmproxy-external-egress.pcap` confirms TLS `:443` traffic originates strictly from `Mitmproxy-TLS-Gateway`, zero packets from `Corp-Workstation`, zero secrets on wire, and zero WAN traffic.
-
-## Files Included
-
-- `gns3/mitmproxy-tls-inspection-secret-dlp-egress-lab.gns3project` & `gns3/mitmproxy-tls-inspection-secret-dlp-egress-lab.gns3`
-- `gns3/topology.json`, `gns3/topology.svg`, `gns3/topology.png`
-- `configs/dlp_guard.py`, `configs/external-saas-https.py`
-- `scripts/build_gns3_lab.py`, `scripts/setup_lab.py`, `scripts/verify.py`
-- `captures/verify-output.txt`, `captures/mitmproxy-dlp-sample.jsonl`, `captures/mitmproxy-external-egress.pcap`
-- `demo-walkthrough.md` & `metadata.json`
+These files accompany the video on the Network Technician channel.
