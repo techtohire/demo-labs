@@ -1,0 +1,80 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1280" height="680" viewBox="0 0 1280 680" font-family="Inter, Segoe UI, Arial, sans-serif">
+  <defs>
+    <marker id="arrBlue" markerWidth="10" markerHeight="10" refX="8" refY="3" orient="auto"><path d="M0,0 L8,3 L0,6 Z" fill="#2563EB"/></marker>
+    <marker id="arrPink" markerWidth="10" markerHeight="10" refX="8" refY="3" orient="auto"><path d="M0,0 L8,3 L0,6 Z" fill="#DB2777"/></marker>
+    <marker id="arrGreen" markerWidth="10" markerHeight="10" refX="8" refY="3" orient="auto"><path d="M0,0 L8,3 L0,6 Z" fill="#059669"/></marker>
+  </defs>
+  <rect width="1280" height="680" fill="#F8FAFC"/>
+  <rect x="24" y="20" width="1232" height="64" rx="12" fill="#FFFFFF" stroke="#CBD5E1" stroke-width="1.5"/>
+  <text x="48" y="50" font-size="22" font-weight="700" fill="#0F172A">HashiCorp Consul v2.1.1 Dynamic Service Discovery, DNS Failover &amp; NetOps KV Automation</text>
+  <text x="48" y="72" font-size="13" fill="#475569">GNS3 3-Zone Routed Fabric • Active 2s HTTP Health Checks • Zero-Touch DNS Failover &amp; Self-Healing • Versioned NetOps KV Store</text>
+
+  <!-- Zones -->
+  <rect x="28" y="108" width="268" height="460" rx="14" fill="#EFF6FF" stroke="#93C5FD" stroke-width="1.5"/>
+  <text x="162" y="136" text-anchor="middle" font-size="13" font-weight="700" fill="#1D4ED8">CLIENT ZONE (10.26.30.0/24)</text>
+
+  <rect x="336" y="108" width="414" height="460" rx="14" fill="#FDF2F8" stroke="#F9A8D4" stroke-width="1.5"/>
+  <text x="543" y="136" text-anchor="middle" font-size="13" font-weight="700" fill="#9D174D">CONTROL PLANE &amp; CORE ROUTER</text>
+
+  <rect x="790" y="108" width="464" height="460" rx="14" fill="#ECFDF5" stroke="#6EE7B7" stroke-width="1.5"/>
+  <text x="1022" y="136" text-anchor="middle" font-size="13" font-weight="700" fill="#047857">BACKEND CLUSTER (172.16.26.0/24)</text>
+
+  <!-- Orthogonal Links -->
+  <path d="M 270 432 L 386 432" stroke="#2563EB" stroke-width="3.5" fill="none" marker-end="url(#arrBlue)"/>
+  <path d="M 543 348 L 543 306" stroke="#DB2777" stroke-width="3.5" fill="none" marker-end="url(#arrPink)"/>
+  <path d="M 700 432 L 826 432" stroke="#059669" stroke-width="3.5" fill="none" marker-end="url(#arrGreen)"/>
+  <path d="M 906 410 L 948 410 L 948 258 L 990 258" stroke="#059669" stroke-width="3" fill="none" marker-end="url(#arrGreen)"/>
+  <path d="M 906 454 L 948 454 L 948 454 L 990 454" stroke="#059669" stroke-width="3" fill="none" marker-end="url(#arrGreen)"/>
+
+  <!-- Node 1: Client-Edge -->
+  <rect x="52" y="348" width="218" height="172" rx="12" fill="#FFFFFF" stroke="#2563EB" stroke-width="2.5"/>
+  <text x="161" y="382" text-anchor="middle" font-size="17" font-weight="700" fill="#0F172A">Client-Edge</text>
+  <text x="161" y="406" text-anchor="middle" font-size="13" font-weight="600" fill="#2563EB">eth0: 10.26.30.10/24</text>
+  <text x="161" y="432" text-anchor="middle" font-size="11.5" fill="#334155">DNS Query :8600</text>
+  <text x="161" y="452" text-anchor="middle" font-size="11.5" fill="#334155">corp-api.service.consul</text>
+  <text x="161" y="476" text-anchor="middle" font-size="11.5" font-weight="700" fill="#059669">Auto-Failover Verified</text>
+
+  <!-- Node 2: Consul-Server -->
+  <rect x="386" y="160" width="314" height="146" rx="12" fill="#FFFFFF" stroke="#DB2777" stroke-width="2.5"/>
+  <text x="543" y="192" text-anchor="middle" font-size="18" font-weight="700" fill="#0F172A">Consul-Server (v2.1.1)</text>
+  <text x="543" y="216" text-anchor="middle" font-size="13" font-weight="600" fill="#DB2777">eth0: 10.26.10.10/24 (OOB: DOWN)</text>
+  <text x="543" y="242" text-anchor="middle" font-size="12" fill="#334155">HTTP API + KV (:8500) • DNS (:8600)</text>
+  <text x="543" y="264" text-anchor="middle" font-size="12" font-weight="600" fill="#059669">Raft Leader • Active 2s HTTP Checks</text>
+  <text x="543" y="286" text-anchor="middle" font-size="11.5" fill="#475569">GNS3 Wire PCAP on eth0</text>
+
+  <!-- Node 3: Core-FRR -->
+  <rect x="386" y="348" width="314" height="172" rx="12" fill="#FFFFFF" stroke="#7C3AED" stroke-width="2.5"/>
+  <text x="543" y="382" text-anchor="middle" font-size="18" font-weight="700" fill="#0F172A">Core-FRR</text>
+  <text x="543" y="408" text-anchor="middle" font-size="12.5" font-weight="600" fill="#DB2777">eth0: 10.26.10.1/24 (Control)</text>
+  <text x="543" y="430" text-anchor="middle" font-size="12.5" font-weight="600" fill="#059669">eth1: 172.16.26.1/24 (Backends)</text>
+  <text x="543" y="452" text-anchor="middle" font-size="12.5" font-weight="600" fill="#2563EB">eth2: 10.26.30.1/24 (Client)</text>
+  <text x="543" y="484" text-anchor="middle" font-size="11.5" fill="#475569">3-Zone Routed L3 Spine</text>
+
+  <!-- Backend-SW -->
+  <rect x="826" y="394" width="80" height="76" rx="10" fill="#FFFFFF" stroke="#059669" stroke-width="2"/>
+  <text x="866" y="428" text-anchor="middle" font-size="12" font-weight="700" fill="#0F172A">Backend</text>
+  <text x="866" y="446" text-anchor="middle" font-size="12" font-weight="700" fill="#059669">SW</text>
+
+  <!-- Node 4: App-Node-A -->
+  <rect x="990" y="182" width="236" height="148" rx="12" fill="#FFFFFF" stroke="#059669" stroke-width="2.5"/>
+  <text x="1108" y="216" text-anchor="middle" font-size="17" font-weight="700" fill="#0F172A">App-Node-A</text>
+  <text x="1108" y="240" text-anchor="middle" font-size="13" font-weight="600" fill="#059669">172.16.26.11:8080</text>
+  <text x="1108" y="266" text-anchor="middle" font-size="12" fill="#334155">corp-api-node-a (primary)</text>
+  <text x="1108" y="288" text-anchor="middle" font-size="11.5" font-weight="700" fill="#D97706">Fault-Injected &amp; Healed!</text>
+
+  <!-- Node 5: App-Node-B -->
+  <rect x="990" y="380" width="236" height="148" rx="12" fill="#FFFFFF" stroke="#059669" stroke-width="2.5"/>
+  <text x="1108" y="414" text-anchor="middle" font-size="17" font-weight="700" fill="#0F172A">App-Node-B</text>
+  <text x="1108" y="438" text-anchor="middle" font-size="13" font-weight="600" fill="#059669">172.16.26.12:8080</text>
+  <text x="1108" y="464" text-anchor="middle" font-size="12" fill="#334155">corp-api-node-b (secondary)</text>
+  <text x="1108" y="486" text-anchor="middle" font-size="11.5" font-weight="700" fill="#059669">Surviving Failover Target</text>
+
+  <!-- Legend Footer -->
+  <rect x="28" y="592" width="1226" height="62" rx="10" fill="#FFFFFF" stroke="#CBD5E1" stroke-width="1.5"/>
+  <line x1="56" y1="623" x2="100" y2="623" stroke="#2563EB" stroke-width="3.5" marker-end="url(#arrBlue)"/>
+  <text x="112" y="628" font-size="12.5" font-weight="600" fill="#0F172A">Client DNS Query (:8600) &amp; API Traffic</text>
+  <line x1="426" y1="623" x2="470" y2="623" stroke="#DB2777" stroke-width="3.5" marker-end="url(#arrPink)"/>
+  <text x="482" y="628" font-size="12.5" font-weight="600" fill="#0F172A">Consul Control Plane &amp; KV API (:8500)</text>
+  <line x1="806" y1="623" x2="850" y2="623" stroke="#059669" stroke-width="3.5" marker-end="url(#arrGreen)"/>
+  <text x="862" y="628" font-size="12.5" font-weight="600" fill="#0F172A">Active 2s HTTP Health Checks (.11 &amp; .12)</text>
+</svg>

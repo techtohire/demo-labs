@@ -1,0 +1,15 @@
+{
+  "ID": "corp-api-node-a",
+  "Name": "corp-api",
+  "Tags": ["v2", "primary", "dmz-backend"],
+  "Address": "172.16.26.11",
+  "Port": 8080,
+  "Check": {
+    "CheckID": "http-corp-api-node-a",
+    "Name": "HTTP /health on App-Node-A",
+    "HTTP": "http://172.16.26.11:8080/health",
+    "Method": "GET",
+    "Interval": "2s",
+    "Timeout": "1s"
+  }
+}

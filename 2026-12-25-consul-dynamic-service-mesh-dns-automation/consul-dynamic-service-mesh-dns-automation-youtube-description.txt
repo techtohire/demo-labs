@@ -1,0 +1,40 @@
+Title:
+HashiCorp Consul v2.1.1 Live GNS3 Lab (Real Consoles + Live Chrome Consul Web GUI: Zero-TTL DNS Failover & KV!)
+
+Description:
+Comprehensive hands-on Network Automation masterclass in GNS3 powered by HashiCorp Consul v2.1.1 (hashicorp/consul — 30,163+ stars on GitHub)! Watch 100% real, un-doctored GNS3 device consoles AND live Google Chrome walkthroughs of HashiCorp Consul's native Web GUI (:8500/ui/) over a live GNS3 NAT internet uplink as we install Consul from scratch, register dual healthy backends, crash App-Node-A live and watch it flip RED Critical in the Web GUI while vanishing from zero-TTL DNS automatically, self-heal back to 2 GREEN Passing nodes, and update versioned NetOps KV policies!
+
+What You Will Master & Replicate:
+• 5-node 3-zone routed GNS3 fabric + live GNS3 NAT: Client-Edge ↔ Core-FRR ↔ Consul-Server (:8500 Web GUI / :8600 DNS) & App-Node-A / App-Node-B
+• Live HashiCorp Consul v2.1.1 install, Raft leader bootstrap, service registration & NetOps KV seeding
+• Real Chrome Consul Web GUI demos: Healthy Services/Instances (2 GREEN) -> Live Crash (RED Critical) -> Self-Healed (2 GREEN) + Live KV Editor!
+• Zero-TTL DNS failover across Core-FRR, GNS3 wire DNS/health-check PCAP & 3-Question Knowledge Check Quiz!
+
+Upstream Open-Source Project:
+• HashiCorp Consul on GitHub: https://github.com/hashicorp/consul
+
+Hands-On Courses & Resources:
+• Udemy Classes: https://www.udemy.com/user/ccai/
+• TechToHire Engineering Resources: https://www.techtohire.com/about
+
+Chapters:
+00:00 Intro: HashiCorp Consul v2.1.1 Dynamic DNS Failover & Live Web GUI Masterclass
+02:29 5-Node 3-Zone Routed Consul Fabric & Live GNS3 NAT Internet Uplink
+03:43 Hop-by-Hop Walk #1: Baseline Dual-Node Discovery → Live Crash → Zero-Touch DNS Failover
+05:08 Hop-by-Hop Walk #2: Self-Healing Re-Admission & Versioned NetOps KV Automation
+06:26 Live Console: Installing HashiCorp Consul v2.1.1 Over GNS3 NAT & Registering Services
+08:18 Live Web GUI #1: HashiCorp Consul Baseline UI — Healthy Services, Instances & KV Store
+09:13 Live Console: Client-Edge Routed Consul Zero-TTL DNS Discovery Across Core-FRR
+10:15 Live Web GUI #2: App-Node-A Crashed — Watching Consul UI Flip RED Critical Live!
+10:55 Live Console: Client-Edge Proves Automatic DNS Eviction & Surviving Node Traffic
+11:36 Live Web GUI #3: Automatic Self-Healing (2 GREEN) & Live NetOps KV Policy Update
+12:29 Knowledge Check Quiz: Test Your HashiCorp Consul & Dynamic DNS Mastery
+14:23 Enterprise Consul HA Cluster, Connect mTLS Mesh, Lab Replication Kit & Outro
+
+Lab Package Contents:
+• gns3/consul-dynamic-service-mesh-dns-automation.gns3project (portable GNS3 import)
+• configs/ (consul-server.hcl, service-app-a.json, service-app-b.json, backend_api.py)
+• scripts/ (build_gns3_lab.py, setup_lab.py, verify.py)
+• captures/ (verify-output.txt, consul-kv-netops.json, consul-health-snapshot.json, consul-dns-failover.pcap)
+
+#Consul #HashiCorp #NetworkAutomation #ServiceDiscovery #DNSFailover #GNS3 #NetOps #DevOps #OpenSource #NetworkTechnician

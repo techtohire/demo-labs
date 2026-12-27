@@ -1,0 +1,52 @@
+{
+  "project_name": "ag-demo-consul-dynamic-service-mesh-dns-automation",
+  "category": "Network Automation",
+  "nodes": [
+    {
+      "name": "Consul-Server",
+      "template": "FRR - LabForge",
+      "role": "HashiCorp Consul v2.1.1 Raft Server (:8500 API/KV, :8600 DNS) running active 2s HTTP health checks",
+      "interfaces": {"eth0": "10.26.10.10/24", "eth1": "OOB-NAT (bootstrap only; DOWN during tests)"},
+      "default_gw": "10.26.10.1"
+    },
+    {
+      "name": "Core-FRR",
+      "template": "FRR - LabForge",
+      "role": "3-zone L3 router interconnecting Control Plane, Backend Cluster, and Client Zone",
+      "interfaces": {"eth0": "10.26.10.1/24", "eth1": "172.16.26.1/24", "eth2": "10.26.30.1/24"}
+    },
+    {
+      "name": "Backend-SW",
+      "template": "Ethernet switch",
+      "role": "L2 switch connecting Core-FRR:eth1 to App-Node-A and App-Node-B on 172.16.26.0/24"
+    },
+    {
+      "name": "App-Node-A",
+      "template": "FRR - LabForge",
+      "role": "Primary Corp API backend (:8080, /health) — crashed and restarted live to prove DNS failover & self-healing",
+      "interfaces": {"eth0": "172.16.26.11/24"},
+      "default_gw": "172.16.26.1"
+    },
+    {
+      "name": "App-Node-B",
+      "template": "FRR - LabForge",
+      "role": "Secondary Corp API backend (:8080, /health) — surviving failover target",
+      "interfaces": {"eth0": "172.16.26.12/24"},
+      "default_gw": "172.16.26.1"
+    },
+    {
+      "name": "Client-Edge",
+      "template": "FRR - LabForge",
+      "role": "Client querying Consul DNS (10.26.10.10:8600) across Core-FRR and verifying API reachability",
+      "interfaces": {"eth0": "10.26.30.10/24"},
+      "default_gw": "10.26.30.1"
+    }
+  ],
+  "links": [
+    {"from": "Consul-Server:eth0", "to": "Core-FRR:eth0", "subnet": "10.26.10.0/24"},
+    {"from": "Core-FRR:eth1", "to": "Backend-SW:0", "subnet": "172.16.26.0/24"},
+    {"from": "Backend-SW:1", "to": "App-Node-A:eth0", "subnet": "172.16.26.0/24"},
+    {"from": "Backend-SW:2", "to": "App-Node-B:eth0", "subnet": "172.16.26.0/24"},
+    {"from": "Core-FRR:eth2", "to": "Client-Edge:eth0", "subnet": "10.26.30.0/24"}
+  ]
+}
