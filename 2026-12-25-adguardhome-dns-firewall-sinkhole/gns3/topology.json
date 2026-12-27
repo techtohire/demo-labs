@@ -1,0 +1,74 @@
+{
+  "project_name": "ag-demo-adguardhome-dns-firewall-sinkhole",
+  "project_id": "b477ad87-728e-4bab-b1cd-7da814d0ef36",
+  "nodes": [
+    {
+      "name": "Corp-Client",
+      "template": "FRR - LabForge",
+      "interfaces": {
+        "eth0": "172.16.130.10/24"
+      },
+      "dns": "10.130.20.53"
+    },
+    {
+      "name": "AdGuard-DNS",
+      "template": "FRR - LabForge",
+      "interfaces": {
+        "eth0": "10.130.20.53/24"
+      },
+      "service": "AdGuard Home v1.0.3 DNS Firewall & C2 Sinkhole (:53, :3000)"
+    },
+    {
+      "name": "Edge-FRR",
+      "template": "FRR - LabForge",
+      "interfaces": {
+        "lo": "10.130.0.1/32",
+        "eth0": "10.130.12.1/30",
+        "eth1": "172.16.130.1/24",
+        "eth2": "10.130.20.1/24"
+      },
+      "ospf_area": 0,
+      "security": "nftables anti-bypass DNS guard (drops direct LAN->WAN UDP/TCP 53 & DoT 853)"
+    },
+    {
+      "name": "WAN-IOSv",
+      "template": "Cisco IOSv 15.9.3-M12 (CML)",
+      "interfaces": {
+        "Loopback0": "10.130.0.2/32",
+        "Gi0/0": "10.130.12.2/30",
+        "Gi0/1": "198.51.100.1/24"
+      },
+      "ospf_area": 0
+    },
+    {
+      "name": "Upstream-DNS",
+      "template": "FRR - LabForge",
+      "interfaces": {
+        "eth0": "198.51.100.53/24"
+      },
+      "service": "Authoritative RFC 1035 Upstream DNS (:53)"
+    }
+  ],
+  "links": [
+    {
+      "a": "Corp-Client:eth0",
+      "b": "Edge-FRR:eth1",
+      "subnet": "172.16.130.0/24"
+    },
+    {
+      "a": "AdGuard-DNS:eth0",
+      "b": "Edge-FRR:eth2",
+      "subnet": "10.130.20.0/24"
+    },
+    {
+      "a": "Edge-FRR:eth0",
+      "b": "WAN-IOSv:Gi0/0",
+      "subnet": "10.130.12.0/30"
+    },
+    {
+      "a": "WAN-IOSv:Gi0/1",
+      "b": "Upstream-DNS:eth0",
+      "subnet": "198.51.100.0/24"
+    }
+  ]
+}
