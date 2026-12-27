@@ -1,0 +1,27 @@
+name: exabgp-anycast-demo
+x-common: &common
+  network_mode: none
+  labels: {lab: exabgp-anycast-demo}
+  cap_add: [NET_ADMIN]
+  volumes: ["./:/lab:ro"]
+  stop_grace_period: 1s
+  command: ["sleep", "infinity"]
+x-node: &node
+  <<: *common
+  image: exabgp-anycast-demo:local
+  build: .
+services:
+  client:
+    <<: *common
+    image: quay.io/frrouting/frr:10.7.1
+  edge:
+    <<: *common
+    image: quay.io/frrouting/frr:10.7.1
+    cap_add: [NET_ADMIN, NET_RAW, SYS_ADMIN]
+    sysctls: {net.ipv4.ip_forward: "1"}
+  a:
+    <<: *node
+    hostname: node-a
+  b:
+    <<: *node
+    hostname: node-b
