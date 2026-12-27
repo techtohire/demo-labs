@@ -1,0 +1,41 @@
+Title:
+VictoriaMetrics v1.159.0 + vmalert + Grafana OSS v11.5.2 Live GNS3 SecOps Lab (Real vmui, vmalert & Grafana Web GUIs!)
+
+Description:
+Comprehensive hands-on Security Operations & Network Monitoring masterclass in GNS3 powered by VictoriaMetrics v1.159.0 (VictoriaMetrics/VictoriaMetrics — 16,700+ stars), vmalert, and Grafana OSS v11.5.2! Watch 100% real, un-doctored GNS3 device consoles AND THREE real live Google Chrome Web GUIs (VictoriaMetrics vmui, vmalert Alerts UI, and Grafana OSS v11.5.2) over a live GNS3 NAT internet uplink as we install the entire stack from scratch, launch a 3-vector attack (30x HTTP 401 brute force, 20x HTTP 403 SQLi, 60x parallel flood), and watch all 3 MITRE ATT&CK alerts (T1110, T1190, T1498) fire live!
+
+What You Will Master & Replicate:
+• 4-node 3-zone GNS3 fabric + live GNS3 NAT: WAN-Attacker ↔ Edge-FRR (iptables-nft flood guard + :9100 exporter) ↔ DMZ-Web-App (:8080) & SecOps-VictoriaMetrics (:8428, :8880, :9093, :3000)
+• Live internet installs of VictoriaMetrics v1.159.0, vmalert-prod, and supporting Grafana OSS v11.5.2 (native Alpine musl)
+• Real Chrome walkthrough of 3 live Web GUIs: VictoriaMetrics vmui targets & live MetricsQL graphs, vmalert RED firing alerts, and Grafana OSS SecOps Threat Dashboard
+• Automated JSON webhook delivery, GNS3 DMZ wire PCAP & 3-Question Knowledge Check Quiz!
+
+Upstream Open-Source Project:
+• VictoriaMetrics on GitHub: https://github.com/VictoriaMetrics/VictoriaMetrics
+
+Hands-On Courses & Resources:
+• Udemy Classes: https://www.udemy.com/user/ccai/
+• TechToHire Engineering Resources: https://www.techtohire.com/about
+
+Chapters:
+00:00 Intro: VictoriaMetrics v1.159.0, vmalert & Grafana OSS Live SecOps Masterclass
+02:37 4-Node 3-Zone SecOps Topology: WAN Attack → Edge-FRR Guard → DMZ & VictoriaMetrics
+04:05 Hop-by-Hop Walk #1: Live 3-Vector Attack vs. Edge-FRR Flood Guard & DMZ Counters
+05:36 Hop-by-Hop Walk #2: Cross-Zone Promscrape → vmalert MITRE Firing → Web GUIs & Webhook
+07:19 Live Console: Installing VictoriaMetrics v1.159.0 & vmalert Over GNS3 NAT
+08:37 Live Console: Installing Supporting Product — Grafana OSS v11.5.2 (Alpine Musl)
+09:42 Live Console: Activating Edge-FRR iptables-nft Flood Guard & Port 9100 Exporter
+10:30 Live Web GUI #1: VictoriaMetrics Targets UI & Connecting Grafana Data Source
+11:39 Live Console: Launching 3-Vector Routed Attack from WAN-Attacker
+12:45 Live Web GUI #2: VictoriaMetrics vmui, vmalert Firing Alerts & Grafana Dashboard
+14:01 Live Console: MetricsQL API, Firing vmalert JSON & Automated Webhook Proof
+14:57 Knowledge Check Quiz: Test Your VictoriaMetrics, MetricsQL & SecOps Mastery
+16:52 Enterprise High-Cardinality Scale Blueprint, Lab Replication Kit & Outro
+
+Lab Package Contents:
+• gns3/victoriametrics-secops-metricsql-alerting.gns3project (portable GNS3 import)
+• configs/ (scrape.yml, secops-alerts.yml, edge-frr-firewall.sh, edge_exporter.py, dmz_web_app.py, alert_webhook.py)
+• scripts/ (build_gns3_lab.py, setup_lab.py, verify.py, attack_replay.sh)
+• captures/ (verify-output.txt, metricsql-query-results.json, vmalert-fired-alerts.json, vm-secops-dmz.pcap)
+
+#VictoriaMetrics #vmalert #Grafana #MetricsQL #SecOps #MITRE #Prometheus #GNS3 #NetworkMonitoring #NetworkTechnician

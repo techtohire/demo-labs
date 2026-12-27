@@ -1,0 +1,36 @@
+groups:
+  - name: secops-network-detection
+    interval: 2s
+    rules:
+      - alert: SecOpsAuthBruteForceSpike
+        expr: sum by (src_ip) (increase(secops_auth_failures_total[5m])) >= 20
+        for: 2s
+        labels:
+          severity: critical
+          mitre_tactic: credential-access
+          mitre_technique: T1110
+        annotations:
+          summary: "Credential stuffing brute-force detected from {{ $labels.src_ip }}"
+          description: "DMZ API recorded {{ $value }} HTTP 401 auth failures from {{ $labels.src_ip }} in 5m."
+
+      - alert: SecOpsWafProbeBurst
+        expr: sum by (src_ip) (increase(secops_sqli_probes_total[5m])) >= 10
+        for: 2s
+        labels:
+          severity: high
+          mitre_tactic: initial-access
+          mitre_technique: T1190
+        annotations:
+          summary: "SQLi/path-traversal probe burst from {{ $labels.src_ip }}"
+          description: "DMZ API blocked {{ $value }} exploit probes from {{ $labels.src_ip }} in 5m."
+
+      - alert: EdgeFirewallDropSpike
+        expr: increase(secops_edge_nft_dropped_packets_total[5m]) >= 5
+        for: 2s
+        labels:
+          severity: warning
+          mitre_tactic: impact
+          mitre_technique: T1498
+        annotations:
+          summary: "Edge-FRR nftables rate-limit drop spike detected"
+          description: "Edge-FRR dropped {{ $value }} excess WAN-to-DMZ flood packets in 5m."

@@ -1,0 +1,20 @@
+global:
+  scrape_interval: 2s
+  scrape_timeout: 1500ms
+
+scrape_configs:
+  - job_name: "dmz-web-app"
+    metrics_path: /metrics
+    static_configs:
+      - targets: ["172.16.240.10:8080"]
+        labels:
+          zone: "dmz"
+          service: "corp-api"
+
+  - job_name: "edge-frr-firewall"
+    metrics_path: /metrics
+    static_configs:
+      - targets: ["10.240.30.1:9100"]
+        labels:
+          zone: "edge"
+          device: "edge-frr"
