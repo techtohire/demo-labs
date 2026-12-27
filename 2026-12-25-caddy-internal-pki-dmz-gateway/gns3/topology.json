@@ -1,0 +1,59 @@
+{
+  "project": "ag-demo-caddy-internal-pki-dmz-gateway",
+  "nodes": [
+    {
+      "name": "WAN-Client",
+      "node_type": "docker",
+      "x": -420,
+      "y": 40
+    },
+    {
+      "name": "Edge-FRR",
+      "node_type": "docker",
+      "x": -120,
+      "y": 40
+    },
+    {
+      "name": "Caddy-GW",
+      "node_type": "docker",
+      "x": 140,
+      "y": 40
+    },
+    {
+      "name": "App-SW",
+      "node_type": "ethernet_switch",
+      "x": 140,
+      "y": 220
+    },
+    {
+      "name": "App-Blue",
+      "node_type": "docker",
+      "x": 400,
+      "y": 120
+    },
+    {
+      "name": "App-Green",
+      "node_type": "docker",
+      "x": 400,
+      "y": 280
+    },
+    {
+      "name": "NAT-SW",
+      "node_type": "ethernet_switch",
+      "x": -140,
+      "y": -180
+    },
+    {
+      "name": "OOB-NAT",
+      "node_type": "nat",
+      "x": -360,
+      "y": -180
+    }
+  ],
+  "links": 8,
+  "subnets": {
+    "wan": "198.51.100.0/24 (WAN-Client .10 <-> Edge-FRR eth0 .1)",
+    "dmz": "10.210.20.0/24 (Edge-FRR eth1 .1 <-> Caddy-GW .10:80/443)",
+    "app_cluster": "172.16.210.0/24 (Edge-FRR eth2 .1 <-> App-Blue .11:8080 & App-Green .12:8080)"
+  }
+}

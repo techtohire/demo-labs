@@ -1,0 +1,33 @@
+{
+	admin 127.0.0.1:2019
+	local_certs
+}
+
+gw.corp.internal {
+	tls internal
+
+	header {
+		Strict-Transport-Security "max-age=63072000; includeSubDomains; preload"
+		Content-Security-Policy "default-src 'self'; frame-ancestors 'none'"
+		X-Content-Type-Options "nosniff"
+		X-Frame-Options "DENY"
+		X-Edge-Engine "Caddy-v2.11.9-InternalPKI"
+		-Server
+	}
+
+	log {
+		output file /var/log/caddy/access.jsonl
+		format json
+	}
+
+	@blocked_debug path /internal-debug/*
+	respond @blocked_debug "Forbidden by Live Caddy Policy" 403
+
+	reverse_proxy 172.16.210.11:8080 172.16.210.12:8080 {
+		lb_policy round_robin
+		health_uri /health
+		health_interval 2s
+		health_timeout 1s
+		fail_duration 10s
+	}
+}
