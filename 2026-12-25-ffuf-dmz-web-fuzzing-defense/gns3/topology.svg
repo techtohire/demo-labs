@@ -1,0 +1,43 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1280 720" width="1280" height="720" font-family="DejaVu Sans, Arial, sans-serif">
+  <rect width="1280" height="720" fill="#F8FAFC"/>
+  <rect x="24" y="20" width="1232" height="74" rx="14" fill="#0F172A"/>
+  <text x="52" y="54" font-size="24" font-weight="900" fill="#FFFFFF">ffuf v2.3.0 DMZ Web Fuzzing, Header Cracking &amp; nftables Rate-Limit Defense Lab</text>
+  <text x="52" y="79" font-size="14" font-weight="700" fill="#FCD34D">ffuf/ffuf (17,272★) • RedTeam Fuzzing → Hidden Endpoint &amp; API Key Discovery → Blue-Team Hardening &amp; nftables Guard</text>
+
+  <rect x="36" y="124" width="356" height="552" rx="16" fill="#FEF2F2" stroke="#FECACA" stroke-width="2"/>
+  <text x="214" y="156" text-anchor="middle" font-size="14" font-weight="900" fill="#B91C1C">WAN RED TEAM (198.51.100.0/24)</text>
+
+  <rect x="436" y="124" width="408" height="552" rx="16" fill="#EFF6FF" stroke="#BFDBFE" stroke-width="2"/>
+  <text x="640" y="156" text-anchor="middle" font-size="14" font-weight="900" fill="#1D4ED8">PERIMETER EDGE FIREWALL</text>
+
+  <rect x="888" y="124" width="356" height="552" rx="16" fill="#ECFDF5" stroke="#A7F3D0" stroke-width="2"/>
+  <text x="1066" y="156" text-anchor="middle" font-size="14" font-weight="900" fill="#047857">DMZ WEB TIER (172.16.190.0/24)</text>
+
+  <path d="M 352 380 H 500" fill="none" stroke="#DC2626" stroke-width="4.5"/>
+  <path d="M 780 380 H 928" fill="none" stroke="#059669" stroke-width="4.5"/>
+
+  <rect x="76" y="294" width="276" height="172" rx="14" fill="#FFFFFF" stroke="#DC2626" stroke-width="3"/>
+  <text x="214" y="328" text-anchor="middle" font-size="20" font-weight="900" fill="#0F172A">RedTeam-Fuzzer</text>
+  <text x="214" y="354" text-anchor="middle" font-size="14" font-weight="800" fill="#B91C1C">eth0: 198.51.100.10/24</text>
+  <text x="214" y="382" text-anchor="middle" font-size="13" font-weight="700" fill="#334155">ffuf v2.3.0 (Go Fuzzer)</text>
+  <text x="214" y="406" text-anchor="middle" font-size="12.5" font-weight="700" fill="#475569">Path Fuzz: wordlist-paths.txt</text>
+  <text x="214" y="430" text-anchor="middle" font-size="12.5" font-weight="700" fill="#475569">Header Fuzz: X-API-Key: FUZZ</text>
+  <text x="214" y="452" text-anchor="middle" font-size="12" font-weight="800" fill="#B91C1C">JSON Output + Burst Probe</text>
+
+  <rect x="500" y="284" width="280" height="192" rx="14" fill="#FFFFFF" stroke="#1D4ED8" stroke-width="3"/>
+  <text x="640" y="318" text-anchor="middle" font-size="20" font-weight="900" fill="#0F172A">Edge-FW</text>
+  <text x="640" y="344" text-anchor="middle" font-size="13.5" font-weight="800" fill="#1D4ED8">eth0: 198.51.100.1/24</text>
+  <text x="640" y="366" text-anchor="middle" font-size="13.5" font-weight="800" fill="#047857">eth1: 172.16.190.1/24</text>
+  <text x="640" y="394" text-anchor="middle" font-size="13" font-weight="800" fill="#D97706">nftables: inet fuzz_guard</text>
+  <text x="640" y="418" text-anchor="middle" font-size="12.5" font-weight="700" fill="#334155">limit rate over 8/sec burst 12</text>
+  <text x="640" y="442" text-anchor="middle" font-size="12.5" font-weight="700" fill="#DC2626">counter drop on TCP/8080</text>
+  <text x="640" y="464" text-anchor="middle" font-size="12" font-weight="700" fill="#475569">Wire PCAP Capture on eth0</text>
+
+  <rect x="928" y="284" width="276" height="192" rx="14" fill="#FFFFFF" stroke="#059669" stroke-width="3"/>
+  <text x="1066" y="318" text-anchor="middle" font-size="20" font-weight="900" fill="#0F172A">DMZ-WebApp</text>
+  <text x="1066" y="344" text-anchor="middle" font-size="14" font-weight="800" fill="#047857">eth0: 172.16.190.10:8080</text>
+  <text x="1066" y="372" text-anchor="middle" font-size="12.5" font-weight="800" fill="#B91C1C">BEFORE: /admin, /.env, /backup.sql</text>
+  <text x="1066" y="394" text-anchor="middle" font-size="12.5" font-weight="800" fill="#B91C1C">/metrics &amp; /api/v1/debug (weak key)</text>
+  <text x="1066" y="424" text-anchor="middle" font-size="12.5" font-weight="800" fill="#059669">AFTER: 0 sensitive leaks!</text>
+  <text x="1066" y="448" text-anchor="middle" font-size="12.5" font-weight="700" fill="#047857">/health stays 200 OK</text>
+</svg>

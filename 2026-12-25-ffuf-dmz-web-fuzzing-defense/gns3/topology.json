@@ -1,0 +1,40 @@
+{
+  "project": "ag-demo-ffuf-dmz-web-fuzzing-defense",
+  "nodes": [
+    {
+      "name": "RedTeam-Fuzzer",
+      "node_type": "docker",
+      "x": -340,
+      "y": 40
+    },
+    {
+      "name": "Edge-FW",
+      "node_type": "docker",
+      "x": 0,
+      "y": 40
+    },
+    {
+      "name": "DMZ-WebApp",
+      "node_type": "docker",
+      "x": 340,
+      "y": 40
+    },
+    {
+      "name": "NAT-SW",
+      "node_type": "ethernet_switch",
+      "x": -170,
+      "y": -180
+    },
+    {
+      "name": "OOB-NAT",
+      "node_type": "nat",
+      "x": -340,
+      "y": -180
+    }
+  ],
+  "links": 5,
+  "subnets": {
+    "wan": "198.51.100.0/24 (RedTeam-Fuzzer .10 <-> Edge-FW eth0 .1)",
+    "dmz": "172.16.190.0/24 (Edge-FW eth1 .1 <-> DMZ-WebApp .10:8080)"
+  }
+}

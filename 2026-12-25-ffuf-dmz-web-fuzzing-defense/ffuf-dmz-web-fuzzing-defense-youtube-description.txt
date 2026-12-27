@@ -1,0 +1,41 @@
+Title:
+ffuf v2.3.0 Live GNS3 Purple-Team Lab (Real Consoles: Path & API-Key Fuzzing vs. Kernel nftables Rate-Limit Defense)
+
+Description:
+Comprehensive hands-on Purple-Team security masterclass in GNS3 powered by ffuf v2.3.0 (ffuf/ffuf — 17,272+ stars on GitHub) and Linux kernel nftables! Watch 100% real, un-doctored GNS3 device consoles over a live GNS3 NAT internet uplink as we install ffuf and nftables from scratch, enumerate 5 leaked DMZ endpoints (/.env, /admin, /backup.sql, /metrics, /api/v1/debug), crack a weak X-API-Key debug token, flip DMZ-WebApp to hardened mode, activate kernel nftables fuzz_guard rate limiting on Edge-FW, and prove 0 leaks remain with live kernel drop counters and wire PCAP!
+
+What You Will Master & Replicate:
+• 3-node routed GNS3 Purple-Team fabric: RedTeam-Fuzzer (ffuf v2.3.0) ↔ Edge-FW (nftables fuzz_guard) ↔ DMZ-WebApp (:8080) + live GNS3 NAT
+• Live ffuf v2.3.0 path discovery (-mc 200,401,403) and custom header API-key fuzzing (-H 'X-API-Key: FUZZ')
+• Defense-in-depth blue-team remediation: DMZ-WebApp hardening + Edge-FW Linux kernel per-IP rate metering (>8/s burst 12 -> counter drop)
+• Live kernel drop counters, wire-level TCP/8080 PCAP forensics & 3-Question Knowledge Check Quiz!
+
+Upstream Open-Source Project:
+• ffuf on GitHub: https://github.com/ffuf/ffuf
+
+Hands-On Courses & Resources:
+• Udemy Classes: https://www.udemy.com/user/ccai/
+• TechToHire Engineering Resources: https://www.techtohire.com/about
+
+Chapters:
+00:00 Intro: ffuf v2.3.0 Web Fuzzing & DMZ nftables Rate-Limit Defense Masterclass
+02:17 3-Node Routed Purple-Team Topology & Live GNS3 NAT Internet Uplink
+03:25 Hop-by-Hop Walk #1: Pre-Hardening ffuf Path Discovery & Header Key Cracking
+04:53 Hop-by-Hop Walk #2: Blue-Team Hardening & Kernel nftables fuzz_guard Defense
+06:28 Live Console: Installing ffuf v2.3.0 Over GNS3 NAT & Reviewing Wordlists
+07:26 Live Console: Installing nftables & tcpdump on Edge-FW & Arming Wire PCAP
+08:36 Live Console: Pre-Hardening ffuf Path Discovery & Custom Header API-Key Cracking
+09:54 Live Console: Blue-Team Application Hardening on DMZ-WebApp
+10:39 Live Console: Activating Kernel nftables fuzz_guard Policy on Edge-FW
+11:16 Live Console: Post-Hardening Re-Audit — Zero Leaks & Legitimate /health 200 OK
+12:18 Live Console: Edge-FW Kernel Drop Counters & Wire-Level PCAP Forensics
+13:07 Knowledge Check Quiz: Test Your ffuf & nftables Defense-in-Depth Mastery
+15:12 Enterprise DevSecOps CI/CD Fuzzing Gate, Lab Replication Kit & Outro
+
+Lab Package Contents:
+• gns3/ffuf-dmz-web-fuzzing-defense.gns3project (portable GNS3 import)
+• configs/ (dmz_webapp.py, edge-frr.conf, nftables-fuzz-guard.conf, wordlist-paths.txt, wordlist-keys.txt)
+• scripts/ (build_gns3_lab.py, deploy_lab.py, verify.py)
+• captures/ (verify-output.txt, ffuf JSON reports, ffuf-fuzzing-defense.pcap)
+
+#ffuf #WebSecurity #AppSec #nftables #PurpleTeam #Pentesting #GNS3 #LinuxFirewall #SecOps #NetworkTechnician
