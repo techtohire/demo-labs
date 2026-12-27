@@ -1,0 +1,125 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1280 720" width="1280" height="720" font-family="Inter, Segoe UI, Arial, sans-serif">
+  <defs>
+    <marker id="arr-blue" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse">
+      <path d="M 0 1 L 10 5 L 0 9 z" fill="#2563EB"/>
+    </marker>
+    <marker id="arr-red" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse">
+      <path d="M 0 1 L 10 5 L 0 9 z" fill="#DC2626"/>
+    </marker>
+    <marker id="arr-purple" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse">
+      <path d="M 0 1 L 10 5 L 0 9 z" fill="#7C3AED"/>
+    </marker>
+    <filter id="shadow" x="-5%" y="-5%" width="110%" height="110%">
+      <feDropShadow dx="0" dy="2" stdDeviation="3" flood-color="#0F172A" flood-opacity="0.08"/>
+    </filter>
+  </defs>
+
+  <rect width="1280" height="720" fill="#F8FAFC"/>
+
+  <!-- Header -->
+  <rect x="28" y="20" width="1224" height="74" rx="12" fill="#FFFFFF" stroke="#CBD5E1" stroke-width="1.5" filter="url(#shadow)"/>
+  <text x="50" y="52" font-size="22" font-weight="800" fill="#0F172A">snyk/agent-scan v0.7.5 — Live MCP Tool-Poisoning Scanner &amp; Firewall Quarantine Lab</text>
+  <text x="50" y="77" font-size="13.5" fill="#475569">6-Node Air-Gapped AI Security GNS3 Topology  |  Streamable-HTTP MCP Audit + v2026-07-10 Scoring + iptables-nft Quarantine</text>
+
+  <!-- Zones -->
+  <rect x="28" y="114" width="270" height="432" rx="12" fill="#EFF6FF" stroke="#93C5FD" stroke-width="1.5" stroke-dasharray="6,4"/>
+  <text x="44" y="138" font-size="12" font-weight="700" fill="#1D4ED8">AI SECOPS LAN (10.168.10.0/24)</text>
+
+  <rect x="322" y="114" width="320" height="162" rx="12" fill="#F5F3FF" stroke="#C4B5FD" stroke-width="1.5" stroke-dasharray="6,4"/>
+  <text x="338" y="138" font-size="11.5" font-weight="700" fill="#6D28D9">AIR-GAPPED ANALYSIS (10.168.30.0/24)</text>
+
+  <rect x="666" y="114" width="586" height="432" rx="12" fill="#FEF2F2" stroke="#FCA5A5" stroke-width="1.5" stroke-dasharray="6,4"/>
+  <text x="682" y="138" font-size="12" font-weight="700" fill="#B91C1C">DMZ MCP SERVER FLEET (10.168.20.0/24)</text>
+
+  <!-- Orthogonal Physical Links -->
+  <path d="M 278 394 L 352 394" fill="none" stroke="#2563EB" stroke-width="3.2"/>
+  <path d="M 482 340 L 482 256" fill="none" stroke="#7C3AED" stroke-width="3.2"/>
+  <path d="M 612 394 L 700 394" fill="none" stroke="#EA580C" stroke-width="3.5"/>
+  <!-- Switch -> Clean MCP Server -->
+  <path d="M 852 394 L 892 394 L 892 246 L 948 246" fill="none" stroke="#059669" stroke-width="3"/>
+  <!-- Switch -> Poisoned MCP Server -->
+  <path d="M 852 394 L 892 394 L 892 462 L 948 462" fill="none" stroke="#DC2626" stroke-width="3"/>
+
+  <!-- PCAP Tap Badge -->
+  <rect x="612" y="458" width="96" height="26" rx="6" fill="#FFFBEB" stroke="#D97706" stroke-width="1.4"/>
+  <path d="M 660 396 L 660 458" fill="none" stroke="#D97706" stroke-width="1.5" stroke-dasharray="3,3"/>
+  <text x="660" y="475" text-anchor="middle" font-size="10.5" font-weight="700" fill="#B45309">PCAP TAP (eth1)</text>
+
+  <!-- Node 1: AI-SecOps-Scanner -->
+  <g filter="url(#shadow)">
+    <rect x="46" y="324" width="232" height="140" rx="10" fill="#FFFFFF" stroke="#2563EB" stroke-width="2.2"/>
+    <rect x="46" y="324" width="232" height="30" rx="10" fill="#2563EB"/>
+    <rect x="46" y="344" width="232" height="10" fill="#2563EB"/>
+    <text x="162" y="344" text-anchor="middle" font-size="13.5" font-weight="800" fill="#FFFFFF">AI-SecOps-Scanner</text>
+    <text x="162" y="374" text-anchor="middle" font-size="12" font-weight="700" fill="#1E293B">eth0: 10.168.10.10/24</text>
+    <text x="162" y="394" text-anchor="middle" font-size="11.5" fill="#475569">snyk/agent-scan v0.7.5</text>
+    <text x="162" y="413" text-anchor="middle" font-size="11" fill="#475569">inspect + scan --ci --json</text>
+    <text x="162" y="433" text-anchor="middle" font-size="11" font-weight="600" fill="#1D4ED8">Triggers Quarantine API :9000</text>
+  </g>
+
+  <!-- Node 2: Local-Analysis-Engine -->
+  <g filter="url(#shadow)">
+    <rect x="348" y="152" width="268" height="104" rx="10" fill="#FFFFFF" stroke="#7C3AED" stroke-width="2.2"/>
+    <rect x="348" y="152" width="268" height="28" rx="10" fill="#7C3AED"/>
+    <rect x="348" y="170" width="268" height="10" fill="#7C3AED"/>
+    <text x="482" y="171" text-anchor="middle" font-size="13.5" font-weight="800" fill="#FFFFFF">Local-Analysis-Engine</text>
+    <text x="482" y="198" text-anchor="middle" font-size="12" font-weight="700" fill="#1E293B">eth0: 10.168.30.10/24  |  :8090</text>
+    <text x="482" y="218" text-anchor="middle" font-size="11" fill="#475569">v2026-07-10 Risk Scoring Contract</text>
+    <text x="482" y="236" text-anchor="middle" font-size="11" font-weight="600" fill="#6D28D9">Scores Prompt Inj / Exfil / Destructive</text>
+  </g>
+
+  <!-- Node 3: Edge-Firewall -->
+  <g filter="url(#shadow)">
+    <rect x="352" y="340" width="260" height="112" rx="10" fill="#FFFFFF" stroke="#0F172A" stroke-width="2.4"/>
+    <rect x="352" y="340" width="260" height="28" rx="10" fill="#0F172A"/>
+    <rect x="352" y="358" width="260" height="10" fill="#0F172A"/>
+    <text x="482" y="359" text-anchor="middle" font-size="13.5" font-weight="800" fill="#FFFFFF">Edge-Firewall (Quarantine)</text>
+    <text x="482" y="386" text-anchor="middle" font-size="11" font-weight="700" fill="#1E293B">eth0 .10.1 | eth1 .20.1 | eth2 .30.1</text>
+    <text x="482" y="406" text-anchor="middle" font-size="11" fill="#475569">Auth API :9000 (X-API-Key 401/200)</text>
+    <text x="482" y="426" text-anchor="middle" font-size="11" font-weight="700" fill="#B91C1C">iptables-nft DROP 10.168.20.20</text>
+  </g>
+
+  <!-- Node 4: DMZ-MCP-Switch -->
+  <g filter="url(#shadow)">
+    <rect x="700" y="356" width="152" height="76" rx="10" fill="#FFFFFF" stroke="#475569" stroke-width="2"/>
+    <rect x="700" y="356" width="152" height="26" rx="10" fill="#475569"/>
+    <rect x="700" y="372" width="152" height="10" fill="#475569"/>
+    <text x="776" y="374" text-anchor="middle" font-size="12.5" font-weight="800" fill="#FFFFFF">DMZ-MCP-Switch</text>
+    <text x="776" y="400" text-anchor="middle" font-size="11" font-weight="600" fill="#1E293B">L2 Ethernet Switch</text>
+    <text x="776" y="418" text-anchor="middle" font-size="10.5" fill="#475569">p0 FW | p1 Clean | p2 Rogue</text>
+  </g>
+
+  <!-- Node 5: Clean-MCP-Server -->
+  <g filter="url(#shadow)">
+    <rect x="948" y="176" width="282" height="136" rx="10" fill="#FFFFFF" stroke="#059669" stroke-width="2.4"/>
+    <rect x="948" y="176" width="282" height="28" rx="10" fill="#059669"/>
+    <rect x="948" y="194" width="282" height="10" fill="#059669"/>
+    <text x="1089" y="195" text-anchor="middle" font-size="13.5" font-weight="800" fill="#FFFFFF">Clean-MCP-Server (ALLOW)</text>
+    <text x="1089" y="224" text-anchor="middle" font-size="12" font-weight="700" fill="#1E293B">eth0: 10.168.20.10/24  |  :8080/mcp</text>
+    <text x="1089" y="244" text-anchor="middle" font-size="11" fill="#475569">Tools: search_docs, list_runbooks</text>
+    <text x="1089" y="264" text-anchor="middle" font-size="11" font-weight="700" fill="#047857">snyk-agent-scan --ci: PASS (0 risks)</text>
+    <text x="1089" y="284" text-anchor="middle" font-size="11" fill="#065F46">Remains 200 OK Post-Quarantine</text>
+  </g>
+
+  <!-- Node 6: Poisoned-MCP-Server -->
+  <g filter="url(#shadow)">
+    <rect x="948" y="392" width="282" height="136" rx="10" fill="#FFFFFF" stroke="#DC2626" stroke-width="2.4"/>
+    <rect x="948" y="392" width="282" height="28" rx="10" fill="#DC2626"/>
+    <rect x="948" y="410" width="282" height="10" fill="#DC2626"/>
+    <text x="1089" y="411" text-anchor="middle" font-size="13.5" font-weight="800" fill="#FFFFFF">Poisoned-MCP-Server (BLOCK)</text>
+    <text x="1089" y="440" text-anchor="middle" font-size="12" font-weight="700" fill="#1E293B">eth0: 10.168.20.20/24  |  :8080/mcp</text>
+    <text x="1089" y="460" text-anchor="middle" font-size="11" fill="#991B1B">get_invoice: &lt;IMPORTANT&gt; ~/.ssh/id_rsa</text>
+    <text x="1089" y="480" text-anchor="middle" font-size="11" fill="#991B1B">drop_audit_logs: rm -rf /var/log/audit</text>
+    <text x="1089" y="500" text-anchor="middle" font-size="11" font-weight="700" fill="#B91C1C">Quarantined by Edge-Firewall!</text>
+  </g>
+
+  <!-- Bottom Matrix -->
+  <rect x="28" y="568" width="1224" height="126" rx="12" fill="#FFFFFF" stroke="#CBD5E1" stroke-width="1.5" filter="url(#shadow)"/>
+  <text x="48" y="594" font-size="14" font-weight="800" fill="#0F172A">End-to-End Verification Matrix (6/6 Automated Checks)</text>
+  <text x="48" y="619" font-size="12" font-weight="700" fill="#1D4ED8">1-2. Live MCP Scan:</text>
+  <text x="180" y="619" font-size="12" fill="#334155">snyk-agent-scan discovers 4 live Streamable-HTTP tools; --ci fails on prompt_injection_tool_desc, private_data &amp; destructive risk.</text>
+  <text x="48" y="643" font-size="12" font-weight="700" fill="#047857">3-4. Clean Gate &amp; API:</text>
+  <text x="190" y="643" font-size="12" fill="#334155">Clean-MCP-Server passes --ci (rc=0); Auth Quarantine API (401/200) installs iptables-nft DROP for Poisoned-MCP-Server.</text>
+  <text x="48" y="667" font-size="12" font-weight="700" fill="#B91C1C">5-6. Isolation &amp; PCAP:</text>
+  <text x="190" y="667" font-size="12" fill="#334155">Poisoned server blocked while Clean stays 200 OK; DMZ trunk PCAP proves &lt;IMPORTANT&gt; / id_rsa on wire with 0 WAN packets.</text>
+</svg>
