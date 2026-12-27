@@ -1,0 +1,264 @@
+{
+  "uid": "pa-live",
+  "title": "Palo Alto | XML API polling",
+  "schemaVersion": 41,
+  "time": {
+    "from": "now-10m",
+    "to": "now"
+  },
+  "refresh": "5s",
+  "panels": [
+    {
+      "title": "Throughput",
+      "id": 1,
+      "type": "timeseries",
+      "datasource": {
+        "type": "prometheus",
+        "uid": "panos"
+      },
+      "gridPos": {
+        "x": 0,
+        "y": 0,
+        "w": 12,
+        "h": 8
+      },
+      "fieldConfig": {
+        "defaults": {
+          "unit": "bps",
+          "min": 0
+        },
+        "overrides": []
+      },
+      "targets": [
+        {
+          "refId": "A",
+          "expr": "rate(pan_rx_bytes_total{job=\"panos\"}[30s]) * 8",
+          "legendFormat": "{{interface}} rx bytes"
+        },
+        {
+          "refId": "B",
+          "expr": "rate(pan_tx_bytes_total{job=\"panos\"}[30s]) * 8",
+          "legendFormat": "{{interface}} tx bytes"
+        }
+      ]
+    },
+    {
+      "title": "Packet rate",
+      "id": 2,
+      "type": "timeseries",
+      "datasource": {
+        "type": "prometheus",
+        "uid": "panos"
+      },
+      "gridPos": {
+        "x": 12,
+        "y": 0,
+        "w": 12,
+        "h": 8
+      },
+      "fieldConfig": {
+        "defaults": {
+          "unit": "pps",
+          "min": 0
+        },
+        "overrides": []
+      },
+      "targets": [
+        {
+          "refId": "A",
+          "expr": "rate(pan_rx_packets_total{job=\"panos\"}[30s])",
+          "legendFormat": "{{interface}} rx packets"
+        },
+        {
+          "refId": "B",
+          "expr": "rate(pan_tx_packets_total{job=\"panos\"}[30s])",
+          "legendFormat": "{{interface}} tx packets"
+        }
+      ]
+    },
+    {
+      "title": "Errors and receive drops per second",
+      "id": 3,
+      "type": "timeseries",
+      "datasource": {
+        "type": "prometheus",
+        "uid": "panos"
+      },
+      "gridPos": {
+        "x": 0,
+        "y": 8,
+        "w": 12,
+        "h": 8
+      },
+      "fieldConfig": {
+        "defaults": {
+          "unit": "ops",
+          "min": 0
+        },
+        "overrides": []
+      },
+      "targets": [
+        {
+          "refId": "A",
+          "expr": "rate(pan_rx_errors_total{job=\"panos\"}[30s])",
+          "legendFormat": "{{interface}} rx errors"
+        },
+        {
+          "refId": "B",
+          "expr": "rate(pan_tx_errors_total{job=\"panos\"}[30s])",
+          "legendFormat": "{{interface}} tx errors"
+        },
+        {
+          "refId": "C",
+          "expr": "rate(pan_rx_drops_total{job=\"panos\"}[30s])",
+          "legendFormat": "{{interface}} rx drops"
+        }
+      ]
+    },
+    {
+      "title": "Link state \u00c2\u00b7 1 up / 0 down",
+      "id": 4,
+      "type": "timeseries",
+      "datasource": {
+        "type": "prometheus",
+        "uid": "panos"
+      },
+      "gridPos": {
+        "x": 12,
+        "y": 8,
+        "w": 12,
+        "h": 8
+      },
+      "fieldConfig": {
+        "defaults": {
+          "unit": "short",
+          "min": 0
+        },
+        "overrides": []
+      },
+      "targets": [
+        {
+          "refId": "A",
+          "expr": "pan_link_up{job=\"panos\"}",
+          "legendFormat": "{{interface}} link up"
+        }
+      ]
+    },
+    {
+      "title": "Active sessions",
+      "id": 5,
+      "type": "timeseries",
+      "datasource": {
+        "type": "prometheus",
+        "uid": "panos"
+      },
+      "gridPos": {
+        "x": 0,
+        "y": 16,
+        "w": 12,
+        "h": 8
+      },
+      "fieldConfig": {
+        "defaults": {
+          "unit": "short",
+          "min": 0
+        },
+        "overrides": []
+      },
+      "targets": [
+        {
+          "refId": "A",
+          "expr": "pan_sessions_active{job=\"panos\"}",
+          "legendFormat": "Active sessions"
+        }
+      ]
+    },
+    {
+      "title": "New sessions per second",
+      "id": 6,
+      "type": "timeseries",
+      "datasource": {
+        "type": "prometheus",
+        "uid": "panos"
+      },
+      "gridPos": {
+        "x": 12,
+        "y": 16,
+        "w": 12,
+        "h": 8
+      },
+      "fieldConfig": {
+        "defaults": {
+          "unit": "ops",
+          "min": 0
+        },
+        "overrides": []
+      },
+      "targets": [
+        {
+          "refId": "A",
+          "expr": "pan_sessions_per_second{job=\"panos\"}",
+          "legendFormat": "New sessions per second"
+        }
+      ]
+    },
+    {
+      "title": "Management CPU",
+      "id": 7,
+      "type": "timeseries",
+      "datasource": {
+        "type": "prometheus",
+        "uid": "panos"
+      },
+      "gridPos": {
+        "x": 0,
+        "y": 24,
+        "w": 12,
+        "h": 8
+      },
+      "fieldConfig": {
+        "defaults": {
+          "unit": "percent",
+          "min": 0
+        },
+        "overrides": []
+      },
+      "targets": [
+        {
+          "refId": "A",
+          "expr": "pan_management_cpu_percent{job=\"panos\"}",
+          "legendFormat": "Management CPU"
+        }
+      ]
+    },
+    {
+      "title": "Management memory",
+      "id": 8,
+      "type": "timeseries",
+      "datasource": {
+        "type": "prometheus",
+        "uid": "panos"
+      },
+      "gridPos": {
+        "x": 12,
+        "y": 24,
+        "w": 12,
+        "h": 8
+      },
+      "fieldConfig": {
+        "defaults": {
+          "unit": "percent",
+          "min": 0
+        },
+        "overrides": []
+      },
+      "targets": [
+        {
+          "refId": "A",
+          "expr": "pan_management_memory_percent{job=\"panos\"}",
+          "legendFormat": "Management memory"
+        }
+      ]
+    }
+  ]
+}

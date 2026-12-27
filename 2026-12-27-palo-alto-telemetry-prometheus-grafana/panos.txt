@@ -1,0 +1,23 @@
+configure
+set deviceconfig system dns-setting servers primary 1.1.1.1
+set network profiles interface-management-profile LabPing ping yes
+set network interface ethernet ethernet1/1 layer3 ip 10.74.20.10/24
+set zone untrust network layer3 ethernet1/1
+set network virtual-router default interface ethernet1/1
+set network interface ethernet ethernet1/2 layer3 ip 10.74.10.1/24
+set zone trust network layer3 ethernet1/2
+set network virtual-router default interface ethernet1/2
+set network interface ethernet ethernet1/2 layer3 interface-management-profile LabPing
+set network interface ethernet ethernet1/3 layer3 ip 10.74.30.1/24
+set zone server network layer3 ethernet1/3
+set network virtual-router default interface ethernet1/3
+set network interface ethernet ethernet1/3 layer3 interface-management-profile LabPing
+set network virtual-router default routing-table ip static-route Internet destination 0.0.0.0/0 interface ethernet1/1 nexthop ip-address 10.74.20.2
+set rulebase security rules trust-to-server from trust to server source 10.74.10.10 destination 10.74.30.10 application any service any action allow log-start yes log-end yes
+set rulebase security rules trust-to-untrust from trust to untrust source 10.74.10.10 destination any application any service any action allow log-start yes log-end yes
+set rulebase nat rules trust-egress from trust to untrust source 10.74.10.10 destination any service any source-translation dynamic-ip-and-port interface-address interface ethernet1/1
+set rulebase security rules server-to-untrust from server to untrust source 10.74.30.10 destination any application any service any action allow log-start yes log-end yes
+set rulebase nat rules server-egress from server to untrust source 10.74.30.10 destination any service any source-translation dynamic-ip-and-port interface-address interface ethernet1/1
+commit
+exit
+show jobs all

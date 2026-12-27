@@ -1,0 +1,32 @@
+services:
+  exporter:
+    image: python:3.12-alpine
+    command: ["python", "-B", "-u", "/exporter.py"]
+    volumes:
+      - ./exporter.py:/exporter.py:ro
+    environment:
+      PAN_HOST: ${PAN_HOST:?set firewall DNS name}
+    secrets: [pan_key, pan_ca]
+    ports: ["127.0.0.1:19189:9189"]
+  prometheus:
+    image: prom/prometheus:v3.16.0
+    volumes:
+      - ./prometheus.yml:/etc/prometheus/prometheus.yml:ro
+    ports: ["127.0.0.1:19091:9090"]
+  grafana:
+    image: grafana/grafana:12.1
+    environment:
+      GF_SECURITY_ADMIN_PASSWORD__FILE: /run/secrets/grafana_password
+      GF_USERS_ALLOW_SIGN_UP: "false"
+    secrets: [grafana_password]
+    volumes:
+      - ./provisioning:/etc/grafana/provisioning:ro
+      - ./dashboards:/var/lib/grafana/lab:ro
+    ports: ["127.0.0.1:13091:3000"]
+secrets:
+  pan_key:
+    file: ${PAN_KEY_FILE:?set path}
+  pan_ca:
+    file: ${PAN_CA_FILE:?set path}
+  grafana_password:
+    file: ${GF_PASSWORD_FILE:?set path}
