@@ -1,0 +1,79 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1280" height="680" viewBox="0 0 1280 680" font-family="Inter, Segoe UI, Arial, sans-serif">
+  <defs>
+    <marker id="arrBlue" markerWidth="10" markerHeight="10" refX="8" refY="3" orient="auto"><path d="M0,0 L8,3 L0,6 Z" fill="#2563EB"/></marker>
+    <marker id="arrRed" markerWidth="10" markerHeight="10" refX="8" refY="3" orient="auto"><path d="M0,0 L8,3 L0,6 Z" fill="#DC2626"/></marker>
+    <marker id="arrGreen" markerWidth="10" markerHeight="10" refX="8" refY="3" orient="auto"><path d="M0,0 L8,3 L0,6 Z" fill="#059669"/></marker>
+  </defs>
+  <rect width="1280" height="680" fill="#F8FAFC"/>
+  <rect x="24" y="20" width="1232" height="64" rx="12" fill="#FFFFFF" stroke="#CBD5E1" stroke-width="1.5"/>
+  <text x="48" y="50" font-size="22" font-weight="700" fill="#0F172A">OAuth2-Proxy v7.15.6 Zero-Trust OIDC / RS256 JWT Identity-Aware Gateway</text>
+  <text x="48" y="72" font-size="13" fill="#475569">GNS3 3-Zone Routed Topology • Edge-FRR Zero-Trust Perimeter ACL • Live OIDC JWKS Verification • X-Forwarded-Email Injection</text>
+
+  <!-- Zones -->
+  <rect x="28" y="108" width="276" height="460" rx="14" fill="#FEF2F2" stroke="#FCA5A5" stroke-width="1.5"/>
+  <text x="166" y="136" text-anchor="middle" font-size="13" font-weight="700" fill="#991B1B">WAN UNTRUSTED ZONE</text>
+  <text x="166" y="155" text-anchor="middle" font-size="12" fill="#B91C1C">10.250.10.0/24</text>
+
+  <rect x="364" y="108" width="320" height="460" rx="14" fill="#F5F3FF" stroke="#C4B5FD" stroke-width="1.5"/>
+  <text x="524" y="136" text-anchor="middle" font-size="13" font-weight="700" fill="#5B21B6">EDGE ROUTER &amp; ZT ACL</text>
+  <text x="524" y="155" text-anchor="middle" font-size="12" fill="#6D28D9">iptables-nft Default-DROP Perimeter</text>
+
+  <rect x="744" y="108" width="510" height="218" rx="14" fill="#EFF6FF" stroke="#93C5FD" stroke-width="1.5"/>
+  <text x="999" y="134" text-anchor="middle" font-size="13" font-weight="700" fill="#1D4ED8">DMZ IDENTITY GATEWAY ZONE (172.16.250.0/24)</text>
+
+  <rect x="744" y="346" width="510" height="222" rx="14" fill="#ECFDF5" stroke="#6EE7B7" stroke-width="1.5"/>
+  <text x="999" y="372" text-anchor="middle" font-size="13" font-weight="700" fill="#047857">PROTECTED INTERNAL ZONE (10.250.30.0/24)</text>
+
+  <!-- Orthogonal Links -->
+  <path d="M 278 320 L 392 320" stroke="#2563EB" stroke-width="3.5" fill="none" marker-end="url(#arrBlue)"/>
+  <path d="M 656 260 L 700 260 L 700 226 L 784 226" stroke="#2563EB" stroke-width="3.5" fill="none" marker-end="url(#arrBlue)"/>
+  <path d="M 784 260 L 716 260 L 716 456 L 784 456" stroke="#059669" stroke-width="3" fill="none" marker-end="url(#arrGreen)"/>
+  <path d="M 656 392 L 700 392 L 700 492 L 784 492" stroke="#DC2626" stroke-width="3" stroke-dasharray="7 5" fill="none" marker-end="url(#arrRed)"/>
+
+  <!-- Node 1: WAN-Client -->
+  <rect x="54" y="226" width="224" height="190" rx="12" fill="#FFFFFF" stroke="#DC2626" stroke-width="2.5"/>
+  <text x="166" y="258" text-anchor="middle" font-size="17" font-weight="700" fill="#0F172A">WAN-Client</text>
+  <text x="166" y="282" text-anchor="middle" font-size="13" font-weight="600" fill="#DC2626">eth0: 10.250.10.10/24</text>
+  <text x="166" y="308" text-anchor="middle" font-size="12" fill="#334155">Direct Bypass -> DROPPED</text>
+  <text x="166" y="328" text-anchor="middle" font-size="12" fill="#334155">No Auth / Forged -> 403/302</text>
+  <text x="166" y="348" text-anchor="middle" font-size="12" fill="#334155">evil.example -> REJECTED</text>
+  <text x="166" y="368" text-anchor="middle" font-size="12" font-weight="700" fill="#059669">alice@corp.example -> 200!</text>
+  <text x="166" y="396" text-anchor="middle" font-size="11" fill="#64748B">FRR - LabForge (Alpine)</text>
+
+  <!-- Node 2: Edge-FRR -->
+  <rect x="392" y="206" width="264" height="236" rx="12" fill="#FFFFFF" stroke="#7C3AED" stroke-width="2.5"/>
+  <text x="524" y="238" text-anchor="middle" font-size="18" font-weight="700" fill="#0F172A">Edge-FRR</text>
+  <text x="524" y="262" text-anchor="middle" font-size="12.5" font-weight="600" fill="#6D28D9">eth0: 10.250.10.1/24 (WAN)</text>
+  <text x="524" y="282" text-anchor="middle" font-size="12.5" font-weight="600" fill="#2563EB">eth1: 172.16.250.1/24 (DMZ)</text>
+  <text x="524" y="302" text-anchor="middle" font-size="12.5" font-weight="600" fill="#059669">eth2: 10.250.30.1/24 (Internal)</text>
+  <rect x="410" y="318" width="228" height="48" rx="8" fill="#FEF2F2" stroke="#DC2626" stroke-width="1.2"/>
+  <text x="524" y="338" text-anchor="middle" font-size="11.5" font-weight="700" fill="#991B1B">Zero-Trust Default-DROP ACL</text>
+  <text x="524" y="356" text-anchor="middle" font-size="11" fill="#991B1B">WAN -&gt; Internal :8080 = DROP!</text>
+  <text x="524" y="392" text-anchor="middle" font-size="12" font-weight="600" fill="#0F172A">Allow WAN -&gt; Proxy :4180</text>
+  <text x="524" y="412" text-anchor="middle" font-size="11.5" fill="#475569">GNS3 Wire PCAP on eth1</text>
+
+  <!-- Node 3: OAuth2-Proxy-GW -->
+  <rect x="784" y="154" width="430" height="150" rx="12" fill="#FFFFFF" stroke="#2563EB" stroke-width="2.5"/>
+  <text x="999" y="186" text-anchor="middle" font-size="18" font-weight="700" fill="#0F172A">OAuth2-Proxy-GW (v7.15.6)</text>
+  <text x="999" y="210" text-anchor="middle" font-size="13" font-weight="600" fill="#2563EB">eth0: 172.16.250.10:4180 (OOB eth1: DOWN)</text>
+  <text x="999" y="236" text-anchor="middle" font-size="12" fill="#334155">RS256 JWT Verification via Live OIDC JWKS</text>
+  <text x="999" y="258" text-anchor="middle" font-size="12" font-weight="600" fill="#059669">Policy: email_domains = ["corp.example"]</text>
+  <text x="999" y="280" text-anchor="middle" font-size="11.5" fill="#475569">Injects X-Forwarded-Email &amp; X-Forwarded-User</text>
+
+  <!-- Node 4: Internal-App-IdP -->
+  <rect x="784" y="392" width="430" height="154" rx="12" fill="#FFFFFF" stroke="#059669" stroke-width="2.5"/>
+  <text x="999" y="422" text-anchor="middle" font-size="18" font-weight="700" fill="#0F172A">Internal-App-IdP</text>
+  <text x="999" y="446" text-anchor="middle" font-size="13" font-weight="600" fill="#059669">eth0: 10.250.30.10/24</text>
+  <text x="999" y="472" text-anchor="middle" font-size="12" fill="#0F172A">OIDC IdP (:5556) • /.well-known + RS256 /jwks.json</text>
+  <text x="999" y="494" text-anchor="middle" font-size="12" fill="#0F172A">Protected Internal-Admin-App (:8080)</text>
+  <text x="999" y="518" text-anchor="middle" font-size="11.5" font-weight="600" fill="#047857">Accepts ONLY verified traffic proxied by 172.16.250.10</text>
+
+  <!-- Legend Footer -->
+  <rect x="28" y="592" width="1226" height="62" rx="10" fill="#FFFFFF" stroke="#CBD5E1" stroke-width="1.5"/>
+  <line x1="56" y1="623" x2="100" y2="623" stroke="#2563EB" stroke-width="3.5" marker-end="url(#arrBlue)"/>
+  <text x="112" y="628" font-size="12.5" font-weight="600" fill="#0F172A">WAN -&gt; OAuth2-Proxy (:4180)</text>
+  <line x1="366" y1="623" x2="410" y2="623" stroke="#059669" stroke-width="3" marker-end="url(#arrGreen)"/>
+  <text x="422" y="628" font-size="12.5" font-weight="600" fill="#0F172A">Verified Proxy -&gt; Internal App &amp; JWKS</text>
+  <line x1="734" y1="623" x2="778" y2="623" stroke="#DC2626" stroke-width="3" stroke-dasharray="7 5" marker-end="url(#arrRed)"/>
+  <text x="790" y="628" font-size="12.5" font-weight="600" fill="#0F172A">Direct WAN -&gt; Internal :8080 (DROPPED)</text>
+</svg>

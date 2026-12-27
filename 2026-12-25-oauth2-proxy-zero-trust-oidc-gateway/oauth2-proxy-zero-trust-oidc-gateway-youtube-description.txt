@@ -1,0 +1,40 @@
+Title:
+OAuth2-Proxy v7.15.6 Live GNS3 Zero-Trust OIDC Lab (Real Consoles + Chrome Sign-In GUI, RS256 JWKS & Edge ACL!)
+
+Description:
+Comprehensive hands-on Network Security masterclass in GNS3 powered by OAuth2-Proxy v7.15.6 (oauth2-proxy/oauth2-proxy — 14,200+ stars on GitHub)! Watch 100% real, un-doctored GNS3 device consoles AND a live Google Chrome walkthrough of OAuth2-Proxy's Zero-Trust Sign-In Web GUI (:4180) over a live GNS3 NAT internet uplink as we install OAuth2-Proxy from scratch, enforce an Edge-FRR default-DROP perimeter ACL blocking direct bypass, reject tampered RS256 JWTs and evil.example tokens, and verify live X-Forwarded-Email identity injection for alice@corp.example!
+
+What You Will Master & Replicate:
+• 4-node 3-zone Zero-Trust GNS3 fabric + live GNS3 NAT: WAN-Client ↔ Edge-FRR (Default-DROP ACL) ↔ OAuth2-Proxy-GW (:4180) & Internal-App-IdP (:5556 OIDC / :8080 Admin App)
+• Real Chrome Sign-In Web GUI proving fail-closed interception on /api/secrets & /oauth2/sign_in
+• 4 Live Zero-Trust Denials: Direct bypass dropped in kernel, No-Auth blocked, Tampered RS256 JWT rejected, Unauthorized email domain denied (403)
+• Verified RS256 JWKS JWT access granting HTTP 200 with X-Forwarded-Email header injection + wire PCAP & 3-Question Quiz!
+
+Upstream Open-Source Project:
+• OAuth2-Proxy on GitHub: https://github.com/oauth2-proxy/oauth2-proxy
+
+Hands-On Courses & Resources:
+• Udemy Classes: https://www.udemy.com/user/ccai/
+• TechToHire Engineering Resources: https://www.techtohire.com/about
+
+Chapters:
+00:00 Intro: OAuth2-Proxy v7.15.6 Zero-Trust OIDC Gateway & Sign-In Web GUI Masterclass
+02:42 4-Node 3-Zone Zero-Trust Topology & Live GNS3 NAT Internet Uplink
+04:08 Hop-by-Hop Walk #1: Blocking Direct Bypass, No-Auth, Forged JWT & Rogue Domain
+05:37 Hop-by-Hop Walk #2: Verified RS256 JWKS Validation & X-Forwarded-Email Injection
+06:58 Live Console: Installing OAuth2-Proxy v7.15.6 Over GNS3 NAT & OIDC Discovery
+08:12 Live Console: Enforcing Edge-FRR Default-DROP Zero-Trust Perimeter ACL
+09:01 Live Web GUI: Real Google Chrome OAuth2-Proxy Zero-Trust Sign-In Portal (:4180)
+09:52 Live Console: Proving All 4 Zero-Trust Denials on WAN-Client
+10:51 Live Console: Verified RS256 JWT Access & X-Forwarded-Email Header Injection
+11:47 Live Console: OAuth2-Proxy Identity Audit Logs & Wire PCAP Evidence
+12:32 Knowledge Check Quiz: Test Your Zero-Trust OAuth2-Proxy & OIDC Mastery
+14:29 Enterprise Zero-Trust Architecture (Okta / Keycloak / Envoy), Lab Kit & Outro
+
+Lab Package Contents:
+• gns3/oauth2-proxy-zero-trust-oidc-gateway.gns3project (portable GNS3 import)
+• configs/ (oauth2-proxy.cfg, edge-frr-zt-acl.sh, oidc_idp.py, internal_admin_app.py)
+• scripts/ (build_gns3_lab.py, setup_lab.py, verify.py)
+• captures/ (verify-output.txt, oidc-jwks-snapshot.json, verified-identity-response.json, oauth2-proxy-zt-dmz.pcap)
+
+#OAuth2Proxy #ZeroTrust #OIDC #JWT #NetworkSecurity #GNS3 #ReverseProxy #DevSecOps #OpenSource #NetworkTechnician
