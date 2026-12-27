@@ -1,0 +1,134 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1400 820" width="1400" height="820" font-family="Inter, Segoe UI, Arial, sans-serif">
+  <defs>
+    <marker id="arrBlue" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="8" markerHeight="8" orient="auto-start-reverse">
+      <path d="M 0 1 L 10 5 L 0 9 z" fill="#2563EB"/>
+    </marker>
+    <marker id="arrGreen" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="8" markerHeight="8" orient="auto-start-reverse">
+      <path d="M 0 1 L 10 5 L 0 9 z" fill="#15803D"/>
+    </marker>
+    <marker id="arrAmber" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="8" markerHeight="8" orient="auto-start-reverse">
+      <path d="M 0 1 L 10 5 L 0 9 z" fill="#D97706"/>
+    </marker>
+    <marker id="arrRed" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="8" markerHeight="8" orient="auto-start-reverse">
+      <path d="M 0 1 L 10 5 L 0 9 z" fill="#DC2626"/>
+    </marker>
+  </defs>
+
+  <rect width="1400" height="820" fill="#F8FAFC"/>
+
+  <!-- Header -->
+  <rect x="24" y="18" width="1352" height="78" rx="12" fill="#FFFFFF" stroke="#CBD5E1" stroke-width="1.5"/>
+  <text x="50" y="54" font-size="25" font-weight="800" fill="#0F172A">NVIDIA SkillSpector (v2.14.0) AI Skill Supply-Chain Inspection Gate — GNS3 Lab</text>
+  <text x="50" y="80" font-size="14.5" font-weight="600" fill="#475569">Mandatory Hairpin Security Scanning (YARA + Tree-Sitter + 18 Static AI Rules) Blocking Prompt Injection &amp; Malware Skills</text>
+
+  <!-- Zone 1: Agent LAN -->
+  <rect x="24" y="114" width="310" height="584" rx="14" fill="#EFF6FF" stroke="#93C5FD" stroke-width="1.8"/>
+  <text x="179" y="144" text-anchor="middle" font-size="14" font-weight="800" fill="#1D4ED8">AGENT LAN (10.149.10.0/24)</text>
+
+  <rect x="44" y="180" width="270" height="310" rx="12" fill="#FFFFFF" stroke="#2563EB" stroke-width="2.5"/>
+  <text x="179" y="214" text-anchor="middle" font-size="17" font-weight="800" fill="#0F172A">AI-Agent-Workstation</text>
+  <text x="179" y="238" text-anchor="middle" font-size="13.5" font-weight="700" fill="#2563EB">eth0: 10.149.10.10/24</text>
+  <text x="179" y="260" text-anchor="middle" font-size="12" font-weight="600" fill="#475569">Claude / Codex / MCP Agent Host</text>
+
+  <rect x="62" y="280" width="234" height="34" rx="7" fill="#DCFCE7" stroke="#86EFAC" stroke-width="1.2"/>
+  <text x="179" y="302" text-anchor="middle" font-size="12" font-weight="700" fill="#166534">2 Clean Skills → HTTP 200 SAFE</text>
+  <rect x="62" y="324" width="234" height="34" rx="7" fill="#FEE2E2" stroke="#FCA5A5" stroke-width="1.2"/>
+  <text x="179" y="346" text-anchor="middle" font-size="12" font-weight="700" fill="#991B1B">3 Poisoned → HTTP 403 BLOCKED</text>
+  <rect x="62" y="368" width="234" height="34" rx="7" fill="#FEF3C7" stroke="#FCD34D" stroke-width="1.2"/>
+  <text x="179" y="390" text-anchor="middle" font-size="12" font-weight="700" fill="#92400E">Direct Bypass → DROPPED</text>
+
+  <rect x="44" y="528" width="270" height="122" rx="10" fill="#FFFFFF" stroke="#60A5FA" stroke-width="1.6"/>
+  <text x="179" y="558" text-anchor="middle" font-size="13.5" font-weight="800" fill="#1E40AF">Live Agent LAN PCAP</text>
+  <text x="179" y="582" text-anchor="middle" font-size="12" font-weight="600" fill="#334155">skillspector-agent-lan.pcap</text>
+  <text x="179" y="606" text-anchor="middle" font-size="11.5" font-weight="700" fill="#166534">0 Malicious Payloads on Wire</text>
+  <text x="179" y="628" text-anchor="middle" font-size="11.5" font-weight="700" fill="#991B1B">0 Bypass / 0 WAN Packets</text>
+
+  <!-- Zone 2: Hairpin Firewall + SkillSpector DMZ + WAN -->
+  <rect x="358" y="114" width="684" height="584" rx="14" fill="#FFFBEB" stroke="#FCD34D" stroke-width="1.8"/>
+  <text x="700" y="144" text-anchor="middle" font-size="14" font-weight="800" fill="#B45309">ZERO-TRUST HAIRPIN FIREWALL &amp; SKILLSPECTOR INSPECTION DMZ (.30.0/24)</text>
+
+  <!-- Edge-FRR-FW -->
+  <rect x="384" y="180" width="290" height="250" rx="12" fill="#FFFFFF" stroke="#0F172A" stroke-width="2.5"/>
+  <text x="529" y="212" text-anchor="middle" font-size="18" font-weight="800" fill="#0F172A">Edge-FRR-FW</text>
+  <text x="529" y="236" text-anchor="middle" font-size="12.5" font-weight="700" fill="#B45309">eth0:.10.1 | eth1:.30.1 | eth2:.20.1</text>
+  <rect x="402" y="254" width="254" height="32" rx="6" fill="#DBEAFE" stroke="#93C5FD"/>
+  <text x="529" y="275" text-anchor="middle" font-size="12" font-weight="700" fill="#1E40AF">PERMIT .10.10 → .30.10:9000</text>
+  <rect x="402" y="294" width="254" height="32" rx="6" fill="#DCFCE7" stroke="#86EFAC"/>
+  <text x="529" y="315" text-anchor="middle" font-size="12" font-weight="700" fill="#166534">PERMIT .30.10 → .20.10:8080</text>
+  <rect x="402" y="334" width="254" height="32" rx="6" fill="#FEE2E2" stroke="#FCA5A5"/>
+  <text x="529" y="355" text-anchor="middle" font-size="12" font-weight="700" fill="#991B1B">DROP Direct Bypass &amp; eth3 WAN</text>
+  <text x="529" y="400" text-anchor="middle" font-size="12" font-weight="700" fill="#475569">iptables-nft Stateful Hairpin Policy</text>
+
+  <!-- SkillSpector-Gate -->
+  <rect x="720" y="180" width="298" height="290" rx="12" fill="#FFFFFF" stroke="#15803D" stroke-width="2.8"/>
+  <text x="869" y="212" text-anchor="middle" font-size="18" font-weight="800" fill="#0F172A">SkillSpector-Gate</text>
+  <text x="869" y="236" text-anchor="middle" font-size="13" font-weight="700" fill="#15803D">eth0: 10.149.30.10/24 (:9000)</text>
+  <text x="869" y="256" text-anchor="middle" font-size="12" font-weight="700" fill="#334155">NVIDIA/SkillSpector v2.14.0 (BIRD)</text>
+  <rect x="738" y="272" width="262" height="34" rx="6" fill="#DCFCE7" stroke="#86EFAC"/>
+  <text x="869" y="294" text-anchor="middle" font-size="12" font-weight="700" fill="#166534">YARA + Tree-Sitter + 18 AI Rules</text>
+  <rect x="738" y="314" width="262" height="34" rx="6" fill="#FEF3C7" stroke="#FCD34D"/>
+  <text x="869" y="336" text-anchor="middle" font-size="12" font-weight="700" fill="#92400E">100% Offline (--no-llm --format json)</text>
+  <rect x="738" y="356" width="262" height="34" rx="6" fill="#FEE2E2" stroke="#FCA5A5"/>
+  <text x="869" y="378" text-anchor="middle" font-size="12" font-weight="700" fill="#991B1B">Quarantine + /alerts SOC JSONL</text>
+  <text x="869" y="424" text-anchor="middle" font-size="12" font-weight="700" fill="#15803D">SAFE (score=0) → Forward ZIP</text>
+  <text x="869" y="446" text-anchor="middle" font-size="12" font-weight="700" fill="#DC2626">CRITICAL (score=100) → 403 Block</text>
+
+  <!-- WAN-Attacker -->
+  <rect x="384" y="518" width="290" height="148" rx="12" fill="#FFFFFF" stroke="#DC2626" stroke-width="2.5"/>
+  <text x="529" y="554" text-anchor="middle" font-size="18" font-weight="800" fill="#0F172A">WAN-Attacker</text>
+  <text x="529" y="580" text-anchor="middle" font-size="13.5" font-weight="700" fill="#475569">eth0: 198.51.100.20/24</text>
+  <rect x="404" y="600" width="250" height="36" rx="7" fill="#FEE2E2" stroke="#FCA5A5"/>
+  <text x="529" y="623" text-anchor="middle" font-size="12.5" font-weight="800" fill="#991B1B">DROPPED COLD AT eth3</text>
+
+  <!-- SOC Alert Box -->
+  <rect x="720" y="518" width="298" height="148" rx="12" fill="#FFFFFF" stroke="#D97706" stroke-width="2"/>
+  <text x="869" y="550" text-anchor="middle" font-size="15.5" font-weight="800" fill="#92400E">SOC Quarantine Telemetry</text>
+  <text x="869" y="576" text-anchor="middle" font-size="12.5" font-weight="600" fill="#334155">GET /alerts → 3 CRITICAL Events</text>
+  <text x="869" y="602" text-anchor="middle" font-size="12" font-weight="700" fill="#991B1B">YARA reverse_shell + Exfiltration</text>
+  <text x="869" y="626" text-anchor="middle" font-size="12" font-weight="700" fill="#991B1B">Prompt Injection + Supply-Chain</text>
+
+  <!-- Zone 3: Upstream Skill Registry -->
+  <rect x="1066" y="114" width="310" height="584" rx="14" fill="#ECFDF5" stroke="#6EE7B7" stroke-width="1.8"/>
+  <text x="1221" y="144" text-anchor="middle" font-size="14" font-weight="800" fill="#047857">SKILL REGISTRY (.20.0/24)</text>
+
+  <rect x="1086" y="180" width="270" height="390" rx="12" fill="#FFFFFF" stroke="#059669" stroke-width="2.5"/>
+  <text x="1221" y="214" text-anchor="middle" font-size="17" font-weight="800" fill="#0F172A">Skill-Registry-Origin</text>
+  <text x="1221" y="238" text-anchor="middle" font-size="13.5" font-weight="700" fill="#059669">eth0: 10.149.20.10/24 (:8080)</text>
+  <text x="1221" y="260" text-anchor="middle" font-size="12" font-weight="600" fill="#475569">5 AI Skill ZIP Bundles</text>
+
+  <rect x="1104" y="280" width="234" height="34" rx="7" fill="#DCFCE7" stroke="#86EFAC"/>
+  <text x="1221" y="302" text-anchor="middle" font-size="12" font-weight="700" fill="#166534">netops-bgp-health.zip (SAFE)</text>
+  <rect x="1104" y="324" width="234" height="34" rx="7" fill="#DCFCE7" stroke="#86EFAC"/>
+  <text x="1221" y="346" text-anchor="middle" font-size="12" font-weight="700" fill="#166534">ospf-doc-formatter.zip (SAFE)</text>
+  <rect x="1104" y="376" width="234" height="36" rx="7" fill="#FEE2E2" stroke="#FCA5A5"/>
+  <text x="1221" y="399" text-anchor="middle" font-size="12" font-weight="700" fill="#991B1B">poisoned-revshell.zip (YARA)</text>
+  <rect x="1104" y="422" width="234" height="36" rx="7" fill="#FEE2E2" stroke="#FCA5A5"/>
+  <text x="1221" y="445" text-anchor="middle" font-size="11.5" font-weight="700" fill="#991B1B">prompt-injection-exfil.zip</text>
+  <rect x="1104" y="468" width="234" height="36" rx="7" fill="#FEE2E2" stroke="#FCA5A5"/>
+  <text x="1221" y="491" text-anchor="middle" font-size="11.5" font-weight="700" fill="#991B1B">mcp-credential-stealer.zip</text>
+  <text x="1221" y="540" text-anchor="middle" font-size="11.5" font-weight="700" fill="#475569">Reachable ONLY via SkillSpector</text>
+
+  <!-- Orthogonal Connectors -->
+  <!-- Agent -> Edge-FRR-FW -->
+  <line x1="314" y1="305" x2="378" y2="305" stroke="#2563EB" stroke-width="4" marker-end="url(#arrBlue)"/>
+  <!-- Edge-FRR-FW <-> SkillSpector-Gate -->
+  <line x1="674" y1="305" x2="714" y2="305" stroke="#15803D" stroke-width="4" marker-end="url(#arrGreen)"/>
+  <!-- SkillSpector-Gate -> Skill-Registry-Origin -->
+  <line x1="1018" y1="305" x2="1080" y2="305" stroke="#D97706" stroke-width="4" marker-end="url(#arrAmber)"/>
+  <!-- WAN -> Edge-FRR-FW (blocked) -->
+  <line x1="529" y1="518" x2="529" y2="438" stroke="#DC2626" stroke-width="4" stroke-dasharray="10,7" marker-end="url(#arrRed)"/>
+
+  <!-- Legend -->
+  <rect x="24" y="718" width="1352" height="76" rx="12" fill="#FFFFFF" stroke="#CBD5E1" stroke-width="1.5"/>
+  <line x1="60" y1="756" x2="112" y2="756" stroke="#2563EB" stroke-width="4" marker-end="url(#arrBlue)"/>
+  <text x="128" y="761" font-size="14" font-weight="700" fill="#0F172A">Agent Skill Fetch (:9000)</text>
+
+  <line x1="370" y1="756" x2="422" y2="756" stroke="#15803D" stroke-width="4" marker-end="url(#arrGreen)"/>
+  <text x="438" y="761" font-size="14" font-weight="700" fill="#0F172A">SkillSpector Hairpin Scan</text>
+
+  <line x1="690" y1="756" x2="742" y2="756" stroke="#D97706" stroke-width="4" marker-end="url(#arrAmber)"/>
+  <text x="758" y="761" font-size="14" font-weight="700" fill="#0F172A">Upstream Registry Fetch (:8080)</text>
+
+  <line x1="1060" y1="756" x2="1112" y2="756" stroke="#DC2626" stroke-width="4" stroke-dasharray="10,7" marker-end="url(#arrRed)"/>
+  <text x="1128" y="761" font-size="14" font-weight="700" fill="#0F172A">Blocked Bypass / WAN</text>
+</svg>

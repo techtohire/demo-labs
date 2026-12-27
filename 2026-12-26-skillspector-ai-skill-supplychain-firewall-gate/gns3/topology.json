@@ -1,0 +1,51 @@
+{
+  "project_name": "ag-demo-skillspector-ai-skill-supplychain-firewall-gate",
+  "slug": "skillspector-ai-skill-supplychain-firewall-gate",
+  "nodes": [
+    {
+      "name": "AI-Agent-Workstation",
+      "template": "FRR - LabForge",
+      "role": "Developer / AI Agent Host fetching skills through mandatory inspection gate",
+      "interfaces": {"eth0": "10.149.10.10/24"},
+      "gateway": "10.149.10.1"
+    },
+    {
+      "name": "Edge-FRR-FW",
+      "template": "FRR - LabForge",
+      "role": "Zero-Trust Hairpin Firewall (iptables-nft: permits .10.10->.30.10:9000 & .30.10->.20.10:8080; drops direct bypass & WAN)",
+      "interfaces": {
+        "eth0": "10.149.10.1/24",
+        "eth1": "10.149.30.1/24",
+        "eth2": "10.149.20.1/24",
+        "eth3": "198.51.100.1/24"
+      }
+    },
+    {
+      "name": "SkillSpector-Gate",
+      "template": "BIRD - LabForge",
+      "role": "Inline NVIDIA SkillSpector v2.14.0 AI Skill Supply-Chain Inspection Proxy (:9000)",
+      "interfaces": {"eth0": "10.149.30.10/24"},
+      "gateway": "10.149.30.1"
+    },
+    {
+      "name": "Skill-Registry-Origin",
+      "template": "FRR - LabForge",
+      "role": "Upstream AI Skill Marketplace Origin (:8080, 2 clean + 3 poisoned ZIP skills)",
+      "interfaces": {"eth0": "10.149.20.10/24"},
+      "gateway": "10.149.20.1"
+    },
+    {
+      "name": "WAN-Attacker",
+      "template": "FRR - LabForge",
+      "role": "External Untrusted WAN Host (blocked at Edge-FRR-FW eth3)",
+      "interfaces": {"eth0": "198.51.100.20/24"},
+      "gateway": "198.51.100.1"
+    }
+  ],
+  "links": [
+    {"from": "AI-Agent-Workstation:eth0", "to": "Edge-FRR-FW:eth0", "subnet": "10.149.10.0/24", "capture": "captures/skillspector-agent-lan.pcap"},
+    {"from": "Edge-FRR-FW:eth1", "to": "SkillSpector-Gate:eth0", "subnet": "10.149.30.0/24"},
+    {"from": "Edge-FRR-FW:eth2", "to": "Skill-Registry-Origin:eth0", "subnet": "10.149.20.0/24"},
+    {"from": "Edge-FRR-FW:eth3", "to": "WAN-Attacker:eth0", "subnet": "198.51.100.0/24"}
+  ]
+}
