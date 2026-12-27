@@ -1,0 +1,89 @@
+name: openziti-ztna-demo
+x-label: &tag
+  lab: openziti-ztna-demo
+x-node: &node
+  image: openziti-ztna-demo:2.0.9
+  labels: *tag
+  working_dir: /state
+  stop_grace_period: 2s
+services:
+  ctrl:
+    <<: *node
+    build: .
+    hostname: ctrl
+    volumes: [control:/state]
+    networks:
+      edge: {ipv4_address: 10.203.1.10}
+    command:
+      - bash
+      - -ec
+      - |
+        umask 077
+        test -s password || cat /proc/sys/kernel/random/uuid > password
+        exec ziti edge quickstart --no-router --home /state/ziti --ctrl-address ctrl --ctrl-port 1280 -p "$$(cat password)"
+  router:
+    <<: *node
+    hostname: router
+    networks:
+      edge: {ipv4_address: 10.203.1.20}
+    environment:
+      ZITI_HOME: /state
+      ZITI_CTRL_ADVERTISED_ADDRESS: ctrl
+      ZITI_CTRL_ADVERTISED_PORT: 1280
+      ZITI_ROUTER_ADVERTISED_ADDRESS: router
+    command:
+      - bash
+      - -ec
+      - |
+        until test -s router.jwt; do sleep .2; done
+        ziti create config router edge -n router --tunnelerMode none -o router.yml
+        ziti router enroll router.yml -j router.jwt
+        rm router.jwt
+        exec ziti router run router.yml
+  web:
+    image: nginx:1.27-alpine
+    labels: *tag
+    networks:
+      private: {ipv4_address: 10.203.2.80}
+    volumes: [./index.html:/usr/share/nginx/html/index.html:ro]
+  ssh:
+    <<: *node
+    hostname: private-ssh
+    networks:
+      private: {ipv4_address: 10.203.2.22}
+    command: bash -ec 'ssh-keygen -A && exec /usr/sbin/sshd -D -e -o PasswordAuthentication=no -o AuthorizedKeysFile=/etc/ssh/mike.pub'
+  host:
+    <<: *node
+    networks:
+      edge: {ipv4_address: 10.203.1.30}
+      private: {ipv4_address: 10.203.2.30}
+    command: bash -ec 'until test -s host.json; do sleep .3; done; exec ziti tunnel host -i host.json --svcPollRate 1'
+  client:
+    <<: *node
+    networks:
+      edge: {ipv4_address: 10.203.1.40}
+    cap_add: [NET_ADMIN]
+    devices: [/dev/net/tun:/dev/net/tun]
+    extra_hosts: [ctrl=10.203.1.10, router=10.203.1.20]
+    command:
+      - bash
+      - -ec
+      - |
+        ssh-keygen -q -t ed25519 -N '' -f /root/.ssh/id_ed25519
+        until test -s client.json; do sleep .3; done
+        echo 'nameserver 10.204.0.2' > /etc/resolv.conf
+        exec ziti-edge-tunnel run -r 1 -i /state/client.json -d 10.204.0.1/16
+networks:
+  edge:
+    labels: *tag
+    internal: true
+    ipam:
+      config: [{subnet: 10.203.1.0/24}]
+  private:
+    labels: *tag
+    internal: true
+    ipam:
+      config: [{subnet: 10.203.2.0/24}]
+volumes:
+  control:
+    labels: *tag
