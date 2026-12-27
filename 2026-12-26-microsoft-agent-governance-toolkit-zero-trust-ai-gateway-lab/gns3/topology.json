@@ -1,0 +1,55 @@
+{
+  "project_name": "ag-demo-microsoft-agent-governance-toolkit-zero-trust-ai-gateway-lab",
+  "nodes": [
+    {
+      "name": "AI-NetOps-Agent",
+      "template": "BIRD - LabForge",
+      "role": "Authorized Autonomous AI Agent with Ed25519 AgentIdentity DID & scoped capabilities (netops:read_bgp)",
+      "interfaces": {"eth0": "10.176.10.10/24"},
+      "gateway": "10.176.10.1"
+    },
+    {
+      "name": "Rogue-Unverified-Agent",
+      "template": "FRR - LabForge",
+      "role": "Untrusted/Spoofed Agent testing direct bypass (DROPPED) & tampered/unsigned calls (403)",
+      "interfaces": {"eth0": "10.176.10.20/24"},
+      "gateway": "10.176.10.1"
+    },
+    {
+      "name": "Agent-LAN-Switch",
+      "template": "Ethernet switch",
+      "role": "AI Agent Workload LAN L2 Switch (10.176.10.0/24)"
+    },
+    {
+      "name": "Edge-Firewall-FRR",
+      "template": "FRR - LabForge",
+      "role": "Mandatory Hairpin iptables-nft Firewall — drops direct Agent->Core bypasses, forces all AI calls via AGT Gateway",
+      "interfaces": {
+        "eth0": "10.176.10.1/24",
+        "eth1": "10.176.20.1/24",
+        "eth2": "10.176.30.1/24"
+      }
+    },
+    {
+      "name": "AGT-Governance-Gateway",
+      "template": "BIRD - LabForge",
+      "role": "Microsoft Agent Governance Toolkit v4.1.0 (:8080) — AgentIdentity + PromptInjectionDetector + KillSwitch + Merkle AuditChain",
+      "interfaces": {"eth0": "10.176.20.10/24"},
+      "gateway": "10.176.20.1"
+    },
+    {
+      "name": "Core-Router-API",
+      "template": "FRR - LabForge",
+      "role": "Protected Core Network API (:8000) recording executed commands to prove zero unauthorized/injected calls reach core",
+      "interfaces": {"eth0": "10.176.30.10/24"},
+      "gateway": "10.176.30.1"
+    }
+  ],
+  "links": [
+    {"a": "AI-NetOps-Agent:eth0", "b": "Agent-LAN-Switch:port0", "subnet": "10.176.10.0/24", "zone": "AI Agent LAN"},
+    {"a": "Rogue-Unverified-Agent:eth0", "b": "Agent-LAN-Switch:port1", "subnet": "10.176.10.0/24", "zone": "AI Agent LAN"},
+    {"a": "Agent-LAN-Switch:port2", "b": "Edge-Firewall-FRR:eth0", "subnet": "10.176.10.0/24", "zone": "Agent LAN Uplink"},
+    {"a": "Edge-Firewall-FRR:eth1", "b": "AGT-Governance-Gateway:eth0", "subnet": "10.176.20.0/24", "zone": "AI Governance DMZ"},
+    {"a": "Edge-Firewall-FRR:eth2", "b": "Core-Router-API:eth0", "subnet": "10.176.30.0/24", "zone": "Protected Network Core"}
+  ]
+}

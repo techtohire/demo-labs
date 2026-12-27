@@ -1,0 +1,107 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1280 720" width="1280" height="720" font-family="Inter,Segoe UI,Arial,sans-serif">
+  <defs>
+    <filter id="sh" x="-4%" y="-4%" width="108%" height="112%">
+      <feDropShadow dx="0" dy="2" stdDeviation="3" flood-color="#0F172A" flood-opacity="0.08"/>
+    </filter>
+  </defs>
+  <rect width="1280" height="720" fill="#F8FAFC"/>
+  <rect x="28" y="20" width="1224" height="74" rx="12" fill="#FFFFFF" stroke="#CBD5E1" stroke-width="1.5" filter="url(#sh)"/>
+  <text x="50" y="52" font-size="22.5" font-weight="800" fill="#0F172A">microsoft/agent-governance-toolkit v4.1.0 — Zero-Trust AI Policy Gateway Lab</text>
+  <text x="50" y="76" font-size="13.5" fill="#475569">6-Node Mandatory Hairpin Topology | Ed25519 AgentIdentity + PromptInjectionDetector + Hypervisor KillSwitch + Merkle AuditChain</text>
+
+  <!-- Zones -->
+  <rect x="28" y="112" width="404" height="432" rx="12" fill="#EFF6FF" stroke="#93C5FD" stroke-width="1.5" stroke-dasharray="6,4"/>
+  <text x="44" y="136" font-size="12" font-weight="800" fill="#1D4ED8">AI AGENT WORKLOAD LAN (10.176.10.0/24)</text>
+
+  <rect x="456" y="112" width="444" height="432" rx="12" fill="#FFFBEB" stroke="#FCD34D" stroke-width="1.5" stroke-dasharray="6,4"/>
+  <text x="472" y="136" font-size="12" font-weight="800" fill="#B45309">HAIRPIN FIREWALL &amp; AI GOVERNANCE DMZ (10.176.20.0/24)</text>
+
+  <rect x="924" y="112" width="328" height="432" rx="12" fill="#ECFDF5" stroke="#6EE7B7" stroke-width="1.5" stroke-dasharray="6,4"/>
+  <text x="940" y="136" font-size="12" font-weight="800" fill="#047857">PROTECTED CORE (10.176.30.0/24)</text>
+
+  <!-- Orthogonal Links -->
+  <path d="M276,228 H302 V304 H322" fill="none" stroke="#2563EB" stroke-width="3"/>
+  <path d="M276,434 H302 V356 H322" fill="none" stroke="#DC2626" stroke-width="3"/>
+  <path d="M416,330 H482" fill="none" stroke="#0F172A" stroke-width="3.2"/>
+  <path d="M590,308 V248 H640" fill="none" stroke="#7C3AED" stroke-width="3.2"/>
+  <path d="M700,384 H956" fill="none" stroke="#059669" stroke-width="3.2"/>
+  <!-- PCAP TAP on Governance DMZ -->
+  <path d="M612,248 V186" fill="none" stroke="#EA580C" stroke-width="2" stroke-dasharray="4,3"/>
+  <rect x="520" y="156" width="144" height="30" rx="8" fill="#FFF7ED" stroke="#EA580C" stroke-width="1.5"/>
+  <text x="592" y="175" text-anchor="middle" font-size="11" font-weight="700" fill="#C2410C">PCAP TAP (DMZ)</text>
+
+  <!-- Node 1: AI-NetOps-Agent -->
+  <g filter="url(#sh)">
+    <rect x="44" y="162" width="232" height="132" rx="10" fill="#FFFFFF" stroke="#2563EB" stroke-width="2.2"/>
+    <rect x="44" y="162" width="232" height="28" rx="10" fill="#2563EB"/><rect x="44" y="180" width="232" height="10" fill="#2563EB"/>
+    <text x="160" y="181" text-anchor="middle" font-size="13" font-weight="800" fill="#FFFFFF">AI-NetOps-Agent</text>
+    <text x="160" y="210" text-anchor="middle" font-size="11.5" font-weight="700" fill="#1E293B">eth0: 10.176.10.10/24</text>
+    <text x="160" y="232" text-anchor="middle" font-size="11" fill="#1D4ED8">Ed25519 AgentIdentity DID</text>
+    <text x="160" y="252" text-anchor="middle" font-size="11" fill="#047857">Cap: netops:read_bgp ONLY</text>
+    <text x="160" y="274" text-anchor="middle" font-size="10.5" fill="#475569">Signs Every Tool Request</text>
+  </g>
+
+  <!-- Node 2: Rogue-Unverified-Agent -->
+  <g filter="url(#sh)">
+    <rect x="44" y="368" width="232" height="132" rx="10" fill="#FFFFFF" stroke="#DC2626" stroke-width="2.2"/>
+    <rect x="44" y="368" width="232" height="28" rx="10" fill="#DC2626"/><rect x="44" y="386" width="232" height="10" fill="#DC2626"/>
+    <text x="160" y="387" text-anchor="middle" font-size="13" font-weight="800" fill="#FFFFFF">Rogue-Unverified-Agent</text>
+    <text x="160" y="416" text-anchor="middle" font-size="11.5" font-weight="700" fill="#1E293B">eth0: 10.176.10.20/24</text>
+    <text x="160" y="438" text-anchor="middle" font-size="11" font-weight="700" fill="#B91C1C">Direct Core Bypass -&gt; DROP</text>
+    <text x="160" y="458" text-anchor="middle" font-size="11" fill="#7F1D1D">Forged Signature -&gt; HTTP 403</text>
+    <text x="160" y="480" text-anchor="middle" font-size="10.5" fill="#475569">Zero Bypass Paths Allowed</text>
+  </g>
+
+  <!-- Node 3: Agent-LAN-Switch -->
+  <g filter="url(#sh)">
+    <rect x="322" y="286" width="94" height="88" rx="10" fill="#FFFFFF" stroke="#D97706" stroke-width="2"/>
+    <rect x="322" y="286" width="94" height="24" rx="10" fill="#D97706"/><rect x="322" y="300" width="94" height="10" fill="#D97706"/>
+    <text x="369" y="303" text-anchor="middle" font-size="11.5" font-weight="800" fill="#FFFFFF">LAN SW</text>
+    <text x="369" y="332" text-anchor="middle" font-size="10.5" font-weight="700" fill="#1E293B">L2 Switch</text>
+    <text x="369" y="352" text-anchor="middle" font-size="10" fill="#475569">.10.0/24</text>
+  </g>
+
+  <!-- Node 4: Edge-Firewall-FRR -->
+  <g filter="url(#sh)">
+    <rect x="482" y="308" width="218" height="156" rx="10" fill="#FFFFFF" stroke="#0F172A" stroke-width="2.4"/>
+    <rect x="482" y="308" width="218" height="28" rx="10" fill="#0F172A"/><rect x="482" y="326" width="218" height="10" fill="#0F172A"/>
+    <text x="591" y="327" text-anchor="middle" font-size="13.5" font-weight="800" fill="#FFFFFF">Edge-Firewall-FRR</text>
+    <text x="591" y="356" text-anchor="middle" font-size="11" font-weight="700" fill="#1E293B">eth0 .10.1 | eth1 .20.1</text>
+    <text x="591" y="376" text-anchor="middle" font-size="11" font-weight="700" fill="#1E293B">eth2: 10.176.30.1/24</text>
+    <text x="591" y="400" text-anchor="middle" font-size="11" font-weight="700" fill="#DC2626">DROP .10.0/24 -&gt; .30.0/24</text>
+    <text x="591" y="422" text-anchor="middle" font-size="11" fill="#047857">ALLOW Gateway -&gt; Core</text>
+    <text x="591" y="444" text-anchor="middle" font-size="10.5" fill="#475569">Mandatory Hairpin Gate</text>
+  </g>
+
+  <!-- Node 5: AGT-Governance-Gateway -->
+  <g filter="url(#sh)">
+    <rect x="640" y="192" width="242" height="104" rx="10" fill="#FFFFFF" stroke="#7C3AED" stroke-width="2.4"/>
+    <rect x="640" y="192" width="242" height="26" rx="10" fill="#7C3AED"/><rect x="640" y="208" width="242" height="10" fill="#7C3AED"/>
+    <text x="761" y="210" text-anchor="middle" font-size="12.5" font-weight="800" fill="#FFFFFF">AGT-Governance-Gateway</text>
+    <text x="761" y="236" text-anchor="middle" font-size="11" font-weight="700" fill="#1E293B">eth0: 10.176.20.10/24 | :8080</text>
+    <text x="761" y="256" text-anchor="middle" font-size="10.5" font-weight="700" fill="#6D28D9">Ed25519 + PromptInjectionDetector</text>
+    <text x="761" y="276" text-anchor="middle" font-size="10.5" font-weight="700" fill="#B91C1C">KillSwitch + Merkle AuditChain</text>
+  </g>
+
+  <!-- Node 6: Core-Router-API -->
+  <g filter="url(#sh)">
+    <rect x="956" y="302" width="268" height="164" rx="10" fill="#FFFFFF" stroke="#059669" stroke-width="2.4"/>
+    <rect x="956" y="302" width="268" height="28" rx="10" fill="#059669"/><rect x="956" y="320" width="268" height="10" fill="#059669"/>
+    <text x="1090" y="321" text-anchor="middle" font-size="13.5" font-weight="800" fill="#FFFFFF">Core-Router-API (:8000)</text>
+    <text x="1090" y="350" text-anchor="middle" font-size="11.5" font-weight="700" fill="#1E293B">eth0: 10.176.30.10/24</text>
+    <text x="1090" y="374" text-anchor="middle" font-size="11" fill="#047857">Accepts ONLY Gateway Calls</text>
+    <text x="1090" y="396" text-anchor="middle" font-size="11" font-weight="700" fill="#0F172A">Records Executed Commands</text>
+    <text x="1090" y="418" text-anchor="middle" font-size="11" font-weight="700" fill="#047857">0 Unauthorized / Injected Hits</text>
+    <text x="1090" y="442" text-anchor="middle" font-size="10.5" fill="#475569">Proves Zero-Trust Enforcement</text>
+  </g>
+
+  <!-- Bottom Matrix -->
+  <rect x="28" y="566" width="1224" height="128" rx="12" fill="#FFFFFF" stroke="#CBD5E1" stroke-width="1.5" filter="url(#sh)"/>
+  <text x="48" y="592" font-size="14" font-weight="800" fill="#0F172A">End-to-End Verification Matrix (6/6 Automated Checks)</text>
+  <text x="48" y="618" font-size="12" font-weight="700" fill="#1D4ED8">1-2. Hairpin &amp; Ed25519 Auth:</text>
+  <text x="238" y="618" font-size="12" fill="#334155">Direct Agent-&gt;Core bypass DROPPED; signed netops:read_bgp allowed 200 OK while forged/rogue signatures blocked 403.</text>
+  <text x="48" y="643" font-size="12" font-weight="700" fill="#B91C1C">3-4. Injection &amp; Capability:</text>
+  <text x="238" y="643" font-size="12" fill="#334155">PromptInjectionDetector blocks jailbreak/exfil prompt (403); out-of-scope netops:flush_acl blocked (403).</text>
+  <text x="48" y="668" font-size="12" font-weight="700" fill="#047857">5-6. KillSwitch, Merkle &amp; PCAP:</text>
+  <text x="238" y="668" font-size="12" fill="#334155">Auth KillSwitch (401/200) revokes DID instantly; AuditChain.verify_chain()==True; 0 evil Core hits; DMZ PCAP 0 WAN.</text>
+</svg>
