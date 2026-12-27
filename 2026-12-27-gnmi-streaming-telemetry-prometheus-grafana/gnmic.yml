@@ -1,0 +1,25 @@
+insecure: true
+encoding: proto
+log: true
+targets:
+  monitored:
+    address: monitored:57400
+
+subscriptions:
+  interfaces:
+    paths:
+      - /interfaces/interface[name=*]/state/counters
+      - /interfaces/interface[name=*]/state/oper-status
+    mode: stream
+    stream-mode: sample
+    sample-interval: 2s
+
+outputs:
+  metrics:
+    type: prometheus
+    listen: ":9804"
+    path: /metrics
+    strings-as-labels: true
+    append-subscription-name: false
+    export-timestamps: false
+    expiration: 5s

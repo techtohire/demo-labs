@@ -1,0 +1,68 @@
+name: gnmi-graf-demo
+x-router: &router
+  image: alpine:3.22
+  cap_add: [NET_ADMIN]
+  sysctls: {net.ipv4.ip_forward: "1"}
+  volumes: ["./router:/router:ro"]
+services:
+  monitored:
+    <<: *router
+    command: /router 10.73.0.22
+    networks:
+      management: {ipv4_address: 10.73.0.22, interface_name: mgmt}
+  transit:
+    <<: *router
+    command: /router 10.73.0.23
+    networks:
+      management: {ipv4_address: 10.73.0.23, interface_name: mgmt}
+  client:
+    image: alpine:3.22
+    network_mode: none
+    command: sleep infinity
+  server:
+    image: alpine:3.22
+    network_mode: none
+    command: sleep infinity
+  web:
+    image: nginx:1.27-alpine
+    network_mode: service:server
+    command: sh -ec 'dd if=/dev/zero of=/usr/share/nginx/html/data bs=1M count=12; exec nginx -g "daemon off;"'
+  receiver:
+    image: networkstatic/iperf3:latest
+    network_mode: service:server
+    command: -s
+  sender:
+    image: networkstatic/iperf3:latest
+    network_mode: service:client
+    entrypoint: ["sleep","infinity"]
+  http:
+    image: curlimages/curl:8.11.1
+    network_mode: service:client
+    entrypoint: ["sleep","infinity"]
+  gnmic:
+    image: ghcr.io/openconfig/gnmic:0.42.1
+    volumes: ["./gnmic.yml:/config.yml:ro"]
+    command: ["--config","/config.yml","subscribe"]
+    networks: [management]
+    ports: ["127.0.0.1:19804:9804"]
+  prometheus:
+    image: prom/prometheus:v3.16.0
+    volumes: ["./prometheus.yml:/etc/prometheus/prometheus.yml:ro"]
+    networks: [management]
+    ports: ["127.0.0.1:19094:9090"]
+  grafana:
+    image: grafana/grafana:12.1
+    environment:
+      GF_AUTH_ANONYMOUS_ENABLED: "true"
+      GF_AUTH_ANONYMOUS_ORG_ROLE: Viewer
+      GF_USERS_DEFAULT_THEME: light
+      GF_ANALYTICS_REPORTING_ENABLED: "false"
+    volumes:
+      - ./provisioning:/etc/grafana/provisioning:ro
+      - ./dashboard.json:/var/lib/lab/dashboard.json:ro
+    networks: [management]
+    ports: ["127.0.0.1:13094:3000"]
+networks:
+  management:
+    ipam: {config: [{subnet: 10.73.0.0/24}]}
+

@@ -1,0 +1,302 @@
+{
+  "uid": "gnmilive",
+  "title": "Streaming telemetry   /   Monitored router",
+  "schemaVersion": 41,
+  "refresh": "5s",
+  "time": {
+    "from": "now-2m",
+    "to": "now"
+  },
+  "panels": [
+    {
+      "id": 1,
+      "title": "Bandwidth   /   client-facing",
+      "type": "timeseries",
+      "datasource": {
+        "type": "prometheus",
+        "uid": "labprom"
+      },
+      "gridPos": {
+        "x": 0,
+        "y": 0,
+        "w": 12,
+        "h": 9
+      },
+      "fieldConfig": {
+        "defaults": {
+          "unit": "bps",
+          "min": 0,
+          "color": {
+            "mode": "palette-classic"
+          },
+          "custom": {
+            "lineWidth": 3,
+            "fillOpacity": 9,
+            "showPoints": "never"
+          }
+        },
+        "overrides": []
+      },
+      "options": {
+        "legend": {
+          "displayMode": "list",
+          "placement": "bottom",
+          "showLegend": true
+        },
+        "tooltip": {
+          "mode": "multi"
+        }
+      },
+      "targets": [
+        {
+          "refId": "A",
+          "expr": "rate(interfaces_interface_state_counters_in_octets{interface_name=\"edge\"}[12s]) * 8",
+          "legendFormat": "IN   edge",
+          "datasource": {
+            "type": "prometheus",
+            "uid": "labprom"
+          },
+          "instant": false,
+          "range": true
+        },
+        {
+          "refId": "B",
+          "expr": "rate(interfaces_interface_state_counters_out_octets{interface_name=\"edge\"}[12s]) * 8",
+          "legendFormat": "OUT   edge",
+          "datasource": {
+            "type": "prometheus",
+            "uid": "labprom"
+          },
+          "instant": false,
+          "range": true
+        }
+      ]
+    },
+    {
+      "id": 2,
+      "title": "Packet rate   /   client-facing",
+      "type": "timeseries",
+      "datasource": {
+        "type": "prometheus",
+        "uid": "labprom"
+      },
+      "gridPos": {
+        "x": 12,
+        "y": 0,
+        "w": 12,
+        "h": 9
+      },
+      "fieldConfig": {
+        "defaults": {
+          "unit": "pps",
+          "min": 0,
+          "color": {
+            "mode": "palette-classic"
+          },
+          "custom": {
+            "lineWidth": 3,
+            "fillOpacity": 9,
+            "showPoints": "never"
+          }
+        },
+        "overrides": []
+      },
+      "options": {
+        "legend": {
+          "displayMode": "list",
+          "placement": "bottom",
+          "showLegend": true
+        },
+        "tooltip": {
+          "mode": "multi"
+        }
+      },
+      "targets": [
+        {
+          "refId": "A",
+          "expr": "rate(interfaces_interface_state_counters_in_pkts{interface_name=\"edge\"}[12s])",
+          "legendFormat": "IN   edge",
+          "datasource": {
+            "type": "prometheus",
+            "uid": "labprom"
+          },
+          "instant": false,
+          "range": true
+        },
+        {
+          "refId": "B",
+          "expr": "rate(interfaces_interface_state_counters_out_pkts{interface_name=\"edge\"}[12s])",
+          "legendFormat": "OUT   edge",
+          "datasource": {
+            "type": "prometheus",
+            "uid": "labprom"
+          },
+          "instant": false,
+          "range": true
+        }
+      ]
+    },
+    {
+      "id": 3,
+      "title": "Errors & discards   /   edge",
+      "type": "timeseries",
+      "datasource": {
+        "type": "prometheus",
+        "uid": "labprom"
+      },
+      "gridPos": {
+        "x": 0,
+        "y": 9,
+        "w": 12,
+        "h": 9
+      },
+      "fieldConfig": {
+        "defaults": {
+          "unit": "ops",
+          "min": 0,
+          "color": {
+            "mode": "palette-classic"
+          },
+          "custom": {
+            "lineWidth": 3,
+            "fillOpacity": 9,
+            "showPoints": "never"
+          }
+        },
+        "overrides": []
+      },
+      "options": {
+        "legend": {
+          "displayMode": "list",
+          "placement": "bottom",
+          "showLegend": true
+        },
+        "tooltip": {
+          "mode": "multi"
+        }
+      },
+      "targets": [
+        {
+          "refId": "A",
+          "expr": "rate(interfaces_interface_state_counters_in_errors{interface_name=\"edge\"}[12s])",
+          "legendFormat": "in errors",
+          "datasource": {
+            "type": "prometheus",
+            "uid": "labprom"
+          },
+          "instant": false,
+          "range": true
+        },
+        {
+          "refId": "B",
+          "expr": "rate(interfaces_interface_state_counters_out_errors{interface_name=\"edge\"}[12s])",
+          "legendFormat": "out errors",
+          "datasource": {
+            "type": "prometheus",
+            "uid": "labprom"
+          },
+          "instant": false,
+          "range": true
+        },
+        {
+          "refId": "C",
+          "expr": "rate(interfaces_interface_state_counters_in_discards{interface_name=\"edge\"}[12s])",
+          "legendFormat": "in discards",
+          "datasource": {
+            "type": "prometheus",
+            "uid": "labprom"
+          },
+          "instant": false,
+          "range": true
+        },
+        {
+          "refId": "D",
+          "expr": "rate(interfaces_interface_state_counters_out_discards{interface_name=\"edge\"}[12s])",
+          "legendFormat": "out discards",
+          "datasource": {
+            "type": "prometheus",
+            "uid": "labprom"
+          },
+          "instant": false,
+          "range": true
+        }
+      ]
+    },
+    {
+      "id": 4,
+      "title": "Operational status   /   monitored router",
+      "type": "stat",
+      "datasource": {
+        "type": "prometheus",
+        "uid": "labprom"
+      },
+      "gridPos": {
+        "x": 12,
+        "y": 9,
+        "w": 12,
+        "h": 9
+      },
+      "fieldConfig": {
+        "defaults": {
+          "color": {
+            "mode": "thresholds"
+          },
+          "thresholds": {
+            "mode": "absolute",
+            "steps": [
+              {
+                "color": "red",
+                "value": null
+              },
+              {
+                "color": "green",
+                "value": 1
+              }
+            ]
+          },
+          "mappings": [
+            {
+              "type": "value",
+              "options": {
+                "0": {
+                  "text": "DOWN",
+                  "color": "red"
+                },
+                "1": {
+                  "text": "UP",
+                  "color": "green"
+                }
+              }
+            }
+          ]
+        },
+        "overrides": []
+      },
+      "options": {
+        "colorMode": "background",
+        "graphMode": "none",
+        "textMode": "value_and_name",
+        "orientation": "horizontal",
+        "reduceOptions": {
+          "calcs": [
+            "lastNotNull"
+          ],
+          "values": false
+        }
+      },
+      "targets": [
+        {
+          "refId": "A",
+          "expr": "max by (interface_name) (interfaces_interface_state_oper_status{oper_status=\"UP\"} or interfaces_interface_state_oper_status * 0)",
+          "legendFormat": "{{interface_name}}",
+          "datasource": {
+            "type": "prometheus",
+            "uid": "labprom"
+          },
+          "instant": true,
+          "range": false
+        }
+      ]
+    }
+  ]
+}
