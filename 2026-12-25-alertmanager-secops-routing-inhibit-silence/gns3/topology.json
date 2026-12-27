@@ -1,0 +1,16 @@
+{
+  "project_name": "ag-demo-alertmanager-secops-routing-inhibit-silence",
+  "nodes": [
+    {"name": "Alert-Sensor", "template": "FRR - LabForge", "interfaces": {"eth0": "10.36.30.10/24"}, "role": "Security alert generator firing P0 critical, warning storm, and maintenance alerts"},
+    {"name": "Edge-FRR-FW", "template": "FRR - LabForge", "interfaces": {"eth0": "10.36.30.1/24", "eth1": "10.36.10.1/24", "eth2": "172.16.36.1/24"}, "role": "Perimeter firewall enforcing mediated Alertmanager routing (drops Sensor -> Receivers bypass)"},
+    {"name": "SOC-Alertmanager", "template": "FRR - LabForge", "interfaces": {"eth0": "10.36.10.10/24", "eth1": "OOB-NAT (disabled before tests)"}, "role": "Air-gapped Prometheus Alertmanager v0.35.1 (:9093) + amtool CLI"},
+    {"name": "Incident-Receivers", "template": "FRR - LabForge", "interfaces": {"eth0": "172.16.36.10/24"}, "role": "Dual webhook receivers: P0 Pager (:9101) & Triage Queue (:9102)"},
+    {"name": "OOB-NAT", "template": "NAT", "interfaces": {"nat0": "DHCP"}, "role": "Temporary binary download NAT (disabled prior to verification)"}
+  ],
+  "links": [
+    "Alert-Sensor:eth0 <-> Edge-FRR-FW:eth0 (10.36.30.0/24)",
+    "Edge-FRR-FW:eth1 <-> SOC-Alertmanager:eth0 (10.36.10.0/24 — GNS3 Wire PCAP)",
+    "Edge-FRR-FW:eth2 <-> Incident-Receivers:eth0 (172.16.36.0/24)",
+    "SOC-Alertmanager:eth1 <-> OOB-NAT:nat0 (disabled during verification)"
+  ]
+}

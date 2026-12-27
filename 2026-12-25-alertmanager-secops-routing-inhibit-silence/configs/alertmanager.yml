@@ -1,0 +1,37 @@
+# Prometheus Alertmanager v0.35.1 Air-Gapped SecOps Alert Routing, Inhibition & Silencing Config
+global:
+  resolve_timeout: 5m
+
+route:
+  receiver: triage-queue-webhook
+  group_by: ['alertname', 'zone', 'severity']
+  group_wait: 1s
+  group_interval: 2s
+  repeat_interval: 1h
+  routes:
+    - matchers:
+        - severity="critical"
+      receiver: p0-pager-webhook
+      group_wait: 1s
+    - matchers:
+        - severity="warning"
+      receiver: triage-queue-webhook
+      group_wait: 1s
+
+# Anti-alert-storm inhibition: suppress warning alerts on a zone whenever a critical alert is firing on that same zone!
+inhibit_rules:
+  - source_matchers:
+      - severity="critical"
+    target_matchers:
+      - severity="warning"
+    equal: ['zone']
+
+receivers:
+  - name: p0-pager-webhook
+    webhook_configs:
+      - url: 'http://172.16.36.10:9101/webhook/p0'
+        send_resolved: false
+  - name: triage-queue-webhook
+    webhook_configs:
+      - url: 'http://172.16.36.10:9102/webhook/triage'
+        send_resolved: false
