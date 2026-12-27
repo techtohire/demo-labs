@@ -1,0 +1,16 @@
+entryPoints:
+  websecure:
+    address: ":8443"
+
+providers:
+  file:
+    filename: /etc/traefik/dynamic.yml
+    watch: true
+
+accessLog:
+  filePath: /var/log/traefik/access.jsonl
+  format: json
+
+api:
+  insecure: true
+  dashboard: false

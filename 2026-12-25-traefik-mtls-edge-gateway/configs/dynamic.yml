@@ -1,0 +1,67 @@
+tls:
+  certificates:
+    - certFile: /etc/traefik/certs/gateway.crt
+      keyFile: /etc/traefik/certs/gateway.key
+  options:
+    default:
+      minVersion: VersionTLS12
+      clientAuth:
+        caFiles:
+          - /etc/traefik/certs/enterprise-ca.crt
+        clientAuthType: RequireAndVerifyClientCert
+    mtls-strict:
+      minVersion: VersionTLS12
+      clientAuth:
+        caFiles:
+          - /etc/traefik/certs/enterprise-ca.crt
+        clientAuthType: RequireAndVerifyClientCert
+
+http:
+  middlewares:
+    sec-headers:
+      headers:
+        stsSeconds: 63072000
+        stsIncludeSubdomains: true
+        frameDeny: true
+        contentTypeNosniff: true
+        customResponseHeaders:
+          X-Gateway-Engine: "Traefik-v3.8.3-mTLS"
+    api-ratelimit:
+      rateLimit:
+        average: 2
+        burst: 3
+    admin-ip-allow:
+      ipAllowList:
+        sourceRange:
+          - "172.16.170.0/24"
+
+  routers:
+    admin-router:
+      entryPoints:
+        - websecure
+      rule: "PathPrefix(`/admin`)"
+      priority: 100
+      service: backend-api
+      middlewares:
+        - admin-ip-allow
+        - sec-headers
+      tls:
+        options: mtls-strict
+
+    api-router:
+      entryPoints:
+        - websecure
+      rule: "PathPrefix(`/api`)"
+      priority: 50
+      service: backend-api
+      middlewares:
+        - api-ratelimit
+        - sec-headers
+      tls:
+        options: mtls-strict
+
+  services:
+    backend-api:
+      loadBalancer:
+        servers:
+          - url: "http://172.16.170.10:8080"

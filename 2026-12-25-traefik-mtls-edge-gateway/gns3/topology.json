@@ -1,0 +1,59 @@
+{
+  "project": "ag-demo-traefik-mtls-edge-gateway",
+  "nodes": [
+    {
+      "name": "WAN-Client",
+      "node_type": "docker",
+      "x": -400,
+      "y": -40
+    },
+    {
+      "name": "Edge-FRR",
+      "node_type": "docker",
+      "x": -120,
+      "y": -40
+    },
+    {
+      "name": "Traefik-GW",
+      "node_type": "docker",
+      "x": -120,
+      "y": 140
+    },
+    {
+      "name": "Internal-SW",
+      "node_type": "ethernet_switch",
+      "x": 160,
+      "y": -40
+    },
+    {
+      "name": "Backend-API",
+      "node_type": "docker",
+      "x": 400,
+      "y": -140
+    },
+    {
+      "name": "Admin-Jump",
+      "node_type": "docker",
+      "x": 400,
+      "y": 60
+    },
+    {
+      "name": "OOB-SW",
+      "node_type": "ethernet_switch",
+      "x": -120,
+      "y": -240
+    },
+    {
+      "name": "OOB-NAT",
+      "node_type": "nat",
+      "x": -340,
+      "y": -240
+    }
+  ],
+  "links": 9,
+  "subnets": {
+    "wan": "198.51.100.0/24 (WAN-Client .10 <-> Edge-FRR eth0 .1)",
+    "dmz": "10.170.20.0/24 (Edge-FRR eth1 .1 <-> Traefik-GW eth0 .10:8443)",
+    "internal": "172.16.170.0/24 (Edge-FRR eth2 .1 <-> Backend-API .10:8080 & Admin-Jump .20)"
+  }
+}

@@ -1,0 +1,42 @@
+Title:
+Traefik v3.8.3 Zero-Trust mTLS Edge Gateway, Rate-Limiting (429) & IP-Allowlist (403/200) Full GNS3 Masterclass
+
+Description:
+Comprehensive hands-on live Network Security masterclass in GNS3 powered by Traefik v3.8.3 (traefik/traefik — 66,181+ stars on GitHub)! Build a 3-zone routed DMZ (WAN ↔ Edge-FRR ↔ DMZ Traefik-GW ↔ Internal App LAN), mint an Enterprise Root CA and 4 distinct X.509 certificates, enforce fail-closed Mutual TLS (`tls.options.default` + `RequireAndVerifyClientCert`), trigger burst HTTP 429 token-bucket rate limiting, lock down `/admin` with CIDR IP allowlists, and verify all 6 assertions live with JSON access logs and a 159 KB wire PCAP!
+
+What You Will Master & Replicate:
+• 5-node 3-zone routed GNS3 topology: `WAN-Client` (198.51.100.10) ↔ `Edge-FRR` ↔ `Traefik-GW` (10.170.20.10:8443) ↔ `Backend-API` (172.16.170.10:8080) & `Admin-Jump` (172.16.170.20)
+• Real-world security catch solved live: why raw-IP connections without SNI bypass named router TLS options unless `tls.options.default` enforces `RequireAndVerifyClientCert`!
+• Strict mTLS rejection at TLS handshake (`tlsv13 alert certificate required` & `tlsv1 alert unknown ca`) — zero packets ever reach Backend-API!
+• Authorized mTLS HTTP/2 200 OK with HSTS (2 yrs), `X-Frame-Options: DENY`, `X-Content-Type-Options: nosniff` & `X-Gateway-Engine`
+• Burst token-bucket throttling (`average=2, burst=3`) → 15-request burst returns 3× 200 OK & 12× 429 Too Many Requests at the edge!
+• Defense-in-depth `/admin` IP allowlist (`172.16.170.0/24`) → WAN client gets 403 Forbidden even WITH valid mTLS cert; Admin-Jump gets 200 OK!
+
+Upstream Open-Source Project:
+• Traefik on GitHub: https://github.com/traefik/traefik
+
+Hands-On Courses & Resources:
+• Udemy Classes: https://www.udemy.com/user/ccai/
+• TechToHire Engineering Resources: https://www.techtohire.com/about
+
+Chapters:
+00:00 Intro: Traefik v3.8.3 Zero-Trust mTLS Edge Gateway Masterclass
+02:49 5-Node Three-Zone Routed Topology & Enterprise PKI Architecture
+04:40 Hop-by-Hop Walk #1: Unauthorized & Rogue Cert mTLS Handshake Rejection
+06:57 Hop-by-Hop Walk #2: Authorized mTLS Flow, Rate-Limit 429 & Admin IP-Allowlist
+09:25 Critical Real-World Security Catch: Traefik tls.options.default vs. Raw IP Connections!
+11:21 Static Config Deep Dive: traefik.yml, File Provider & Structured JSON Logs
+12:40 Dynamic Config Deep Dive: Fail-Closed mTLS, Middlewares & Priority Routing
+14:21 Enterprise PKI Provisioning & OOB-NAT Isolation (deploy_lab.py)
+15:53 Live Verification #1: Strict mTLS Alerts & Hardened HTTP/2 Headers
+17:14 Live Verification #2: Burst 429 Rate-Limiting & /admin 403 vs. 200 Allowlist
+18:54 Structured JSON Telemetry, Wire PCAP & 6/6 Automated Audit Summary
+20:30 Production Enterprise Blueprint & Masterclass Recap
+
+Lab Package Contents:
+• gns3/traefik-mtls-edge-gateway.gns3project (43 KB portable GNS3 import)
+• configs/ (traefik.yml, dynamic.yml, edge-frr.conf, backend_api.py)
+• scripts/ (build_gns3_lab.py, deploy_lab.py, verify.py)
+• captures/ (verify-output.txt, traefik-access.jsonl, traefik-mtls-gateway.pcap)
+
+#Traefik #ZeroTrust #mTLS #NetworkSecurity #GNS3 #FRR #RateLimit #PKI #TLS13 #NetworkTechnician
