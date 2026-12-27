@@ -1,0 +1,17 @@
+dsn: memory
+urls:
+  self:
+    issuer: http://10.184.20.10:4444
+serve:
+  public:
+    host: 0.0.0.0
+    port: 4444
+  admin:
+    host: 0.0.0.0
+    port: 4445
+secrets:
+  system:
+    - lab-only-hydra-system-secret-32chars!!
+log:
+  level: info
+  format: json

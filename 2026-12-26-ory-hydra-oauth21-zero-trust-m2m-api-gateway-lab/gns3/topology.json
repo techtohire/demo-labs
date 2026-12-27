@@ -1,0 +1,41 @@
+{
+  "project_name": "ag-demo-ory-hydra-oauth21-zero-trust-m2m-api-gateway-lab",
+  "nodes": [
+    {
+      "name": "NetOps-M2M-Client",
+      "template": "FRR - LabForge",
+      "role": "Automation client requesting scoped OAuth 2.1 tokens (:4444) and calling Protected Core API (:8080); blocked from Hydra Admin :4445",
+      "interfaces": {"eth0": "10.184.10.10/24"},
+      "gateway": "10.184.10.1"
+    },
+    {
+      "name": "Edge-Firewall-FRR",
+      "template": "FRR - LabForge",
+      "role": "Segmented L3 Firewall (iptables-nft) DROPPING direct Client->Hydra Admin :4445 while allowing Core API introspection",
+      "interfaces": {
+        "eth0": "10.184.10.1/24",
+        "eth1": "10.184.20.1/24",
+        "eth2": "10.184.30.1/24"
+      }
+    },
+    {
+      "name": "Ory-Hydra-IdP",
+      "template": "BIRD - LabForge",
+      "role": "ory/hydra v26.2.0 OpenID Certified OAuth 2.1 Server — Public :4444 (Token/Revoke) & Isolated Admin :4445 (RFC 7662 Introspect)",
+      "interfaces": {"eth0": "10.184.20.10/24"},
+      "gateway": "10.184.20.1"
+    },
+    {
+      "name": "Core-API-Resource-Server",
+      "template": "FRR - LabForge",
+      "role": "Zero-Trust Core Network API (:8080) validating every bearer token via live Hydra RFC 7662 introspection & scope enforcement",
+      "interfaces": {"eth0": "10.184.30.10/24"},
+      "gateway": "10.184.30.1"
+    }
+  ],
+  "links": [
+    {"a": "NetOps-M2M-Client:eth0", "b": "Edge-Firewall-FRR:eth0", "subnet": "10.184.10.0/24", "zone": "Automation Client VLAN"},
+    {"a": "Edge-Firewall-FRR:eth1", "b": "Ory-Hydra-IdP:eth0", "subnet": "10.184.20.0/24", "zone": "Identity Control Plane DMZ"},
+    {"a": "Edge-Firewall-FRR:eth2", "b": "Core-API-Resource-Server:eth0", "subnet": "10.184.30.0/24", "zone": "Protected Core API Zone"}
+  ]
+}
