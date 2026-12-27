@@ -1,0 +1,17 @@
+{
+  "project_name": "ag-demo-zircolite-sigma-linux-soc-telemetry-containment",
+  "slug": "zircolite-sigma-linux-soc-telemetry-containment",
+  "nodes": [
+    {"name": "Branch-Workstation", "template": "FRR - LabForge", "interfaces": {"eth0": "10.152.10.10/24"}, "gateway": "10.152.10.1"},
+    {"name": "Edge-FRR-FW", "template": "FRR - LabForge", "interfaces": {"eth0": "10.152.10.1/24", "eth1": "10.152.20.1/24", "eth2": "10.152.30.1/24", "eth3": "198.51.100.1/24"}},
+    {"name": "DMZ-App-Sensor", "template": "FRR - LabForge", "interfaces": {"eth0": "10.152.20.10/24"}, "gateway": "10.152.20.1"},
+    {"name": "Zircolite-SOC-Collector", "template": "BIRD - LabForge", "interfaces": {"eth0": "10.152.30.10/24"}, "gateway": "10.152.30.1"},
+    {"name": "WAN-Attacker", "template": "FRR - LabForge", "interfaces": {"eth0": "198.51.100.20/24"}, "gateway": "198.51.100.1"}
+  ],
+  "links": [
+    {"from": "Branch-Workstation:eth0", "to": "Edge-FRR-FW:eth0", "subnet": "10.152.10.0/24"},
+    {"from": "Edge-FRR-FW:eth1", "to": "DMZ-App-Sensor:eth0", "subnet": "10.152.20.0/24"},
+    {"from": "Edge-FRR-FW:eth2", "to": "Zircolite-SOC-Collector:eth0", "subnet": "10.152.30.0/24", "capture": "captures/zircolite-soc-telemetry.pcap"},
+    {"from": "Edge-FRR-FW:eth3", "to": "WAN-Attacker:eth0", "subnet": "198.51.100.0/24"}
+  ]
+}
