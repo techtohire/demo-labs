@@ -1,0 +1,40 @@
+{
+  "title": "Trippy / mtr-exporter Historical Hop-by-Hop & BGP Path-Change Dashboard",
+  "schemaVersion": 39,
+  "refresh": "10s",
+  "panels": [
+    {
+      "id": 1,
+      "type": "timeseries",
+      "title": "Per-Hop Average RTT (ms) — Historical Fault Isolation",
+      "targets": [
+        {
+          "expr": "max by (count, host) (mtr_report_avg{dst=\"10.174.50.10\"})",
+          "legendFormat": "Hop {{count}} — {{host}}"
+        }
+      ]
+    },
+    {
+      "id": 2,
+      "type": "timeseries",
+      "title": "Per-Hop Packet Loss (%)",
+      "targets": [
+        {
+          "expr": "max by (count, host) (mtr_report_loss{dst=\"10.174.50.10\"})",
+          "legendFormat": "Hop {{count}} — {{host}}"
+        }
+      ]
+    },
+    {
+      "id": 3,
+      "type": "stat",
+      "title": "BGP Path Reroute Count (Last 1h)",
+      "targets": [
+        {
+          "expr": "changes(max by (dst) (mtr_report_path_id{hop=\"last\", dst=\"10.174.50.10\"})[1h:15s])",
+          "legendFormat": "Path Changes"
+        }
+      ]
+    }
+  ]
+}

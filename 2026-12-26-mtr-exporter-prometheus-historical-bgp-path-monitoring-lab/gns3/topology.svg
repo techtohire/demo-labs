@@ -1,0 +1,125 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1280 720" width="1280" height="720" font-family="Inter, Segoe UI, Arial, sans-serif">
+  <defs>
+    <filter id="shadow" x="-5%" y="-5%" width="110%" height="110%">
+      <feDropShadow dx="0" dy="2" stdDeviation="3" flood-color="#0F172A" flood-opacity="0.08"/>
+    </filter>
+  </defs>
+
+  <rect width="1280" height="720" fill="#F8FAFC"/>
+
+  <!-- Header -->
+  <rect x="28" y="20" width="1224" height="74" rx="12" fill="#FFFFFF" stroke="#CBD5E1" stroke-width="1.5" filter="url(#shadow)"/>
+  <text x="50" y="52" font-size="22" font-weight="800" fill="#0F172A">mgumz/mtr-exporter v0.7.0 + Prometheus v3.17.0 — Historical Hop &amp; eBGP Path-Change Lab</text>
+  <text x="50" y="77" font-size="13.5" fill="#475569">6-Node Dual-Path FRR eBGP Fabric  |  Live Prometheus TSDB + Per-Hop tc netem Isolation + Blake2b Path Reroute Detection</text>
+
+  <!-- Zones -->
+  <rect x="28" y="114" width="280" height="432" rx="12" fill="#EFF6FF" stroke="#93C5FD" stroke-width="1.5" stroke-dasharray="6,4"/>
+  <text x="44" y="138" font-size="12" font-weight="700" fill="#1D4ED8">OBSERVABILITY &amp; PROBE ZONE</text>
+
+  <rect x="334" y="114" width="600" height="432" rx="12" fill="#FFFBEB" stroke="#FCD34D" stroke-width="1.5" stroke-dasharray="6,4"/>
+  <text x="350" y="138" font-size="12" font-weight="700" fill="#B45309">DUAL-PATH FRR eBGP TRANSIT FABRIC (AS 65701 ↔ 65702 / 65703)</text>
+
+  <rect x="960" y="114" width="292" height="432" rx="12" fill="#ECFDF5" stroke="#6EE7B7" stroke-width="1.5" stroke-dasharray="6,4"/>
+  <text x="976" y="138" font-size="12" font-weight="700" fill="#047857">APP TARGET (AS 65704)</text>
+
+  <!-- Orthogonal Links -->
+  <!-- Prometheus -> R1 -->
+  <path d="M 288 228 L 324 228 L 324 316 L 354 316" fill="none" stroke="#2563EB" stroke-width="3.2"/>
+  <!-- MTR-Exporter -> R1 -->
+  <path d="M 288 438 L 324 438 L 324 358 L 354 358" fill="none" stroke="#0891B2" stroke-width="3.5"/>
+  <!-- R1 -> R2 Primary -->
+  <path d="M 594 316 L 626 316 L 626 228 L 656 228" fill="none" stroke="#059669" stroke-width="3.2"/>
+  <!-- R1 -> R3 Backup -->
+  <path d="M 594 358 L 626 358 L 626 438 L 656 438" fill="none" stroke="#7C3AED" stroke-width="3.2"/>
+  <!-- R2 -> App -->
+  <path d="M 910 228 L 946 228 L 946 316 L 984 316" fill="none" stroke="#059669" stroke-width="3.2"/>
+  <!-- R3 -> App -->
+  <path d="M 910 438 L 946 438 L 946 358 L 984 358" fill="none" stroke="#7C3AED" stroke-width="3.2"/>
+
+  <!-- PCAP Tap Badge on MTR-Exporter <-> R1 link -->
+  <path d="M 324 396 L 378 396 L 378 468" fill="none" stroke="#D97706" stroke-width="1.6" stroke-dasharray="3,3"/>
+  <rect x="336" y="468" width="124" height="26" rx="6" fill="#FFFFFF" stroke="#D97706" stroke-width="1.4"/>
+  <text x="398" y="485" text-anchor="middle" font-size="10.5" font-weight="700" fill="#B45309">PCAP TAP (Probe)</text>
+
+  <!-- Node 1: Prometheus-TSDB -->
+  <g filter="url(#shadow)">
+    <rect x="48" y="164" width="240" height="128" rx="10" fill="#FFFFFF" stroke="#2563EB" stroke-width="2.2"/>
+    <rect x="48" y="164" width="240" height="28" rx="10" fill="#2563EB"/>
+    <rect x="48" y="182" width="240" height="10" fill="#2563EB"/>
+    <text x="168" y="183" text-anchor="middle" font-size="13.5" font-weight="800" fill="#FFFFFF">Prometheus-TSDB (v3.17)</text>
+    <text x="168" y="210" text-anchor="middle" font-size="12" font-weight="700" fill="#1E293B">eth0: 10.174.10.10/24 | :9090</text>
+    <text x="168" y="230" text-anchor="middle" font-size="11" fill="#475569">Scrapes :8080/metrics every 3s</text>
+    <text x="168" y="250" text-anchor="middle" font-size="11" fill="#1D4ED8">Historical /api/v1/query_range</text>
+    <text x="168" y="270" text-anchor="middle" font-size="11" font-weight="700" fill="#047857">changes(mtr_report_path_id)</text>
+  </g>
+
+  <!-- Node 2: MTR-Exporter-Probe -->
+  <g filter="url(#shadow)">
+    <rect x="48" y="374" width="240" height="128" rx="10" fill="#FFFFFF" stroke="#0891B2" stroke-width="2.2"/>
+    <rect x="48" y="374" width="240" height="28" rx="10" fill="#0891B2"/>
+    <rect x="48" y="392" width="240" height="10" fill="#0891B2"/>
+    <text x="168" y="393" text-anchor="middle" font-size="13.5" font-weight="800" fill="#FFFFFF">MTR-Exporter-Probe</text>
+    <text x="168" y="420" text-anchor="middle" font-size="12" font-weight="700" fill="#1E293B">eth0: 10.174.11.10/24 | :8080</text>
+    <text x="168" y="440" text-anchor="middle" font-size="11" fill="#475569">mgumz/mtr-exporter v0.7.0</text>
+    <text x="168" y="460" text-anchor="middle" font-size="11" fill="#475569">mtr 0.95 -j @every 3s -&gt; .50.10</text>
+    <text x="168" y="480" text-anchor="middle" font-size="11" font-weight="700" fill="#0E7490">Exports RTT, Loss &amp; path_id</text>
+  </g>
+
+  <!-- Node 3: R1-Edge-FRR -->
+  <g filter="url(#shadow)">
+    <rect x="354" y="278" width="240" height="118" rx="10" fill="#FFFFFF" stroke="#0F172A" stroke-width="2.4"/>
+    <rect x="354" y="278" width="240" height="28" rx="10" fill="#0F172A"/>
+    <rect x="354" y="296" width="240" height="10" fill="#0F172A"/>
+    <text x="474" y="297" text-anchor="middle" font-size="13.5" font-weight="800" fill="#FFFFFF">R1-Edge-FRR (AS 65701)</text>
+    <text x="474" y="324" text-anchor="middle" font-size="11" font-weight="700" fill="#1E293B">eth0 .10.1 | eth1 .11.1</text>
+    <text x="474" y="344" text-anchor="middle" font-size="11" font-weight="700" fill="#1E293B">eth2 .12.1 | eth3 .13.1</text>
+    <text x="474" y="366" text-anchor="middle" font-size="11" fill="#047857">LP 200 -&gt; R2 | LP 100 -&gt; R3</text>
+    <text x="474" y="384" text-anchor="middle" font-size="10.5" fill="#475569">Hop 1 (Clean &lt; 2ms)</text>
+  </g>
+
+  <!-- Node 4: R2-Primary-FRR -->
+  <g filter="url(#shadow)">
+    <rect x="656" y="164" width="254" height="128" rx="10" fill="#FFFFFF" stroke="#059669" stroke-width="2.2"/>
+    <rect x="656" y="164" width="254" height="28" rx="10" fill="#059669"/>
+    <rect x="656" y="182" width="254" height="10" fill="#059669"/>
+    <text x="783" y="183" text-anchor="middle" font-size="13.5" font-weight="800" fill="#FFFFFF">R2-Primary-FRR (AS 65702)</text>
+    <text x="783" y="210" text-anchor="middle" font-size="11.5" font-weight="700" fill="#1E293B">eth0: 10.174.12.2 | eth1: .24.1</text>
+    <text x="783" y="232" text-anchor="middle" font-size="11" fill="#047857">Active Path (LP 200) — Hop 2</text>
+    <text x="783" y="252" text-anchor="middle" font-size="11" font-weight="700" fill="#B91C1C">Fault: tc netem 55ms + 20% Loss</text>
+    <text x="783" y="272" text-anchor="middle" font-size="10.5" fill="#7F1D1D">Check 4: BGP Neighbor Shutdown</text>
+  </g>
+
+  <!-- Node 5: R3-Backup-FRR -->
+  <g filter="url(#shadow)">
+    <rect x="656" y="374" width="254" height="128" rx="10" fill="#FFFFFF" stroke="#7C3AED" stroke-width="2.2"/>
+    <rect x="656" y="374" width="254" height="28" rx="10" fill="#7C3AED"/>
+    <rect x="656" y="392" width="254" height="10" fill="#7C3AED"/>
+    <text x="783" y="393" text-anchor="middle" font-size="13.5" font-weight="800" fill="#FFFFFF">R3-Backup-FRR (AS 65703)</text>
+    <text x="783" y="420" text-anchor="middle" font-size="11.5" font-weight="700" fill="#1E293B">eth0: 10.174.13.2 | eth1: .34.1</text>
+    <text x="783" y="442" text-anchor="middle" font-size="11" fill="#6D28D9">Standby Path (LP 100)</text>
+    <text x="783" y="462" text-anchor="middle" font-size="11" font-weight="700" fill="#6D28D9">Takes Over on R2 Outage!</text>
+    <text x="783" y="482" text-anchor="middle" font-size="10.5" fill="#475569">Triggers New mtr_report_path_id</text>
+  </g>
+
+  <!-- Node 6: App-Target-FRR -->
+  <g filter="url(#shadow)">
+    <rect x="984" y="268" width="246" height="138" rx="10" fill="#FFFFFF" stroke="#059669" stroke-width="2.4"/>
+    <rect x="984" y="268" width="246" height="28" rx="10" fill="#059669"/>
+    <rect x="984" y="286" width="246" height="10" fill="#059669"/>
+    <text x="1107" y="287" text-anchor="middle" font-size="13.5" font-weight="800" fill="#FFFFFF">App-Target-FRR (AS 65704)</text>
+    <text x="1107" y="316" text-anchor="middle" font-size="12" font-weight="700" fill="#1E293B">lo: 10.174.50.10/32 (VIP)</text>
+    <text x="1107" y="338" text-anchor="middle" font-size="11" fill="#475569">eth0: .24.2 (R2) | eth1: .34.2 (R3)</text>
+    <text x="1107" y="360" text-anchor="middle" font-size="11" font-weight="700" fill="#047857">Advertised via Dual eBGP</text>
+    <text x="1107" y="382" text-anchor="middle" font-size="11" fill="#065F46">Hop 3 Destination Target</text>
+  </g>
+
+  <!-- Bottom Matrix -->
+  <rect x="28" y="566" width="1224" height="128" rx="12" fill="#FFFFFF" stroke="#CBD5E1" stroke-width="1.5" filter="url(#shadow)"/>
+  <text x="48" y="592" font-size="14" font-weight="800" fill="#0F172A">End-to-End Verification Matrix (6/6 Automated Checks)</text>
+  <text x="48" y="618" font-size="12" font-weight="700" fill="#1D4ED8">1-2. eBGP &amp; TSDB Baseline:</text>
+  <text x="236" y="618" font-size="12" fill="#334155">4-AS FRR eBGP converges via R2-Primary (LP 200); Prometheus v3.17 scrapes mtr-exporter (&lt;5ms, 0% loss, path_id A).</text>
+  <text x="48" y="643" font-size="12" font-weight="700" fill="#B91C1C">3-4. Historical Fault &amp; Reroute:</text>
+  <text x="236" y="643" font-size="12" fill="#334155">tc netem 55ms+20% on R2 spikes Hop 2-3 in Prometheus TSDB; R2 shutdown fails over to R3 (new path_id B).</text>
+  <text x="48" y="668" font-size="12" font-weight="700" fill="#047857">5-6. PromQL History &amp; PCAP:</text>
+  <text x="236" y="668" font-size="12" fill="#334155">/api/v1/query_range proves baseline-&gt;spike-&gt;recovery &amp; changes(mtr_report_path_id)&gt;=1; PCAP proves scrapes+probes, 0 WAN.</text>
+</svg>

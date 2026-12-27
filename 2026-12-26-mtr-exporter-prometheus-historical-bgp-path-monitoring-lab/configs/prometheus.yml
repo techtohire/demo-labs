@@ -1,0 +1,12 @@
+global:
+  scrape_interval: 3s
+  evaluation_interval: 3s
+
+scrape_configs:
+  - job_name: 'mtr-exporter'
+    scrape_interval: 3s
+    static_configs:
+      - targets: ['10.174.11.10:8080']
+        labels:
+          vantage: 'netmon-probe-1'
+          fabric: 'ebgp-dual-path'

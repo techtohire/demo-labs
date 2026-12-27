@@ -1,0 +1,70 @@
+{
+  "project_name": "ag-demo-mtr-exporter-prometheus-historical-bgp-path-monitoring-lab",
+  "nodes": [
+    {
+      "name": "Prometheus-TSDB",
+      "template": "FRR - LabForge",
+      "role": "Prometheus v3.17.0 TSDB (:9090) scraping mtr-exporter every 3s & executing historical PromQL range/path-change queries",
+      "interfaces": {"eth0": "10.174.10.10/24"},
+      "gateway": "10.174.10.1"
+    },
+    {
+      "name": "MTR-Exporter-Probe",
+      "template": "FRR - LabForge",
+      "role": "mgumz/mtr-exporter v0.7.0 (:8080/metrics) running mtr 0.95 probes toward App-Target (10.174.50.10)",
+      "interfaces": {"eth0": "10.174.11.10/24"},
+      "gateway": "10.174.11.1"
+    },
+    {
+      "name": "R1-Edge-FRR",
+      "template": "FRR - LabForge",
+      "role": "FRR eBGP AS 65701 preferring R2-Primary (LP 200) over R3-Backup (LP 100)",
+      "interfaces": {
+        "eth0": "10.174.10.1/24",
+        "eth1": "10.174.11.1/24",
+        "eth2": "10.174.12.1/30",
+        "eth3": "10.174.13.1/30"
+      },
+      "asn": 65701
+    },
+    {
+      "name": "R2-Primary-FRR",
+      "template": "FRR - LabForge",
+      "role": "Primary eBGP Transit Router (AS 65702) — tc netem fault injection & failover target",
+      "interfaces": {
+        "eth0": "10.174.12.2/30",
+        "eth1": "10.174.24.1/30"
+      },
+      "asn": 65702
+    },
+    {
+      "name": "R3-Backup-FRR",
+      "template": "FRR - LabForge",
+      "role": "Backup eBGP Transit Router (AS 65703) — takes over transparently during Primary outage",
+      "interfaces": {
+        "eth0": "10.174.13.2/30",
+        "eth1": "10.174.34.1/30"
+      },
+      "asn": 65703
+    },
+    {
+      "name": "App-Target-FRR",
+      "template": "FRR - LabForge",
+      "role": "Dual-Homed eBGP App Target (AS 65704) advertising loopback 10.174.50.10/32 via R2 & R3",
+      "interfaces": {
+        "eth0": "10.174.24.2/30",
+        "eth1": "10.174.34.2/30",
+        "lo": "10.174.50.10/32"
+      },
+      "asn": 65704
+    }
+  ],
+  "links": [
+    {"a": "Prometheus-TSDB:eth0", "b": "R1-Edge-FRR:eth0", "subnet": "10.174.10.0/24", "zone": "Prometheus TSDB"},
+    {"a": "MTR-Exporter-Probe:eth0", "b": "R1-Edge-FRR:eth1", "subnet": "10.174.11.0/24", "zone": "MTR Probe"},
+    {"a": "R1-Edge-FRR:eth2", "b": "R2-Primary-FRR:eth0", "subnet": "10.174.12.0/30", "zone": "Primary eBGP Transit"},
+    {"a": "R1-Edge-FRR:eth3", "b": "R3-Backup-FRR:eth0", "subnet": "10.174.13.0/30", "zone": "Backup eBGP Transit"},
+    {"a": "R2-Primary-FRR:eth1", "b": "App-Target-FRR:eth0", "subnet": "10.174.24.0/30", "zone": "Primary App Link"},
+    {"a": "R3-Backup-FRR:eth1", "b": "App-Target-FRR:eth1", "subnet": "10.174.34.0/30", "zone": "Backup App Link"}
+  ]
+}
