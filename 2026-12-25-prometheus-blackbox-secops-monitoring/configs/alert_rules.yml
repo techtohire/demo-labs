@@ -1,0 +1,20 @@
+groups:
+  - name: secops_network_sla_alerts
+    rules:
+      - alert: DMZEndpointDown
+        expr: probe_success{job="dmz_http_sla"} == 0
+        for: 5s
+        labels:
+          severity: critical
+          team: secops
+        annotations:
+          summary: "DMZ HTTP API {{ $labels.instance }} is unreachable or blocked"
+
+      - alert: BranchLinkUnreachable
+        expr: probe_success{job="branch_icmp_reachability"} == 0
+        for: 5s
+        labels:
+          severity: critical
+          team: netops
+        annotations:
+          summary: "Branch host {{ $labels.instance }} failed ICMP reachability SLA"

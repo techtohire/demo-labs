@@ -1,0 +1,51 @@
+{
+  "project_name": "ag-demo-prometheus-blackbox-secops-monitoring",
+  "project_id": "dc7f9906-e6ca-4956-ba9c-7e3b43c0bd03",
+  "nodes": [
+    {
+      "name": "SOC-Prometheus",
+      "template": "FRR - LabForge",
+      "interfaces": {
+        "eth0": "10.160.10.10/24"
+      },
+      "service": "Prometheus v3.17.0 (:9090) + Blackbox Exporter v0.30.0 (:9115)"
+    },
+    {
+      "name": "Core-FRR",
+      "template": "FRR - LabForge",
+      "interfaces": {
+        "lo": "10.160.0.1/32",
+        "eth0": "10.160.10.1/24",
+        "eth1": "172.16.160.1/24",
+        "eth2": "10.160.12.1/30"
+      },
+      "ospf_area": 0
+    },
+    {
+      "name": "DMZ-App",
+      "template": "FRR - LabForge",
+      "interfaces": {
+        "eth0": "172.16.160.10/24"
+      },
+      "service": "HTTP :8080/health SLA target"
+    },
+    {
+      "name": "Branch-FRR",
+      "template": "FRR - LabForge",
+      "interfaces": {
+        "lo": "10.160.0.2/32",
+        "eth0": "10.160.12.2/30",
+        "eth1": "172.16.161.1/24"
+      },
+      "ospf_area": 0
+    },
+    {
+      "name": "Branch-Host",
+      "template": "FRR - LabForge",
+      "interfaces": {
+        "eth0": "172.16.161.10/24"
+      },
+      "service": "ICMP SLA target"
+    }
+  ]
+}
