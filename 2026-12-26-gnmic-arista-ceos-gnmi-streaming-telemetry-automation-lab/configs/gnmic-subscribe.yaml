@@ -1,0 +1,25 @@
+username: admin
+password: ${CEOS_PASSWORD}
+insecure: true
+
+targets:
+  ceos-leaf1:
+    address: 10.179.20.11:6030
+  ceos-leaf2:
+    address: 10.179.20.12:6030
+
+subscriptions:
+  ceos-eth2-stats:
+    paths:
+      - /interfaces/interface[name=Ethernet2]/state/counters
+      - /interfaces/interface[name=Ethernet2]/state/oper-status
+    stream-mode: sample
+    sample-interval: 2s
+
+outputs:
+  prom-out:
+    type: prometheus
+    listen: 0.0.0.0:9804
+    path: /metrics
+    metric-prefix: gnmic_ceos
+    export-timestamps: false

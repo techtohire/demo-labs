@@ -1,0 +1,9 @@
+global:
+  scrape_interval: 3s
+
+scrape_configs:
+  - job_name: 'gnmic-ceos-telemetry'
+    static_configs:
+      - targets: ['10.179.10.10:9804']
+        labels:
+          fabric: 'arista-ceos-gnmi'

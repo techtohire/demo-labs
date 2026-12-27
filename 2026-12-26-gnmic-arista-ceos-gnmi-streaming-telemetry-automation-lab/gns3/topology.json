@@ -1,0 +1,65 @@
+{
+  "project_name": "ag-demo-gnmic-arista-ceos-gnmi-streaming-telemetry-automation-lab",
+  "nodes": [
+    {
+      "name": "gNMIc-Automation-Hub",
+      "template": "FRR - LabForge",
+      "role": "openconfig/gnmic v0.50.0 — gNMI Capabilities, Get, Set config push & Subscribe Prometheus exporter (:9804)",
+      "interfaces": {"eth0": "10.179.10.10/24"},
+      "gateway": "10.179.10.1"
+    },
+    {
+      "name": "Prometheus-TSDB",
+      "template": "FRR - LabForge",
+      "role": "Prometheus v3.17.0 (:9090) scraping gNMIc :9804/metrics & blocked from direct gNMI :6030 access",
+      "interfaces": {"eth0": "10.179.10.20/24"},
+      "gateway": "10.179.10.1"
+    },
+    {
+      "name": "Mgmt-Switch",
+      "template": "Ethernet switch",
+      "role": "Automation & Observability OOB LAN Switch (10.179.10.0/24)"
+    },
+    {
+      "name": "Mgmt-Firewall-FRR",
+      "template": "FRR - LabForge",
+      "role": "OOB Management Firewall (iptables-nft) permitting ONLY gNMIc-Automation-Hub -> TCP :6030 on cEOS fleet",
+      "interfaces": {
+        "eth0": "10.179.10.1/24",
+        "eth1": "10.179.20.1/24"
+      }
+    },
+    {
+      "name": "cEOS-Mgmt-Switch",
+      "template": "Ethernet switch",
+      "role": "Arista cEOS OOB Management Switch (10.179.20.0/24)"
+    },
+    {
+      "name": "cEOS-Leaf1",
+      "template": "Arista cEOS-lab - LabForge",
+      "role": "Real Arista cEOS 4.37.0F Switch #1 with native OpenConfig gNMI (:6030) & fabric link Ethernet1 <-> cEOS-Leaf2",
+      "interfaces": {
+        "Ethernet1": "10.179.20.11/24",
+        "Ethernet2": "10.179.12.1/30"
+      }
+    },
+    {
+      "name": "cEOS-Leaf2",
+      "template": "Arista cEOS-lab - LabForge",
+      "role": "Real Arista cEOS 4.37.0F Switch #2 with native OpenConfig gNMI (:6030) & fabric link Ethernet1 <-> cEOS-Leaf1",
+      "interfaces": {
+        "Ethernet1": "10.179.20.12/24",
+        "Ethernet2": "10.179.12.2/30"
+      }
+    }
+  ],
+  "links": [
+    {"a": "gNMIc-Automation-Hub:eth0", "b": "Mgmt-Switch:port0", "subnet": "10.179.10.0/24", "zone": "Automation OOB LAN"},
+    {"a": "Prometheus-TSDB:eth0", "b": "Mgmt-Switch:port1", "subnet": "10.179.10.0/24", "zone": "Automation OOB LAN"},
+    {"a": "Mgmt-Switch:port2", "b": "Mgmt-Firewall-FRR:eth0", "subnet": "10.179.10.0/24", "zone": "OOB Firewall Ingress"},
+    {"a": "Mgmt-Firewall-FRR:eth1", "b": "cEOS-Mgmt-Switch:port0", "subnet": "10.179.20.0/24", "zone": "cEOS OOB Mgmt"},
+    {"a": "cEOS-Leaf1:Management0", "b": "cEOS-Mgmt-Switch:port1", "subnet": "10.179.20.0/24", "zone": "cEOS OOB Mgmt"},
+    {"a": "cEOS-Leaf2:Management0", "b": "cEOS-Mgmt-Switch:port2", "subnet": "10.179.20.0/24", "zone": "cEOS OOB Mgmt"},
+    {"a": "cEOS-Leaf1:Ethernet1", "b": "cEOS-Leaf2:Ethernet1", "subnet": "10.179.12.0/30", "zone": "Arista cEOS Data-Plane Fabric"}
+  ]
+}
