@@ -1,0 +1,41 @@
+{
+  "project_name": "ag-demo-ibm-mcp-context-forge-ai-netops-gateway-lab",
+  "nodes": [
+    {
+      "name": "AI-NetOps-Client",
+      "template": "FRR - LabForge",
+      "role": "AI NetOps Agent invoking REST-to-MCP tools over JSON-RPC (:4444/rpc) with JWT Bearer auth; blocked from direct Core bypass",
+      "interfaces": {"eth0": "10.185.10.10/24"},
+      "gateway": "10.185.10.1"
+    },
+    {
+      "name": "Edge-Firewall-FRR",
+      "template": "FRR - LabForge",
+      "role": "Mandatory Hairpin Firewall (iptables-nft DROPS direct AI-Client->Core-API bypasses)",
+      "interfaces": {
+        "eth0": "10.185.10.1/24",
+        "eth1": "10.185.20.1/24",
+        "eth2": "10.185.30.1/24"
+      }
+    },
+    {
+      "name": "IBM-MCP-Context-Forge",
+      "template": "BIRD - LabForge",
+      "role": "IBM/mcp-context-forge v1.1.4 (5,078★) MCP Gateway, Tool Registry & REST-to-MCP Proxy (:4444, JWT Auth Enforced)",
+      "interfaces": {"eth0": "10.185.20.10/24"},
+      "gateway": "10.185.20.1"
+    },
+    {
+      "name": "Core-BGP-REST-API",
+      "template": "FRR - LabForge",
+      "role": "Protected Core Router REST API (:8000/bgp/summary) reachable ONLY via IBM-MCP-Context-Forge (executed_count=1)",
+      "interfaces": {"eth0": "10.185.30.10/24"},
+      "gateway": "10.185.30.1"
+    }
+  ],
+  "links": [
+    {"a": "AI-NetOps-Client:eth0", "b": "Edge-Firewall-FRR:eth0", "subnet": "10.185.10.0/24", "zone": "AI Agent Workload VLAN"},
+    {"a": "Edge-Firewall-FRR:eth1", "b": "IBM-MCP-Context-Forge:eth0", "subnet": "10.185.20.0/24", "zone": "MCP Gateway Control DMZ"},
+    {"a": "Edge-Firewall-FRR:eth2", "b": "Core-BGP-REST-API:eth0", "subnet": "10.185.30.0/24", "zone": "Protected Core Router Zone"}
+  ]
+}
