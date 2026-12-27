@@ -1,0 +1,22 @@
+id: lab-missing-security-headers
+info:
+  name: Missing HTTP Security Headers (HSTS & CSP)
+  author: network-technician-lab
+  severity: medium
+  tags: headers,misconfig,hardening
+http:
+  - method: GET
+    path:
+      - "{{BaseURL}}/"
+    matchers-condition: and
+    matchers:
+      - type: status
+        status:
+          - 200
+      - type: word
+        part: header
+        words:
+          - "Strict-Transport-Security"
+          - "Content-Security-Policy"
+        negative: true
+        condition: and

@@ -1,0 +1,20 @@
+id: lab-exposed-git-config
+info:
+  name: Exposed .git/config Repository Metadata
+  author: network-technician-lab
+  severity: high
+  tags: exposure,git,misconfig
+http:
+  - method: GET
+    path:
+      - "{{BaseURL}}/.git/config"
+    matchers-condition: and
+    matchers:
+      - type: status
+        status:
+          - 200
+      - type: word
+        words:
+          - "[core]"
+          - "repositoryformatversion"
+        condition: and

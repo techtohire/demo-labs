@@ -1,0 +1,15 @@
+{
+  "project_name": "ag-demo-nuclei-routed-vuln-scanner",
+  "slug": "nuclei-routed-vuln-scanner",
+  "category": "Open-Source Security Tools",
+  "upstream_repo": "https://github.com/projectdiscovery/nuclei",
+  "nodes": [
+    {"name": "Nuclei-Scanner", "template": "FRR - LabForge", "interfaces": [{"name": "eth0", "ip": "10.110.10.10/24", "gateway": "10.110.10.1"}], "role": "ProjectDiscovery Nuclei v3.11.1 YAML Scanner"},
+    {"name": "Core-OSPF1", "template": "FRR - LabForge", "router_id": "10.255.255.111", "interfaces": [{"name": "eth0", "ip": "10.110.10.1/24"}, {"name": "eth1", "ip": "10.255.110.1/30"}], "role": "SecOps Core OSPF Area 0 Router"},
+    {"name": "App-OSPF2", "template": "FRR - LabForge", "router_id": "10.255.255.112", "interfaces": [{"name": "eth0", "ip": "10.255.110.2/30"}, {"name": "eth1", "ip": "10.110.20.1/24"}], "role": "App DMZ OSPF Area 0 Router"},
+    {"name": "App-SW", "template": "Ethernet switch", "role": "App DMZ L2 Switch (10.110.20.0/24)"},
+    {"name": "Web-Vuln", "template": "FRR - LabForge", "interfaces": [{"name": "eth0", "ip": "10.110.20.10/24", "gateway": "10.110.20.1"}], "role": "Target web server patched live from 4 findings -> 0 findings"},
+    {"name": "Web-Hardened", "template": "FRR - LabForge", "interfaces": [{"name": "eth0", "ip": "10.110.20.20/24", "gateway": "10.110.20.1"}], "role": "Hardened web server proving 0 false positives"},
+    {"name": "OOB-NAT", "template": "NAT", "role": "Isolated OOB download cloud (eth1 shut post-setup)"}
+  ]
+}

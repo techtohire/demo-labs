@@ -1,0 +1,20 @@
+id: lab-exposed-dotenv-secrets
+info:
+  name: Exposed .env Application Secrets
+  author: network-technician-lab
+  severity: critical
+  tags: exposure,dotenv,secrets,misconfig
+http:
+  - method: GET
+    path:
+      - "{{BaseURL}}/.env"
+    matchers-condition: and
+    matchers:
+      - type: status
+        status:
+          - 200
+      - type: word
+        words:
+          - "DB_PASSWORD="
+          - "API_SECRET_KEY="
+        condition: or
