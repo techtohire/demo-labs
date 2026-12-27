@@ -1,0 +1,114 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1400 820" width="1400" height="820" font-family="Inter, Segoe UI, Arial, sans-serif">
+  <defs>
+    <marker id="arrBlue" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="8" markerHeight="8" orient="auto-start-reverse">
+      <path d="M 0 1 L 10 5 L 0 9 z" fill="#2563EB"/>
+    </marker>
+    <marker id="arrGreen" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="8" markerHeight="8" orient="auto-start-reverse">
+      <path d="M 0 1 L 10 5 L 0 9 z" fill="#15803D"/>
+    </marker>
+    <marker id="arrAmber" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="8" markerHeight="8" orient="auto-start-reverse">
+      <path d="M 0 1 L 10 5 L 0 9 z" fill="#D97706"/>
+    </marker>
+    <marker id="arrRed" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="8" markerHeight="8" orient="auto-start-reverse">
+      <path d="M 0 1 L 10 5 L 0 9 z" fill="#DC2626"/>
+    </marker>
+  </defs>
+
+  <rect width="1400" height="820" fill="#F8FAFC"/>
+  <rect x="24" y="18" width="1352" height="78" rx="12" fill="#FFFFFF" stroke="#CBD5E1" stroke-width="1.5"/>
+  <text x="50" y="54" font-size="25" font-weight="800" fill="#0F172A">Ghostunnel (v1.12.0) Zero-Trust mTLS Proxy for Legacy Plaintext APIs — GNS3 Lab</text>
+  <text x="50" y="80" font-size="14.5" font-weight="600" fill="#475569">Mandatory Hairpin mTLS 1.3 + X.509 CN Authorization (--allow-cn) Blocking Unauthenticated &amp; Rogue Certs</text>
+
+  <!-- Zone 1: Client LAN -->
+  <rect x="24" y="114" width="310" height="584" rx="14" fill="#EFF6FF" stroke="#93C5FD" stroke-width="1.8"/>
+  <text x="179" y="144" text-anchor="middle" font-size="14" font-weight="800" fill="#1D4ED8">CLIENT LAN (.10.0/24)</text>
+
+  <rect x="44" y="180" width="270" height="310" rx="12" fill="#FFFFFF" stroke="#2563EB" stroke-width="2.5"/>
+  <text x="179" y="214" text-anchor="middle" font-size="17" font-weight="800" fill="#0F172A">Authorized-Client</text>
+  <text x="179" y="238" text-anchor="middle" font-size="13.5" font-weight="700" fill="#2563EB">eth0: 10.153.10.10/24</text>
+  <text x="179" y="260" text-anchor="middle" font-size="12" font-weight="600" fill="#475569">3 Client Identity Scenarios</text>
+  <rect x="60" y="280" width="238" height="34" rx="7" fill="#DCFCE7" stroke="#86EFAC"/>
+  <text x="179" y="302" text-anchor="middle" font-size="11.5" font-weight="700" fill="#166534">CN=payments-svc → HTTP 200</text>
+  <rect x="60" y="324" width="238" height="34" rx="7" fill="#FEE2E2" stroke="#FCA5A5"/>
+  <text x="179" y="346" text-anchor="middle" font-size="11.5" font-weight="700" fill="#991B1B">CN=rogue-intern → REJECTED</text>
+  <rect x="60" y="368" width="238" height="34" rx="7" fill="#FEF3C7" stroke="#FCD34D"/>
+  <text x="179" y="390" text-anchor="middle" font-size="11.5" font-weight="700" fill="#92400E">No Cert / Direct :8080 → BLOCK</text>
+
+  <rect x="44" y="528" width="270" height="122" rx="10" fill="#FFFFFF" stroke="#60A5FA" stroke-width="1.6"/>
+  <text x="179" y="558" text-anchor="middle" font-size="13.5" font-weight="800" fill="#1E40AF">Live Encrypted Wire PCAP</text>
+  <text x="179" y="582" text-anchor="middle" font-size="12" font-weight="600" fill="#334155">ghostunnel-mtls-wire.pcap</text>
+  <text x="179" y="606" text-anchor="middle" font-size="11.5" font-weight="700" fill="#166534">0 Cleartext Secrets on LAN Wire</text>
+  <text x="179" y="628" text-anchor="middle" font-size="11.5" font-weight="700" fill="#991B1B">0 Bypass / 0 WAN Packets</text>
+
+  <!-- Zone 2: Hairpin Firewall + Ghostunnel DMZ + WAN -->
+  <rect x="358" y="114" width="684" height="584" rx="14" fill="#FFFBEB" stroke="#FCD34D" stroke-width="1.8"/>
+  <text x="700" y="144" text-anchor="middle" font-size="14" font-weight="800" fill="#B45309">ZERO-TRUST HAIRPIN FIREWALL &amp; GHOSTUNNEL mTLS DMZ (.30.0/24)</text>
+
+  <rect x="384" y="180" width="290" height="270" rx="12" fill="#FFFFFF" stroke="#0F172A" stroke-width="2.5"/>
+  <text x="529" y="212" text-anchor="middle" font-size="18" font-weight="800" fill="#0F172A">Edge-FRR-FW</text>
+  <text x="529" y="236" text-anchor="middle" font-size="12.5" font-weight="700" fill="#B45309">eth0:.10.1 | eth1:.30.1 | eth2:.20.1</text>
+  <rect x="402" y="254" width="254" height="34" rx="6" fill="#DBEAFE" stroke="#93C5FD"/>
+  <text x="529" y="276" text-anchor="middle" font-size="12" font-weight="700" fill="#1E40AF">PERMIT .10.10 → .30.10:8443</text>
+  <rect x="402" y="296" width="254" height="34" rx="6" fill="#DCFCE7" stroke="#86EFAC"/>
+  <text x="529" y="318" text-anchor="middle" font-size="12" font-weight="700" fill="#166534">PERMIT .30.10 → .20.10:8080</text>
+  <rect x="402" y="338" width="254" height="34" rx="6" fill="#FEE2E2" stroke="#FCA5A5"/>
+  <text x="529" y="360" text-anchor="middle" font-size="12" font-weight="700" fill="#991B1B">DROP Direct .10→.20 &amp; eth3 WAN</text>
+  <text x="529" y="410" text-anchor="middle" font-size="12" font-weight="700" fill="#475569">iptables-nft Hairpin Lockdown</text>
+
+  <rect x="720" y="180" width="298" height="270" rx="12" fill="#FFFFFF" stroke="#15803D" stroke-width="2.8"/>
+  <text x="869" y="212" text-anchor="middle" font-size="17.5" font-weight="800" fill="#0F172A">Ghostunnel-mTLS-Proxy</text>
+  <text x="869" y="236" text-anchor="middle" font-size="13" font-weight="700" fill="#15803D">eth0: 10.153.30.10/24 (:8443)</text>
+  <text x="869" y="256" text-anchor="middle" font-size="12" font-weight="700" fill="#334155">ghostunnel/ghostunnel v1.12.0</text>
+  <rect x="738" y="274" width="262" height="34" rx="6" fill="#DCFCE7" stroke="#86EFAC"/>
+  <text x="869" y="296" text-anchor="middle" font-size="12" font-weight="700" fill="#166534">--allow-cn payments-svc.corp.lab</text>
+  <rect x="738" y="316" width="262" height="34" rx="6" fill="#DBEAFE" stroke="#93C5FD"/>
+  <text x="869" y="338" text-anchor="middle" font-size="12" font-weight="700" fill="#1E40AF">--cacert /etc/mtls/ca.crt (TLS 1.3)</text>
+  <rect x="738" y="358" width="262" height="34" rx="6" fill="#FEF3C7" stroke="#FCD34D"/>
+  <text x="869" y="380" text-anchor="middle" font-size="12" font-weight="700" fill="#92400E">--status http://127.0.0.1:8444</text>
+  <text x="869" y="424" text-anchor="middle" font-size="12" font-weight="700" fill="#15803D">Forwards Verified Traffic → :8080</text>
+
+  <rect x="384" y="518" width="290" height="148" rx="12" fill="#FFFFFF" stroke="#DC2626" stroke-width="2.5"/>
+  <text x="529" y="554" text-anchor="middle" font-size="18" font-weight="800" fill="#0F172A">WAN-Attacker</text>
+  <text x="529" y="580" text-anchor="middle" font-size="13.5" font-weight="700" fill="#475569">eth0: 198.51.100.20/24</text>
+  <rect x="404" y="600" width="250" height="36" rx="7" fill="#FEE2E2" stroke="#FCA5A5"/>
+  <text x="529" y="623" text-anchor="middle" font-size="12.5" font-weight="800" fill="#991B1B">DROPPED COLD AT eth3</text>
+
+  <rect x="720" y="518" width="298" height="148" rx="12" fill="#FFFFFF" stroke="#15803D" stroke-width="2"/>
+  <text x="869" y="550" text-anchor="middle" font-size="15" font-weight="800" fill="#166534">Zero-Trust PKI Identity</text>
+  <text x="869" y="576" text-anchor="middle" font-size="12" font-weight="700" fill="#334155">Private Lab Root CA (RSA 2048)</text>
+  <text x="869" y="602" text-anchor="middle" font-size="12" font-weight="700" fill="#166534">Allow: payments-svc.corp.lab</text>
+  <text x="869" y="626" text-anchor="middle" font-size="12" font-weight="700" fill="#991B1B">Deny: rogue-intern + No-Cert</text>
+
+  <!-- Zone 3: Legacy Vault Zone -->
+  <rect x="1066" y="114" width="310" height="584" rx="14" fill="#ECFDF5" stroke="#6EE7B7" stroke-width="1.8"/>
+  <text x="1221" y="144" text-anchor="middle" font-size="14" font-weight="800" fill="#047857">LEGACY VAULT (.20.0/24)</text>
+
+  <rect x="1086" y="180" width="270" height="340" rx="12" fill="#FFFFFF" stroke="#059669" stroke-width="2.5"/>
+  <text x="1221" y="214" text-anchor="middle" font-size="17" font-weight="800" fill="#0F172A">Legacy-Plaintext-API</text>
+  <text x="1221" y="238" text-anchor="middle" font-size="13.5" font-weight="700" fill="#059669">eth0: 10.153.20.10/24 (:8080)</text>
+  <text x="1221" y="260" text-anchor="middle" font-size="12" font-weight="600" fill="#475569">HTTP/1.1 Plaintext Backend</text>
+  <rect x="1104" y="280" width="234" height="36" rx="7" fill="#FEF3C7" stroke="#FCD34D"/>
+  <text x="1221" y="303" text-anchor="middle" font-size="12" font-weight="700" fill="#92400E">GET /ledger → Treasury JSON</text>
+  <rect x="1104" y="328" width="234" height="36" rx="7" fill="#DCFCE7" stroke="#86EFAC"/>
+  <text x="1221" y="351" text-anchor="middle" font-size="12" font-weight="700" fill="#166534">Zero Native TLS Code Needed!</text>
+  <rect x="1104" y="376" width="234" height="36" rx="7" fill="#FEE2E2" stroke="#FCA5A5"/>
+  <text x="1221" y="399" text-anchor="middle" font-size="12" font-weight="700" fill="#991B1B">Direct Client Access DROPPED</text>
+  <text x="1221" y="458" text-anchor="middle" font-size="12" font-weight="700" fill="#475569">Reachable ONLY from .30.10</text>
+
+  <!-- Orthogonal Connectors -->
+  <line x1="314" y1="305" x2="378" y2="305" stroke="#2563EB" stroke-width="4" marker-end="url(#arrBlue)"/>
+  <line x1="674" y1="305" x2="714" y2="305" stroke="#15803D" stroke-width="4" marker-end="url(#arrGreen)"/>
+  <polyline points="674,418 696,418 696,486 1052,486 1052,330 1080,330" fill="none" stroke="#D97706" stroke-width="4" marker-end="url(#arrAmber)"/>
+  <line x1="529" y1="518" x2="529" y2="456" stroke="#DC2626" stroke-width="4" stroke-dasharray="10,7" marker-end="url(#arrRed)"/>
+
+  <!-- Legend -->
+  <rect x="24" y="718" width="1352" height="76" rx="12" fill="#FFFFFF" stroke="#CBD5E1" stroke-width="1.5"/>
+  <line x1="60" y1="756" x2="112" y2="756" stroke="#2563EB" stroke-width="4" marker-end="url(#arrBlue)"/>
+  <text x="128" y="761" font-size="14" font-weight="700" fill="#0F172A">Encrypted mTLS 1.3 (:8443)</text>
+  <line x1="390" y1="756" x2="442" y2="756" stroke="#15803D" stroke-width="4" marker-end="url(#arrGreen)"/>
+  <text x="458" y="761" font-size="14" font-weight="700" fill="#0F172A">Ghostunnel CN Inspection</text>
+  <line x1="730" y1="756" x2="782" y2="756" stroke="#D97706" stroke-width="4" marker-end="url(#arrAmber)"/>
+  <text x="798" y="761" font-size="14" font-weight="700" fill="#0F172A">Segmented Backend (:8080)</text>
+  <line x1="1060" y1="756" x2="1112" y2="756" stroke="#DC2626" stroke-width="4" stroke-dasharray="10,7" marker-end="url(#arrRed)"/>
+  <text x="1128" y="761" font-size="14" font-weight="700" fill="#0F172A">Blocked Bypass / WAN</text>
+</svg>
