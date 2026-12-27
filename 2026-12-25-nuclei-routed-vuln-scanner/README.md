@@ -1,33 +1,64 @@
-# ProjectDiscovery Nuclei Routed Vulnerability Scanning & Patch Verification Lab (GNS3)
+# ProjectDiscovery Nuclei YAML Vulnerability Scanning & Patch Verification Lab (FRR OSPF)
 
-**Category:** Open-Source Security Tools  
-**Featured Open-Source Project:** [projectdiscovery/nuclei](https://github.com/projectdiscovery/nuclei) (**34,021★** on GitHub, actively maintained)  
-**GNS3 Project:** `ag-demo-nuclei-routed-vuln-scanner`
+Watch the demo: https://www.youtube.com/watch?v=OFDR9iRv4ko
 
-## Overview & Learning Objectives
+## Overview
 
-[ProjectDiscovery Nuclei](https://github.com/projectdiscovery/nuclei) is the leading fast, customizable YAML-template vulnerability scanner used across SecOps, Bug Bounty, and CI/CD pipelines. In this hands-on GNS3 lab, `Nuclei-Scanner` (`10.110.10.10`) scans two routed web servers across an **FRR OSPF Area 0** enterprise backbone using **Nuclei v3.11.1** and four declarative YAML templates:
+Comprehensive hands-on live Open-Source Security Tools masterclass in GNS3 powered by ProjectDiscovery Nuclei (projectdiscovery/nuclei — 34,021+ stars on GitHub)! Author and validate custom declarative YAML vulnerability templates, scan BOTH a vulnerable server (`Web-Vuln`) and a hardened control server (`Web-Hardened`) across an FRR OSPF Area 0 backbone, prove 4/4 detections with 0 false positives, apply a live hardening patch, and re-scan down to 0 findings!
 
-- Author & validate custom YAML templates (`nuclei -validate`) detecting exposed `.env` secrets (`critical`), `.git/config` (`high`), `/actuator/env` (`high`), and missing HSTS/CSP headers (`medium`).
-- Scan BOTH `Web-Vuln` (`10.110.20.10:8080`) and `Web-Hardened` (`10.110.20.20:8080`) simultaneously via `-l targets.txt -jsonl`, proving **4/4 detections** on `Web-Vuln` and **0 false positives** on `Web-Hardened`.
-- Apply live hardening remediation to `Web-Vuln` and re-scan with Nuclei to verify **0 remaining findings across all targets**!
+What You Will Master & Replicate:
+• 7-node routed FRR OSPF Area 0 GNS3 lab separating `Nuclei-Scanner` (`10.110.10.10`) from `App-DMZ` (`10.110.20.0/24`)
+• Authoring & validating 4 custom Nuclei v3.11.1 YAML templates (`exposed-dotenv`, `exposed-git-config`, `exposed-actuator`, `missing-security-headers` with negative header matching)
+• Multi-target JSONL scanning (`-l targets.txt -jsonl -duc`) catching 4/4 Critical/High/Medium findings on `Web-Vuln` & 0 false positives on `Web-Hardened`
+• Closed-loop live remediation & post-patch verification scan proving 0 remaining vulnerabilities across both servers
+• Wire-level `tshark` PCAP forensics (`nuclei-scan-traffic.pcap`) & enterprise Continuous Attack Surface Management (ASM)!
 
-## Topology & IP Plan
+Upstream Open-Source Project:
+• ProjectDiscovery Nuclei on GitHub: https://github.com/projectdiscovery/nuclei
 
-![Topology Diagram](gns3/topology.svg)
+Hands-On Courses & Resources:
+• Udemy Classes: https://www.udemy.com/user/ccai/
+• TechToHire Engineering Resources: https://www.techtohire.com/about
 
-| Node | Template | Interfaces | Role |
-|---|---|---|---|
-| `Nuclei-Scanner` | `FRR - LabForge` | `eth0 10.110.10.10/24`, `eth1 OOB` (shut post-setup) | Nuclei v3.11.1 YAML Scanner |
-| `Core-OSPF1` | `FRR - LabForge` | `eth0 .10.1/24`, `eth1 10.255.110.1/30` | OSPF Area 0 Router (RID `.111`) |
-| `App-OSPF2` | `FRR - LabForge` | `eth0 10.255.110.2/30`, `eth1 .20.1/24` | OSPF Area 0 Router (RID `.112`) |
-| `App-SW` | `Ethernet switch` | L2 Bridge | App DMZ Switch (`10.110.20.0/24`) |
-| `Web-Vuln` | `FRR - LabForge` | `eth0 10.110.20.10/24:8080` | Vulnerable → Hardened Target |
-| `Web-Hardened` | `FRR - LabForge` | `eth0 10.110.20.20/24:8080` | Hardened Control Target (0 FP) |
+Chapters:
+00:00 Intro: ProjectDiscovery Nuclei Routed Vulnerability Scanning Masterclass
+02:32 7-Node FRR OSPF Area 0 Topology & Dual-Target Control Design
+04:33 Hop-by-Hop Walk #1: Pre-Patch Routed Scan & 4/4 Vulnerability Discovery
+06:23 Hop-by-Hop Walk #2: Live Hardening Patch & Closed-Loop Zero-Finding Re-Scan
+07:45 Deep Dive: Authoring Custom Nuclei YAML Templates (Matchers & Negative Checks)
+09:18 Deep Dive: FRR OSPF Area 0 Backbone & Dual-Mode Target Instrumentation
+10:55 Deep Dive: Structured JSONL Output, Template Validation & CI/CD Integration
+12:04 Live Demo Part 1: OSPF FULL & Validating All 4 Custom YAML Templates
+13:05 Live Demo Part 2: Pre-Patch Scan (4/4 Findings on Web-Vuln & 0 FP on Hardened)
+14:20 Live Demo Part 3: Live Hardening Patch, Zero-Finding Re-Scan & 6/6 PASS
+15:32 Wire PCAP Forensics & ProjectDiscovery Nuclei Troubleshooting Playbook
+17:14 Enterprise Continuous ASM & CI/CD Security Gates, Kit & Outro
 
-## Replication Paths
-- **Option A:** Import [`gns3/nuclei-routed-vuln-scanner.gns3project`](gns3/nuclei-routed-vuln-scanner.gns3project) in GNS3, start all nodes, then run `deploy_lab.py` & `verify.py`.
-- **Option B:** Run `python3 scripts/build_gns3_lab.py`, start nodes, then run `python3 scripts/deploy_lab.py` and `python3 scripts/verify.py`.
+Lab Package Contents:
+• gns3/nuclei-routed-vuln-scanner.gns3project (portable GNS3 import)
+• configs/ (FRR OSPF configs, web_service.py, 4 custom Nuclei YAML templates)
+• scripts/ (build_gns3_lab.py, deploy_lab.py, verify.py)
+• captures/ (verify-output.txt, nuclei-pre-patch.jsonl, nuclei-post-patch.jsonl, nuclei-scan-traffic.pcap)
 
-## Verification (`6/6 PASS`)
-See [`captures/verify-output.txt`](captures/verify-output.txt), [`captures/nuclei-pre-patch.jsonl`](captures/nuclei-pre-patch.jsonl), [`captures/nuclei-post-patch.jsonl`](captures/nuclei-post-patch.jsonl), and [`captures/nuclei-scan-traffic.pcap`](captures/nuclei-scan-traffic.pcap).
+## Contents
+
+- `README.md`
+- `configs/App-OSPF2-frr.conf`
+- `configs/Core-OSPF1-frr.conf`
+- `configs/templates/exposed-actuator.yaml`
+- `configs/templates/exposed-dotenv.yaml`
+- `configs/templates/exposed-git-config.yaml`
+- `configs/templates/missing-security-headers.yaml`
+- `configs/web_service.py`
+- `demo-walkthrough.md`
+- `gns3/nuclei-routed-vuln-scanner.gns3`
+- `gns3/nuclei-routed-vuln-scanner.gns3project`
+- `gns3/topology.json`
+- `gns3/topology.svg`
+- `nuclei-routed-vuln-scanner-chapters.txt`
+- `nuclei-routed-vuln-scanner-youtube-description.txt`
+- `scripts/build_gns3_lab.py`
+- `scripts/deploy_lab.py`
+- `scripts/verify.py`
+
+These files accompany the video on the Network Technician channel.
