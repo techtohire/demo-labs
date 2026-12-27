@@ -1,0 +1,22 @@
+groups:
+  - name: secops_realtime_detection
+    interval: 5s
+    rules:
+      - alert: AuthBruteForceSpike
+        expr: sum(count_over_time({job="dmz-api"} | json | event="auth_failed" [5m])) >= 15
+        for: 5s
+        labels:
+          severity: critical
+          team: secops
+          mitre: T1110
+        annotations:
+          summary: "Credential stuffing / brute-force spike detected on DMZ-App (>=15 failures)"
+      - alert: SQLiProbeBurst
+        expr: sum(count_over_time({job="dmz-api"} | json | event="sqli_blocked" [5m])) >= 5
+        for: 5s
+        labels:
+          severity: high
+          team: appsec
+          mitre: T1190
+        annotations:
+          summary: "SQL injection probe burst blocked on DMZ-App (>=5 attempts)"

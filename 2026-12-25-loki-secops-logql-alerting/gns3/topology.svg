@@ -1,0 +1,52 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1280 720" width="1280" height="720" font-family="DejaVu Sans, Arial, sans-serif">
+  <rect width="1280" height="720" fill="#F8FAFC"/>
+  <rect x="24" y="20" width="1232" height="74" rx="14" fill="#0F172A"/>
+  <text x="52" y="54" font-size="24" font-weight="900" fill="#FFFFFF">Grafana Loki v3.7.11 SecOps LogQL Ingestion &amp; Automated Ruler Alerting Lab</text>
+  <text x="52" y="79" font-size="14" font-weight="700" fill="#A7F3D0">grafana/loki (29,685★) • Real-Time Push API Telemetry → LogQL JSON Aggregation → MITRE T1110 &amp; T1190 Ruler Alerts</text>
+
+  <rect x="36" y="122" width="356" height="556" rx="16" fill="#F5F3FF" stroke="#DDD6FE" stroke-width="2"/>
+  <text x="214" y="152" text-anchor="middle" font-size="14" font-weight="900" fill="#6D28D9">SOC LOGGING ZONE (10.200.10.0/24)</text>
+
+  <rect x="436" y="122" width="356" height="556" rx="16" fill="#EFF6FF" stroke="#BFDBFE" stroke-width="2"/>
+  <text x="614" y="152" text-anchor="middle" font-size="14" font-weight="900" fill="#1D4ED8">CORE 3-ZONE ROUTER</text>
+
+  <rect x="836" y="122" width="408" height="262" rx="16" fill="#ECFDF5" stroke="#A7F3D0" stroke-width="2"/>
+  <text x="1040" y="152" text-anchor="middle" font-size="14" font-weight="900" fill="#047857">DMZ APPLICATION (172.16.200.0/24)</text>
+
+  <rect x="836" y="416" width="408" height="262" rx="16" fill="#FEF2F2" stroke="#FECACA" stroke-width="2"/>
+  <text x="1040" y="446" text-anchor="middle" font-size="14" font-weight="900" fill="#B91C1C">WAN ATTACKER (198.51.100.0/24)</text>
+
+  <path d="M 352 390 H 494" fill="none" stroke="#7C3AED" stroke-width="4.5"/>
+  <path d="M 734 350 H 790 V 256 H 890" fill="none" stroke="#059669" stroke-width="4.5"/>
+  <path d="M 734 430 H 790 V 554 H 890" fill="none" stroke="#DC2626" stroke-width="4.5"/>
+
+  <rect x="74" y="294" width="278" height="196" rx="14" fill="#FFFFFF" stroke="#7C3AED" stroke-width="3"/>
+  <text x="213" y="328" text-anchor="middle" font-size="20" font-weight="900" fill="#0F172A">SOC-Loki</text>
+  <text x="213" y="354" text-anchor="middle" font-size="14" font-weight="800" fill="#6D28D9">eth0: 10.200.10.10:3100</text>
+  <text x="213" y="382" text-anchor="middle" font-size="13" font-weight="700" fill="#334155">Grafana Loki v3.7.11 (TSDB v13)</text>
+  <text x="213" y="406" text-anchor="middle" font-size="12.5" font-weight="700" fill="#475569">LogQL: | json | status &gt;= 400</text>
+  <text x="213" y="430" text-anchor="middle" font-size="12.5" font-weight="800" fill="#DC2626">Ruler: AuthBruteForceSpike</text>
+  <text x="213" y="452" text-anchor="middle" font-size="12.5" font-weight="800" fill="#D97706">Ruler: SQLiProbeBurst</text>
+  <text x="213" y="476" text-anchor="middle" font-size="12" font-weight="700" fill="#6D28D9">PCAP Capture on eth0:3100</text>
+
+  <rect x="494" y="316" width="240" height="150" rx="14" fill="#FFFFFF" stroke="#1D4ED8" stroke-width="3"/>
+  <text x="614" y="350" text-anchor="middle" font-size="20" font-weight="900" fill="#0F172A">Core-FRR</text>
+  <text x="614" y="378" text-anchor="middle" font-size="13.5" font-weight="800" fill="#6D28D9">eth0: 10.200.10.1/24</text>
+  <text x="614" y="402" text-anchor="middle" font-size="13.5" font-weight="800" fill="#047857">eth1: 172.16.200.1/24</text>
+  <text x="614" y="426" text-anchor="middle" font-size="13.5" font-weight="800" fill="#B91C1C">eth2: 198.51.100.1/24</text>
+  <text x="614" y="450" text-anchor="middle" font-size="12" font-weight="700" fill="#475569">3-Zone Routed Spine</text>
+
+  <rect x="890" y="182" width="300" height="156" rx="14" fill="#FFFFFF" stroke="#059669" stroke-width="3"/>
+  <text x="1040" y="216" text-anchor="middle" font-size="20" font-weight="900" fill="#0F172A">DMZ-App</text>
+  <text x="1040" y="242" text-anchor="middle" font-size="14" font-weight="800" fill="#047857">eth0: 172.16.200.10:8080</text>
+  <text x="1040" y="268" text-anchor="middle" font-size="13" font-weight="700" fill="#334155">JSON API + Live Loki Shipper</text>
+  <text x="1040" y="292" text-anchor="middle" font-size="12.5" font-weight="700" fill="#047857">POST /loki/api/v1/push</text>
+  <text x="1040" y="316" text-anchor="middle" font-size="12" font-weight="700" fill="#475569">job="dmz-api", env="prod"</text>
+
+  <rect x="890" y="476" width="300" height="156" rx="14" fill="#FFFFFF" stroke="#DC2626" stroke-width="3"/>
+  <text x="1040" y="510" text-anchor="middle" font-size="20" font-weight="900" fill="#0F172A">WAN-Attacker</text>
+  <text x="1040" y="536" text-anchor="middle" font-size="14" font-weight="800" fill="#B91C1C">eth0: 198.51.100.10/24</text>
+  <text x="1040" y="564" text-anchor="middle" font-size="13" font-weight="700" fill="#B91C1C">25× /login → 401 auth_failed</text>
+  <text x="1040" y="588" text-anchor="middle" font-size="13" font-weight="700" fill="#D97706">10× UNION SELECT → 403 sqli</text>
+  <text x="1040" y="612" text-anchor="middle" font-size="12" font-weight="700" fill="#475569">Triggers Live Loki Ruler Alerts!</text>
+</svg>

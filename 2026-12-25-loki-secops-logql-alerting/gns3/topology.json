@@ -1,0 +1,47 @@
+{
+  "project": "ag-demo-loki-secops-logql-alerting",
+  "nodes": [
+    {
+      "name": "SOC-Loki",
+      "node_type": "docker",
+      "x": -360,
+      "y": 40
+    },
+    {
+      "name": "Core-FRR",
+      "node_type": "docker",
+      "x": 0,
+      "y": 40
+    },
+    {
+      "name": "DMZ-App",
+      "node_type": "docker",
+      "x": 340,
+      "y": -90
+    },
+    {
+      "name": "WAN-Attacker",
+      "node_type": "docker",
+      "x": 340,
+      "y": 170
+    },
+    {
+      "name": "NAT-SW",
+      "node_type": "ethernet_switch",
+      "x": -180,
+      "y": -210
+    },
+    {
+      "name": "OOB-NAT",
+      "node_type": "nat",
+      "x": -360,
+      "y": -210
+    }
+  ],
+  "links": 6,
+  "subnets": {
+    "soc": "10.200.10.0/24 (SOC-Loki .10:3100 <-> Core-FRR eth0 .1)",
+    "dmz": "172.16.200.0/24 (Core-FRR eth1 .1 <-> DMZ-App .10:8080)",
+    "wan": "198.51.100.0/24 (Core-FRR eth2 .1 <-> WAN-Attacker .10)"
+  }
+}
