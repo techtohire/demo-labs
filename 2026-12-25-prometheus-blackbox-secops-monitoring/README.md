@@ -1,36 +1,64 @@
-# Prometheus v3.17.0 + Blackbox Exporter v0.30.0 SecOps Network SLA Monitoring Lab in GNS3
+# Prometheus v3.17.0 + Blackbox Exporter v0.30.0 SecOps Network SLA Monitoring & PromQL Alerting Lab
 
-- **Featured Open-Source Projects:** [prometheus/prometheus](https://github.com/prometheus/prometheus) (**68,444★**) & [prometheus/blackbox_exporter](https://github.com/prometheus/blackbox_exporter) (**6,015★**)
-- **Category:** Security Operations (SecOps)
-- **Date:** 2026-12-25
-- **GNS3 Project Name:** `ag-demo-prometheus-blackbox-secops-monitoring`
+Watch the demo: https://www.youtube.com/watch?v=v0_3QIO__I8
 
-## Overview & Learning Objectives
+## Overview
 
-Proactive Security Operations and Network Operations teams rely on continuous synthetic probing to detect silent outages, firewall misconfigurations, and broken routing paths in seconds. In this hands-on GNS3 lab, you deploy **Prometheus v3.17.0** and **Blackbox Exporter v0.30.0** over a multi-segment **OSPF Area 0** enterprise network:
-- Monitor three live synthetic SLA probes across routed segments: DMZ HTTP `2xx` (`http://172.16.160.10:8080/health`), DMZ TCP connect (`172.16.160.10:8080`), and remote Branch ICMP reachability (`172.16.161.10`).
-- Validate configs with `promtool check config` and verify a clean healthy baseline (`probe_success == 1` across all 3 jobs, `0` firing alerts).
-- Inject two simultaneous live network/service faults (stopping `DMZ-App` HTTP + shutting `Branch-FRR eth1`) and verify Prometheus PromQL alerting rules fire BOTH `DMZEndpointDown` and `BranchLinkUnreachable` (`state == firing`).
-- Remediate both faults live and verify automated alert resolution back to `probe_success == 1` and `0` firing alerts, backed by live PCAP wire evidence.
+Comprehensive hands-on live Security Operations (SecOps) masterclass in GNS3 powered by Prometheus (prometheus/prometheus — 68,444+ stars on GitHub) and Blackbox Exporter (6,015+ stars)! Deploy synthetic HTTP 2xx, TCP connect, and ICMP reachability probes across a live OSPF Area 0 enterprise topology, inject simultaneous service and link outages, watch PromQL rules fire critical alerts automatically, and verify clean automated alert resolution!
 
-## Lab Topology
+What You Will Master & Replicate:
+• 5-node OSPF Area 0 GNS3 topology: `SOC-Prometheus` (v3.17.0 + Blackbox v0.30.0) + `Core-FRR` + `DMZ-App` + `Branch-FRR` + `Branch-Host`
+• Multi-target Blackbox Exporter relabeling (`__address__` → `__param_target`), `promtool check config` validation & `blackbox.yml` HTTP/TCP/ICMP modules
+• Real-world debugging lesson solved live: why `tcp_connect == 1` while `http_2xx == 0` (HTTP/1.0 vs. `valid_http_versions: ["HTTP/1.1", "HTTP/2.0"]`)!
+• Live dual fault injection (DMZ HTTP crash + Branch-FRR `eth1` shutdown) firing BOTH `DMZEndpointDown` (`team=secops`) and `BranchLinkUnreachable` (`team=netops`)!
+• Automated alert resolution back to 3/3 `probe_success == 1` & 0 firing alerts + 6.2 KB wire PCAP!
 
-![Prometheus + Blackbox SecOps Monitoring Topology](gns3/topology.png)
+Upstream Open-Source Projects:
+• Prometheus on GitHub: https://github.com/prometheus/prometheus
+• Blackbox Exporter on GitHub: https://github.com/prometheus/blackbox_exporter
 
-## Replication Paths
+Hands-On Courses & Resources:
+• Udemy Classes: https://www.udemy.com/user/ccai/
+• TechToHire Engineering Resources: https://www.techtohire.com/about
 
-### Option A: Import the Portable GNS3 Project
-1. In GNS3, select **File → Import portable project** and open `gns3/prometheus-blackbox-secops-monitoring.gns3project`.
-2. Start all nodes and run `python3 scripts/deploy_lab.py` then `python3 scripts/verify.py`.
+Chapters:
+00:00 Intro: Prometheus + Blackbox Exporter SecOps Network SLA Monitoring Masterclass
+02:28 5-Node OSPF Area 0 Topology & Synthetic Probing Architecture
+03:59 Hop-by-Hop Walk #1: Healthy Synthetic HTTP, TCP & ICMP SLA Probing
+05:59 Hop-by-Hop Walk #2: Dual Incident Fault Injection, PromQL Alert Firing & Recovery
+07:49 Real-World Blackbox Exporter Debugging: The HTTP/1.0 vs. HTTP/1.1 Trap!
+09:15 Deep Dive: Prometheus Multi-Target Relabeling (`prometheus.yml`) & `blackbox.yml`
+10:36 Deep Dive: PromQL Alerting Rules (`alert_rules.yml`) & `promtool` Validation
+11:45 Live Demo Part 1: OSPF FULL, promtool SUCCESS & 3/3 Healthy Baseline SLA
+12:54 Live Demo Part 2: Live Dual Fault Injection & PromQL Critical Alerts Firing
+13:53 Live Demo Part 3: Live Remediation, Automated Alert Resolution & 6/6 PASS
+14:48 Wire-Level Probe PCAP Forensics & Blackbox Troubleshooting Playbook
+16:25 Enterprise HA Prometheus, Alertmanager & Thanos Scale + Outro
 
-### Option B: Build from Scratch via REST API
-```bash
-export GNS3_SERVER=http://127.0.0.1:3080
-python3 scripts/build_gns3_lab.py
-python3 scripts/deploy_lab.py
-python3 scripts/verify.py
-```
+Lab Package Contents:
+• gns3/prometheus-blackbox-secops-monitoring.gns3project (28 KB portable GNS3 import)
+• configs/ (prometheus.yml, alert_rules.yml, blackbox.yml, core-frr.conf, branch-frr.conf)
+• scripts/ (build_gns3_lab.py, deploy_lab.py, verify.py)
+• captures/ (verify-output.txt, baseline-probes.json, firing-alerts.json, prometheus-blackbox-sla.pcap)
 
-## Cleanup
+## Contents
 
-Stop all nodes and close the GNS3 project (`ag-demo-prometheus-blackbox-secops-monitoring`) when finished.
+- `README.md`
+- `configs/alert_rules.yml`
+- `configs/blackbox.yml`
+- `configs/branch-frr.conf`
+- `configs/core-frr.conf`
+- `configs/prometheus.yml`
+- `demo-walkthrough.md`
+- `gns3/prometheus-blackbox-secops-monitoring.gns3`
+- `gns3/prometheus-blackbox-secops-monitoring.gns3project`
+- `gns3/topology.json`
+- `gns3/topology.png`
+- `gns3/topology.svg`
+- `prometheus-blackbox-secops-monitoring-chapters.txt`
+- `prometheus-blackbox-secops-monitoring-youtube-description.txt`
+- `scripts/build_gns3_lab.py`
+- `scripts/deploy_lab.py`
+- `scripts/verify.py`
+
+These files accompany the video on the Network Technician channel.
