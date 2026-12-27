@@ -43,21 +43,21 @@ Lab Package Contents:
 
 ## Contents
 
-- 
-- 
-- 
-- 
-- 
-- 
-- 
-- 
-- 
-- 
-- 
-- 
-- 
-- 
-- 
-- 
+- `README.md`
+- `ansible-multivendor-bgp-automation-chapters.txt`
+- `ansible-multivendor-bgp-automation-youtube-description.txt`
+- `configs/audit_verify.yml`
+- `configs/frr.conf.j2`
+- `configs/group_vars_all.yml`
+- `configs/inventory.ini`
+- `configs/provision.yml`
+- `demo-walkthrough.md`
+- `gns3/ansible-multivendor-bgp-automation.gns3`
+- `gns3/ansible-multivendor-bgp-automation.gns3project`
+- `gns3/topology.json`
+- `gns3/topology.svg`
+- `scripts/build_gns3_lab.py`
+- `scripts/deploy_lab.py`
+- `scripts/verify.py`
 
 These files accompany the video on the Network Technician channel.
