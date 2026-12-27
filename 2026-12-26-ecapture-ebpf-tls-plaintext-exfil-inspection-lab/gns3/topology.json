@@ -1,0 +1,41 @@
+{
+  "project_name": "ag-demo-ecapture-ebpf-tls-plaintext-exfil-inspection-lab",
+  "nodes": [
+    {
+      "name": "App-Client-eCapture",
+      "template": "BIRD - LabForge",
+      "role": "Ubuntu 24.04 workload running gojue/ecapture v2.12.2 eBPF OpenSSL 3.0 uprobe TLS plaintext inspector & DLP trigger",
+      "interfaces": {"eth0": "10.182.10.10/24"},
+      "gateway": "10.182.10.1"
+    },
+    {
+      "name": "Edge-Firewall-FRR",
+      "template": "FRR - LabForge",
+      "role": "Segmented L3 Firewall (iptables-nft) + Authenticated Containment API (:9000/block)",
+      "interfaces": {
+        "eth0": "10.182.10.1/24",
+        "eth1": "10.182.20.1/24",
+        "eth2": "10.182.30.1/24"
+      }
+    },
+    {
+      "name": "Trusted-TLS-API",
+      "template": "FRR - LabForge",
+      "role": "Authorized Internal HTTPS API (:443 TLS) staying 200 OK before & after Rogue C2 block",
+      "interfaces": {"eth0": "10.182.20.10/24"},
+      "gateway": "10.182.20.1"
+    },
+    {
+      "name": "Rogue-TLS-C2",
+      "template": "FRR - LabForge",
+      "role": "Unauthorized External HTTPS Exfiltration Drop (:443 TLS) — opaque on wire PCAP, caught in plaintext by eCapture, then DROPPED",
+      "interfaces": {"eth0": "10.182.30.10/24"},
+      "gateway": "10.182.30.1"
+    }
+  ],
+  "links": [
+    {"a": "App-Client-eCapture:eth0", "b": "Edge-Firewall-FRR:eth0", "subnet": "10.182.10.0/24", "zone": "Workload VLAN (eBPF Sensor)"},
+    {"a": "Edge-Firewall-FRR:eth1", "b": "Trusted-TLS-API:eth0", "subnet": "10.182.20.0/24", "zone": "Trusted Internal HTTPS Zone"},
+    {"a": "Edge-Firewall-FRR:eth2", "b": "Rogue-TLS-C2:eth0", "subnet": "10.182.30.0/24", "zone": "Untrusted External TLS C2"}
+  ]
+}
