@@ -1,0 +1,61 @@
+---
+# Playbook 2: Automated Multi-Vendor Operational Audit & 3-AS eBGP Reachability Verification
+- name: "1. Audit FRR eBGP Sessions & End-to-End 3-AS Data Plane"
+  hosts: frr_routers
+  gather_facts: false
+  tasks:
+    - name: Collect FRR BGP summary
+      ansible.builtin.command: vtysh -c "show ip bgp summary"
+      register: bgp_sum
+      changed_when: false
+
+    - name: Assert WAN-FRR1 peers with BOTH DC-CEOS1 (AS 65100) & Branch-FRR2 (AS 65300)
+      ansible.builtin.assert:
+        that:
+          - "'10.100.12.1' in bgp_sum.stdout"
+          - "'65100' in bgp_sum.stdout"
+          - "'10.100.23.2' in bgp_sum.stdout"
+          - "'65300' in bgp_sum.stdout"
+          - "'Idle' not in bgp_sum.stdout"
+          - "'Active' not in bgp_sum.stdout"
+      when: inventory_hostname == 'WAN-FRR1'
+
+    - name: Assert Branch-FRR2 learns DC-Tenant 10.100.1.0/24 via AS Path 65200 65100 & pings 10.100.1.1
+      ansible.builtin.shell: |
+        vtysh -c "show ip bgp 10.100.1.0/24" | grep -q "65200 65100" && ping -c 4 -I 10.200.1.1 10.100.1.1
+      register: branch_ping
+      changed_when: false
+      when: inventory_hostname == 'Branch-FRR2'
+
+- name: "2. Audit Arista cEOS AS 65100 eBGP & Cross-AS Ping to Branch-LAN (10.200.1.1)"
+  hosts: arista_ceos
+  gather_facts: false
+  connection: local
+  tasks:
+    - name: Verify Arista DC-CEOS1 learns 10.200.1.0/24 (AS 65200 65300) & pings 10.200.1.1 from 10.100.1.1
+      ansible.builtin.uri:
+        url: "http://{{ ansible_host }}/command-api"
+        method: POST
+        url_username: "{{ ansible_user }}"
+        url_password: "{{ ansible_ssh_pass }}"
+        force_basic_auth: true
+        body_format: json
+        body:
+          jsonrpc: "2.0"
+          method: "runCmds"
+          params:
+            version: 1
+            cmds:
+              - "enable"
+              - "show ip bgp 10.200.1.0/24"
+              - "ping 10.200.1.1 source 10.100.1.1 repeat 4"
+            format: "text"
+          id: "ansible-audit"
+      register: ceos_audit
+      changed_when: false
+
+    - name: Assert Arista DC-CEOS1 BGP route & 0% packet loss ping
+      ansible.builtin.assert:
+        that:
+          - "'65200 65300' in ceos_audit.json.result[1].output"
+          - "'0% packet loss' in ceos_audit.json.result[2].output"

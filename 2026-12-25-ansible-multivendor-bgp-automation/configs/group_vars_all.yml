@@ -1,0 +1,52 @@
+---
+# Golden Multi-Vendor Network Intent (Source of Truth for Ansible Playbooks)
+golden_banner: "AUTHORIZED-ANSIBLE-MANAGED-FABRIC"
+
+frr_topology:
+  WAN-FRR1:
+    asn: 65200
+    router_id: "10.255.100.21"
+    interfaces:
+      - name: "eth1"
+        desc: "eBGP Transit to DC-CEOS1 (AS 65100)"
+        ip: "10.100.12.2/30"
+      - name: "eth2"
+        desc: "eBGP Transit to Branch-FRR2 (AS 65300)"
+        ip: "10.100.23.1/30"
+    neighbors:
+      - ip: "10.100.12.1"
+        remote_as: 65100
+        desc: "DC-CEOS1"
+      - ip: "10.100.23.2"
+        remote_as: 65300
+        desc: "Branch-FRR2"
+    networks:
+      - "10.100.12.0/30"
+      - "10.100.23.0/30"
+  Branch-FRR2:
+    asn: 65300
+    router_id: "10.255.100.22"
+    interfaces:
+      - name: "eth1"
+        desc: "eBGP Transit to WAN-FRR1 (AS 65200)"
+        ip: "10.100.23.2/30"
+      - name: "lo"
+        desc: "Branch-LAN-Loopback20"
+        ip: "10.200.1.1/24"
+    neighbors:
+      - ip: "10.100.23.1"
+        remote_as: 65200
+        desc: "WAN-FRR1"
+    networks:
+      - "10.200.1.0/24"
+      - "10.100.23.0/30"
+
+ceos_topology:
+  DC-CEOS1:
+    asn: 65100
+    router_id: "10.255.100.11"
+    eth1_ip: "10.100.12.1/30"
+    peer_ip: "10.100.12.2"
+    peer_as: 65200
+    tenant_lo: "10.100.1.1/24"
+    tenant_net: "10.100.1.0/24"

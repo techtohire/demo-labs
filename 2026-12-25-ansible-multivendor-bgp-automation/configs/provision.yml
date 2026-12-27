@@ -1,0 +1,98 @@
+---
+# Playbook 1: Idempotent Multi-Vendor 3-AS eBGP Provisioning & Drift Remediation
+# Supports both `--check --diff` dry-runs and live convergence across FRR + Arista cEOS!
+- name: "1. Provision & Enforce Golden Config on FRR Routers (WAN-FRR1 & Branch-FRR2)"
+  hosts: frr_routers
+  gather_facts: false
+  vars_files:
+    - /opt/ansible-lab/group_vars_all.yml
+  tasks:
+    - name: Render and enforce declarative /etc/frr/frr.conf via Jinja2
+      ansible.builtin.template:
+        src: /opt/ansible-lab/frr.conf.j2
+        dest: /etc/frr/frr.conf
+        mode: "0640"
+      vars:
+        node: "{{ frr_topology[inventory_hostname] }}"
+      register: frr_tpl
+
+    - name: Reload FRR running config atomically via vtysh when template changed
+      ansible.builtin.shell: |
+        vtysh -f /etc/frr/frr.conf
+      when: frr_tpl.changed and not ansible_check_mode
+
+    - name: Enforce golden MOTD compliance marker
+      ansible.builtin.copy:
+        content: "{{ golden_banner }}\n"
+        dest: /etc/motd
+        mode: "0644"
+
+- name: "2. Provision & Enforce Golden eBGP Config on Arista cEOS (DC-CEOS1 via eAPI)"
+  hosts: arista_ceos
+  gather_facts: false
+  connection: local
+  vars_files:
+    - /opt/ansible-lab/group_vars_all.yml
+  tasks:
+    - name: Query current Arista cEOS running-config over OOB eAPI JSON-RPC
+      ansible.builtin.uri:
+        url: "http://{{ ansible_host }}/command-api"
+        method: POST
+        url_username: "{{ ansible_user }}"
+        url_password: "{{ ansible_ssh_pass }}"
+        force_basic_auth: true
+        body_format: json
+        body:
+          jsonrpc: "2.0"
+          method: "runCmds"
+          params:
+            version: 1
+            cmds: ["enable", "show running-config"]
+            format: "text"
+          id: "ansible-read"
+      register: ceos_run
+      changed_when: false
+
+    - name: Enforce declarative Arista cEOS AS 65100 eBGP & Tenant-DC Loopback10 config (idempotent)
+      ansible.builtin.uri:
+        url: "http://{{ ansible_host }}/command-api"
+        method: POST
+        url_username: "{{ ansible_user }}"
+        url_password: "{{ ansible_ssh_pass }}"
+        force_basic_auth: true
+        body_format: json
+        body:
+          jsonrpc: "2.0"
+          method: "runCmds"
+          params:
+            version: 1
+            cmds:
+              - "enable"
+              - "configure terminal"
+              - "hostname DC-CEOS1"
+              - "ip routing"
+              - "interface Loopback0"
+              - "ip address 10.255.100.11/32"
+              - "interface Loopback10"
+              - "description DC-Tenant-10.100.1.0/24"
+              - "ip address 10.100.1.1/24"
+              - "interface Ethernet1"
+              - "description eBGP Transit to WAN-FRR1 (AS 65200)"
+              - "no switchport"
+              - "ip address 10.100.12.1/30"
+              - "no shutdown"
+              - "router bgp 65100"
+              - "router-id 10.255.100.11"
+              - "neighbor 10.100.12.2 remote-as 65200"
+              - "neighbor 10.100.12.2 description WAN-FRR1"
+              - "network 10.100.1.0/24"
+              - "network 10.100.12.0/30"
+              - "end"
+              - "write memory"
+          id: "ansible-apply"
+      when: >
+        ("router bgp 65100" not in ceos_run.json.result[1].output) or
+        ("10.100.1.1/24" not in ceos_run.json.result[1].output) or
+        ("neighbor 10.100.12.2 remote-as 65200" not in ceos_run.json.result[1].output) or
+        ("description WAN-FRR1" not in ceos_run.json.result[1].output)
+      changed_when: true

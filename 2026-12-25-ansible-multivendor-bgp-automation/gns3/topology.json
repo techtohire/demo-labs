@@ -1,0 +1,77 @@
+{
+  "project_name": "ag-demo-ansible-multivendor-bgp-automation",
+  "slug": "ansible-multivendor-bgp-automation",
+  "category": "Network Automation",
+  "upstream_repo": "https://github.com/ansible/ansible",
+  "nodes": [
+    {
+      "name": "Ansible-Ctrl",
+      "template": "FRR - LabForge",
+      "node_type": "docker",
+      "interfaces": [
+        {"name": "eth0", "ip": "10.97.0.10/24", "zone": "OOB SSH Mgmt"},
+        {"name": "eth1", "ip": "OOB-NAT setup only (shut post-deploy)", "zone": "OOB"}
+      ],
+      "role": "Ansible control node executing idempotent multi-vendor playbooks over OOB SSH"
+    },
+    {
+      "name": "Mgmt-SW",
+      "template": "Ethernet switch",
+      "node_type": "ethernet_switch",
+      "role": "Isolated Out-of-Band SSH Management Switch (10.97.0.0/24)"
+    },
+    {
+      "name": "DC-CEOS1",
+      "template": "Arista cEOS-lab - LabForge",
+      "node_type": "docker",
+      "asn": 65100,
+      "router_id": "10.255.100.11",
+      "interfaces": [
+        {"name": "eth0", "ip": "10.97.0.11/24", "zone": "OOB SSH Mgmt"},
+        {"name": "Ethernet1", "ip": "10.100.12.1/30", "zone": "eBGP Transit"},
+        {"name": "Loopback10", "ip": "10.100.1.1/24", "zone": "DC-Tenant"}
+      ],
+      "role": "Arista cEOS 4.37 Data Center Border Router (AS 65100)"
+    },
+    {
+      "name": "WAN-FRR1",
+      "template": "FRR - LabForge",
+      "node_type": "docker",
+      "asn": 65200,
+      "router_id": "10.255.100.21",
+      "interfaces": [
+        {"name": "eth0", "ip": "10.97.0.21/24", "zone": "OOB SSH Mgmt"},
+        {"name": "eth1", "ip": "10.100.12.2/30", "zone": "eBGP to DC-CEOS1"},
+        {"name": "eth2", "ip": "10.100.23.1/30", "zone": "eBGP to Branch-FRR2"}
+      ],
+      "role": "FRR 10.3 Core Transit eBGP Router (AS 65200)"
+    },
+    {
+      "name": "Branch-FRR2",
+      "template": "FRR - LabForge",
+      "node_type": "docker",
+      "asn": 65300,
+      "router_id": "10.255.100.22",
+      "interfaces": [
+        {"name": "eth0", "ip": "10.97.0.22/24", "zone": "OOB SSH Mgmt"},
+        {"name": "eth1", "ip": "10.100.23.2/30", "zone": "eBGP to WAN-FRR1"},
+        {"name": "lo", "ip": "10.200.1.1/24", "zone": "Branch-LAN"}
+      ],
+      "role": "FRR 10.3 Branch Router hosting Branch-LAN 10.200.1.0/24 (AS 65300)"
+    },
+    {
+      "name": "OOB-NAT",
+      "template": "NAT",
+      "node_type": "nat",
+      "role": "Isolated OOB NAT for installing ansible-core & openssh"
+    }
+  ],
+  "links": [
+    {"a": "Ansible-Ctrl[eth0]", "b": "Mgmt-SW[port0]", "subnet": "10.97.0.0/24 (OOB)"},
+    {"a": "DC-CEOS1[eth0]", "b": "Mgmt-SW[port1]", "subnet": "10.97.0.0/24 (OOB)"},
+    {"a": "WAN-FRR1[eth0]", "b": "Mgmt-SW[port2]", "subnet": "10.97.0.0/24 (OOB)"},
+    {"a": "Branch-FRR2[eth0]", "b": "Mgmt-SW[port3]", "subnet": "10.97.0.0/24 (OOB)"},
+    {"a": "DC-CEOS1[Ethernet1]", "b": "WAN-FRR1[eth1]", "subnet": "10.100.12.0/30 (AS 65100 <-> AS 65200)"},
+    {"a": "WAN-FRR1[eth2]", "b": "Branch-FRR2[eth1]", "subnet": "10.100.23.0/30 (AS 65200 <-> AS 65300)"}
+  ]
+}

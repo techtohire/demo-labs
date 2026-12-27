@@ -1,0 +1,27 @@
+frr version 10.3
+frr defaults traditional
+hostname {{ inventory_hostname }}
+no ipv6 forwarding
+!
+{% for iface in node.interfaces %}
+interface {{ iface.name }}
+ description {{ iface.desc }}
+ ip address {{ iface.ip }}
+!
+{% endfor %}
+router bgp {{ node.asn }}
+ bgp router-id {{ node.router_id }}
+ no bgp ebgp-requires-policy
+{% for nb in node.neighbors %}
+ neighbor {{ nb.ip }} remote-as {{ nb.remote_as }}
+ neighbor {{ nb.ip }} description {{ nb.desc }}
+{% endfor %}
+ !
+ address-family ipv4 unicast
+{% for net in node.networks %}
+  network {{ net }}
+{% endfor %}
+ exit-address-family
+!
+line vty
+!
