@@ -1,48 +1,51 @@
 # OPA Conftest v0.71.1 Rego Policy-as-Code Network & Router Config Audit Gate Lab
 
-- **Upstream Repository:** [open-policy-agent/conftest](https://github.com/open-policy-agent/conftest) (3,326★ at discovery, actively maintained — latest release `v0.71.1`, OPA `1.21.1`)
-- **Category:** Open-Source Security Tools
-- **GNS3 Project:** `ag-demo-conftest-opa-rego-network-policy-gate`
+Watch the demo: https://www.youtube.com/watch?v=Le0WYorcnto
 
-## Overview & Learning Objectives
-Evaluating router, firewall, and infrastructure configurations with declarative **Open Policy Agent (OPA) Rego** rules lets security teams catch Telnet exposure, SSH password authentication, `0.0.0.0/0` management ACLs, and missing BGP GTSM TTL-security automatically in CI/CD or scheduled compliance sweeps. In this 4-node, 3-zone air-gapped GNS3 lab, you deploy **OPA Conftest `v0.71.1`** on `Policy-Auditor` to pull live router configuration JSON across `Mgmt-FRR-FW` from an authenticated `Router-Config-Agent (:8080)`, catch 4 Rego v1 policy violations in Phase 1, push hardened remediation and confirm 0 violations in Phase 2, and capture live wire PCAP proof with zero WAN leakage!
+## Overview
 
-## Topology Diagram
-![OPA Conftest Rego Network Policy Gate Topology](gns3/topology.png)
+GNS3 Live Masterclass #79 — OPA Conftest v0.71.1 Rego Policy Gate & Grafana
 
-| Node | Template | Interfaces & IPs | Role |
-|---|---|---|---|
-| `Policy-Auditor` | `FRR - LabForge` | `eth0: 10.81.10.10/24` | OPA Conftest `v0.71.1` Rego v1 auditor & remediation client |
-| `Mgmt-FRR-FW` | `FRR - LabForge` | `eth0: .10.1`, `eth1: 172.16.81.1`, `eth2: .30.1` | 3-zone `iptables-nft` default `FORWARD DROP` firewall & wire PCAP sensor |
-| `Router-Config-Agent` | `FRR - LabForge` | `eth0: 172.16.81.10/24` | Authenticated Router Config Telemetry & Remediation API (`:8080`) |
-| `WAN-Untrusted` | `FRR - LabForge` | `eth0: 10.81.30.10/24` | Untrusted WAN host dropped cold at L3 by `Mgmt-FRR-FW` |
+Hands-on GNS3 live lab walkthrough covering Network Security with full automated verification and wire packet capture proof.
 
-## Prerequisites
-- GNS3 2.2.x server (`GNS3_SERVER`, defaulting to `http://127.0.0.1:3080`)
-- GNS3 templates: `FRR - LabForge`, `Ethernet switch`, and `NAT` (temporary OOB package provisioning only)
-- Python 3.10+ on the host to run `scripts/build_gns3_lab.py`, `scripts/setup_lab.py`, and `scripts/verify.py`
+Upstream GitHub Repository: https://github.com/open-policy-agent/conftest
+Full Networking, Routing, Automation & Security Courses on Udemy: https://www.udemy.com/user/ccai/
+Consulting Services (Need help? Send a request and we'll get back to you ASAP): https://techtohire.com
+Engineering Guides & About: https://www.techtohire.com/about
 
-## Replication Paths
-### Option A — Import Portable GNS3 Project
-1. In GNS3, click **File → Import portable project** and select `gns3/conftest-opa-rego-network-policy-gate.gns3project`.
-2. Start all nodes and run `python3 scripts/setup_lab.py`.
+Chapters:
+00:00 Intro: OPA Conftest v0.71.1 Rego v1 Network Policy Audit Gate & Live Grafana Masterclass
+02:18 Core Concepts & Jargon Demystified: OPA, Rego v1, Conftest, BGP GTSM (TTL Security), SNMPv3 & CI Gates!
+04:53 3-Zone Policy-Gate Architecture (Policy-Auditor → Mgmt-FRR-FW → Router-Config-Agent & WAN)
+05:56 Hop-by-Hop Walk #1: Perimeter Lockdown, Auth Guard & Phase 1 Catches 4/4 Rego Violations!
+07:09 Hop-by-Hop Walk #2: Hardened Remediation Push, 0-Violation Pass & Live Grafana Crossover!
+08:18 Config Files Line-by-Line Walkthrough: network_security.rego, hardened_config.json, mgmt-firewall.sh & prometheus.yml!
+11:13 Live Terminal #1: Real Internet Install of OPA Conftest v0.71.1 & Rego v1 Policy Walkthrough!
+12:25 Live Terminal #2: Supporting Stack — Conftest Exporter (:9179), Prometheus v3.2.1 & Grafana!
+13:50 Live Terminal #3: Phase 1 — Unauth HTTP 401 + OPA Conftest Catches 4/4 Rego Violations!
+14:52 Live Terminal #4: Phase 2 — Hardened Remediation Push & OPA Conftest Confirms 0 Failures!
+15:59 Live Light-Theme Google Chrome Web GUI Tour: Prometheus (:9090) & Grafana OSS (:3000)!
+17:38 Knowledge Check Quiz: Test Your OPA Conftest, Rego v1 & Network Policy Gate Mastery!
+19:12 Enterprise OPA Policy-as-Code Blueprint, Replication Kit & Udemy / TechToHire Resources
 
-### Option B — Build from Scratch via GNS3 REST API
-```bash
-export GNS3_SERVER="http://127.0.0.1:3080"
-python3 scripts/build_gns3_lab.py
-python3 scripts/setup_lab.py
-python3 scripts/verify.py
-```
+Check out our Udemy classes at https://www.udemy.com/user/ccai/ — and at https://techtohire.com we offer consulting services; please send a request if you need help and we will get back to you as soon as possible!
 
-## Verification & Expected Output
-Running `python3 scripts/verify.py` executes 6 live checks and archives `captures/verify-output.txt`, `captures/conftest-phase1-fail.json`, `captures/conftest-phase2-pass.json`, and `captures/conftest-config-audit.pcap`:
-1. `T1_MGMT_FW_BLOCKS_WAN_AGENT`: `Mgmt-FRR-FW` drops `WAN-Untrusted` TCP/8080 cold.
-2. `T2_UNAUTHENTICATED_AGENT_REJECTED_401`: Missing Bearer token returns `HTTP 401`.
-3. `T3_CONFTEST_CATCHES_4_REGO_VIOLATIONS`: Phase 1 Conftest Rego v1 audit flags all 4 violations (Telnet, SSH PasswordAuth, `0.0.0.0/0` SSH, missing BGP TTL-security).
-4. `T4_HARDENED_REMEDIATION_PASSES_ZERO_VIOLATIONS`: Phase 2 remediation passes Conftest with 0 violations (`rc=0`).
-5. `T5_CONFTEST_BUNDLE_AND_PARSER_HEALTHY`: Conftest JSON parser & OPA 1.21.1 engine verified healthy.
-6. `T6_WIRE_PCAP_CONFIG_AUDIT_ZERO_WAN`: `Mgmt-FRR-FW` `eth1` PCAP confirms live TCP/8080 audit traffic with 0 WAN packets.
+## Contents
 
-## Cleanup
-Stop all nodes and close `ag-demo-conftest-opa-rego-network-policy-gate` in GNS3 when finished.
+- `README.md`
+- `configs/hardened_config.json`
+- `configs/mgmt-firewall.sh`
+- `configs/policy/network_security.rego`
+- `configs/router_config_agent.py`
+- `conftest-opa-rego-network-policy-gate-chapters.txt`
+- `conftest-opa-rego-network-policy-gate-youtube-description.txt`
+- `demo-walkthrough.md`
+- `gns3/conftest-opa-rego-network-policy-gate.gns3`
+- `gns3/conftest-opa-rego-network-policy-gate.gns3project`
+- `gns3/topology.json`
+- `gns3/topology.png`
+- `scripts/build_gns3_lab.py`
+- `scripts/setup_lab.py`
+- `scripts/verify.py`
+
+These files accompany the video on the Network Technician channel.
