@@ -1,0 +1,97 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1280 720" width="1280" height="720" font-family="Inter, Segoe UI, Arial, sans-serif">
+  <rect width="1280" height="720" fill="#F8FAFC"/>
+  <rect x="24" y="20" width="1232" height="680" rx="16" fill="#FFFFFF" stroke="#CBD5E1" stroke-width="2"/>
+
+  <!-- Header -->
+  <rect x="44" y="38" width="268" height="28" rx="14" fill="#EFF6FF" stroke="#93C5FD"/>
+  <text x="178" y="57" text-anchor="middle" font-size="13" font-weight="700" fill="#1D4ED8">NETWORK AUTOMATION • DEMO #38</text>
+  <text x="44" y="96" font-size="28" font-weight="800" fill="#0F172A">Keepalived VRRP HA Gateway Failover &amp; Preemption Lab</text>
+  <text x="44" y="120" font-size="14.5" fill="#475569">acassen/keepalived (4,771★) • Floating VIP 10.38.10.1/24 (VRID 38) • vrrp_script Track Fault, GARP Failover &amp; Preemption</text>
+
+  <!-- Zone 1: LAN Client Tier -->
+  <rect x="44" y="146" width="286" height="444" rx="14" fill="#EFF6FF" stroke="#93C5FD" stroke-width="2"/>
+  <text x="187" y="174" text-anchor="middle" font-size="13.5" font-weight="800" fill="#1D4ED8">LAN SUBNET (10.38.10.0/24)</text>
+
+  <rect x="64" y="236" width="246" height="196" rx="12" fill="#FFFFFF" stroke="#2563EB" stroke-width="2.5"/>
+  <text x="187" y="266" text-anchor="middle" font-size="18" font-weight="800" fill="#0F172A">LAN-Host</text>
+  <text x="187" y="289" text-anchor="middle" font-size="14" font-weight="700" fill="#2563EB">eth0: 10.38.10.10/24</text>
+  <text x="187" y="313" text-anchor="middle" font-size="13.5" fill="#334155">Default GW: 10.38.10.1 (VIP)</text>
+  <text x="187" y="336" text-anchor="middle" font-size="13.5" fill="#334155">Zero Static Route Changes!</text>
+  <rect x="80" y="352" width="214" height="30" rx="7" fill="#ECFDF5" stroke="#6EE7B7"/>
+  <text x="187" y="372" text-anchor="middle" font-size="12.5" font-weight="700" fill="#047857">ARP Learns GARP MAC Shift</text>
+  <text x="187" y="414" text-anchor="middle" font-size="12" font-weight="600" fill="#64748B">OOB eth1: DOWN (Air-Gapped)</text>
+
+  <rect x="92" y="486" width="190" height="66" rx="10" fill="#FFFFFF" stroke="#64748B" stroke-width="2"/>
+  <text x="187" y="514" text-anchor="middle" font-size="15" font-weight="800" fill="#0F172A">LAN-Switch</text>
+  <text x="187" y="536" text-anchor="middle" font-size="12.5" fill="#475569">L2 VRRP 224.0.0.18 &amp; GARP</text>
+
+  <!-- Zone 2: Keepalived VRRP HA Gateway Pair -->
+  <rect x="366" y="146" width="548" height="444" rx="14" fill="#F0FDF4" stroke="#86EFAC" stroke-width="2"/>
+  <text x="640" y="174" text-anchor="middle" font-size="13.5" font-weight="800" fill="#15803D">KEEPALIVED VRRP HA PAIR • FLOATING VIP 10.38.10.1/24 (VRID 38)</text>
+
+  <!-- GW-Primary -->
+  <rect x="404" y="196" width="472" height="162" rx="12" fill="#FFFFFF" stroke="#16A34A" stroke-width="2.5"/>
+  <text x="640" y="224" text-anchor="middle" font-size="18" font-weight="800" fill="#0F172A">GW-Primary (VRRP MASTER • Priority 150)</text>
+  <text x="640" y="247" text-anchor="middle" font-size="13.8" font-weight="700" fill="#15803D">eth0: 10.38.10.2/24 (+ VIP 10.38.10.1) | eth1: 172.16.38.2/24</text>
+  <text x="640" y="270" text-anchor="middle" font-size="13.5" fill="#334155">vrrp_script chk_uplink: interval 1s, fall 2, weight -60 (150 -&gt; 90)</text>
+  <text x="640" y="292" text-anchor="middle" font-size="13.5" fill="#334155">SNAT LAN -&gt; 172.16.38.2 | Auto Preempt ON | notify hook logged</text>
+  <rect x="444" y="308" width="392" height="32" rx="7" fill="#FEF2F2" stroke="#FCA5A5"/>
+  <text x="640" y="329" text-anchor="middle" font-size="12.5" font-weight="700" fill="#B91C1C">Fault Test: rm /tmp/gw_healthy -&gt; Priority 90 &lt; 120 -&gt; Demotes!</text>
+
+  <!-- GW-Backup -->
+  <rect x="404" y="406" width="472" height="162" rx="12" fill="#FFFFFF" stroke="#D97706" stroke-width="2.5"/>
+  <text x="640" y="434" text-anchor="middle" font-size="18" font-weight="800" fill="#0F172A">GW-Backup (VRRP BACKUP • Priority 120)</text>
+  <text x="640" y="457" text-anchor="middle" font-size="13.8" font-weight="700" fill="#B45309">eth0: 10.38.10.3/24 (+ Standby VIP) | eth1: 172.16.38.3/24</text>
+  <text x="640" y="480" text-anchor="middle" font-size="13.5" fill="#334155">Promotes to MASTER on Fault • Broadcasts 3x Gratuitous ARP</text>
+  <text x="640" y="502" text-anchor="middle" font-size="13.5" fill="#334155">SNAT LAN -&gt; 172.16.38.3 | Live Wire PCAP (proto 112 + ARP)</text>
+  <rect x="444" y="518" width="392" height="32" rx="7" fill="#FFFBEB" stroke="#FCD34D"/>
+  <text x="640" y="539" text-anchor="middle" font-size="12.5" font-weight="700" fill="#92400E">Preemption Test: Primary Recovers (150) -&gt; Backup Yields VIP!</text>
+
+  <!-- Zone 3: Upstream WAN Tier -->
+  <rect x="950" y="146" width="286" height="444" rx="14" fill="#FFF7ED" stroke="#FDBA74" stroke-width="2"/>
+  <text x="1093" y="174" text-anchor="middle" font-size="13.5" font-weight="800" fill="#C2410C">WAN SUBNET (172.16.38.0/24)</text>
+
+  <rect x="970" y="236" width="246" height="196" rx="12" fill="#FFFFFF" stroke="#EA580C" stroke-width="2.5"/>
+  <text x="1093" y="266" text-anchor="middle" font-size="18" font-weight="800" fill="#0F172A">Upstream-App</text>
+  <text x="1093" y="289" text-anchor="middle" font-size="14" font-weight="700" fill="#EA580C">eth0: 172.16.38.10/24</text>
+  <text x="1093" y="313" text-anchor="middle" font-size="13.5" fill="#334155">HTTP API :8080/whoami</text>
+  <text x="1093" y="336" text-anchor="middle" font-size="13.5" fill="#334155">Reports SNAT Peer IP Live!</text>
+  <rect x="986" y="352" width="214" height="30" rx="7" fill="#EFF6FF" stroke="#93C5FD"/>
+  <text x="1093" y="372" text-anchor="middle" font-size="12.5" font-weight="700" fill="#1D4ED8">.2 = Primary | .3 = Backup</text>
+  <text x="1093" y="414" text-anchor="middle" font-size="12" font-weight="600" fill="#64748B">OOB eth1: DOWN (Air-Gapped)</text>
+
+  <rect x="998" y="486" width="190" height="66" rx="10" fill="#FFFFFF" stroke="#64748B" stroke-width="2"/>
+  <text x="1093" y="514" text-anchor="middle" font-size="15" font-weight="800" fill="#0F172A">WAN-Switch</text>
+  <text x="1093" y="536" text-anchor="middle" font-size="12.5" fill="#475569">L2 Upstream Data Plane</text>
+
+  <!-- Strictly 90-degree Orthogonal Connectors -->
+  <!-- LAN-Host <-> LAN-Switch -->
+  <line x1="187" y1="432" x2="187" y2="486" stroke="#2563EB" stroke-width="3"/>
+  <!-- LAN-Switch -> GW-Primary & GW-Backup -->
+  <polyline points="282,519 348,519 348,277 404,277" fill="none" stroke="#16A34A" stroke-width="3"/>
+  <polyline points="282,519 348,519 348,487 404,487" fill="none" stroke="#D97706" stroke-width="3" stroke-dasharray="8,5"/>
+  <!-- VRRP Multicast Sync Vertical Link between Primary and Backup -->
+  <line x1="640" y1="358" x2="640" y2="406" stroke="#7C3AED" stroke-width="3" stroke-dasharray="6,4"/>
+  <rect x="530" y="368" width="220" height="24" rx="12" fill="#F5F3FF" stroke="#C4B5FD"/>
+  <text x="640" y="384" text-anchor="middle" font-size="12" font-weight="700" fill="#6D28D9">VRRP 224.0.0.18 (Proto 112 • 1s)</text>
+
+  <!-- GW-Primary & GW-Backup -> WAN-Switch -->
+  <polyline points="876,277 932,277 932,519 998,519" fill="none" stroke="#16A34A" stroke-width="3"/>
+  <polyline points="876,487 932,487 932,519 998,519" fill="none" stroke="#D97706" stroke-width="3" stroke-dasharray="8,5"/>
+  <!-- WAN-Switch <-> Upstream-App -->
+  <line x1="1093" y1="486" x2="1093" y2="432" stroke="#EA580C" stroke-width="3"/>
+
+  <!-- Legend Footer -->
+  <rect x="44" y="610" width="1192" height="66" rx="12" fill="#F8FAFC" stroke="#CBD5E1" stroke-width="1.5"/>
+  <line x1="72" y1="643" x2="112" y2="643" stroke="#16A34A" stroke-width="4"/>
+  <text x="122" y="648" font-size="13.5" font-weight="700" fill="#0F172A">Active Primary Path (.2)</text>
+
+  <line x1="334" y1="643" x2="374" y2="643" stroke="#D97706" stroke-width="4" stroke-dasharray="8,4"/>
+  <text x="384" y="648" font-size="13.5" font-weight="700" fill="#0F172A">Failover Backup Path (.3)</text>
+
+  <line x1="612" y1="643" x2="652" y2="643" stroke="#7C3AED" stroke-width="4" stroke-dasharray="6,4"/>
+  <text x="662" y="648" font-size="13.5" font-weight="700" fill="#0F172A">VRRPv2 224.0.0.18 + GARP</text>
+
+  <rect x="900" y="627" width="316" height="32" rx="8" fill="#ECFDF5" stroke="#6EE7B7"/>
+  <text x="1058" y="648" text-anchor="middle" font-size="13" font-weight="700" fill="#047857">Air-Gapped GNS3 Lab • 6/6 Verified</text>
+</svg>

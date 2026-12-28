@@ -1,0 +1,13 @@
+00:00 Intro: Keepalived VRRP HA Gateway Failover + Prometheus & Grafana Masterclass
+02:32 Core Concepts & Jargon Demystified: VRRP, Virtual IP (VIP), Priority & Preemption, Gratuitous ARP & Split-Brain
+04:59 Dual-Gateway VRRP Architecture (LAN-Host → LAN-Switch → GW-Primary & GW-Backup → Upstream-App)
+06:14 Hop-by-Hop Walk #1: Uplink Health Fault → Priority Drop (150 → 90) → GW-Backup Takes VIP & GARP!
+07:34 Hop-by-Hop Walk #2: GW-Primary Health Restored → Preemption (150 > 120) → VIP Returns!
+08:34 Config Files & Syntax Walkthrough: keepalived-primary.conf, keepalived-backup.conf & Health/Notify Hooks
+10:59 LIVE Screen #1: Internet Install of Keepalived on GW-Primary & VRRP MASTER Election
+12:48 LIVE Screen #2: Internet Install of Prometheus v3.2.1 (:9090) & Grafana OSS v11.5.2 (:3000)
+14:46 LIVE Screen #3: GW-Backup Watches Live vrrp_script Fault & Promotes to MASTER!
+15:56 LIVE Chrome Web GUIs: Prometheus Targets (:9090) & Grafana VRRP Failover Dashboard (:3000)
+17:01 LIVE Screen #4: LAN-Host Unchanged Default GW Failover, GARP MAC Shift & Preemption!
+18:15 Knowledge Check Quiz: Test Your Keepalived VRRP, GARP & Preemption Mastery (3 Questions)
+20:10 Enterprise VRRP Production Blueprint, Lab Replication & Next Steps

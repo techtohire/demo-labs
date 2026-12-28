@@ -1,0 +1,72 @@
+{
+  "project_name": "ag-demo-keepalived-vrrp-ha-gateway-failover",
+  "slug": "keepalived-vrrp-ha-gateway-failover",
+  "category": "Network Automation",
+  "upstream_repo": "https://github.com/acassen/keepalived",
+  "vrrp": {
+    "vrid": 38,
+    "virtual_ip": "10.38.10.1/24",
+    "multicast_group": "224.0.0.18",
+    "ip_protocol": 112,
+    "advert_int_sec": 1,
+    "primary_priority": 150,
+    "primary_fault_weight": -60,
+    "primary_degraded_priority": 90,
+    "backup_priority": 120
+  },
+  "nodes": [
+    {
+      "name": "LAN-Host",
+      "template": "FRR - LabForge",
+      "role": "Internal Client",
+      "interfaces": {"eth0": "10.38.10.10/24", "eth1": "OOB-NAT (disabled during verification)"},
+      "default_gateway": "10.38.10.1"
+    },
+    {
+      "name": "LAN-Switch",
+      "template": "Ethernet switch",
+      "role": "L2 Access & VRRP Broadcast Domain (10.38.10.0/24)"
+    },
+    {
+      "name": "GW-Primary",
+      "template": "FRR - LabForge",
+      "role": "Keepalived VRRP MASTER (Priority 150 -> 90 on track fault)",
+      "interfaces": {"eth0": "10.38.10.2/24 (+ VIP 10.38.10.1/24)", "eth1": "172.16.38.2/24 (SNAT)", "eth2": "OOB-NAT (disabled)"}
+    },
+    {
+      "name": "GW-Backup",
+      "template": "FRR - LabForge",
+      "role": "Keepalived VRRP BACKUP (Priority 120, Standby VIP + PCAP Sensor)",
+      "interfaces": {"eth0": "10.38.10.3/24 (+ Standby VIP 10.38.10.1/24)", "eth1": "172.16.38.3/24 (SNAT)", "eth2": "OOB-NAT (disabled)"}
+    },
+    {
+      "name": "WAN-Switch",
+      "template": "Ethernet switch",
+      "role": "L2 Upstream WAN Segment (172.16.38.0/24)"
+    },
+    {
+      "name": "Upstream-App",
+      "template": "FRR - LabForge",
+      "role": "WAN HTTP Echo API (:8080/whoami proving active SNAT gateway)",
+      "interfaces": {"eth0": "172.16.38.10/24", "eth1": "OOB-NAT (disabled)"}
+    },
+    {
+      "name": "OOB-Switch",
+      "template": "Ethernet switch",
+      "role": "Temporary Setup OOB Switch"
+    },
+    {
+      "name": "OOB-NAT",
+      "template": "NAT",
+      "role": "Temporary Package Provisioning Only (Air-gapped before tests)"
+    }
+  ],
+  "links": [
+    {"a": "LAN-Host:eth0", "b": "LAN-Switch:port0", "subnet": "10.38.10.0/24"},
+    {"a": "GW-Primary:eth0", "b": "LAN-Switch:port1", "subnet": "10.38.10.0/24"},
+    {"a": "GW-Backup:eth0", "b": "LAN-Switch:port2", "subnet": "10.38.10.0/24"},
+    {"a": "GW-Primary:eth1", "b": "WAN-Switch:port0", "subnet": "172.16.38.0/24"},
+    {"a": "GW-Backup:eth1", "b": "WAN-Switch:port1", "subnet": "172.16.38.0/24"},
+    {"a": "Upstream-App:eth0", "b": "WAN-Switch:port2", "subnet": "172.16.38.0/24"}
+  ]
+}
