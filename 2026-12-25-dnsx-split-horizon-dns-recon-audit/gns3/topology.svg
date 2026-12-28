@@ -1,0 +1,81 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1280 720" width="1280" height="720" font-family="Inter, Segoe UI, Arial, sans-serif">
+  <rect width="1280" height="720" fill="#F8FAFC"/>
+  <rect x="24" y="20" width="1232" height="680" rx="16" fill="#FFFFFF" stroke="#CBD5E1" stroke-width="2"/>
+
+  <!-- Header -->
+  <rect x="44" y="38" width="320" height="28" rx="14" fill="#FEF2F2" stroke="#FCA5A5"/>
+  <text x="204" y="57" text-anchor="middle" font-size="13" font-weight="700" fill="#B91C1C">OPEN-SOURCE SECURITY TOOLS • DEMO #39</text>
+  <text x="44" y="96" font-size="28" font-weight="800" fill="#0F172A">dnsx Split-Horizon DNS Recon &amp; Leak Remediation Lab</text>
+  <text x="44" y="120" font-size="14.5" fill="#475569">projectdiscovery/dnsx v1.3.1 (2,951★) • Catch RFC-1918 &amp; Debug TXT Leaks on DMZ DNS, Then Cut Exposure 7 -&gt; 3!</text>
+
+  <!-- Zone 1: WAN Security Scanner -->
+  <rect x="44" y="146" width="310" height="444" rx="14" fill="#FEF2F2" stroke="#FCA5A5" stroke-width="2"/>
+  <text x="199" y="174" text-anchor="middle" font-size="13.5" font-weight="800" fill="#B91C1C">UNTRUSTED WAN (10.39.30.0/24)</text>
+
+  <rect x="64" y="242" width="270" height="240" rx="12" fill="#FFFFFF" stroke="#DC2626" stroke-width="2.5"/>
+  <text x="199" y="274" text-anchor="middle" font-size="18" font-weight="800" fill="#0F172A">Audit-Scanner (dnsx)</text>
+  <text x="199" y="298" text-anchor="middle" font-size="14" font-weight="700" fill="#DC2626">eth0: 10.39.30.10/24</text>
+  <text x="199" y="324" text-anchor="middle" font-size="13.2" fill="#334155">dnsx -l wordlist.txt -r 172.16.39.10</text>
+  <text x="199" y="346" text-anchor="middle" font-size="13.2" fill="#334155">-a -txt -resp -json (9-host audit)</text>
+  <rect x="82" y="366" width="234" height="32" rx="7" fill="#FEF2F2" stroke="#FCA5A5"/>
+  <text x="199" y="387" text-anchor="middle" font-size="12.5" font-weight="700" fill="#B91C1C">Phase 1: 7 Hits (4 RFC-1918 + TXT!)</text>
+  <rect x="82" y="408" width="234" height="32" rx="7" fill="#ECFDF5" stroke="#6EE7B7"/>
+  <text x="199" y="429" text-anchor="middle" font-size="12.5" font-weight="700" fill="#047857">Phase 2: 3 Public Only (0 Leaks!)</text>
+  <text x="199" y="466" text-anchor="middle" font-size="12" font-weight="600" fill="#64748B">OOB eth1: DOWN (Air-Gapped)</text>
+
+  <!-- Zone 2: Perimeter Router / Firewall -->
+  <rect x="404" y="146" width="356" height="444" rx="14" fill="#FFFBEB" stroke="#FCD34D" stroke-width="2"/>
+  <text x="582" y="174" text-anchor="middle" font-size="13.5" font-weight="800" fill="#B45309">PERIMETER ROUTER &amp; FIREWALL</text>
+
+  <rect x="426" y="242" width="312" height="240" rx="12" fill="#FFFFFF" stroke="#D97706" stroke-width="2.5"/>
+  <text x="582" y="274" text-anchor="middle" font-size="18" font-weight="800" fill="#0F172A">Edge-FRR-FW</text>
+  <text x="582" y="298" text-anchor="middle" font-size="13.5" font-weight="700" fill="#B45309">eth0: .30.1 | eth1: 172.16.39.1 | eth2: .20.1</text>
+  <text x="582" y="324" text-anchor="middle" font-size="13.2" fill="#334155">iptables-nft Default FORWARD DROP</text>
+  <rect x="444" y="342" width="276" height="32" rx="7" fill="#ECFDF5" stroke="#6EE7B7"/>
+  <text x="582" y="363" text-anchor="middle" font-size="12.5" font-weight="700" fill="#047857">ALLOW: WAN -&gt; DMZ-DNS (UDP/TCP 53)</text>
+  <rect x="444" y="384" width="276" height="32" rx="7" fill="#FEF2F2" stroke="#FCA5A5"/>
+  <text x="582" y="405" text-anchor="middle" font-size="12.5" font-weight="700" fill="#B91C1C">DROP: WAN -&gt; Internal-DNS (.20.10:53)</text>
+  <text x="582" y="446" text-anchor="middle" font-size="12.5" font-weight="700" fill="#1D4ED8">Live Wire PCAP Sensor on eth1 (port 53)</text>
+  <text x="582" y="468" text-anchor="middle" font-size="12" font-weight="600" fill="#64748B">OOB eth3: DOWN (Air-Gapped)</text>
+
+  <!-- Zone 3: Split-Horizon DNS Servers -->
+  <rect x="810" y="146" width="426" height="444" rx="14" fill="#EFF6FF" stroke="#93C5FD" stroke-width="2"/>
+  <text x="1023" y="174" text-anchor="middle" font-size="13.5" font-weight="800" fill="#1D4ED8">SPLIT-HORIZON DNS ARCHITECTURE</text>
+
+  <!-- DMZ-DNS -->
+  <rect x="832" y="198" width="382" height="168" rx="12" fill="#FFFFFF" stroke="#2563EB" stroke-width="2.5"/>
+  <text x="1023" y="226" text-anchor="middle" font-size="17.5" font-weight="800" fill="#0F172A">DMZ-DNS (Public View • 172.16.39.10)</text>
+  <text x="1023" y="250" text-anchor="middle" font-size="13.2" font-weight="700" fill="#B91C1C">Phase 1 Leaky: www/api/mail + vault/db/k8s/debug!</text>
+  <text x="1023" y="272" text-anchor="middle" font-size="13.2" fill="#334155">Leaks 10.39.20.50..53 + staging TXT token!</text>
+  <rect x="850" y="290" width="346" height="32" rx="7" fill="#ECFDF5" stroke="#6EE7B7"/>
+  <text x="1023" y="311" text-anchor="middle" font-size="12.5" font-weight="700" fill="#047857">Phase 2 Hardened: Public www/api/mail ONLY (7 -&gt; 3)</text>
+  <text x="1023" y="349" text-anchor="middle" font-size="12" font-weight="600" fill="#64748B">dnsmasq UDP/53 • OOB eth1: DOWN</text>
+
+  <!-- Internal-DNS -->
+  <rect x="832" y="400" width="382" height="168" rx="12" fill="#FFFFFF" stroke="#16A34A" stroke-width="2.5"/>
+  <text x="1023" y="428" text-anchor="middle" font-size="17.5" font-weight="800" fill="#0F172A">Internal-DNS (Private View • 10.39.20.10)</text>
+  <text x="1023" y="452" text-anchor="middle" font-size="13.2" font-weight="700" fill="#15803D">Serves Private RFC-1918 Zone Internally Only</text>
+  <text x="1023" y="474" text-anchor="middle" font-size="13.2" fill="#334155">vault (.50) • db-prod (.51) • k8s-api (.52)</text>
+  <rect x="850" y="492" width="346" height="32" rx="7" fill="#FEF2F2" stroke="#FCA5A5"/>
+  <text x="1023" y="513" text-anchor="middle" font-size="12.5" font-weight="700" fill="#B91C1C">Direct WAN Queries BLOCKED by Edge-FRR-FW!</text>
+  <text x="1023" y="551" text-anchor="middle" font-size="12" font-weight="600" fill="#64748B">dnsmasq UDP/53 • OOB eth1: DOWN</text>
+
+  <!-- Strictly 90-degree Orthogonal Connectors -->
+  <line x1="334" y1="362" x2="426" y2="362" stroke="#2563EB" stroke-width="3.5"/>
+  <polyline points="738,340 784,340 784,282 832,282" fill="none" stroke="#16A34A" stroke-width="3.5"/>
+  <polyline points="738,395 784,395 784,484 832,484" fill="none" stroke="#DC2626" stroke-width="3.5" stroke-dasharray="8,5"/>
+
+  <!-- Legend Footer -->
+  <rect x="44" y="610" width="1192" height="66" rx="12" fill="#F8FAFC" stroke="#CBD5E1" stroke-width="1.5"/>
+  <line x1="72" y1="643" x2="112" y2="643" stroke="#2563EB" stroke-width="4"/>
+  <text x="122" y="648" font-size="13.5" font-weight="700" fill="#0F172A">dnsx UDP/53 Audit</text>
+
+  <line x1="312" y1="643" x2="352" y2="643" stroke="#16A34A" stroke-width="4"/>
+  <text x="362" y="648" font-size="13.5" font-weight="700" fill="#0F172A">Allowed DMZ View (:53)</text>
+
+  <line x1="590" y1="643" x2="630" y2="643" stroke="#DC2626" stroke-width="4" stroke-dasharray="8,4"/>
+  <text x="640" y="648" font-size="13.5" font-weight="700" fill="#0F172A">Firewall-Blocked Internal DNS</text>
+
+  <rect x="910" y="627" width="306" height="32" rx="8" fill="#ECFDF5" stroke="#6EE7B7"/>
+  <text x="1063" y="648" text-anchor="middle" font-size="13" font-weight="700" fill="#047857">Air-Gapped GNS3 Lab • 6/6 Verified</text>
+</svg>
