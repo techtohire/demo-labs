@@ -1,0 +1,69 @@
+x-base: &base
+  image: alpine:3.22
+  stop_grace_period: 1s
+  command: sleep infinity
+  cap_add: [NET_ADMIN]
+services:
+  client:
+    <<: *base
+    container_name: keepalived-demo-client
+    networks:
+      side10:
+        interface_name: eth0
+        ipv4_address: 10.217.10.50
+  a:
+    <<: *base
+    container_name: keepalived-demo-a
+    sysctls:
+      net.ipv4.ip_forward: "1"
+    volumes:
+      - ./a.conf:/lab/a.conf:ro
+    networks:
+      packages:
+        interface_name: eth2
+        gw_priority: 10
+      side10:
+        interface_name: eth0
+        ipv4_address: 10.217.10.11
+      side20:
+        interface_name: eth1
+        ipv4_address: 10.217.20.11
+  b:
+    <<: *base
+    container_name: keepalived-demo-b
+    sysctls:
+      net.ipv4.ip_forward: "1"
+    volumes:
+      - ./b.conf:/lab/b.conf:ro
+    networks:
+      packages:
+        interface_name: eth2
+        gw_priority: 10
+      side10:
+        interface_name: eth0
+        ipv4_address: 10.217.10.12
+      side20:
+        interface_name: eth1
+        ipv4_address: 10.217.20.12
+  target:
+    <<: *base
+    container_name: keepalived-demo-target
+    networks:
+      side20:
+        interface_name: eth0
+        ipv4_address: 10.217.20.60
+networks:
+  side10:
+    name: keepalived-demo-net
+    driver: macvlan
+    ipam:
+      config:
+        - subnet: 10.217.10.0/24
+  side20:
+    name: keepalived-demo-return
+    driver: macvlan
+    ipam:
+      config:
+        - subnet: 10.217.20.0/24
+  packages:
+    name: keepalived-demo-packages
