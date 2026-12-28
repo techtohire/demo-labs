@@ -1,0 +1,36 @@
+{
+  "project_name": "ag-demo-lynis-secops-fleet-hardening-audit",
+  "category": "Security Operations (SecOps)",
+  "upstream_repo": "https://github.com/CISOfy/lynis",
+  "nodes": [
+    {
+      "name": "SOC-Compliance-Hub",
+      "template": "FRR - LabForge",
+      "interfaces": {"eth0": "10.65.10.10/24", "eth1": "DOWN (air-gapped OOB)"},
+      "role": "Centralized SecOps compliance API (:8080/ingest & /reports) tracking hardening_index deltas"
+    },
+    {
+      "name": "Edge-FRR-FW",
+      "template": "FRR - LabForge",
+      "interfaces": {"eth0": "10.65.10.1/24", "eth1": "172.16.65.1/24", "eth2": "10.65.30.1/24", "eth3": "DOWN (air-gapped OOB)"},
+      "role": "Stateful iptables-nft firewall blocking WAN forged uploads (:8080) & capturing eth0 telemetry PCAP"
+    },
+    {
+      "name": "DMZ-App-Host",
+      "template": "FRR - LabForge",
+      "interfaces": {"eth0": "172.16.65.10/24", "eth1": "DOWN (air-gapped OOB)"},
+      "role": "Runs Lynis 3.1.7 audits across Phase 1 baseline & Phase 2 CIS SSH/banner hardening, uploading JSON reports"
+    },
+    {
+      "name": "WAN-Attacker",
+      "template": "FRR - LabForge",
+      "interfaces": {"eth0": "10.65.30.10/24", "eth1": "DOWN (air-gapped OOB)"},
+      "role": "Untrusted host attempting to forge fake 100% compliance reports to SOC-Compliance-Hub :8080"
+    }
+  ],
+  "links": [
+    {"a": "SOC-Compliance-Hub:eth0", "b": "Edge-FRR-FW:eth0", "subnet": "10.65.10.0/24"},
+    {"a": "Edge-FRR-FW:eth1", "b": "DMZ-App-Host:eth0", "subnet": "172.16.65.0/24"},
+    {"a": "Edge-FRR-FW:eth2", "b": "WAN-Attacker:eth0", "subnet": "10.65.30.0/24"}
+  ]
+}
