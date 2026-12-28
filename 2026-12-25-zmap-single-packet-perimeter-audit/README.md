@@ -1,38 +1,58 @@
 # ZMap Single-Packet Subnet Perimeter Audit & Firewall Hardening Lab
 
-- **Featured Open-Source Project:** [zmap/zmap](https://github.com/zmap/zmap) (**6,551 stars**)
-- **Category:** Open-Source Security Tools
-- **Lab Architecture:** 4-node, 3-zone air-gapped GNS3 topology (`Recon-ZMap` → `Edge-FRR-FW` → `DMZ-Subnet-Fleet [.10, .11, .12]` & `Internal-Core`)
+Watch the demo: https://www.youtube.com/watch?v=5VJa0OyIWao
 
-## Overview & Learning Objectives
+## Overview
 
-[ZMap](https://github.com/zmap/zmap) (6,551+ stars on GitHub) is the University of Michigan's stateless, single-packet network scanner engineered to sweep entire IPv4 subnets for a single target port using cyclic multiplicative groups and zero per-connection state. Security engineers run ZMap horizontally across corporate CIDRs to rapidly verify whether a critical port (such as Redis `:6379`) has accidentally been exposed on any host in a DMZ subnet.
+ZMap Single-Packet Subnet Perimeter Audit & Live Prometheus/Grafana Masterclass (Real-Screen GNS3 Lab #55!)
 
-In this hands-on GNS3 lab you will:
-1. Confirm `Edge-FRR-FW` drops ZMap `:6379` sweeps targeting `Internal-Core` (`10.56.20.0/24`, `0` hits).
-2. Run Phase-1 ZMap sweeps (`-p 6379` and `-p 8080`) across `172.16.56.8/29` with an explicit empty lab blocklist (`-b /tmp/empty-blocklist.conf` so RFC 1918 lab space is scanned cleanly!) to catch all 3 exposed shadow Redis IPs (`172.16.56.10`, `.11`, `.12`).
-3. Harden `Edge-FRR-FW` to drop `:6379` across the entire DMZ subnet while keeping public `:8080` open, re-run ZMap to prove Redis exposure drops `3 → 0` while all 3 `:8080` hosts remain reachable (`HTTP 200 OK`), and verify live wire SYNs in `captures/zmap-audit.pcap`.
+Build and verify a real 3-zone multi-IP DMZ perimeter audit lab in GNS3 featuring zmap/zmap (6,551★), Prometheus v3.2.1, and Grafana OSS v11.5.2! Watch live un-doctored GNS3 device consoles (one command per line with full flag explanations and pager-controlled output) and real Google Chrome Web GUIs as we:
+- Install ZMap, our custom Prometheus exporter (:9155), Prometheus v3.2.1 (:9090), and Grafana OSS v11.5.2 (:3000) live from the internet over OOB-NAT
+- Prove Edge-FRR-FW drops ZMap sweeps toward segmented Internal-Core (:6379)
+- Catch 3 shadow Redis DMZ endpoints (.10, .11, .12) in a single Phase 1 ZMap sweep
+- Deploy Phase 2 firewall hardening cutting Redis exposure 3 → 0 while keeping all 3 public :8080 web servers HTTP 200 OK
+- Visualize the live 3 → 0 remediation step-drop in real Google Chrome Prometheus & Grafana Web GUIs
+- Test your mastery with a 3-question end-of-video Knowledge Check Quiz!
 
-## Topology Diagram
+Enroll in Full Hands-On Networking & Security Courses:
+- Udemy Courses: https://www.udemy.com/user/ccai/
+- Engineering Guides & Resources: https://www.techtohire.com/about
+• Consulting Services (Need help? Send a request and we'll get back to you ASAP): https://techtohire.com
 
-![ZMap Single-Packet Subnet Perimeter Audit Topology](gns3/topology.png)
+Upstream Open-Source Projects:
+- zmap/zmap: https://github.com/zmap/zmap
+- Prometheus: https://github.com/prometheus/prometheus
+- Grafana OSS: https://github.com/grafana/grafana
 
-## Replication Paths
+Chapters:
+00:00 Intro: ZMap Single-Packet Subnet Perimeter Audit & Live Prometheus/Grafana Masterclass
+02:48 Core Concepts & Jargon Demystified: Cyclic Group Probing, SYN Cookie, CIDR, Zero-State & Prometheus TSDB!
+05:26 3-Zone Multi-IP DMZ Topology (Recon-ZMap → Edge-FRR-FW → DMZ-Subnet-Fleet & Internal-Core)
+06:59 Hop-by-Hop Walk #1: Internal-Core Dropped & Phase-1 ZMap Catches All 3 Shadow Redis DMZ Hosts
+08:35 Hop-by-Hop Walk #2: Phase-2 Hardening (Redis 3 → 0) & Public Web :8080 Continuity (3/3 Online)
+09:54 Config Files Line-by-Line Walkthrough: Multi-IP DMZ Fleet, Edge Firewall Cutover, ZMap Flags & prometheus.yml!
+13:06 Live GNS3 Screen: Internet Uplink Verification & Upstream ZMap Installation on Recon-ZMap
+15:06 Live GNS3 Screen: Live Install of ZMap Exporter (:9155), Prometheus v3.2.1 & Grafana OSS v11.5.2
+17:56 Live GNS3 Screen: Phase-1 ZMap Audit — Core :6379 Dropped & 3 Shadow Redis DMZ Hosts Caught!
+20:18 Live GNS3 Screen: Phase-2 Firewall Hardening — Shadow Redis Cut 3 → 0 & Web :8080 Continuity
+22:12 Live Google Chrome Web GUI: Prometheus Targets (:9090) & Grafana Remediation Dashboard (:3000)
+23:36 Knowledge Check Quiz: Test Your ZMap & Perimeter Hardening Mastery!
+26:52 Outro: Enterprise Continuous Audit Pipeline & Next Steps
 
-### Option A — Import Portable GNS3 Project
-Import `gns3/zmap-single-packet-perimeter-audit.gns3project` in GNS3, then run:
-```bash
-python3 scripts/setup_lab.py
-python3 scripts/verify.py
-```
+## Contents
 
-### Option B — Build From Scratch via GNS3 REST API
-```bash
-export GNS3_SERVER="http://127.0.0.1:3080"
-python3 scripts/build_gns3_lab.py
-python3 scripts/setup_lab.py
-python3 scripts/verify.py | tee captures/verify-output.txt
-```
+- `README.md`
+- `configs/dmz_subnet_fleet.py`
+- `demo-walkthrough.md`
+- `gns3/topology.json`
+- `gns3/topology.png`
+- `gns3/topology.svg`
+- `gns3/zmap-single-packet-perimeter-audit.gns3`
+- `gns3/zmap-single-packet-perimeter-audit.gns3project`
+- `scripts/build_gns3_lab.py`
+- `scripts/setup_lab.py`
+- `scripts/verify.py`
+- `zmap-single-packet-perimeter-audit-chapters.txt`
+- `zmap-single-packet-perimeter-audit-youtube-description.txt`
 
-## Cleanup
-Stop all nodes and close `ag-demo-zmap-single-packet-perimeter-audit` in GNS3 when finished.
+These files accompany the video on the Network Technician channel.
