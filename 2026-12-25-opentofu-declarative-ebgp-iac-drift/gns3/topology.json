@@ -1,0 +1,35 @@
+{
+  "project_name": "ag-demo-opentofu-declarative-ebgp-iac-drift",
+  "category": "Network Automation",
+  "nodes": [
+    {
+      "name": "IaC-OpenTofu",
+      "template": "FRR - LabForge",
+      "role": "OpenTofu v1.13.13 controller executing declarative eBGP apply, drift audit, and -replace remediation",
+      "interfaces": {"eth0": "10.30.10.10/24", "eth1": "OOB-NAT (bootstrap only; DOWN during tests)"}
+    },
+    {
+      "name": "Mgmt-Switch",
+      "template": "Ethernet switch",
+      "role": "OOB Management switch interconnecting IaC-OpenTofu, FRR-Router-A, and FRR-Router-B on 10.30.10.0/24"
+    },
+    {
+      "name": "FRR-Router-A",
+      "template": "FRR - LabForge",
+      "role": "Live FRR bgpd router (AS 65301, lo 10.30.101.1/32) with REST API agent (:8400) — manually drifted & self-healed",
+      "interfaces": {"eth0": "10.30.10.11/24", "eth1": "192.168.30.1/30", "lo": "10.30.101.1/32"}
+    },
+    {
+      "name": "FRR-Router-B",
+      "template": "FRR - LabForge",
+      "role": "Live FRR bgpd router (AS 65302, lo 10.30.102.1/32) with REST API agent (:8400)",
+      "interfaces": {"eth0": "10.30.10.12/24", "eth1": "192.168.30.2/30", "lo": "10.30.102.1/32"}
+    }
+  ],
+  "links": [
+    {"from": "IaC-OpenTofu:eth0", "to": "Mgmt-Switch:0", "subnet": "10.30.10.0/24"},
+    {"from": "Mgmt-Switch:1", "to": "FRR-Router-A:eth0", "subnet": "10.30.10.0/24"},
+    {"from": "Mgmt-Switch:2", "to": "FRR-Router-B:eth0", "subnet": "10.30.10.0/24"},
+    {"from": "FRR-Router-A:eth1", "to": "FRR-Router-B:eth1", "subnet": "192.168.30.0/30"}
+  ]
+}
