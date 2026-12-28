@@ -1,0 +1,79 @@
+{
+  "project_name": "ag-demo-kea-dhcp4-rest-api-subnet-automation",
+  "slug": "kea-dhcp4-rest-api-subnet-automation",
+  "featured_project": {
+    "name": "isc-projects/kea",
+    "url": "https://github.com/isc-projects/kea",
+    "stars": 782,
+    "category": "Network Automation"
+  },
+  "nodes": [
+    {
+      "name": "NetAuto-Controller",
+      "template": "FRR - LabForge",
+      "role": "Trusted Automation Controller querying Kea Control Agent HTTP REST API (:8000)",
+      "interfaces": [
+        {"name": "eth0", "ip": "10.54.10.10/24", "gateway": "10.54.10.1", "zone": "NetAuto"},
+        {"name": "eth1", "ip": "DOWN (air-gapped)", "zone": "OOB-Provisioning"}
+      ]
+    },
+    {
+      "name": "Guest-Untrusted",
+      "template": "FRR - LabForge",
+      "role": "Untrusted Guest Host (Kea Control Agent :8000 DROPPED by Edge-FRR-FW)",
+      "interfaces": [
+        {"name": "eth0", "ip": "10.54.30.10/24", "gateway": "10.54.30.1", "zone": "Untrusted-Guest"},
+        {"name": "eth1", "ip": "DOWN (air-gapped)", "zone": "OOB-Provisioning"}
+      ]
+    },
+    {
+      "name": "Edge-FRR-FW",
+      "template": "FRR - LabForge",
+      "role": "3-Zone Perimeter Router & Stateful iptables-nft Firewall + Wire PCAP on eth1",
+      "interfaces": [
+        {"name": "eth0", "ip": "10.54.10.1/24", "zone": "NetAuto"},
+        {"name": "eth1", "ip": "172.16.54.1/24", "zone": "Access-VLAN-54"},
+        {"name": "eth2", "ip": "10.54.30.1/24", "zone": "Untrusted-Guest"},
+        {"name": "eth3", "ip": "DOWN (air-gapped)", "zone": "OOB-Provisioning"}
+      ]
+    },
+    {
+      "name": "Access-Switch",
+      "template": "Ethernet switch",
+      "role": "Layer-2 Broadcast Switch for Live DHCPv4 DORA (VLAN 54)"
+    },
+    {
+      "name": "Kea-DHCP-Server",
+      "template": "FRR - LabForge",
+      "role": "ISC Kea DHCPv4 (172.16.54.100-150 + static .222) + Kea Control Agent (:8000)",
+      "interfaces": [
+        {"name": "eth0", "ip": "172.16.54.10/24", "gateway": "172.16.54.1", "zone": "Access-VLAN-54"},
+        {"name": "eth1", "ip": "DOWN (air-gapped)", "zone": "OOB-Provisioning"}
+      ]
+    },
+    {
+      "name": "DHCP-Client-Dyn",
+      "template": "FRR - LabForge",
+      "role": "Dynamic DHCPv4 Client acquiring pool lease (172.16.54.100) via live DORA",
+      "interfaces": [
+        {"name": "eth0", "ip": "DHCP (172.16.54.100/24)", "gateway": "172.16.54.1", "zone": "Access-VLAN-54"}
+      ]
+    },
+    {
+      "name": "DHCP-Client-Static",
+      "template": "FRR - LabForge",
+      "role": "MAC-Reserved DHCPv4 Client (02:54:54:00:00:22 -> 172.16.54.222)",
+      "interfaces": [
+        {"name": "eth0", "ip": "DHCP Reservation (172.16.54.222/24)", "gateway": "172.16.54.1", "zone": "Access-VLAN-54"}
+      ]
+    }
+  ],
+  "links": [
+    {"from": "NetAuto-Controller:eth0", "to": "Edge-FRR-FW:eth0", "subnet": "10.54.10.0/24", "purpose": "Authorized Kea Control Agent REST API (:8000)"},
+    {"from": "Guest-Untrusted:eth0", "to": "Edge-FRR-FW:eth2", "subnet": "10.54.30.0/24", "purpose": "Untrusted Guest (Blocked from :8000)"},
+    {"from": "Edge-FRR-FW:eth1", "to": "Access-Switch:port0", "subnet": "172.16.54.0/24", "purpose": "Access VLAN 54 Default Gateway + PCAP"},
+    {"from": "Kea-DHCP-Server:eth0", "to": "Access-Switch:port1", "subnet": "172.16.54.0/24", "purpose": "ISC Kea DHCPv4 + Control Agent"},
+    {"from": "DHCP-Client-Dyn:eth0", "to": "Access-Switch:port2", "subnet": "172.16.54.0/24", "purpose": "Dynamic Pool Lease DORA"},
+    {"from": "DHCP-Client-Static:eth0", "to": "Access-Switch:port3", "subnet": "172.16.54.0/24", "purpose": "Static MAC Reservation DORA"}
+  ]
+}

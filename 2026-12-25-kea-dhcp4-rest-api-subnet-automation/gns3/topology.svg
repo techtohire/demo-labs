@@ -1,0 +1,116 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1200 680" width="1200" height="680">
+  <defs>
+    <marker id="arr-blue" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse">
+      <path d="M 0 1 L 10 5 L 0 9 z" fill="#2563EB"/>
+    </marker>
+    <marker id="arr-green" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse">
+      <path d="M 0 1 L 10 5 L 0 9 z" fill="#059669"/>
+    </marker>
+    <marker id="arr-red" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse">
+      <path d="M 0 1 L 10 5 L 0 9 z" fill="#DC2626"/>
+    </marker>
+  </defs>
+
+  <rect x="0" y="0" width="1200" height="680" fill="#F8FAFC"/>
+  <rect x="20" y="18" width="1160" height="644" rx="14" fill="#FFFFFF" stroke="#CBD5E1" stroke-width="1.5"/>
+
+  <text x="48" y="58" font-family="Inter, Arial, sans-serif" font-size="24" font-weight="700" fill="#0F172A">ISC Kea DHCPv4 Subnet Pool &amp; Control-Agent REST API Automation Lab</text>
+  <text x="48" y="84" font-family="Inter, Arial, sans-serif" font-size="13.5" fill="#475569">isc-projects/kea (782&#9733;) | 3-Zone Air-Gapped GNS3 Lab | Dynamic Pool (.100-.150) + MAC Reservation (.222) + Shielded REST API (:8000)</text>
+
+  <!-- Left Zones -->
+  <rect x="46" y="110" width="270" height="200" rx="12" fill="#EFF6FF" stroke="#93C5FD" stroke-width="1.5"/>
+  <text x="62" y="136" font-family="Inter, Arial, sans-serif" font-size="12.5" font-weight="700" fill="#1D4ED8">NETAUTO ZONE (10.54.10.0/24)</text>
+
+  <rect x="46" y="330" width="270" height="200" rx="12" fill="#FEF2F2" stroke="#FCA5A5" stroke-width="1.5"/>
+  <text x="62" y="356" font-family="Inter, Arial, sans-serif" font-size="12.5" font-weight="700" fill="#B91C1C">UNTRUSTED GUEST (10.54.30.0/24)</text>
+
+  <!-- Center Zone -->
+  <rect x="374" y="110" width="276" height="420" rx="12" fill="#FEFCE8" stroke="#FCD34D" stroke-width="1.5"/>
+  <text x="392" y="136" font-family="Inter, Arial, sans-serif" font-size="12.5" font-weight="700" fill="#B45309">PERIMETER FIREWALL &amp; GW</text>
+
+  <!-- Right Zone -->
+  <rect x="708" y="110" width="446" height="420" rx="12" fill="#ECFDF5" stroke="#6EE7B7" stroke-width="1.5"/>
+  <text x="726" y="136" font-family="Inter, Arial, sans-serif" font-size="12.5" font-weight="700" fill="#047857">ACCESS VLAN 54 (172.16.54.0/24 — L2 DORA)</text>
+
+  <!-- NetAuto-Controller -->
+  <rect x="66" y="154" width="230" height="136" rx="10" fill="#FFFFFF" stroke="#2563EB" stroke-width="2"/>
+  <rect x="66" y="154" width="230" height="32" rx="10" fill="#2563EB"/>
+  <rect x="66" y="176" width="230" height="10" fill="#2563EB"/>
+  <text x="181" y="175" text-anchor="middle" font-family="Inter, Arial, sans-serif" font-size="13.5" font-weight="700" fill="#FFFFFF">NetAuto-Controller</text>
+  <text x="80" y="206" font-family="monospace" font-size="11.5" fill="#1E293B">eth0: 10.54.10.10/24</text>
+  <text x="80" y="228" font-family="Inter, Arial, sans-serif" font-size="11.5" font-weight="600" fill="#1E40AF">POST :8000 config-get</text>
+  <text x="80" y="248" font-family="Inter, Arial, sans-serif" font-size="11.5" font-weight="600" fill="#047857">POST :8000 statistic-get-all</text>
+  <text x="80" y="272" font-family="monospace" font-size="10.5" fill="#64748B">OOB eth1: DOWN</text>
+
+  <!-- Guest-Untrusted -->
+  <rect x="66" y="374" width="230" height="136" rx="10" fill="#FFFFFF" stroke="#DC2626" stroke-width="2"/>
+  <rect x="66" y="374" width="230" height="32" rx="10" fill="#DC2626"/>
+  <rect x="66" y="396" width="230" height="10" fill="#DC2626"/>
+  <text x="181" y="395" text-anchor="middle" font-family="Inter, Arial, sans-serif" font-size="13.5" font-weight="700" fill="#FFFFFF">Guest-Untrusted</text>
+  <text x="80" y="426" font-family="monospace" font-size="11.5" fill="#1E293B">eth0: 10.54.30.10/24</text>
+  <text x="80" y="450" font-family="Inter, Arial, sans-serif" font-size="11.5" font-weight="600" fill="#B91C1C">Kea REST API (:8000):</text>
+  <text x="80" y="470" font-family="Inter, Arial, sans-serif" font-size="11.5" font-weight="700" fill="#DC2626">DROPPED by Edge-FRR-FW!</text>
+  <text x="80" y="494" font-family="monospace" font-size="10.5" fill="#64748B">OOB eth1: DOWN</text>
+
+  <!-- Edge-FRR-FW -->
+  <rect x="394" y="196" width="236" height="248" rx="10" fill="#FFFFFF" stroke="#D97706" stroke-width="2"/>
+  <rect x="394" y="196" width="236" height="34" rx="10" fill="#D97706"/>
+  <rect x="394" y="220" width="236" height="10" fill="#D97706"/>
+  <text x="512" y="218" text-anchor="middle" font-family="Inter, Arial, sans-serif" font-size="14" font-weight="700" fill="#FFFFFF">Edge-FRR-FW</text>
+  <text x="408" y="250" font-family="monospace" font-size="11" fill="#1E293B">eth0: 10.54.10.1/24</text>
+  <text x="408" y="270" font-family="monospace" font-size="11" fill="#1E293B">eth1: 172.16.54.1/24 (GW)</text>
+  <text x="408" y="290" font-family="monospace" font-size="11" fill="#1E293B">eth2: 10.54.30.1/24</text>
+  <text x="408" y="310" font-family="monospace" font-size="10.5" fill="#64748B">tcpdump on eth1 (67/68/8000)</text>
+  <line x1="408" y1="324" x2="616" y2="324" stroke="#E2E8F0"/>
+  <text x="408" y="346" font-family="Inter, Arial, sans-serif" font-size="11.5" font-weight="700" fill="#047857">ALLOW: NetAuto &#8594; :8000</text>
+  <text x="408" y="368" font-family="Inter, Arial, sans-serif" font-size="11.5" font-weight="700" fill="#DC2626">DROP: Guest &#8594; :8000</text>
+  <text x="408" y="390" font-family="Inter, Arial, sans-serif" font-size="11.5" fill="#1D4ED8">ALLOW: VLAN54 &#8596; NetAuto</text>
+  <text x="408" y="422" font-family="monospace" font-size="10.5" fill="#64748B">eth3: DOWN (air-gapped)</text>
+
+  <!-- Access-Switch -->
+  <rect x="726" y="278" width="96" height="84" rx="10" fill="#FFFFFF" stroke="#059669" stroke-width="2"/>
+  <text x="774" y="314" text-anchor="middle" font-family="Inter, Arial, sans-serif" font-size="12" font-weight="700" fill="#065F46">Access</text>
+  <text x="774" y="332" text-anchor="middle" font-family="Inter, Arial, sans-serif" font-size="12" font-weight="700" fill="#065F46">Switch</text>
+  <text x="774" y="350" text-anchor="middle" font-family="Inter, Arial, sans-serif" font-size="10" fill="#475569">L2 Broadcast</text>
+
+  <!-- Kea-DHCP-Server -->
+  <rect x="866" y="152" width="268" height="108" rx="10" fill="#FFFFFF" stroke="#059669" stroke-width="2"/>
+  <rect x="866" y="152" width="268" height="30" rx="10" fill="#059669"/>
+  <rect x="866" y="172" width="268" height="10" fill="#059669"/>
+  <text x="1000" y="172" text-anchor="middle" font-family="Inter, Arial, sans-serif" font-size="13" font-weight="700" fill="#FFFFFF">Kea-DHCP-Server (.54.10)</text>
+  <text x="880" y="202" font-family="Inter, Arial, sans-serif" font-size="11.5" font-weight="600" fill="#047857">kea-dhcp4 + kea-ctrl-agent (:8000)</text>
+  <text x="880" y="222" font-family="monospace" font-size="11" fill="#334155">Pool: 172.16.54.100–150</text>
+  <text x="880" y="242" font-family="monospace" font-size="11" fill="#1D4ED8">Static: 02:54:54:00:00:22 &#8594; .222</text>
+
+  <!-- DHCP-Client-Dyn -->
+  <rect x="866" y="274" width="268" height="104" rx="10" fill="#FFFFFF" stroke="#2563EB" stroke-width="2"/>
+  <rect x="866" y="274" width="268" height="30" rx="10" fill="#2563EB"/>
+  <rect x="866" y="294" width="268" height="10" fill="#2563EB"/>
+  <text x="1000" y="294" text-anchor="middle" font-family="Inter, Arial, sans-serif" font-size="13" font-weight="700" fill="#FFFFFF">DHCP-Client-Dyn</text>
+  <text x="880" y="324" font-family="Inter, Arial, sans-serif" font-size="11.5" font-weight="600" fill="#1E40AF">Live DORA &#8594; 172.16.54.100/24</text>
+  <text x="880" y="344" font-family="Inter, Arial, sans-serif" font-size="11" fill="#334155">GW: 172.16.54.1 • DNS: .54.10</text>
+  <text x="880" y="364" font-family="Inter, Arial, sans-serif" font-size="11" font-weight="600" fill="#047857">Routed Ping to NetAuto: 0% loss!</text>
+
+  <!-- DHCP-Client-Static -->
+  <rect x="866" y="394" width="268" height="108" rx="10" fill="#FFFFFF" stroke="#7C3AED" stroke-width="2"/>
+  <rect x="866" y="394" width="268" height="30" rx="10" fill="#7C3AED"/>
+  <rect x="866" y="414" width="268" height="10" fill="#7C3AED"/>
+  <text x="1000" y="414" text-anchor="middle" font-family="Inter, Arial, sans-serif" font-size="13" font-weight="700" fill="#FFFFFF">DHCP-Client-Static</text>
+  <text x="880" y="444" font-family="monospace" font-size="11" fill="#1E293B">MAC: 02:54:54:00:00:22</text>
+  <text x="880" y="464" font-family="Inter, Arial, sans-serif" font-size="11.5" font-weight="600" fill="#6D28D9">Live DORA &#8594; 172.16.54.222/24</text>
+  <text x="880" y="484" font-family="Inter, Arial, sans-serif" font-size="11" fill="#334155">Hostname: static-app-01</text>
+
+  <!-- Strictly 90-Degree Orthogonal Links -->
+  <path d="M 296 222 L 346 222 L 346 276 L 394 276" fill="none" stroke="#2563EB" stroke-width="3" marker-end="url(#arr-blue)"/>
+  <path d="M 296 442 L 346 442 L 346 376 L 394 376" fill="none" stroke="#DC2626" stroke-width="2.5" stroke-dasharray="6 4" marker-end="url(#arr-red)"/>
+  <path d="M 630 320 L 726 320" fill="none" stroke="#059669" stroke-width="3" marker-end="url(#arr-green)"/>
+  <path d="M 822 300 L 844 300 L 844 206 L 866 206" fill="none" stroke="#059669" stroke-width="2.5"/>
+  <path d="M 822 320 L 866 320" fill="none" stroke="#2563EB" stroke-width="2.5"/>
+  <path d="M 822 340 L 844 340 L 844 448 L 866 448" fill="none" stroke="#7C3AED" stroke-width="2.5"/>
+
+  <!-- Bottom Verification Summary Strip -->
+  <rect x="46" y="556" width="1108" height="86" rx="10" fill="#F1F5F9" stroke="#CBD5E1" stroke-width="1.2"/>
+  <text x="68" y="582" font-family="Inter, Arial, sans-serif" font-size="13" font-weight="700" fill="#0F172A">Automated 6-Check Verification Flow (scripts/verify.py):</text>
+  <text x="68" y="604" font-family="Inter, Arial, sans-serif" font-size="12" fill="#334155">1. Air-Gap &amp; Guest &#8594; Kea :8000 DROPPED   |   2. NetAuto REST config-get verifies 172.16.54.0/24   |   3. Dynamic client gets .100 + pings NetAuto</text>
+  <text x="68" y="626" font-family="Inter, Arial, sans-serif" font-size="12" fill="#334155">4. Static MAC gets exact .222 reservation   |   5. REST statistic-get-all + CSV confirm 2 leases   |   6. Edge-FRR-FW eth1 PCAP captures DORA + :8000</text>
+</svg>
