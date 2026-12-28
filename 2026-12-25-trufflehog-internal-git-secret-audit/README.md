@@ -1,28 +1,49 @@
-# TruffleHog v3.101.0 — Routed DevSecOps Internal Git History Secret-Audit Lab (GNS3)
+# TruffleHog v3.101.0 Routed DevSecOps Internal Git History Secret-Audit Lab
 
-- **Upstream Repository:** [trufflesecurity/trufflehog](https://github.com/trufflesecurity/trufflehog) (`30,347★` at discovery, `v3.101.0` static Linux binary)
-- **Category:** Open-Source Security Tools
-- **GNS3 Project:** `ag-demo-trufflehog-internal-git-secret-audit`
+Watch the demo: https://www.youtube.com/watch?v=ffEUC3wsqXQ
 
-## Overview & Learning Objectives
-Deleting an accidentally committed private key or database URI in a follow-up Git commit does **NOT** remove it — the secret stays embedded in Git history forever! **TruffleHog** (`trufflesecurity/trufflehog`, 30,347★) scans full Git commit history across 800+ credential detectors. In this 3-zone routed GNS3 DevSecOps lab, you will:
-1. Deploy an air-gapped **TruffleHog v3.101.0** scanner (`10.35.30.10`, `OOB-NAT eth1=down`).
-2. Verify `Edge-FRR-FW` perimeter isolation blocking direct `Sec-Scanner -> Prod-Vault:9000`.
-3. Run a **Phase 1 live routed Git audit** (`trufflehog git http://172.16.35.10:8000/corp-netops.git --json`) catching a deleted RSA private key and database URIs buried in earlier Git history!
-4. Deploy a **Phase 2 scrubbed repository** with Vault environment references and `.gitignore`, re-scan to prove **0 secrets found (100% remediation)**, and archive the wire PCAP + remediation diff JSON!
+## Overview
 
-## Topology
-![Topology](gns3/topology.png)
+GNS3 Live Masterclass #35 — TruffleHog v3.101.0 Internal Git Secret Audit
 
-## Two Replication Paths
-- **Option A (Portable GNS3 Archive):** `File -> Import portable project` -> `gns3/trufflehog-internal-git-secret-audit.gns3project`
-- **Option B (Automated REST API Build):**
-```bash
-export GNS3_SERVER=http://127.0.0.1:3080
-python3 scripts/build_gns3_lab.py
-python3 scripts/setup_lab.py
-python3 scripts/verify.py
-```
+Hands-on GNS3 live lab walkthrough covering Open-Source Security Tools with full automated verification and wire packet capture proof.
 
-## Verification & Cleanup
-Run `python3 scripts/verify.py` and confirm `SUMMARY: 6/6 CHECKS PASSED`. Real outputs are written to `captures/verify-output.txt`, `captures/trufflehog-phase1-leaks.json`, `captures/trufflehog-phase2-clean.json`, `captures/trufflehog-audit-diff.json`, and `captures/trufflehog-git-audit.pcap`. Stop all nodes and close the GNS3 project when finished.
+Upstream GitHub Repository: https://github.com/trufflesecurity/trufflehog
+Full Networking, Routing, Automation & Security Courses on Udemy: https://www.udemy.com/user/ccai/
+Consulting Services (Need help? Send a request and we'll get back to you ASAP): https://techtohire.com
+Engineering Guides & About: https://www.techtohire.com/about
+
+Chapters:
+00:00 Intro: TruffleHog v3.101.0 Deep Git History Secret Audit & Grafana Masterclass
+02:35 Core Concepts & Jargon Demystified: Git DAG, RSA PEM, Connection URIs, Entropy, Vault & TSDB!
+05:46 3-Zone Live-NAT DevSecOps Topology (Sec-Scanner → Edge-FRR-FW → DevOps-Git-Srv & Prod-Vault)
+07:12 Hop-by-Hop Walk #1: Vault Isolation Proof & Phase 1 TruffleHog Deep History Scan (3 Leaks!)
+08:26 Hop-by-Hop Walk #2: History Scrub, Vault References & Phase 2 Clean Re-Scan (3 → 0 Leaks!)
+09:31 Config Files Line-by-Line Walkthrough: Git History Fixture, .gitignore, Edge Firewall & prometheus.yml!
+14:28 Live GNS3 Device: Real Internet Install of TruffleHog v3.101.0 on Sec-Scanner
+17:14 Live GNS3 Device: Real Internet Install of Supporting Prometheus v3.2.1 & Grafana OSS v11.5.2
+21:33 Live GNS3 Audit: Phase 1 Vault Block Proof & TruffleHog Deep Git History Leak Discovery!
+23:31 Live GNS3 Remediation: Phase 2 Scrubbed Git History Re-Scan Proves 0 Historical Secrets!
+25:01 Real Chrome Web GUI: Prometheus Scrape Target & Live Grafana 3 → 0 History-Scrub Crossover!
+26:09 Knowledge Check Quiz: Test Your TruffleHog, Git History & Secret-Rotation Mastery!
+28:01 Enterprise DevSecOps Secret-Audit Blueprint, Replication Kit & Udemy/TechToHire Resources
+
+Check out our Udemy classes at https://www.udemy.com/user/ccai/ — and at https://techtohire.com we offer consulting services; please send a request if you need help and we will get back to you as soon as possible!
+
+## Contents
+
+- `README.md`
+- `configs/init_git_repo.sh`
+- `demo-walkthrough.md`
+- `gns3/topology.json`
+- `gns3/topology.png`
+- `gns3/topology.svg`
+- `gns3/trufflehog-internal-git-secret-audit.gns3`
+- `gns3/trufflehog-internal-git-secret-audit.gns3project`
+- `scripts/build_gns3_lab.py`
+- `scripts/setup_lab.py`
+- `scripts/verify.py`
+- `trufflehog-internal-git-secret-audit-chapters.txt`
+- `trufflehog-internal-git-secret-audit-youtube-description.txt`
+
+These files accompany the video on the Network Technician channel.
