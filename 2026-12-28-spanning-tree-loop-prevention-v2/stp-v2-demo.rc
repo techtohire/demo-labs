@@ -1,0 +1,81 @@
+# Run under unshare as documented. Refuse a shared namespace.
+[[ $$ == 1 && $(ip -o link | wc -l) == 1 ]] || { echo 'Use the isolated launcher'; exit 1; }
+mount -t sysfs sysfs /sys || exit 1
+export HISTFILE=/dev/null PS1='stp$ ' LC_ALL=C
+set +m
+if [[ -t 0 ]]; then stty -echoctl; fi
+switch() {
+  ip link add "$1" address "02:00:00:00:00:0$3" type bridge priority "$2" hello_time 200 max_age 1000 forward_delay 600 stp_state 1 &&
+  ip link set "$1" up
+}
+port() {
+  ip link set "$2" master "$1" &&
+  bridge link set dev "$2" cost "$3" &&
+  ip link set "$2" up
+}
+span() {
+  local x=$1-$2 y=$2-$1
+  ip link add "$x" type veth peer name "$y" &&
+  port "$1" "$x" "$3" && port "$2" "$y" "$3"
+}
+host() {
+  unshare -n sleep infinity &
+  local pid=$!
+  sleep .2
+  printf -v "$1" %s "$pid"
+  ip link add "$1" type veth peer name nic netns "$pid" &&
+  port "$2" "$1" 10 &&
+  nsenter -t "$pid" -n ip link set nic address "02:00:00:00:10:$3" up &&
+  nsenter -t "$pid" -n ip addr add "192.0.2.$3/24" dev nic
+}
+sender() { nsenter -t "$red" -n "$@"; }
+roots() {
+  printf '%-8s %-19s %-19s %s\n' bridge local root cost
+  for b in core west east; do
+    (cd /sys/class/net/$b/bridge && printf '%-8s %-19s %-19s %s\n' "$b" "$(cat bridge_id)" "$(cat root_id)" "$(cat root_path_cost)")
+  done
+}
+ports() {
+  printf '%-13s %-6s %-13s %-19s %s\n' port cost state designated root_port
+  for p in core-west core-east west-core west-east east-core east-west; do
+    (cd /sys/class/net/$p/brport &&
+     s=(disabled listening learning forwarding blocking) &&
+     r=no && if (( $(cat port_no) == $(cat ../master/bridge/root_port 2>/dev/null || echo -1) )); then r=yes; fi
+     printf '%-13s %-6s %-13s %-19s %s\n' "$p" "$(cat path_cost)" "${s[$(cat state)]}" "$(cat designated_bridge)" "$r")
+  done
+}
+learned() {
+  bridge fdb show br east dynamic | awk '/^02:00:00:00:10:/ {print $1,$2,$3}'
+}
+observe() {
+  local start=$SECONDS last=0
+  for t in 0 3 7 10 13 16; do
+    (( t )) && sleep "$((t-last))"
+    last=$t
+    echo "$((SECONDS-start)) s   east-west state $(cat /sys/class/net/east-west/brport/state)   TC $(cat /sys/class/net/east/bridge/topology_change)"
+    learned
+  done
+}
+
+probe() {
+  ( set -C; : > probe.log ) || { echo "Choose a clean directory"; return 1; }
+  nsenter -t "$red" -n ping -D -i 0.2 192.0.2.22 > probe.log &
+  probe_pid=$!
+  echo "Red to Blue   PID $probe_pid   interval 200 ms"
+}
+gaps() {
+  awk -F'icmp_seq=' '/bytes from/ {
+    split($2,a," "); n=a[1]+0
+    if (prev && n>prev+1)
+      printf "last %d    next %d    missing %d    reply gap %.3f s\n",prev,n,n-prev-1,substr($1,2)+0-stamp
+    prev=n; stamp=substr($1,2)+0
+  }' probe.log
+}
+finish() {
+  [[ -n ${probe_pid:-} ]] || return 1
+  kill -INT "$probe_pid"
+  wait "$probe_pid"
+  tail -3 probe.log
+  rm probe.log
+  unset probe_pid
+}
