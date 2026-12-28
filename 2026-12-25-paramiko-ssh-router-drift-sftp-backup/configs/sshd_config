@@ -1,0 +1,11 @@
+# Hardened OpenSSH Management Config for Core-FRR-R1 (Demo #62)
+Port 22
+ListenAddress 172.16.63.10
+HostKey /etc/ssh/ssh_host_ed25519_key
+PermitRootLogin prohibit-password
+PasswordAuthentication no
+KbdInteractiveAuthentication no
+PubkeyAuthentication yes
+AuthorizedKeysFile /root/.ssh/authorized_keys
+Subsystem sftp /usr/lib/ssh/sftp-server
+AllowUsers root

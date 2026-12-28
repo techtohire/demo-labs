@@ -1,0 +1,36 @@
+{
+  "project_name": "ag-demo-paramiko-ssh-router-drift-sftp-backup",
+  "category": "Network Automation",
+  "upstream_repo": "https://github.com/paramiko/paramiko",
+  "nodes": [
+    {
+      "name": "NetAuto-Controller",
+      "template": "FRR - LabForge",
+      "interfaces": {"eth0": "10.63.10.10/24", "eth1": "DOWN (air-gapped OOB)"},
+      "role": "Python + Paramiko 2.11.0 controller running Ed25519 RejectPolicy audit, drift remediation & SFTP backup"
+    },
+    {
+      "name": "Mgmt-FRR-FW",
+      "template": "FRR - LabForge",
+      "interfaces": {"eth0": "10.63.10.1/24", "eth1": "172.16.63.1/24", "eth2": "10.63.30.1/24", "eth3": "DOWN (air-gapped OOB)"},
+      "role": "Stateful iptables-nft firewall blocking Corp-User :22 & permitting NetAuto SSHv2/SFTP + eth1 PCAP"
+    },
+    {
+      "name": "Core-FRR-R1",
+      "template": "FRR - LabForge",
+      "interfaces": {"eth0": "172.16.63.10/24", "lo": "10.255.63.1/32", "eth1": "DOWN (air-gapped OOB)"},
+      "role": "Production FRR router running hardened Ed25519-only OpenSSH + SFTP + vtysh routing"
+    },
+    {
+      "name": "Corp-User",
+      "template": "FRR - LabForge",
+      "interfaces": {"eth0": "10.63.30.10/24", "eth1": "DOWN (air-gapped OOB)"},
+      "role": "Untrusted user host blocked from reaching Core-FRR-R1 TCP/22"
+    }
+  ],
+  "links": [
+    {"a": "NetAuto-Controller:eth0", "b": "Mgmt-FRR-FW:eth0", "subnet": "10.63.10.0/24"},
+    {"a": "Mgmt-FRR-FW:eth1", "b": "Core-FRR-R1:eth0", "subnet": "172.16.63.0/24"},
+    {"a": "Mgmt-FRR-FW:eth2", "b": "Corp-User:eth0", "subnet": "10.63.30.0/24"}
+  ]
+}
