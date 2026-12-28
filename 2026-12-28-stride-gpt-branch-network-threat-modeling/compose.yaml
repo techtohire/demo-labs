@@ -1,0 +1,16 @@
+services:
+  review:
+    image: mrwadams/stridegpt:0.21.0
+    container_name: stride-gpt-demo-review
+    ports:
+      - "127.0.0.1:23501:8501"
+    extra_hosts:
+      - "model:${MODEL_IP:?Set MODEL_IP}"
+    environment:
+      LM_STUDIO_ENDPOINT: http://model:11437
+      STRIDE_GPT_LM_STUDIO_HOST: model:11437
+    volumes:
+      - ./light.toml:/home/appuser/.streamlit/config.toml:ro
+networks:
+  default:
+    name: stride-gpt-demo-net
