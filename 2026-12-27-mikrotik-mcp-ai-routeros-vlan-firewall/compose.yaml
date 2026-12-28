@@ -1,0 +1,15 @@
+services:
+  router:
+    image: python:3.12-alpine
+    container_name: mikrotik-mcp-demo-router
+    cap_add: [NET_ADMIN, SYS_ADMIN]
+    devices: [/dev/kvm, /dev/net/tun]
+    ports:
+      - 127.0.0.1:13622:1222
+      - 127.0.0.1:13680:1280
+    command: sleep infinity
+    volumes:
+      - .:/lesson:ro
+networks:
+  default:
+    name: mikrotik-mcp-demo-net
