@@ -1,0 +1,38 @@
+{
+  "project_name": "ag-demo-frr-ospf-md5-bfd-prefix-filter",
+  "category": "Network Automation",
+  "upstream_repo": "https://github.com/FRRouting/frr",
+  "nodes": [
+    {
+      "name": "R1-Branch",
+      "template": "FRR - LabForge",
+      "router_id": "10.46.10.1",
+      "interfaces": {"lo": "10.46.10.1/32, 10.46.10.254/24 (corp), 10.46.100.254/24 (secret)", "eth0": "172.16.46.1/30 (cost 10)", "eth1": "172.16.46.5/30 (cost 100)", "eth2": "OOB (DOWN)"}
+    },
+    {
+      "name": "R2-Core-Primary",
+      "template": "FRR - LabForge",
+      "router_id": "10.46.20.1",
+      "interfaces": {"lo": "10.46.20.1/32", "eth0": "172.16.46.2/30 (cost 10)", "eth1": "172.16.46.9/30 (cost 10)"}
+    },
+    {
+      "name": "R3-Core-Backup",
+      "template": "FRR - LabForge",
+      "router_id": "10.46.30.1",
+      "interfaces": {"lo": "10.46.30.1/32", "eth0": "172.16.46.6/30 (cost 100)", "eth1": "172.16.46.13/30 (cost 100)"}
+    },
+    {
+      "name": "R4-DC-Edge",
+      "template": "FRR - LabForge",
+      "router_id": "10.46.40.1",
+      "interfaces": {"lo": "10.46.40.1/32, 10.46.40.254/24", "eth0": "172.16.46.10/30 (cost 10)", "eth1": "172.16.46.14/30 (cost 100)"},
+      "filter": "ip protocol ospf route-map OSPF-RIB-FILTER (blocks secret 10.46.100.0/24)"
+    }
+  ],
+  "links": [
+    "R1-Branch:eth0 <-> R2-Core-Primary:eth0 (172.16.46.0/30)",
+    "R1-Branch:eth1 <-> R3-Core-Backup:eth0 (172.16.46.4/30)",
+    "R2-Core-Primary:eth1 <-> R4-DC-Edge:eth0 (172.16.46.8/30)",
+    "R3-Core-Backup:eth1 <-> R4-DC-Edge:eth1 (172.16.46.12/30)"
+  ]
+}
