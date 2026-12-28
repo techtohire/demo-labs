@@ -1,0 +1,16 @@
+{
+  "project_name": "ag-demo-powerdns-rest-api-zone-automation",
+  "category": "Network Automation",
+  "upstream_repo": "https://github.com/PowerDNS/pdns",
+  "nodes": [
+    {"name": "NetAuto-Controller", "template": "FRR - LabForge", "interfaces": {"eth0": "10.50.10.10/24", "eth1": "OOB (DOWN)"}, "role": "Provisions & patches corp.lab. via PowerDNS REST API (:8081) + authorized AXFR"},
+    {"name": "Edge-FRR-FW", "template": "FRR - LabForge", "interfaces": {"eth0": "10.50.10.1/24", "eth1": "172.16.50.1/24", "eth2": "10.50.30.1/24", "eth3": "OOB (DOWN)"}, "policy": "ALLOW NetAuto->:8081/:53 & Client->:53; DROP Client->:8081 API"},
+    {"name": "Auth-PowerDNS", "template": "FRR - LabForge", "interfaces": {"eth0": "172.16.50.10/24", "eth1": "OOB (DOWN)"}, "service": "PowerDNS Authoritative + SQLite3 + HTTP REST API (:8081) + AXFR ACL"},
+    {"name": "Client-Resolver", "template": "FRR - LabForge", "interfaces": {"eth0": "10.50.30.10/24", "eth1": "OOB (DOWN)"}, "role": "Resolves live UDP/53 A/TXT records; tests blocked :8081 API & REFUSED AXFR"}
+  ],
+  "links": [
+    "NetAuto-Controller:eth0 <-> Edge-FRR-FW:eth0 (10.50.10.0/24)",
+    "Edge-FRR-FW:eth1 <-> Auth-PowerDNS:eth0 (172.16.50.0/24)",
+    "Edge-FRR-FW:eth2 <-> Client-Resolver:eth0 (10.50.30.0/24)"
+  ]
+}
