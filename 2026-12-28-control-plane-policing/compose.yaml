@@ -1,0 +1,23 @@
+x-node: &node
+  image: alpine:3.22
+  command: ["sleep", "infinity"]
+  cap_drop: [ALL]
+services:
+  router:
+    <<: *node
+    container_name: copp-demo-router
+    networks: [fabric]
+    sysctls:
+      net.ipv4.ip_forward: "1"
+  source:
+    <<: *node
+    container_name: copp-demo-source
+    network_mode: none
+  sink:
+    <<: *node
+    container_name: copp-demo-sink
+    network_mode: none
+networks:
+  fabric:
+    name: copp-demo-net
+    internal: true

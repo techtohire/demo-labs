@@ -1,0 +1,17 @@
+table ip copp
+delete table ip copp
+table ip copp {
+  chain local {
+    type filter hook input priority 0; policy accept;
+    iifname "west" icmp type echo-request jump meter_echo
+  }
+  chain meter_echo {
+    limit rate 5/second burst 3 packets counter accept
+    counter drop
+  }
+  chain transit {
+    type filter hook forward priority 0; policy accept;
+    iifname "west" oifname "east" icmp type echo-request counter
+    iifname "east" oifname "west" icmp type echo-reply counter
+  }
+}
