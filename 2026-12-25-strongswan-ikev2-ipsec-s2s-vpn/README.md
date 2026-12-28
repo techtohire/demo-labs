@@ -1,28 +1,19 @@
-# strongSwan IKEv2 / IPsec Site-to-Site Encrypted Tunnel Lab (GNS3 Demo #49)
+# strongSwan IKEv2 / IPsec Site-to-Site Encrypted Tunnel Lab
 
-Build and verify a 100% air-gapped 5-node Site-to-Site IKEv2/IPsec VPN lab in GNS3 using **[strongswan/strongswan](https://github.com/strongswan/strongswan)** (3,097★ on GitHub).
+Watch the demo: https://www.youtube.com/watch?v=GIdUGTZGDrM
 
-## Learning Objectives
-- Establish an **IKEv2 + AES-256-GCM IPsec ESP tunnel** across an untrusted ISP transit router (`ISP-WAN-Router`) that holds **zero routes** to either private corporate LAN (`10.49.10.0/24` or `10.49.20.0/24`).
-- Inspect live strongSwan `swanctl --list-sas` and Linux kernel `ip xfrm state` counters as encrypted ICMP and confidential HTTP traffic (`TOP_SECRET_CORP_PAYLOAD_49`) traverse the tunnel.
-- Prove fail-closed encrypted isolation: terminating the IPsec SA immediately severs Site A → Site B reachability with zero cleartext fallback, and re-initiating restores `200 OK`.
-- Verify on `ISP-WAN-Router eth0` wire PCAP (`captures/ipsec-isp-wan.pcap`) that **ONLY IKEv2 (`UDP/500`) and ESP (`proto 50`)** cross the ISP with **0 plaintext payload leaks**.
+## Overview
 
-## Topology & IP Plan
+Watch real, un-doctored GNS3 device screens and real Google Chrome Web GUIs as we install strongSwan, Prometheus v3.2.1 (:9090), and Grafana OSS v11.5.2 (:3000) live from the internet! Negotiate an IKEv2 AES-256-GCM tunnel across a blind ISP with zero private routes, send confidential SiteA -> SiteB HTTP payloads across kernel XFRM ESP, tour real Prometheus & Grafana ESP telemetry dashboards in Chrome, prove 0 cleartext payload leaks on ISP tcpdump, and test yourself with a 3-question Quiz!
 
-![Topology](gns3/topology.png)
+## Contents
 
-| Node | Template | Interfaces | Role |
-|---|---|---|---|
-| `SiteA-Host` | `FRR - LabForge` | `eth0: 10.49.10.10/24` | Site A corporate client |
-| `SiteA-VPN-GW` | `FRR - LabForge` | `eth0: 10.49.10.1/24`, `eth1: 198.51.100.2/30` | strongSwan IKEv2/IPsec gateway (`sitea.corp.lab`) |
-| `ISP-WAN-Router` | `FRR - LabForge` | `eth0: 198.51.100.1/30`, `eth1: 203.0.113.1/30` | Untrusted ISP transit (0 private routes) + PCAP wiretap |
-| `SiteB-VPN-GW` | `FRR - LabForge` | `eth0: 10.49.20.1/24`, `eth1: 203.0.113.2/30` | strongSwan IKEv2/IPsec gateway (`siteb.corp.lab`) |
-| `SiteB-Host` | `FRR - LabForge` | `eth0: 10.49.20.10/24` | Confidential Site B HTTP app (`:8080`) |
+- `scripts/` — build_gns3_lab.py, setup_lab.py, verify.py
+- `configs/` — sitea-swanctl.conf, siteb-swanctl.conf
+- `gns3/` — strongswan-ikev2-ipsec-s2s-vpn.gns3, strongswan-ikev2-ipsec-s2s-vpn.gns3project, topology.json, topology.png, topology.svg
+- `README.md` (this file)
+- `demo-walkthrough.md`
+- `strongswan-ikev2-ipsec-s2s-vpn-chapters.txt`
+- `strongswan-ikev2-ipsec-s2s-vpn-youtube-description.txt`
 
-## Two Replication Paths
-- **Option A:** Import `gns3/strongswan-ikev2-ipsec-s2s-vpn.gns3project` in GNS3, then run `python3 scripts/setup_lab.py && python3 scripts/verify.py`.
-- **Option B:** Run `python3 scripts/build_gns3_lab.py && python3 scripts/setup_lab.py && python3 scripts/verify.py`.
-
-## Cleanup
-Stop all nodes and close project `ag-demo-strongswan-ikev2-ipsec-s2s-vpn` in GNS3 when finished.
+These files accompany the video on the Network Technician channel.
