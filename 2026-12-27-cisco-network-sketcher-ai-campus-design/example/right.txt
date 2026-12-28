@@ -1,0 +1,10 @@
+enable
+configure terminal
+hostname Bravo
+interface GigabitEthernet0/0
+ip address 10.0.0.2 255.255.255.0
+no shutdown
+end
+show ip interface brief
+show cdp neighbors
+ping 10.0.0.1

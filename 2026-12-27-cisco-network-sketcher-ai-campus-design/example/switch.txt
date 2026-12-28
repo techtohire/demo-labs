@@ -1,0 +1,18 @@
+enable
+configure terminal
+hostname Switch
+vlan 10
+exit
+interface GigabitEthernet0/0
+switchport mode access
+switchport access vlan 10
+no shutdown
+exit
+interface GigabitEthernet0/1
+switchport mode access
+switchport access vlan 10
+no shutdown
+exit
+end
+show vlan brief
+show cdp neighbors
