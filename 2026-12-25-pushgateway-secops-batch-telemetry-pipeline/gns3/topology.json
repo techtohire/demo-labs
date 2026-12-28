@@ -1,0 +1,51 @@
+{
+  "project_name": "ag-demo-pushgateway-secops-batch-telemetry-pipeline",
+  "slug": "pushgateway-secops-batch-telemetry-pipeline",
+  "featured_project": {
+    "name": "prometheus/pushgateway",
+    "url": "https://github.com/prometheus/pushgateway",
+    "stars": 3378,
+    "category": "Security Operations (SecOps)"
+  },
+  "nodes": [
+    {
+      "name": "SecOps-Batch-Runner",
+      "template": "FRR - LabForge",
+      "role": "Authorized Ephemeral SecOps Scanner pushing CIS/Cert/Vuln metrics (:9091)",
+      "interfaces": [
+        {"name": "eth0", "ip": "10.57.10.10/24", "gateway": "10.57.10.1", "zone": "SecOps-Runners"}
+      ]
+    },
+    {
+      "name": "WAN-Untrusted",
+      "template": "FRR - LabForge",
+      "role": "Untrusted WAN Host (Metric-Poisoning PUT -> :9091 DROPPED by Edge-FRR-FW)",
+      "interfaces": [
+        {"name": "eth0", "ip": "10.57.30.10/24", "gateway": "10.57.30.1", "zone": "WAN-Untrusted"}
+      ]
+    },
+    {
+      "name": "Edge-FRR-FW",
+      "template": "FRR - LabForge",
+      "role": "3-Zone Perimeter Router & Stateful iptables-nft Firewall + Wire PCAP on eth1",
+      "interfaces": [
+        {"name": "eth0", "ip": "10.57.10.1/24", "zone": "SecOps-Runners"},
+        {"name": "eth1", "ip": "172.16.57.1/24", "zone": "SOC-Telemetry"},
+        {"name": "eth2", "ip": "10.57.30.1/24", "zone": "WAN-Untrusted"}
+      ]
+    },
+    {
+      "name": "SOC-Pushgateway",
+      "template": "FRR - LabForge",
+      "role": "Prometheus Pushgateway v1.11.4 (:9091, /metrics, /api/v1/metrics, persistence.file)",
+      "interfaces": [
+        {"name": "eth0", "ip": "172.16.57.10/24", "gateway": "172.16.57.1", "zone": "SOC-Telemetry"}
+      ]
+    }
+  ],
+  "links": [
+    {"from": "SecOps-Batch-Runner:eth0", "to": "Edge-FRR-FW:eth0", "subnet": "10.57.10.0/24", "purpose": "Authorized Batch Telemetry PUT/GET/DELETE (:9091)"},
+    {"from": "WAN-Untrusted:eth0", "to": "Edge-FRR-FW:eth2", "subnet": "10.57.30.0/24", "purpose": "Untrusted WAN (Spoofed :9091 DROPPED)"},
+    {"from": "Edge-FRR-FW:eth1", "to": "SOC-Pushgateway:eth0", "subnet": "172.16.57.0/24", "purpose": "Isolated SOC Pushgateway + Wire PCAP"}
+  ]
+}

@@ -1,0 +1,93 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1200 680" width="1200" height="680">
+  <defs>
+    <marker id="arr-blue" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse">
+      <path d="M 0 1 L 10 5 L 0 9 z" fill="#2563EB"/>
+    </marker>
+    <marker id="arr-green" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse">
+      <path d="M 0 1 L 10 5 L 0 9 z" fill="#059669"/>
+    </marker>
+    <marker id="arr-red" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse">
+      <path d="M 0 1 L 10 5 L 0 9 z" fill="#DC2626"/>
+    </marker>
+  </defs>
+
+  <rect x="0" y="0" width="1200" height="680" fill="#F8FAFC"/>
+  <rect x="20" y="18" width="1160" height="644" rx="14" fill="#FFFFFF" stroke="#CBD5E1" stroke-width="1.5"/>
+
+  <text x="48" y="58" font-family="Inter, Arial, sans-serif" font-size="24" font-weight="700" fill="#0F172A">Prometheus Pushgateway SecOps Batch Telemetry &amp; Hygiene Lab</text>
+  <text x="48" y="84" font-family="Inter, Arial, sans-serif" font-size="13.5" fill="#475569">prometheus/pushgateway v1.11.4 (3,378&#9733;) | 3-Zone Air-Gapped GNS3 Lab | Block WAN Spoofing • Atomic Updates • Stale-Job DELETE</text>
+
+  <!-- Left Zones -->
+  <rect x="46" y="110" width="290" height="200" rx="12" fill="#EFF6FF" stroke="#93C5FD" stroke-width="1.5"/>
+  <text x="64" y="136" font-family="Inter, Arial, sans-serif" font-size="12.5" font-weight="700" fill="#1D4ED8">SECOPS RUNNERS (10.57.10.0/24)</text>
+
+  <rect x="46" y="330" width="290" height="200" rx="12" fill="#FEF2F2" stroke="#FCA5A5" stroke-width="1.5"/>
+  <text x="64" y="356" font-family="Inter, Arial, sans-serif" font-size="12.5" font-weight="700" fill="#B91C1C">WAN UNTRUSTED (10.57.30.0/24)</text>
+
+  <!-- Center Zone -->
+  <rect x="404" y="110" width="320" height="420" rx="12" fill="#FEFCE8" stroke="#FCD34D" stroke-width="1.5"/>
+  <text x="422" y="136" font-family="Inter, Arial, sans-serif" font-size="12.5" font-weight="700" fill="#B45309">PERIMETER FIREWALL</text>
+
+  <!-- Right Zone -->
+  <rect x="792" y="110" width="362" height="420" rx="12" fill="#ECFDF5" stroke="#6EE7B7" stroke-width="1.5"/>
+  <text x="810" y="136" font-family="Inter, Arial, sans-serif" font-size="12.5" font-weight="700" fill="#047857">SOC TELEMETRY (172.16.57.0/24)</text>
+
+  <!-- SecOps-Batch-Runner -->
+  <rect x="68" y="154" width="246" height="136" rx="10" fill="#FFFFFF" stroke="#2563EB" stroke-width="2"/>
+  <rect x="68" y="154" width="246" height="32" rx="10" fill="#2563EB"/>
+  <rect x="68" y="176" width="246" height="10" fill="#2563EB"/>
+  <text x="191" y="175" text-anchor="middle" font-family="Inter, Arial, sans-serif" font-size="13.5" font-weight="700" fill="#FFFFFF">SecOps-Batch-Runner</text>
+  <text x="82" y="206" font-family="monospace" font-size="11.5" fill="#1E293B">eth0: 10.57.10.10/24</text>
+  <text x="82" y="228" font-family="Inter, Arial, sans-serif" font-size="11.5" font-weight="600" fill="#1E40AF">PUT cis_audit (3&#8594;9, 42&#8594;5d)</text>
+  <text x="82" y="248" font-family="Inter, Arial, sans-serif" font-size="11.5" font-weight="600" fill="#047857">PUT &amp; DELETE vuln_sweep</text>
+  <text x="82" y="272" font-family="monospace" font-size="10.5" fill="#64748B">OOB eth1: DOWN</text>
+
+  <!-- WAN-Untrusted -->
+  <rect x="68" y="374" width="246" height="136" rx="10" fill="#FFFFFF" stroke="#DC2626" stroke-width="2"/>
+  <rect x="68" y="374" width="246" height="32" rx="10" fill="#DC2626"/>
+  <rect x="68" y="396" width="246" height="10" fill="#DC2626"/>
+  <text x="191" y="395" text-anchor="middle" font-family="Inter, Arial, sans-serif" font-size="13.5" font-weight="700" fill="#FFFFFF">WAN-Untrusted</text>
+  <text x="82" y="426" font-family="monospace" font-size="11.5" fill="#1E293B">eth0: 10.57.30.10/24</text>
+  <text x="82" y="450" font-family="Inter, Arial, sans-serif" font-size="11.5" font-weight="600" fill="#B91C1C">PUT /metrics/job/spoofed</text>
+  <text x="82" y="470" font-family="Inter, Arial, sans-serif" font-size="11.5" font-weight="700" fill="#DC2626">DROPPED by Edge-FRR-FW!</text>
+  <text x="82" y="494" font-family="monospace" font-size="10.5" fill="#64748B">OOB eth1: DOWN</text>
+
+  <!-- Edge-FRR-FW -->
+  <rect x="430" y="196" width="268" height="248" rx="10" fill="#FFFFFF" stroke="#D97706" stroke-width="2"/>
+  <rect x="430" y="196" width="268" height="34" rx="10" fill="#D97706"/>
+  <rect x="430" y="220" width="268" height="10" fill="#D97706"/>
+  <text x="564" y="218" text-anchor="middle" font-family="Inter, Arial, sans-serif" font-size="14" font-weight="700" fill="#FFFFFF">Edge-FRR-FW</text>
+  <text x="446" y="250" font-family="monospace" font-size="11.5" fill="#1E293B">eth0: 10.57.10.1/24</text>
+  <text x="446" y="270" font-family="monospace" font-size="11.5" fill="#1E293B">eth1: 172.16.57.1/24</text>
+  <text x="446" y="290" font-family="monospace" font-size="11.5" fill="#1E293B">eth2: 10.57.30.1/24</text>
+  <text x="446" y="310" font-family="monospace" font-size="10.5" fill="#64748B">tcpdump on eth1 (TCP :9091)</text>
+  <line x1="446" y1="324" x2="682" y2="324" stroke="#E2E8F0"/>
+  <text x="446" y="348" font-family="Inter, Arial, sans-serif" font-size="12" font-weight="700" fill="#047857">ALLOW: Runners &#8594; :9091</text>
+  <text x="446" y="372" font-family="Inter, Arial, sans-serif" font-size="12" font-weight="700" fill="#DC2626">DROP: WAN &#8594; :9091 (Spoof)</text>
+  <text x="446" y="422" font-family="monospace" font-size="10.5" fill="#64748B">eth3: DOWN (air-gapped)</text>
+
+  <!-- SOC-Pushgateway -->
+  <rect x="820" y="196" width="308" height="248" rx="10" fill="#FFFFFF" stroke="#059669" stroke-width="2"/>
+  <rect x="820" y="196" width="308" height="34" rx="10" fill="#059669"/>
+  <rect x="820" y="220" width="308" height="10" fill="#059669"/>
+  <text x="974" y="218" text-anchor="middle" font-family="Inter, Arial, sans-serif" font-size="14" font-weight="700" fill="#FFFFFF">SOC-Pushgateway (:9091)</text>
+  <text x="836" y="252" font-family="monospace" font-size="12" fill="#1E293B">eth0: 172.16.57.10/24</text>
+  <text x="836" y="276" font-family="Inter, Arial, sans-serif" font-size="12" font-weight="700" fill="#047857">Prometheus Pushgateway v1.11.4</text>
+  <text x="836" y="300" font-family="monospace" font-size="11" fill="#334155">/metrics (OpenMetrics)</text>
+  <text x="836" y="320" font-family="monospace" font-size="11" fill="#334155">/api/v1/metrics (JSON)</text>
+  <line x1="836" y1="336" x2="1112" y2="336" stroke="#E2E8F0"/>
+  <text x="836" y="358" font-family="Inter, Arial, sans-serif" font-size="11.5" font-weight="600" fill="#1D4ED8">Grouping: job + instance</text>
+  <text x="836" y="380" font-family="Inter, Arial, sans-serif" font-size="11.5" font-weight="600" fill="#047857">DELETE 202 purges stale jobs!</text>
+  <text x="836" y="422" font-family="monospace" font-size="10.5" fill="#64748B">eth1: DOWN | persistence.file</text>
+
+  <!-- Links -->
+  <path d="M 314 222 L 368 222 L 368 276 L 430 276" fill="none" stroke="#2563EB" stroke-width="3" marker-end="url(#arr-blue)"/>
+  <path d="M 314 442 L 368 442 L 368 376 L 430 376" fill="none" stroke="#DC2626" stroke-width="2.5" stroke-dasharray="6 4" marker-end="url(#arr-red)"/>
+  <path d="M 698 320 L 820 320" fill="none" stroke="#059669" stroke-width="3" marker-end="url(#arr-green)"/>
+
+  <!-- Bottom Strip -->
+  <rect x="46" y="556" width="1108" height="86" rx="10" fill="#F1F5F9" stroke="#CBD5E1" stroke-width="1.2"/>
+  <text x="68" y="582" font-family="Inter, Arial, sans-serif" font-size="13" font-weight="700" fill="#0F172A">Automated 6-Check Verification Flow (scripts/verify.py):</text>
+  <text x="68" y="604" font-family="Inter, Arial, sans-serif" font-size="12" fill="#334155">1. Air-Gap &amp; WAN Spoof (:9091) DROPPED   |   2. Baseline CIS push (3 fails, 42d cert)   |   3. Alert spike updates gauges (9 fails, 5d)</text>
+  <text x="68" y="626" font-family="Inter, Arial, sans-serif" font-size="12" fill="#334155">4. Multi-job grouping (cis_audit + vuln_sweep)   |   5. DELETE (202) purges stale vuln_sweep   |   6. Edge-FRR-FW eth1 PCAP proves :9091</text>
+</svg>
