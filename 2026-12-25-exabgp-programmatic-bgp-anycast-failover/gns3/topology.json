@@ -1,0 +1,44 @@
+{
+  "project_name": "ag-demo-exabgp-programmatic-bgp-anycast-failover",
+  "slug": "exabgp-programmatic-bgp-anycast-failover",
+  "category": "Network Automation",
+  "upstream_repo": "https://github.com/Exa-Networks/exabgp",
+  "anycast_vip": "198.51.100.42/32",
+  "nodes": [
+    {
+      "name": "Client-Host",
+      "template": "FRR - LabForge",
+      "role": "Client querying Anycast VIP 198.51.100.42:8080/node",
+      "interfaces": {"eth0": "10.42.10.10/24", "eth1": "OOB-NAT (disabled)"}
+    },
+    {
+      "name": "Core-FRR-Router",
+      "template": "FRR - LabForge",
+      "role": "AS 65420 eBGP Core Router steering Anycast VIP across dual ExaBGP edges + TCP/179 PCAP sensor",
+      "interfaces": {"eth0": "10.42.10.1/24", "eth1": "172.16.42.1/24", "eth2": "OOB-NAT (disabled)"}
+    },
+    {
+      "name": "Peering-Switch",
+      "template": "Ethernet switch",
+      "role": "L2 BGP Peering Fabric (172.16.42.0/24)"
+    },
+    {
+      "name": "Anycast-Edge-A",
+      "template": "FRR - LabForge",
+      "role": "Primary Anycast Edge (AS 65421, ExaBGP 5.0.15 + dynamic HTTP /health watchdog)",
+      "interfaces": {"eth0": "172.16.42.10/24", "lo": "198.51.100.42/32", "eth1": "OOB-NAT (disabled)"}
+    },
+    {
+      "name": "Anycast-Edge-B",
+      "template": "FRR - LabForge",
+      "role": "Backup Anycast Edge (AS 65422, ExaBGP 5.0.15 with AS-path prepend [65422 65422])",
+      "interfaces": {"eth0": "172.16.42.20/24", "lo": "198.51.100.42/32", "eth1": "OOB-NAT (disabled)"}
+    }
+  ],
+  "links": [
+    {"a": "Client-Host:eth0", "b": "Core-FRR-Router:eth0", "subnet": "10.42.10.0/24"},
+    {"a": "Core-FRR-Router:eth1", "b": "Peering-Switch:port0", "subnet": "172.16.42.0/24"},
+    {"a": "Anycast-Edge-A:eth0", "b": "Peering-Switch:port1", "subnet": "172.16.42.0/24"},
+    {"a": "Anycast-Edge-B:eth0", "b": "Peering-Switch:port2", "subnet": "172.16.42.0/24"}
+  ]
+}
