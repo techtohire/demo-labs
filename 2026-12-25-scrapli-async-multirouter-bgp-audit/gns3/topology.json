@@ -1,0 +1,61 @@
+{
+  "project_name": "ag-demo-scrapli-async-multirouter-bgp-audit",
+  "slug": "scrapli-async-multirouter-bgp-audit",
+  "nodes": [
+    {
+      "name": "Scrapli-Controller",
+      "template": "FRR - LabForge",
+      "role": "carlmontanari/scrapli 2025.01.30 concurrent SSHv2 automation controller (auth_strict_key=True, Ed25519)",
+      "interfaces": [{"name": "eth0", "ip": "10.84.10.10/24", "gateway": "10.84.10.1"}]
+    },
+    {
+      "name": "Corp-User",
+      "template": "FRR - LabForge",
+      "role": "Unauthorized corporate host blocked cold from router management subnet (172.16.84.0/24:22)",
+      "interfaces": [{"name": "eth0", "ip": "10.84.30.10/24", "gateway": "10.84.30.1"}]
+    },
+    {
+      "name": "Mgmt-FRR-FW",
+      "template": "FRR - LabForge",
+      "role": "3-Zone Out-of-Band Router Management Firewall (default-drop FORWARD, allows Scrapli-Controller :22 only)",
+      "interfaces": [
+        {"name": "eth0", "ip": "10.84.10.1/24", "zone": "Automation-Zone"},
+        {"name": "eth1", "ip": "172.16.84.1/24", "zone": "Router-Mgmt-OOB"},
+        {"name": "eth2", "ip": "10.84.30.1/24", "zone": "Corp-Untrusted"}
+      ]
+    },
+    {
+      "name": "Mgmt-Switch",
+      "template": "Ethernet switch",
+      "role": "L2 Out-of-Band Router Management Switch (172.16.84.0/24)"
+    },
+    {
+      "name": "Core-R1",
+      "template": "FRR - LabForge",
+      "role": "FRR eBGP Router AS 65101 (router-id 10.255.84.1, advertises 10.84.111.0/24, hardened Ed25519 sshd)",
+      "interfaces": [
+        {"name": "eth0", "ip": "172.16.84.11/24", "gateway": "172.16.84.1"},
+        {"name": "eth1", "ip": "10.84.100.1/30", "peer": "Core-R2:eth1"},
+        {"name": "lo111", "ip": "10.84.111.1/24", "advertised_via": "eBGP AS 65101"}
+      ]
+    },
+    {
+      "name": "Core-R2",
+      "template": "FRR - LabForge",
+      "role": "FRR eBGP Router AS 65102 (router-id 10.255.84.2, advertises 10.84.222.0/24, hardened Ed25519 sshd)",
+      "interfaces": [
+        {"name": "eth0", "ip": "172.16.84.12/24", "gateway": "172.16.84.1"},
+        {"name": "eth1", "ip": "10.84.100.2/30", "peer": "Core-R1:eth1"},
+        {"name": "lo222", "ip": "10.84.222.1/24", "advertised_via": "eBGP AS 65102"}
+      ]
+    }
+  ],
+  "links": [
+    {"a": "Scrapli-Controller:eth0", "b": "Mgmt-FRR-FW:eth0", "subnet": "10.84.10.0/24"},
+    {"a": "Mgmt-FRR-FW:eth1", "b": "Mgmt-Switch:port0", "subnet": "172.16.84.0/24"},
+    {"a": "Core-R1:eth0", "b": "Mgmt-Switch:port1", "subnet": "172.16.84.0/24"},
+    {"a": "Core-R2:eth0", "b": "Mgmt-Switch:port2", "subnet": "172.16.84.0/24"},
+    {"a": "Corp-User:eth0", "b": "Mgmt-FRR-FW:eth2", "subnet": "10.84.30.0/24"},
+    {"a": "Core-R1:eth1", "b": "Core-R2:eth1", "subnet": "10.84.100.0/30 (eBGP AS 65101 <-> AS 65102)"}
+  ]
+}

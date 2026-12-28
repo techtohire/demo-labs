@@ -1,0 +1,25 @@
+{
+  "ssh_user": "netops",
+  "ssh_key": "/etc/scrapli/id_ed25519",
+  "known_hosts": "/etc/scrapli/known_hosts",
+  "routers": [
+    {
+      "name": "Core-R1",
+      "host": "172.16.84.11",
+      "local_asn": 65101,
+      "peer_ip": "10.84.100.2",
+      "peer_asn": 65102,
+      "expected_bgp_prefix": "10.84.222.0/24",
+      "own_prefix": "10.84.111.0/24"
+    },
+    {
+      "name": "Core-R2",
+      "host": "172.16.84.12",
+      "local_asn": 65102,
+      "peer_ip": "10.84.100.1",
+      "peer_asn": 65101,
+      "expected_bgp_prefix": "10.84.111.0/24",
+      "own_prefix": "10.84.222.0/24"
+    }
+  ]
+}
