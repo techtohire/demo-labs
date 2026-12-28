@@ -1,0 +1,30 @@
+services:
+  control:
+    image: headscale/headscale:0.26.1
+    container_name: headscale-demo-control
+    command: serve
+    volumes:
+      - ./config.yaml:/etc/headscale/config.yaml:ro
+      - records:/var/lib/headscale
+  oak:
+    image: tailscale/tailscale:v1.84.3
+    container_name: headscale-demo-oak
+    hostname: oak
+    entrypoint: tailscaled
+    command: "--state=mem: --tun=tailscale0"
+    devices: [/dev/net/tun]
+    cap_add: [NET_ADMIN]
+  pine:
+    image: tailscale/tailscale:v1.84.3
+    container_name: headscale-demo-pine
+    hostname: pine
+    entrypoint: tailscaled
+    command: "--state=mem: --tun=tailscale0"
+    devices: [/dev/net/tun]
+    cap_add: [NET_ADMIN]
+networks:
+  default:
+    name: headscale-demo-net
+volumes:
+  records:
+    name: headscale-demo-records

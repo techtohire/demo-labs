@@ -1,0 +1,25 @@
+disable_check_updates: true
+server_url: http://control:8080
+listen_addr: 0.0.0.0:8080
+noise:
+  private_key_path: /var/lib/headscale/noise.key
+prefixes:
+  v4: 100.64.0.0/10
+  allocation: sequential
+database:
+  type: sqlite
+  sqlite:
+    path: /var/lib/headscale/db.sqlite
+dns:
+  magic_dns: false
+  override_local_dns: false
+derp:
+  urls: []
+  server:
+    enabled: true
+    region_id: 999
+    region_code: lab
+    region_name: Lab
+    stun_listen_addr: 0.0.0.0:3478
+    private_key_path: /var/lib/headscale/relay.key
+    automatically_add_embedded_derp_region: true
