@@ -1,0 +1,60 @@
+x-node: &node
+  image: alpine:3.22
+  command: ["sleep", "infinity"]
+  stop_grace_period: 1s
+  cap_add: [NET_ADMIN]
+services:
+  a:
+    <<: *node
+    container_name: keepalived-v2-demo-a
+    sysctls:
+      net.ipv4.ip_forward: "1"
+    volumes:
+      - ./a.conf:/tmp/source.conf:ro
+    networks:
+      lan:
+        interface_name: lan0
+        ipv4_address: 10.243.61.11
+      transit:
+        interface_name: up0
+        ipv4_address: 10.243.62.11
+  b:
+    <<: *node
+    container_name: keepalived-v2-demo-b
+    sysctls:
+      net.ipv4.ip_forward: "1"
+    volumes:
+      - ./b.conf:/tmp/source.conf:ro
+    networks:
+      lan:
+        interface_name: lan0
+        ipv4_address: 10.243.61.12
+      transit:
+        interface_name: up0
+        ipv4_address: 10.243.62.12
+  client:
+    <<: *node
+    container_name: keepalived-v2-demo-client
+    networks:
+      lan:
+        interface_name: lan0
+        ipv4_address: 10.243.61.20
+  target:
+    <<: *node
+    container_name: keepalived-v2-demo-target
+    networks:
+      transit:
+        interface_name: up0
+        ipv4_address: 10.243.62.20
+networks:
+  lan:
+    name: keepalived-v2-demo-net
+    ipam:
+      config:
+        - subnet: 10.243.61.0/24
+          ip_range: 10.243.61.128/26
+  transit:
+    name: keepalived-v2-demo-transit
+    ipam:
+      config:
+        - subnet: 10.243.62.0/24
