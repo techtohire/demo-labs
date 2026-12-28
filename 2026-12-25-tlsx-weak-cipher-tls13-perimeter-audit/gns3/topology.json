@@ -1,0 +1,37 @@
+{
+  "project_name": "ag-demo-tlsx-weak-cipher-tls13-perimeter-audit",
+  "slug": "tlsx-weak-cipher-tls13-perimeter-audit",
+  "category": "Open-Source Security Tools",
+  "upstream_repo": "https://github.com/projectdiscovery/tlsx",
+  "nodes": [
+    {
+      "name": "TLS-Auditor",
+      "template": "FRR - LabForge",
+      "role": "WAN Security Auditor running ProjectDiscovery tlsx v1.5.0",
+      "interfaces": {"eth0": "10.43.30.10/24", "eth1": "OOB-NAT (disabled)"}
+    },
+    {
+      "name": "Edge-FRR-FW",
+      "template": "FRR - LabForge",
+      "role": "3-Zone Perimeter Firewall (Allows WAN->DMZ:443, drops WAN->Internal:8443, PCAP sensor)",
+      "interfaces": {"eth0": "10.43.30.1/24", "eth1": "172.16.43.1/24", "eth2": "10.43.20.1/24", "eth3": "OOB-NAT (disabled)"}
+    },
+    {
+      "name": "DMZ-Web",
+      "template": "FRR - LabForge",
+      "role": "NGINX HTTPS Target (Phase 1 Weak TLS 1.1/1.2 CBC + Self-Signed -> Phase 2 Hardened TLS 1.3 + CA-Signed SAN)",
+      "interfaces": {"eth0": "172.16.43.10/24", "eth1": "OOB-NAT (disabled)"}
+    },
+    {
+      "name": "Internal-Admin",
+      "template": "FRR - LabForge",
+      "role": "Private Admin Segment Blocked from WAN (:8443)",
+      "interfaces": {"eth0": "10.43.20.10/24", "eth1": "OOB-NAT (disabled)"}
+    }
+  ],
+  "links": [
+    {"a": "TLS-Auditor:eth0", "b": "Edge-FRR-FW:eth0", "subnet": "10.43.30.0/24"},
+    {"a": "DMZ-Web:eth0", "b": "Edge-FRR-FW:eth1", "subnet": "172.16.43.0/24"},
+    {"a": "Internal-Admin:eth0", "b": "Edge-FRR-FW:eth2", "subnet": "10.43.20.0/24"}
+  ]
+}
