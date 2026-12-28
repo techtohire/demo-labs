@@ -1,62 +1,57 @@
-# Grafana Loki v3.7.11 SecOps LogQL Threat-Hunting & Anti-Spoof Shield Lab (GNS3)
+# Grafana Loki v3.7.11 SecOps LogQL Threat-Hunting & Anti-Spoof Shield Lab
 
-- **Featured GitHub Project:** [grafana/loki](https://github.com/grafana/loki) (**29,686★**, horizontally scalable Prometheus-inspired log aggregation & LogQL engine, `v3.7.11`)
-- **Category:** Security Operations (SecOps)
-- **GNS3 Project:** `ag-demo-loki-secops-logql-threat-hunting-shield`
+Watch the demo: https://www.youtube.com/watch?v=VlLbejgdA48
 
-## Overview & Learning Objectives
+## Overview
 
-Centralized log ingestion endpoints (`/loki/api/v1/push`) are high-value targets for attackers trying to flood SOC pipelines with forged noise or blind detections. In this hands-on 3-zone GNS3 SecOps lab, you will:
+Grafana Loki v3.7.11 SecOps LogQL Threat-Hunting & Anti-Spoof Shield + Live Grafana OSS (Real-Screen GNS3 Lab #68!)
 
-1. Deploy **Grafana Loki `v3.7.11`** in lightweight single-binary **TSDB v13** mode on `Loki-SecOps-Hub` (`172.16.69.10:3100`).
-2. Enforce strict **anti-spoof perimeter filtering** on `Edge-FRR-FW` (`iptables-nft`) so `WAN-Spoofer` (`10.69.30.10`) is dropped cold from poisoning `:3100` while authorized `Prod-App` (`10.69.10.10`) pushes structured JSON telemetry cleanly (`HTTP 204`).
-3. Run live **LogQL threat-hunting queries** (`{job="secops-sensor",severity="critical"} |= "PRIV_ESC"`) and **LogQL metric aggregations** (`sum(count_over_time({job="secops-sensor"}[10m]))`) to isolate privilege-escalation alerts with zero spoofed streams.
-4. Capture real TCP/3100 push and query packets on `Edge-FRR-FW:eth1` into `captures/loki-secops-telemetry.pcap`.
+Build and verify a real 3-zone SecOps log-aggregation & threat-hunting lab in GNS3 featuring grafana/loki v3.7.11 (25,000★), Prometheus v3.2.1, and Grafana OSS v11.5.2! Watch real un-doctored GNS3 device consoles (one command per line with full flag explanations and pager-controlled output) and real Google Chrome Web GUIs as we:
+- Install Grafana Loki v3.7.11, Prometheus v3.2.1 (scraping Loki /metrics), and Grafana OSS v11.5.2 (native Loki datasource) live over OOB-NAT
+- Prove Edge-FRR-FW blocks external WAN-Spoofer log-poisoning POSTs to TCP/3100 cold (curl exit 28; 0 wan-forged streams!)
+- Push 6 structured SecOps events from Prod-App (HTTP 204) and execute surgical LogQL threat hunts isolating 2 exact critical PRIV_ESC alerts with 0 noise
+- Tour real Google Chrome Prometheus Targets & Grafana OSS native LogQL Threat-Hunting dashboard
+- Test your mastery with a 3-question end-of-video Knowledge Check Quiz!
 
-## Topology
+Enroll in Full Hands-On Networking & Security Courses:
+- Udemy Courses: https://www.udemy.com/user/ccai/
+- Engineering Guides & Resources: https://www.techtohire.com/about
 
-![Grafana Loki SecOps Threat-Hunting Topology](gns3/topology.png)
+Upstream Open-Source Projects:
+- grafana/loki: https://github.com/grafana/loki
+- Prometheus: https://github.com/prometheus/prometheus
+- Grafana OSS: https://github.com/grafana/grafana
 
-| Node | Template | Interface | IPv4 Address | Zone / Role |
-|---|---|---|---|---|
-| `Prod-App` | `FRR - LabForge` | `eth0` | `10.69.10.10/24` | Prod-App Telemetry Shipper & LogQL Client |
-| `Edge-FRR-FW` | `FRR - LabForge` | `eth0` / `eth1` / `eth2` | `10.69.10.1` / `172.16.69.1` / `10.69.30.1` | 3-Zone Router & `iptables-nft` Anti-Spoof FW |
-| `Loki-SecOps-Hub` | `FRR - LabForge` | `eth0` | `172.16.69.10/24` | Grafana Loki `v3.7.11` TSDB v13 (`:3100`) |
-| `WAN-Spoofer` | `FRR - LabForge` | `eth0` | `10.69.30.10/24` | Untrusted WAN Attacker (Blocked `:3100`) |
+Chapters:
+00:00 Intro: Grafana Loki v3.7.11 SecOps LogQL Threat-Hunting & Anti-Spoof Shield Masterclass
+02:19 Core Concepts & Jargon Demystified: Loki Indexing, Labels vs Content, LogQL, MITRE T1110 & Grafana!
+04:52 3-Zone Anti-Spoof Topology (Prod-App → Edge-FRR-FW → Loki-SecOps-Hub & WAN-Spoofer)
+06:03 Hop-by-Hop Walk #1: WAN-Spoofer Forged Log Poisoning Dropped Cold at Edge-FRR-FW
+07:06 Hop-by-Hop Walk #2: Authorized SecOps Push (HTTP 204) & Surgical LogQL PRIV_ESC Threat Hunt
+08:13 Config Files Line-by-Line Walkthrough: loki-config.yaml, edge-firewall.sh, push_and_hunt.py & prometheus.yml!
+11:52 Live GNS3 Screen: Upstream Grafana Loki v3.7.11 Installation & TSDB Startup on Loki-SecOps-Hub
+14:45 Live GNS3 Screen: Live Install of Prometheus v3.2.1 & Grafana OSS v11.5.2 on Loki-SecOps-Hub
+17:08 Live GNS3 Screen: Phase-1 Anti-Spoof Proof — WAN-Spoofer Log Injection Dropped by Edge-FRR-FW
+18:29 Live GNS3 Screen: Phase-2 Authorized SecOps Push (HTTP 204) & Surgical LogQL PRIV_ESC Hunt
+20:07 Live Google Chrome Web GUI: Prometheus Targets (:9090) & Grafana Native Loki Dashboard (:3000)
+21:31 Knowledge Check Quiz: Test Your Grafana Loki & LogQL SecOps Mastery!
+23:57 Outro: Production SecOps Log Pipeline Blueprint & Next Steps
 
-## Prerequisites
+## Contents
 
-- Local GNS3 `2.2.x` server (`GNS3_SERVER`, defaulting to `http://127.0.0.1:3080`)
-- GNS3 templates: `FRR - LabForge`, `Ethernet switch`, `NAT`
-- Docker CLI & Python `3.10+` on the GNS3 host
+- `README.md`
+- `configs/edge-firewall.sh`
+- `configs/loki-config.yaml`
+- `configs/push_and_hunt.py`
+- `demo-walkthrough.md`
+- `gns3/loki-secops-logql-threat-hunting-shield.gns3`
+- `gns3/loki-secops-logql-threat-hunting-shield.gns3project`
+- `gns3/topology.json`
+- `gns3/topology.png`
+- `loki-secops-logql-threat-hunting-shield-chapters.txt`
+- `loki-secops-logql-threat-hunting-shield-youtube-description.txt`
+- `scripts/build_gns3_lab.py`
+- `scripts/setup_lab.py`
+- `scripts/verify.py`
 
-## Replication Paths
-
-### Option A: Import Portable GNS3 Project
-1. In GNS3 GUI: **File -> Import portable project** and select `gns3/loki-secops-logql-threat-hunting-shield.gns3project`.
-2. Start nodes and run `python3 scripts/setup_lab.py`.
-
-### Option B: Build from Scratch via REST API
-```bash
-export GNS3_SERVER="http://127.0.0.1:3080"
-python3 scripts/build_gns3_lab.py
-python3 scripts/setup_lab.py
-```
-
-## Step-by-Step Verification
-
-```bash
-python3 scripts/verify.py
-```
-
-Expected results (`6/6 PASS`):
-- `T1_EDGE_FW_BLOCKS_WAN_LOG_POISONING`: `WAN-Spoofer -> 172.16.69.10:3100` dropped with incrementing `Edge-FRR-FW` DROP counter.
-- `T2_LOKI_TSDB_READY_VERIFIED`: `GET /ready` returns `ready` from `Prod-App`.
-- `T3_STRUCTURED_SECOPS_LOG_INGEST`: 6 structured SecOps events (`info`, `warn`, `critical`) pushed via `/loki/api/v1/push` (`HTTP 204`).
-- `T4_LOGQL_PRIV_ESC_THREAT_HUNT`: LogQL `{job="secops-sensor",severity="critical"} |= "PRIV_ESC"` isolates exact 2 `PRIV_ESC` alerts with `0` noise.
-- `T5_LOGQL_AGGREGATION_ZERO_SPOOF`: `sum(count_over_time({job="secops-sensor"}[10m])) >= 6` and `{job="wan-forged"}` returns `0` streams.
-- `T6_WIRE_PCAP_LOKI_TELEMETRY`: Live TCP/3100 wire PCAP archived to `captures/loki-secops-telemetry.pcap`.
-
-## Cleanup
-
-Stop all nodes and close the GNS3 project after verification.
+These files accompany the video on the Network Technician channel.
