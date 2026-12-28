@@ -1,0 +1,47 @@
+// configs/config.alloy — Grafana Alloy v1.23.0 SecOps Telemetry Ingestion & PII Redaction Pipeline
+// Receives DMZ security logs on :9999, scrubs API keys & SSNs via stage.replace, and writes to Core-SIEM :9200.
+
+loki.source.api "dmz_ingest" {
+  http {
+    listen_address = "0.0.0.0"
+    listen_port    = 9999
+  }
+  labels = {
+    collector = "soc-alloy",
+    zone      = "dmz",
+  }
+  forward_to = [loki.process.pii_scrub.receiver]
+}
+
+loki.process "pii_scrub" {
+  // Redact leaked API keys before forwarding to Core-SIEM
+  stage.replace {
+    expression = "(sk_live_[0-9A-Za-z]+)"
+    replace    = "[REDACTED_API_KEY]"
+  }
+
+  // Redact US SSNs before forwarding to Core-SIEM
+  stage.replace {
+    expression = "([0-9]{3}-[0-9]{2}-[0-9]{4})"
+    replace    = "[REDACTED_SSN]"
+  }
+
+  // Tag high-severity MITRE events
+  stage.match {
+    selector = "{zone=\"dmz\"} |= \"sqli_blocked\""
+    stage.static_labels {
+      values = {
+        mitre_tactic = "T1190",
+        severity     = "critical",
+      }
+    }
+  }
+
+  forward_to = [loki.write.core_siem.receiver]
+}
+
+loki.write "core_siem" {
+  endpoint {
+    url = "http://10.44.20.10:9200/loki/api/v1/push"
+  }
+}

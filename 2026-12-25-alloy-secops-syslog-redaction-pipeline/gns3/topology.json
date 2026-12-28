@@ -1,0 +1,37 @@
+{
+  "project_name": "ag-demo-alloy-secops-syslog-redaction-pipeline",
+  "slug": "alloy-secops-syslog-redaction-pipeline",
+  "category": "Security Operations (SecOps)",
+  "upstream_repo": "https://github.com/grafana/alloy",
+  "nodes": [
+    {
+      "name": "DMZ-App-Sensor",
+      "template": "FRR - LabForge",
+      "role": "DMZ Application Log Emitter sending SQLi/SSH security logs containing raw API keys & SSNs",
+      "interfaces": {"eth0": "172.16.44.10/24", "eth1": "OOB-NAT (disabled)"}
+    },
+    {
+      "name": "Edge-FRR-FW",
+      "template": "FRR - LabForge",
+      "role": "3-Zone Perimeter Firewall (Blocks direct DMZ->SIEM:9200 bypass, taps SIEM wire PCAP)",
+      "interfaces": {"eth0": "172.16.44.1/24", "eth1": "10.44.10.1/24", "eth2": "10.44.20.1/24", "eth3": "OOB-NAT (disabled)"}
+    },
+    {
+      "name": "SOC-Alloy",
+      "template": "FRR - LabForge",
+      "role": "Grafana Alloy v1.23.0 Collector (:9999 ingest -> regex PII scrub + MITRE T1190 enrich -> :9200)",
+      "interfaces": {"eth0": "10.44.10.10/24", "eth1": "OOB-NAT (disabled)"}
+    },
+    {
+      "name": "Core-SIEM",
+      "template": "FRR - LabForge",
+      "role": "Isolated Loki-compatible SIEM Receiver (:9200 verifying 0 raw PII leaks & T1190 tags)",
+      "interfaces": {"eth0": "10.44.20.10/24", "eth1": "OOB-NAT (disabled)"}
+    }
+  ],
+  "links": [
+    {"a": "DMZ-App-Sensor:eth0", "b": "Edge-FRR-FW:eth0", "subnet": "172.16.44.0/24"},
+    {"a": "SOC-Alloy:eth0", "b": "Edge-FRR-FW:eth1", "subnet": "10.44.10.0/24"},
+    {"a": "Core-SIEM:eth0", "b": "Edge-FRR-FW:eth2", "subnet": "10.44.20.0/24"}
+  ]
+}
