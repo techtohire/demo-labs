@@ -1,36 +1,50 @@
-# ProjectDiscovery naabu v2.8.0 — Routed Perimeter Firewall & Shadow-Port Exposure Audit (GNS3 Lab)
+# ProjectDiscovery naabu v2.8.0 Routed Perimeter Firewall & Shadow-Port Exposure Audit
 
-- **Upstream Repository:** [projectdiscovery/naabu](https://github.com/projectdiscovery/naabu) (`6,473★` at discovery, `v2.8.0` musl static binary)
-- **Category:** Open-Source Security Tools
-- **GNS3 Project:** `ag-demo-naabu-perimeter-port-exposure-audit`
+Watch the demo: https://www.youtube.com/watch?v=0xT9SHaNTew
 
-## Overview & Learning Objectives
-Misconfigured perimeter firewalls routinely leave debug admin ports (`:8080`), unauthenticated caches (`:6379`), and internal database ports (`:5432`, `:9200`) reachable across Layer 3 segments. In this live 3-zone routed GNS3 lab, you will:
-1. Deploy `projectdiscovery/naabu v2.8.0` inside an air-gapped `Sec-Auditor` node (`10.31.30.10/24`).
-2. Run a **Phase 1 baseline audit** across a permissive `Edge-FRR-FW` firewall (`iptables-nft`) and catch all **6/6** open TCP services across `DMZ-Web-App` (`172.16.31.10`) and `Internal-DB` (`10.31.20.10`).
-3. Apply a **Phase 2 least-privilege `iptables-nft` policy** allowing ONLY `172.16.31.10:80,443` and DROPPING all shadow DMZ and internal DB ports.
-4. Re-scan with `naabu -s c -json` to verify **100% elimination** of all 4 unauthorized ports (`6 -> 2` allowed ports), inspect live kernel `DROP` packet counters, and archive the wire PCAP + before/after JSON diff.
+## Overview
 
-## Topology
-![Topology](gns3/topology.png)
+GNS3 Live Masterclass #31 — ProjectDiscovery naabu v2.8.0 Perimeter Audit
 
-| Node | Template | Interfaces | Role |
-|---|---|---|---|
-| `Sec-Auditor` | `FRR - LabForge` | `eth0: 10.31.30.10/24`, `eth1: OOB-NAT (DOWN)` | `naabu v2.8.0` air-gapped scanner |
-| `Edge-FRR-FW` | `FRR - LabForge` | `eth0: 10.31.30.1/24`, `eth1: 172.16.31.1/24`, `eth2: 10.31.20.1/24` | `iptables-nft` perimeter firewall |
-| `DMZ-Web-App` | `FRR - LabForge` | `eth0: 172.16.31.10/24` | TCP `:80`, `:443`, `:8080`, `:6379` |
-| `Internal-DB` | `FRR - LabForge` | `eth0: 10.31.20.10/24` | TCP `:5432`, `:9200` |
-| `OOB-NAT` | `NAT` | `nat0` | Temporary download NAT (disabled before scan) |
+Hands-on GNS3 live lab walkthrough covering Open-Source Security Tools with full automated verification and wire packet capture proof.
 
-## Two Replication Paths
-- **Option A (Portable GNS3 Archive):** In GNS3, select `File -> Import portable project` and choose `gns3/naabu-perimeter-port-exposure-audit.gns3project`.
-- **Option B (Automated REST API Build):**
-```bash
-export GNS3_SERVER=http://127.0.0.1:3080
-python3 scripts/build_gns3_lab.py
-python3 scripts/setup_lab.py
-python3 scripts/verify.py
-```
+Upstream GitHub Repository: https://github.com/projectdiscovery/naabu
+Full Networking, Routing, Automation & Security Courses on Udemy: https://www.udemy.com/user/ccai/
+Consulting Services (Need help? Send a request and we'll get back to you ASAP): https://techtohire.com
+Engineering Guides & About: https://www.techtohire.com/about
 
-## Verification & Cleanup
-Run `python3 scripts/verify.py` and confirm `SUMMARY: 6/6 CHECKS PASSED`. Outputs are written to `captures/verify-output.txt`, `captures/naabu-phase1-exposed.jsonl`, `captures/naabu-phase2-hardened.jsonl`, `captures/edge-fw-counters.txt`, `captures/naabu-exposure-diff.json`, and `captures/naabu-perimeter-audit.pcap`. When finished, stop all nodes and close the project in GNS3.
+Chapters:
+00:00 Intro: ProjectDiscovery naabu v2.8.0 Perimeter Port Exposure Audit & Grafana Masterclass
+02:41 Core Concepts & Jargon Demystified: TCP SYN Scan, Half-Open Handshake, Open vs Filtered, Rate Limit & libpcap
+04:55 3-Zone Live-NAT Perimeter Topology (Sec-Auditor → Edge-FRR-FW → DMZ-Web-App & Internal-DB)
+06:16 Hop-by-Hop Walk #1: Phase 1 Permissive Firewall Exposes 6/6 Ports (Shadow DMZ & Internal-DB!)
+07:36 Hop-by-Hop Walk #2: Phase 2 Hardened Default-DROP iptables-nft Cuts Exposure 6 → 2 Ports!
+08:53 Config Files Line-by-Line Walkthrough: fw_policy.sh, service_sim.py, targets.txt & prometheus.yml!
+13:30 Live GNS3 Device: Real Internet Install of ProjectDiscovery naabu v2.8.0 (musl) on Sec-Auditor
+16:24 Live GNS3 Device: Real Internet Install of Supporting Prometheus v3.2.1 & Grafana OSS v11.5.2
+19:56 Live GNS3 Audit: Phase 1 Permissive Sweep Exposes All 6 Open Ports Across DMZ & Internal-DB!
+21:45 Live GNS3 Hardening: Phase 2 iptables-nft Cutover Eliminates All 4 Shadow/DB Violations (6 → 2)!
+23:37 Real Chrome Web GUI: Prometheus Target Health & Grafana Live 4 → 0 Firewall Hardening Curve!
+24:47 Knowledge Check Quiz: Test Your naabu, iptables-nft & Perimeter Hardening Mastery!
+26:36 Enterprise Continuous Perimeter Audit Blueprint, Replication Kit & Udemy/TechToHire Resources
+
+Check out our Udemy classes at https://www.udemy.com/user/ccai/ — and at https://techtohire.com we offer consulting services; please send a request if you need help and we will get back to you as soon as possible!
+
+## Contents
+
+- `README.md`
+- `configs/fw_policy.sh`
+- `configs/service_sim.py`
+- `demo-walkthrough.md`
+- `gns3/naabu-perimeter-port-exposure-audit.gns3`
+- `gns3/naabu-perimeter-port-exposure-audit.gns3project`
+- `gns3/topology.json`
+- `gns3/topology.png`
+- `gns3/topology.svg`
+- `naabu-perimeter-port-exposure-audit-chapters.txt`
+- `naabu-perimeter-port-exposure-audit-youtube-description.txt`
+- `scripts/build_gns3_lab.py`
+- `scripts/setup_lab.py`
+- `scripts/verify.py`
+
+These files accompany the video on the Network Technician channel.
