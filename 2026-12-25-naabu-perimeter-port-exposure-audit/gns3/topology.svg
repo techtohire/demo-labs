@@ -1,0 +1,64 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1600 840" width="1600" height="840" font-family="DejaVu Sans, Arial, sans-serif">
+  <defs>
+    <marker id="arr-red" viewBox="0 0 12 12" refX="10" refY="6" markerWidth="10" markerHeight="10" orient="auto-start-reverse"><path d="M0,1 L11,6 L0,11 Z" fill="#DC2626"/></marker>
+    <marker id="arr-blue" viewBox="0 0 12 12" refX="10" refY="6" markerWidth="10" markerHeight="10" orient="auto-start-reverse"><path d="M0,1 L11,6 L0,11 Z" fill="#2563EB"/></marker>
+    <marker id="arr-green" viewBox="0 0 12 12" refX="10" refY="6" markerWidth="10" markerHeight="10" orient="auto-start-reverse"><path d="M0,1 L11,6 L0,11 Z" fill="#059669"/></marker>
+  </defs>
+  <rect width="1600" height="840" fill="#F8FAFC"/>
+  <rect x="28" y="20" width="1544" height="74" rx="14" fill="#FFFFFF" stroke="#CBD5E1" stroke-width="2"/>
+  <text x="56" y="54" font-size="26" font-weight="900" fill="#0F172A">ProjectDiscovery naabu v2.8.0 Perimeter Firewall &amp; Shadow-Port Audit</text>
+  <text x="56" y="80" font-size="16" font-weight="600" fill="#475569">3-Zone GNS3 Lab • Phase 1 Permissive (6/6 Exposed) → Edge-FRR-FW iptables-nft Lockdown → Phase 2 Hardened (2/6 Allowed Only)</text>
+
+  <!-- Zone 1 -->
+  <rect x="34" y="122" width="390" height="580" rx="18" fill="#EFF6FF" stroke="#93C5FD" stroke-width="2"/>
+  <text x="229" y="158" text-anchor="middle" font-size="17" font-weight="900" fill="#1D4ED8">AUDIT / WAN ZONE (10.31.30.0/24)</text>
+  <rect x="64" y="274" width="330" height="276" rx="16" fill="#FFFFFF" stroke="#2563EB" stroke-width="3"/>
+  <text x="229" y="316" text-anchor="middle" font-size="23" font-weight="900" fill="#0F172A">Sec-Auditor</text>
+  <text x="229" y="348" text-anchor="middle" font-size="16" font-weight="800" fill="#1D4ED8">10.31.30.10/24 (OOB: DOWN)</text>
+  <text x="229" y="384" text-anchor="middle" font-size="15" font-weight="700" fill="#334155">naabu v2.8.0 (musl static)</text>
+  <text x="229" y="414" text-anchor="middle" font-size="15" font-weight="700" fill="#047857">-s c -json Before/After Audit</text>
+  <text x="229" y="454" text-anchor="middle" font-size="14" font-weight="700" fill="#64748B">GNS3 Wire PCAP on eth0</text>
+  <text x="229" y="484" text-anchor="middle" font-size="14" font-weight="700" fill="#64748B">6 → 2 Ports (100% Shadow Cut)</text>
+
+  <!-- Zone 2 -->
+  <rect x="468" y="122" width="376" height="580" rx="18" fill="#FFFBEB" stroke="#F59E0B" stroke-width="2"/>
+  <text x="656" y="158" text-anchor="middle" font-size="17" font-weight="900" fill="#B45309">PERIMETER FIREWALL</text>
+  <rect x="498" y="268" width="316" height="288" rx="16" fill="#FFFFFF" stroke="#D97706" stroke-width="3"/>
+  <text x="656" y="312" text-anchor="middle" font-size="23" font-weight="900" fill="#0F172A">Edge-FRR-FW</text>
+  <text x="656" y="344" text-anchor="middle" font-size="15" font-weight="800" fill="#1D4ED8">eth0: 10.31.30.1/24 (WAN)</text>
+  <text x="656" y="372" text-anchor="middle" font-size="15" font-weight="800" fill="#047857">eth1: 172.16.31.1/24 (DMZ)</text>
+  <text x="656" y="400" text-anchor="middle" font-size="15" font-weight="800" fill="#B91C1C">eth2: 10.31.20.1/24 (Internal)</text>
+  <text x="656" y="440" text-anchor="middle" font-size="15" font-weight="800" fill="#92400E">iptables-nft FORWARD Policy</text>
+  <text x="656" y="470" text-anchor="middle" font-size="14" font-weight="700" fill="#059669">Phase 2: ALLOW :80, :443 Only</text>
+  <text x="656" y="498" text-anchor="middle" font-size="14" font-weight="700" fill="#DC2626">DROP :8080,:6379,:5432,:9200</text>
+
+  <!-- Zone 3 -->
+  <rect x="888" y="122" width="678" height="580" rx="18" fill="#ECFDF5" stroke="#6EE7B7" stroke-width="2"/>
+  <text x="1227" y="158" text-anchor="middle" font-size="17" font-weight="900" fill="#047857">DMZ &amp; INTERNAL SEGMENTED ZONES</text>
+
+  <rect x="936" y="192" width="582" height="202" rx="16" fill="#FFFFFF" stroke="#059669" stroke-width="3"/>
+  <text x="1227" y="232" text-anchor="middle" font-size="22" font-weight="900" fill="#0F172A">DMZ-Web-App (172.16.31.10/24)</text>
+  <text x="1227" y="266" text-anchor="middle" font-size="16" font-weight="800" fill="#059669">Allowed Public Ports: TCP :80 (HTTP) &amp; :443 (HTTPS)</text>
+  <text x="1227" y="298" text-anchor="middle" font-size="16" font-weight="800" fill="#DC2626">Shadow Ports: :8080 (Admin Debug) &amp; :6379 (Unauth Redis)</text>
+  <text x="1227" y="336" text-anchor="middle" font-size="15" font-weight="700" fill="#334155">Phase 1: 4 Open → Phase 2 Hardened: ONLY :80 &amp; :443 Reachable!</text>
+
+  <rect x="936" y="454" width="582" height="196" rx="16" fill="#FFFFFF" stroke="#DC2626" stroke-width="3"/>
+  <text x="1227" y="496" text-anchor="middle" font-size="22" font-weight="900" fill="#0F172A">Internal-DB (10.31.20.10/24)</text>
+  <text x="1227" y="530" text-anchor="middle" font-size="16" font-weight="800" fill="#DC2626">Sensitive Data Ports: TCP :5432 (Postgres) &amp; :9200 (ES)</text>
+  <text x="1227" y="566" text-anchor="middle" font-size="15" font-weight="700" fill="#334155">Phase 1 Misconfig: Both Exposed to WAN!</text>
+  <text x="1227" y="598" text-anchor="middle" font-size="15" font-weight="800" fill="#047857">Phase 2 Hardened: 0 Open — 100% DROPPED at Edge-FRR-FW!</text>
+
+  <!-- Orthogonal Links -->
+  <line x1="394" y1="412" x2="490" y2="412" stroke="#2563EB" stroke-width="5" marker-end="url(#arr-blue)"/>
+  <path d="M 814 374 L 872 374 L 872 292 L 928 292" fill="none" stroke="#059669" stroke-width="5" marker-end="url(#arr-green)"/>
+  <path d="M 814 452 L 872 452 L 872 552 L 928 552" fill="none" stroke="#DC2626" stroke-width="5" marker-end="url(#arr-red)"/>
+
+  <!-- Footer Legend -->
+  <rect x="34" y="732" width="1532" height="76" rx="14" fill="#FFFFFF" stroke="#CBD5E1" stroke-width="1.5"/>
+  <line x1="72" y1="770" x2="128" y2="770" stroke="#2563EB" stroke-width="5" marker-end="url(#arr-blue)"/>
+  <text x="142" y="776" font-size="16" font-weight="800" fill="#0F172A">naabu v2.8.0 Audit Probes</text>
+  <line x1="470" y1="770" x2="526" y2="770" stroke="#059669" stroke-width="5" marker-end="url(#arr-green)"/>
+  <text x="540" y="776" font-size="16" font-weight="800" fill="#0F172A">Hardened DMZ Allowlist (:80, :443)</text>
+  <line x1="940" y1="770" x2="996" y2="770" stroke="#DC2626" stroke-width="5" marker-end="url(#arr-red)"/>
+  <text x="1010" y="776" font-size="16" font-weight="800" fill="#0F172A">Blocked Shadow &amp; Internal-DB Ports (DROP)</text>
+</svg>

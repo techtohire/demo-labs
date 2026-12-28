@@ -1,0 +1,16 @@
+{
+  "project_name": "ag-demo-naabu-perimeter-port-exposure-audit",
+  "nodes": [
+    {"name": "Sec-Auditor", "template": "FRR - LabForge", "interfaces": {"eth0": "10.31.30.10/24", "eth1": "OOB-NAT (disabled before scan)"}, "role": "ProjectDiscovery naabu v2.8.0 (musl) air-gapped auditor"},
+    {"name": "Edge-FRR-FW", "template": "FRR - LabForge", "interfaces": {"eth0": "10.31.30.1/24", "eth1": "172.16.31.1/24", "eth2": "10.31.20.1/24"}, "role": "Routed Layer 3 iptables-nft perimeter firewall"},
+    {"name": "DMZ-Web-App", "template": "FRR - LabForge", "interfaces": {"eth0": "172.16.31.10/24"}, "role": "DMZ app listening on :80, :443 (allowed) and :8080, :6379 (shadow)"},
+    {"name": "Internal-DB", "template": "FRR - LabForge", "interfaces": {"eth0": "10.31.20.10/24"}, "role": "Internal database listening on :5432, :9200 (must be blocked from WAN)"},
+    {"name": "OOB-NAT", "template": "NAT", "interfaces": {"nat0": "DHCP"}, "role": "Temporary binary install NAT (disabled prior to scanning)"}
+  ],
+  "links": [
+    "Sec-Auditor:eth0 <-> Edge-FRR-FW:eth0 (10.31.30.0/24 — GNS3 Wire PCAP)",
+    "Edge-FRR-FW:eth1 <-> DMZ-Web-App:eth0 (172.16.31.0/24)",
+    "Edge-FRR-FW:eth2 <-> Internal-DB:eth0 (10.31.20.0/24)",
+    "Sec-Auditor:eth1 <-> OOB-NAT:nat0 (disabled during audit)"
+  ]
+}
