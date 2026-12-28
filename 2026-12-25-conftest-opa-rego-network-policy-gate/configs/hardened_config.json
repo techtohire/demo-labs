@@ -1,0 +1,17 @@
+{
+  "hostname": "Edge-Core-Router-81",
+  "asn": 65181,
+  "services": {
+    "telnet": false,
+    "snmpv3_authpriv": true
+  },
+  "ssh": {
+    "password_auth": false,
+    "pubkey_only": true,
+    "allowed_cidrs": ["10.81.10.10/32"]
+  },
+  "bgp": {
+    "ttl_security": true,
+    "neighbors": ["10.200.81.2", "10.200.81.3"]
+  }
+}
