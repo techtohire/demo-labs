@@ -1,0 +1,36 @@
+{
+  "project_name": "ag-demo-telegraf-secops-syslog-telemetry-pipeline",
+  "category": "Security Operations (SecOps)",
+  "upstream_repo": "https://github.com/influxdata/telegraf",
+  "nodes": [
+    {
+      "name": "Prod-Sensor",
+      "template": "FRR - LabForge",
+      "interfaces": {"eth0": "10.61.10.10/24", "eth1": "DOWN (air-gapped OOB)"},
+      "role": "Production host emitting JSON security webhooks (:8080), RFC 5424 syslog (:6514) & scraping Prometheus (:9273)"
+    },
+    {
+      "name": "Edge-FRR-FW",
+      "template": "FRR - LabForge",
+      "interfaces": {"eth0": "10.61.10.1/24", "eth1": "172.16.61.1/24", "eth2": "10.61.30.1/24", "eth3": "DOWN (air-gapped OOB)"},
+      "role": "Stateful iptables-nft firewall blocking WAN-Spoofer (:8080/:6514/:9273) & capturing eth1 wire PCAP"
+    },
+    {
+      "name": "SOC-Telegraf",
+      "template": "FRR - LabForge",
+      "interfaces": {"eth0": "172.16.61.10/24", "eth1": "DOWN (air-gapped OOB)"},
+      "role": "Telegraf 1.40.2 SecOps telemetry collector with HTTP/Syslog inputs, regex secret redaction & Prometheus exporter"
+    },
+    {
+      "name": "WAN-Spoofer",
+      "template": "FRR - LabForge",
+      "interfaces": {"eth0": "10.61.30.10/24", "eth1": "DOWN (air-gapped OOB)"},
+      "role": "Untrusted external attacker attempting log injection (:8080) & metrics scraping (:9273)"
+    }
+  ],
+  "links": [
+    {"a": "Prod-Sensor:eth0", "b": "Edge-FRR-FW:eth0", "subnet": "10.61.10.0/24"},
+    {"a": "Edge-FRR-FW:eth1", "b": "SOC-Telegraf:eth0", "subnet": "172.16.61.0/24"},
+    {"a": "Edge-FRR-FW:eth2", "b": "WAN-Spoofer:eth0", "subnet": "10.61.30.0/24"}
+  ]
+}
