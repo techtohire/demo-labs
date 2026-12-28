@@ -1,18 +1,37 @@
-name: watcher-cti-demo
+name: watcher-demo
 services:
   watcher:
-    container_name: watcher-cti-demo-web
+    container_name: watcher-demo-web
+    networks: !override [default, screenshots]
     ports: !override
-      - "127.0.0.1:${LAB_PORT:-19062}:9002"
+      - "127.0.0.1:${LAB_PORT:-23002}:9002"
   certstream:
-    container_name: watcher-cti-demo-stream
+    container_name: watcher-demo-stream
+    networks: !override [default]
     ports: !reset []
   searxng:
-    container_name: watcher-cti-demo-search
+    container_name: watcher-demo-search
+    networks: !override [default]
+    environment:
+      BIND_ADDRESS: "0.0.0.0:8080"
   db_watcher:
-    container_name: watcher-cti-demo-db
+    container_name: watcher-demo-db
+    networks: !override [default]
   screenshotter:
-    container_name: watcher-cti-demo-shot
+    container_name: watcher-demo-shot
   llm:
-    container_name: watcher-cti-demo-local
+    container_name: watcher-demo-local
     profiles: [fallback]
+
+networks:
+  default: !override
+    name: watcher-demo-net
+  screenshots:
+    name: watcher-demo-screenshots
+volumes:
+  db_data:
+    name: watcher-demo-data
+  db_log:
+    name: watcher-demo-log
+  llm_models:
+    name: watcher-demo-models

@@ -13,8 +13,11 @@ for h in WatchRuleHit.objects.filter(hit_type='cve',rule__is_active=True):
 s=Summary.objects.filter(type='weekly_summary').order_by('-id').first()
 print('EXPORT '+json.dumps([rows,s.ai_model if s else None]))
 """
-data=sp.check_output(['docker','compose','exec','-T','watcher','python','manage.py','shell','-c',query],text=True)
+data=sp.check_output(['docker','compose','-p','watcher-demo','exec','-T','watcher','python','manage.py','shell','-c',query],text=True)
 rows,model=json.loads(next(x[7:] for x in data.splitlines() if x.startswith('EXPORT ')))
+import os
+expected=os.environ["LLM_MODEL"]
+if model not in (expected,"ollama_chat/"+expected):raise SystemExit("Check weekly model and delivery history before export.")
 if not rows:raise SystemExit("No active CVE matches. Check collection and rule scope.")
 e=html.escape
 doc="""<!doctype html><html lang=en><meta charset=utf-8><title>Northwind | Analyst report</title>

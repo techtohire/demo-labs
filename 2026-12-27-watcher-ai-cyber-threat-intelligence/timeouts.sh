@@ -1,6 +1,6 @@
 #!/bin/bash
 set -eu
-docker compose exec -T watcher python - <<'PY'
+docker compose -p watcher-demo exec -T watcher python - <<'PY'
 from pathlib import Path
 for filename,a,b in [('llm_gateway/router.py','kwargs.get("timeout", 120)','kwargs.get("timeout", 720)'),('connectors/contrib/common_llm.py','"timeout": 10,','"timeout": 720,')]:
  p=Path(filename)
@@ -9,4 +9,4 @@ for filename,a,b in [('llm_gateway/router.py','kwargs.get("timeout", 120)','kwar
  p.write_text(s.replace(a,b))
  print(filename,b)
 PY
-docker compose restart watcher
+docker compose -p watcher-demo restart watcher
