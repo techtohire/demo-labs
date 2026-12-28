@@ -1,0 +1,18 @@
+{
+  "project_name": "ag-demo-strongswan-ikev2-ipsec-s2s-vpn",
+  "category": "Network Security",
+  "upstream_repo": "https://github.com/strongswan/strongswan",
+  "nodes": [
+    {"name": "SiteA-Host", "template": "FRR - LabForge", "interfaces": {"eth0": "10.49.10.10/24", "eth1": "OOB (DOWN)"}},
+    {"name": "SiteA-VPN-GW", "template": "FRR - LabForge", "interfaces": {"eth0": "10.49.10.1/24", "eth1": "198.51.100.2/30", "eth2": "OOB (DOWN)"}, "service": "strongSwan IKEv2/IPsec (sitea.corp.lab, AES-256-GCM ESP)"},
+    {"name": "ISP-WAN-Router", "template": "FRR - LabForge", "interfaces": {"eth0": "198.51.100.1/30", "eth1": "203.0.113.1/30", "eth2": "OOB (DOWN)"}, "role": "Untrusted WAN transit (0 private routes) + PCAP wiretap sensor"},
+    {"name": "SiteB-VPN-GW", "template": "FRR - LabForge", "interfaces": {"eth0": "10.49.20.1/24", "eth1": "203.0.113.2/30", "eth2": "OOB (DOWN)"}, "service": "strongSwan IKEv2/IPsec (siteb.corp.lab, AES-256-GCM ESP)"},
+    {"name": "SiteB-Host", "template": "FRR - LabForge", "interfaces": {"eth0": "10.49.20.10/24", "eth1": "OOB (DOWN)"}, "service": "Confidential Internal HTTP App (:8080)"}
+  ],
+  "links": [
+    "SiteA-Host:eth0 <-> SiteA-VPN-GW:eth0 (10.49.10.0/24)",
+    "SiteA-VPN-GW:eth1 <-> ISP-WAN-Router:eth0 (198.51.100.0/30)",
+    "ISP-WAN-Router:eth1 <-> SiteB-VPN-GW:eth1 (203.0.113.0/30)",
+    "SiteB-VPN-GW:eth0 <-> SiteB-Host:eth0 (10.49.20.0/24)"
+  ]
+}
