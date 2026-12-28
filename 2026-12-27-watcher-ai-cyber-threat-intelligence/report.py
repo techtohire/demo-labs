@@ -13,7 +13,7 @@ for h in WatchRuleHit.objects.filter(hit_type='cve',rule__is_active=True):
 s=Summary.objects.filter(type='weekly_summary').order_by('-id').first()
 print('EXPORT '+json.dumps([rows,s.ai_model if s else None]))
 """
-data=sp.check_output(['docker','compose','-p','watcher-demo','exec','-T','watcher','python','manage.py','shell','-c',query],text=True)
+data=sp.check_output(['docker','compose','-p','watcher-v2-demo','exec','-T','watcher','python','manage.py','shell','-c',query],text=True)
 rows,model=json.loads(next(x[7:] for x in data.splitlines() if x.startswith('EXPORT ')))
 import os
 expected=os.environ["LLM_MODEL"]

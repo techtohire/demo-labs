@@ -1,7 +1,7 @@
 #!/bin/bash
 # Prevent unattended per-topic generation in this disposable lab.
 set -eu
-docker compose -p watcher-demo exec -T watcher python - <<'PY'
+docker compose -p watcher-v2-demo exec -T watcher python - <<'PY'
 from pathlib import Path
 import re
 p=Path("threats_watcher/core.py")

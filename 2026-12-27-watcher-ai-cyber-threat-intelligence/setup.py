@@ -1,11 +1,11 @@
 """Run once in a disposable upstream checkout with the three lab variables exported."""
 from pathlib import Path
 import os, secrets, base64, shutil
-port=int(os.getenv("LAB_PORT","23002"))
-url=os.environ["OLLAMA_API_URL"].rstrip("/")
+port=int(os.getenv("LAB_PORT","13002"))
+url=os.environ["OLLAMA_BASE_URL"].rstrip("/")
 model=os.environ["LLM_MODEL"]
 assert url.startswith(("http://","https://")) and not any(c.isspace() or c in "'#$" for c in url+model)
-assert 23000 <= port <= 23999
+assert 13000 <= port <= 13999
 keys=dict(SEARX_HOSTNAME="searxng:8080",DB_PASSWORD=secrets.token_hex(),DB_ROOT_PASSWORD=secrets.token_hex(),
  DJANGO_SECRET_KEY=secrets.token_hex(48),CONNECTORS_ENCRYPTION_KEY=base64.urlsafe_b64encode(os.urandom(32)).decode(),
  ALLOWED_HOSTS="localhost,127.0.0.1",WATCHER_URL=f"http://localhost:{port}",TZ="UTC",
