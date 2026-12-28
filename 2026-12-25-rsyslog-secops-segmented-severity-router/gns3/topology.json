@@ -1,0 +1,40 @@
+{
+  "project_name": "ag-demo-rsyslog-secops-segmented-severity-router",
+  "featured_repo": "https://github.com/rsyslog/rsyslog",
+  "category": "Security Operations (SecOps)",
+  "nodes": [
+    {
+      "name": "Prod-App",
+      "template": "FRR - LabForge",
+      "role": "Authorized Multi-Severity Syslog Producer (TCP/514)",
+      "interfaces": [{"name": "eth0", "ip": "10.74.10.10/24", "gateway": "10.74.10.1"}]
+    },
+    {
+      "name": "Edge-FRR-FW",
+      "template": "FRR - LabForge",
+      "role": "3-Zone Anti-Spoof Router & iptables-nft TCP/514 Syslog Shield",
+      "interfaces": [
+        {"name": "eth0", "ip": "10.74.10.1/24", "zone": "Prod-App"},
+        {"name": "eth1", "ip": "172.16.74.1/24", "zone": "SecOps-Rsyslog"},
+        {"name": "eth2", "ip": "10.74.30.1/24", "zone": "WAN-Untrusted"}
+      ]
+    },
+    {
+      "name": "Rsyslog-SecOps-Hub",
+      "template": "FRR - LabForge",
+      "role": "Rsyslog 8.2204.1 RainerScript Multi-Severity & Facility Router (:514)",
+      "interfaces": [{"name": "eth0", "ip": "172.16.74.10/24", "gateway": "172.16.74.1"}]
+    },
+    {
+      "name": "WAN-Spoofer",
+      "template": "FRR - LabForge",
+      "role": "Untrusted WAN Host Attempting Forged Syslog Injection (Blocked :514)",
+      "interfaces": [{"name": "eth0", "ip": "10.74.30.10/24", "gateway": "10.74.30.1"}]
+    }
+  ],
+  "links": [
+    {"a": "Prod-App:eth0", "b": "Edge-FRR-FW:eth0", "subnet": "10.74.10.0/24"},
+    {"a": "Edge-FRR-FW:eth1", "b": "Rsyslog-SecOps-Hub:eth0", "subnet": "172.16.74.0/24"},
+    {"a": "Edge-FRR-FW:eth2", "b": "WAN-Spoofer:eth0", "subnet": "10.74.30.0/24"}
+  ]
+}
