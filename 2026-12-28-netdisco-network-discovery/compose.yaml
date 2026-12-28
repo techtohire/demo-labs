@@ -1,0 +1,84 @@
+x-settings: &settings
+  NETDISCO_DB_HOST: db
+  NETDISCO_DB_PASS: ${DB_KEY:?Run keys.sh first}
+  NETDISCO_RO_COMMUNITY: ${READ_KEY:?Run keys.sh first}
+  NETDISCO_DOMAIN: lab.invalid
+  NETDISCO_CURRENT_PG_VERSION: "18"
+x-switch: &switch
+  image: netdisco-demo-switch:local
+  cap_add: [NET_ADMIN]
+services:
+  oak:
+    <<: *switch
+    build: .
+    container_name: netdisco-demo-oak
+    hostname: oak
+    environment:
+      READ_KEY: ${READ_KEY}
+      LINK_ADDRESS: 192.0.2.1/30
+    networks:
+      default:
+        ipv4_address: 10.136.0.11
+  pine:
+    <<: *switch
+    container_name: netdisco-demo-pine
+    hostname: pine
+    environment:
+      READ_KEY: ${READ_KEY}
+      LINK_ADDRESS: 192.0.2.2/30
+    networks:
+      default:
+        ipv4_address: 10.136.0.12
+  db:
+    healthcheck:
+      test: [CMD, pg_isready, -U, netdisco]
+      interval: 3s
+    image: netdisco/netdisco:latest-postgresql
+    container_name: netdisco-demo-db
+    environment: *settings
+    volumes: [data:/var/lib/postgresql]
+  setup:
+    image: netdisco/netdisco:latest-backend
+    container_name: netdisco-demo-setup
+    user: postgres
+    entrypoint: ''
+    command: /home/netdisco/bin/netdisco-env /home/netdisco/bin/netdisco-updatedb.sh
+    depends_on:
+      db:
+        condition: service_healthy
+    environment:
+      <<: *settings
+      DEPLOY_ADMIN_USER: "YES"
+    volumes:
+      - data:/var/lib/pgversions/new
+      - config:/home/netdisco/environments
+  worker:
+    image: netdisco/netdisco:latest-backend
+    container_name: netdisco-demo-worker
+    init: true
+    depends_on:
+      setup:
+        condition: service_completed_successfully
+    environment: *settings
+    volumes: [config:/home/netdisco/environments]
+  web:
+    image: netdisco/netdisco:latest-web
+    container_name: netdisco-demo-web
+    init: true
+    depends_on:
+      setup:
+        condition: service_completed_successfully
+    environment: *settings
+    volumes: [config:/home/netdisco/environments]
+    ports: ["127.0.0.1:13500:5000"]
+networks:
+  default:
+    name: netdisco-demo-net
+    ipam:
+      config:
+        - subnet: 10.136.0.0/24
+volumes:
+  data:
+    name: netdisco-demo-data
+  config:
+    name: netdisco-demo-config
