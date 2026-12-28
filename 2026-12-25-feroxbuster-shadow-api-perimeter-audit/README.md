@@ -1,63 +1,50 @@
-# Feroxbuster Shadow API & Perimeter Lockout Audit Lab (GNS3)
+# Feroxbuster v2.14.0 Shadow API & Perimeter Lockout Audit Lab
 
-- **Featured GitHub Project:** [epi052/feroxbuster](https://github.com/epi052/feroxbuster) (**8,247★**, Rust-powered recursive content discovery, `v2.14.0`)
-- **Category:** Open-Source Security Tools
-- **GNS3 Project:** `ag-demo-feroxbuster-shadow-api-perimeter-audit`
+Watch the demo: https://www.youtube.com/watch?v=nX2pZV6KPG0
 
-## Overview & Learning Objectives
+## Overview
 
-Modern DMZ API gateways frequently leak undocumented **shadow endpoints** (`/internal/debug`, `/internal/metrics`, `/admin/tokens`, `/backup/db.sql`) behind permissive NGINX path rules or forgotten directory redirects. In this hands-on 3-zone GNS3 lab, you will:
+GNS3 Live Masterclass #67 — Feroxbuster Shadow API Perimeter Audit
 
-1. Enforce strict **scope containment** on `Edge-FRR-FW` (`iptables-nft`) so `Sec-Scanner` (`10.68.10.10`) can audit `DMZ-API-Gateway` (`172.16.68.10:80`) while being hard-dropped from reaching `Internal-DB` (`10.68.30.10:5432`).
-2. Run **Feroxbuster `v2.14.0`** with `--depth 2 --json` to automatically follow `301` redirects and recursively uncover all 4 hidden shadow routes in structured NDJSON.
-3. Harden the NGINX perimeter (`configs/nginx-phase2-hardened.conf`) with explicit allowlist routing and `server_tokens off`, then re-run Feroxbuster to prove shadow exposures drop from **4 to 0** while `/` and `/health` remain `200 OK`.
-4. Inspect live wire evidence captured on `Edge-FRR-FW:eth1` (`captures/ferox-dmz-audit.pcap`).
+Hands-on GNS3 live lab walkthrough covering Open-Source Security Tools with full automated verification and wire packet capture proof.
 
-## Topology
+Upstream GitHub Repository: https://github.com/epi052/feroxbuster
+Full Networking, Routing, Automation & Security Courses on Udemy: https://www.udemy.com/user/ccai/
+Engineering Guides & Career Mentorship: https://www.techtohire.com/about
 
-![Feroxbuster Shadow API Perimeter Audit Topology](gns3/topology.png)
+Chapters:
+00:00 Intro: Feroxbuster v2.14.0 Shadow API & NGINX Perimeter Lockout Masterclass
+02:21 Core Concepts & Jargon Demystified (Shadow API, HTTP 301 Recursion, Allowlist, NDJSON, Conntrack & PromQL)
+06:00 3-Zone Perimeter Architecture (Sec-Scanner → Edge-FRR-FW → DMZ-API-Gateway & Isolated Internal-DB)
+07:31 Hop-by-Hop Walk #1: Scope Containment & Phase 1 Recursive Shadow API Discovery (4/4 Found!)
+09:10 Hop-by-Hop Walk #2: Phase 2 NGINX Allowlist Lockout & Zero-Shadow Re-Audit (4 → 0!)
+10:36 Config Files Line-by-Line Walkthrough: edge-firewall.sh, NGINX Phase 1 vs Phase 2 & prometheus.yml!
+14:18 Live GNS3 Terminal #1: Sec-Scanner Interfaces, Feroxbuster v2.14.0 & Monitoring Stack Verification
+16:14 Live GNS3 Terminal #2: Edge-FRR-FW 3-Zone Scoped iptables-nft Firewall Walkthrough
+17:51 Live GNS3 Terminal #3: Phase 1 Scope Check & Feroxbuster Recursive Shadow Discovery (4/4 Found!)
+19:59 Live GNS3 Terminal #4: Phase 2 Hardened NGINX Allowlist & Zero-Shadow Re-Audit (4 → 0!)
+21:51 Live Light-Theme Web GUI: Prometheus v3.2.1 Targets, PromQL & Grafana OSS v11.5.2 Crossover Dashboard
+23:59 Knowledge Check Quiz: Test Your Shadow API, Recursion & Allowlist Mastery!
+25:58 Enterprise Defense Blueprint, Full Lab Replication & Udemy Courses
 
-| Node | Template | Interface | IPv4 Address | Zone / Role |
-|---|---|---|---|---|
-| `Sec-Scanner` | `FRR - LabForge` | `eth0` | `10.68.10.10/24` | Security-Audit (`feroxbuster v2.14.0`) |
-| `Edge-FRR-FW` | `FRR - LabForge` | `eth0` / `eth1` / `eth2` | `10.68.10.1` / `172.16.68.1` / `10.68.30.1` | 3-Zone L3 Router & `iptables-nft` FW |
-| `DMZ-API-Gateway` | `FRR - LabForge` | `eth0` | `172.16.68.10/24` | DMZ NGINX API Target (`:80`) |
-| `Internal-DB` | `FRR - LabForge` | `eth0` | `10.68.30.10/24` | Isolated Internal DB Stub (`:5432`) |
+Check out our full Udemy catalog at https://www.udemy.com/user/ccai/ and visit https://www.techtohire.com/about!
 
-## Prerequisites
+## Contents
 
-- Local GNS3 `2.2.x` server (`GNS3_SERVER`, defaulting to `http://127.0.0.1:3080`)
-- GNS3 templates: `FRR - LabForge`, `Ethernet switch`, `NAT`
-- Docker CLI & Python `3.10+` on the GNS3 host
+- `README.md`
+- `configs/edge-firewall.sh`
+- `configs/nginx-phase1-exposed.conf`
+- `configs/nginx-phase2-hardened.conf`
+- `configs/wordlist.txt`
+- `demo-walkthrough.md`
+- `feroxbuster-shadow-api-perimeter-audit-chapters.txt`
+- `feroxbuster-shadow-api-perimeter-audit-youtube-description.txt`
+- `gns3/feroxbuster-shadow-api-perimeter-audit.gns3`
+- `gns3/feroxbuster-shadow-api-perimeter-audit.gns3project`
+- `gns3/topology.json`
+- `gns3/topology.png`
+- `scripts/build_gns3_lab.py`
+- `scripts/setup_lab.py`
+- `scripts/verify.py`
 
-## Replication Paths
-
-### Option A: Import Portable GNS3 Project
-1. In GNS3 GUI: **File -> Import portable project** and select `gns3/feroxbuster-shadow-api-perimeter-audit.gns3project`.
-2. Start nodes and run `python3 scripts/setup_lab.py`.
-
-### Option B: Build from Scratch via REST API
-```bash
-export GNS3_SERVER="http://127.0.0.1:3080"
-python3 scripts/build_gns3_lab.py
-python3 scripts/setup_lab.py
-```
-
-## Step-by-Step Verification
-
-Run the automated 6-test verification suite:
-```bash
-python3 scripts/verify.py
-```
-
-Expected results (`6/6 PASS`):
-- `T1_EDGE_FW_ISOLATES_INTERNAL_DB`: `Sec-Scanner -> 10.68.30.10:5432` blocked with incrementing `Edge-FRR-FW` DROP counter.
-- `T2_PHASE1_RECURSIVE_SHADOW_DISCOVERY`: Feroxbuster `--depth 2 --json` discovers all 4 nested shadow routes (`/internal/debug`, `/internal/metrics`, `/admin/tokens`, `/backup/db.sql`).
-- `T3_PHASE1_SENSITIVE_PAYLOADS_VERIFIED`: Confirms live secret/debug payloads returned in Phase 1.
-- `T4_PHASE2_LOCKOUT_ZERO_SHADOW_APIS`: Hardened NGINX lockout drops shadow discoveries from **4 -> 0** (only `/health` returned).
-- `T5_PUBLIC_200_AND_SHADOW_404`: `/` and `/health` stay `200 OK`; all shadow routes return `404`.
-- `T6_WIRE_PCAP_AUDIT_CAPTURED`: Live HTTP audit traffic captured to `captures/ferox-dmz-audit.pcap`.
-
-## Cleanup
-
-Stop all nodes and close the GNS3 project when finished to reclaim CPU and RAM.
+These files accompany the video on the Network Technician channel.
