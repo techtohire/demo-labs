@@ -1,0 +1,30 @@
+[Global]
+RunMode = "release"
+[HTTP]
+Port = 17000
+WriteTimeout = 960
+[HTTP.APIForAgent]
+Enable = true
+[HTTP.JWTAuth]
+AccessExpired = 1500
+RefreshExpired = 10080
+RedisKeyPrefix = "/jwt/"
+[HTTP.TokenAuth]
+Enable = true
+[DB]
+DBType = "sqlite"
+DSN = "data/n9e.db"
+[Redis]
+RedisType = "miniredis"
+[Alert.Heartbeat]
+Interval = 1000
+EngineName = "default"
+[Center]
+MetricsYamlFile = "./etc/metrics.yaml"
+[EmbeddedTSDB]
+Enable = true
+Dir = "data/tsdb"
+RetentionDuration = "1d"
+[Pushgw]
+LabelRewrite = true
+ForceUseServerTS = true

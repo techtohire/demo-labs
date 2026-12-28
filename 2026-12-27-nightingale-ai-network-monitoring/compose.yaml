@@ -1,0 +1,48 @@
+networks:
+  default:
+    name: nightingale-demo-net
+volumes:
+  records:
+    name: nightingale-demo-records
+  logs:
+    name: nightingale-demo-logs
+services:
+  nightingale:
+    image: flashcatcloud/nightingale:9.4.0
+    container_name: nightingale-demo-ui
+    command: ["/app/n9e"]
+    ports: ["127.0.0.1:23761:17000"]
+    volumes:
+      - ./monitor.toml:/app/etc/config.toml:ro
+      - records:/app/data
+  journal:
+    image: victoriametrics/victoria-logs:v1.36.0
+    container_name: nightingale-demo-journal
+    command: ["-storageDataPath=/data", "-retentionPeriod=1d"]
+    volumes: ["logs:/data"]
+  east:
+    image: python:3.13-alpine
+    container_name: nightingale-demo-east
+    hostname: east
+    cap_add: [NET_ADMIN]
+    command: ["sleep", "infinity"]
+  west:
+    image: python:3.13-alpine
+    container_name: nightingale-demo-west
+    hostname: west
+    volumes: ["./probe.py:/probe.py:ro"]
+    command: ["sleep", "infinity"]
+  east-meter:
+    image: flashcatcloud/categraf:latest
+    container_name: nightingale-demo-east-meter
+    network_mode: service:east
+    environment:
+      HOSTNAME: east
+    volumes: ["./meter:/etc/categraf/conf:ro"]
+  west-meter:
+    image: flashcatcloud/categraf:latest
+    container_name: nightingale-demo-west-meter
+    network_mode: service:west
+    environment:
+      HOSTNAME: west
+    volumes: ["./meter:/etc/categraf/conf:ro"]

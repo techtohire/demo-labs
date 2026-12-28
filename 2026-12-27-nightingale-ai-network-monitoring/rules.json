@@ -1,0 +1,58 @@
+[
+  {
+    "name": "West downloads slowed",
+    "cate": "prometheus",
+    "prod": "metric",
+    "severity": 2,
+    "datasource_queries": [
+      {
+        "match_type": 0,
+        "op": "in",
+        "values": [
+          1
+        ]
+      }
+    ],
+    "rule_config": {
+      "queries": [
+        {
+          "prom_ql": "rate(net_bytes_recv{ident=\"west\",interface=\"eth0\"}[30s]) < 50000",
+          "severity": 2
+        }
+      ]
+    },
+    "prom_eval_interval": 10,
+    "prom_for_duration": 10,
+    "notify_version": 1,
+    "notify_recovered": 1,
+    "notify_repeat_step": 30
+  },
+  {
+    "name": "East stopped reporting",
+    "cate": "prometheus",
+    "prod": "metric",
+    "severity": 2,
+    "datasource_queries": [
+      {
+        "match_type": 0,
+        "op": "in",
+        "values": [
+          1
+        ]
+      }
+    ],
+    "rule_config": {
+      "queries": [
+        {
+          "prom_ql": "absent_over_time(net_bytes_recv{ident=\"east\",interface=\"eth0\"}[1m])",
+          "severity": 2
+        }
+      ]
+    },
+    "prom_eval_interval": 10,
+    "prom_for_duration": 10,
+    "notify_version": 1,
+    "notify_recovered": 1,
+    "notify_repeat_step": 30
+  }
+]

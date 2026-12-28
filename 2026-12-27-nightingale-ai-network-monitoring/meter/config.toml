@@ -1,0 +1,9 @@
+[global]
+hostname = "$HOSTNAME"
+interval = 5
+[[writers]]
+url = "http://nightingale:17000/prometheus/v1/write"
+[heartbeat]
+enable = true
+url = "http://nightingale:17000/v1/n9e/heartbeat"
+interval = 10
