@@ -1,0 +1,83 @@
+#!/usr/bin/env python3
+"""Create the 5-node 3-zone GNS3 Zero-Trust mTLS Tunnel lab for go-gost/gost v3.3.3."""
+import json
+import os
+import urllib.request
+
+GNS3_SERVER = os.environ.get("GNS3_SERVER", "http://127.0.0.1:3080").rstrip("/")
+PROJECT_NAME = "ag-demo-gost-encrypted-mtls-zero-trust-tunnel"
+
+
+def api(path, method="GET", data=None):
+    body = json.dumps(data).encode() if data is not None else None
+    headers = {"Content-Type": "application/json"} if body is not None else {}
+    req = urllib.request.Request(f"{GNS3_SERVER}/v2{path}", data=body, headers=headers, method=method)
+    with urllib.request.urlopen(req, timeout=30) as resp:
+        raw = resp.read()
+        return json.loads(raw.decode()) if raw else {}
+
+
+def find_template(name):
+    for t in api("/templates"):
+        if t["name"] == name:
+            return t["template_id"]
+    raise RuntimeError(f"GNS3 template not found: {name}")
+
+
+def main():
+    for p in api("/projects"):
+        if p["name"] == PROJECT_NAME:
+            print(f"Project {PROJECT_NAME} already exists ({p['project_id']}); opening and starting nodes...")
+            api(f"/projects/{p['project_id']}/open", method="POST")
+            api(f"/projects/{p['project_id']}/nodes/start", method="POST")
+            return
+
+    proj = api("/projects", method="POST", data={"name": PROJECT_NAME})
+    pid = proj["project_id"]
+    print(f"Created project {PROJECT_NAME} ({pid})")
+
+    frr_tid = find_template("FRR - LabForge")
+    nat_tid = find_template("NAT")
+
+    layout = [
+        ("Branch-Client", frr_tid, -360, 0),
+        ("Untrusted-WAN", frr_tid, 0, 0),
+        ("HQ-GOST-GW", frr_tid, 360, -140),
+        ("Private-App", frr_tid, 360, 140),
+        ("OOB-NAT", nat_tid, -360, -200),
+    ]
+    nodes = {}
+    for name, tid, x, y in layout:
+        node = api(
+            f"/projects/{pid}/templates/{tid}",
+            method="POST",
+            data={"name": name, "x": x, "y": y, "compute_id": "local"},
+        )
+        nodes[name] = node["node_id"]
+        print(f"Added node {name} ({node['node_id']})")
+
+    links = [
+        ("Branch-Client", 0, 0, "Untrusted-WAN", 0, 0),
+        ("Untrusted-WAN", 1, 0, "HQ-GOST-GW", 0, 0),
+        ("Untrusted-WAN", 2, 0, "Private-App", 0, 0),
+        ("Branch-Client", 1, 0, "OOB-NAT", 0, 0),
+    ]
+    for a, aa, ap, b, ba, bp in links:
+        api(
+            f"/projects/{pid}/links",
+            method="POST",
+            data={
+                "nodes": [
+                    {"node_id": nodes[a], "adapter_number": aa, "port_number": ap},
+                    {"node_id": nodes[b], "adapter_number": ba, "port_number": bp},
+                ]
+            },
+        )
+        print(f"Wired {a} ({aa}/{ap}) <-> {b} ({ba}/{bp})")
+
+    api(f"/projects/{pid}/nodes/start", method="POST")
+    print(f"All nodes started in project {PROJECT_NAME} ({pid})")
+
+
+if __name__ == "__main__":
+    main()

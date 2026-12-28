@@ -1,0 +1,32 @@
+# Branch-Client v3.3.3 Mutual-TLS Zero-Trust Tunnel Client Configuration
+# Exposes local TCP :8080 -> forwards strictly over encrypted mTLS relay to HQ-GOST-GW (172.16.33.10:8443) -> Private-App (10.33.20.10:9000)
+services:
+  - name: branch-local-forwarder
+    addr: "127.0.0.1:8080"
+    handler:
+      type: tcp
+      chain: hq-mtls-chain
+    listener:
+      type: tcp
+    forwarder:
+      nodes:
+        - name: private-app
+          addr: "10.33.20.10:9000"
+
+chains:
+  - name: hq-mtls-chain
+    hops:
+      - name: hq-gw
+        nodes:
+          - name: hq-mtls-node
+            addr: "172.16.33.10:8443"
+            connector:
+              type: relay
+            dialer:
+              type: mtls
+              tls:
+                certFile: /etc/gost-tls/client.crt
+                keyFile: /etc/gost-tls/client.key
+                caFile: /etc/gost-tls/ca.crt
+                serverName: "hq-gw.corp.example"
+                secure: true

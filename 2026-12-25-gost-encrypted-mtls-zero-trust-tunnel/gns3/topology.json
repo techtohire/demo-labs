@@ -1,0 +1,16 @@
+{
+  "project_name": "ag-demo-gost-encrypted-mtls-zero-trust-tunnel",
+  "nodes": [
+    {"name": "Branch-Client", "template": "FRR - LabForge", "interfaces": {"eth0": "10.33.30.10/24", "eth1": "OOB-NAT (disabled before tests)"}, "role": "go-gost v3.3.3 local :8080 mTLS tunnel client"},
+    {"name": "Untrusted-WAN", "template": "FRR - LabForge", "interfaces": {"eth0": "10.33.30.1/24", "eth1": "172.16.33.1/24", "eth2": "10.33.20.1/24"}, "role": "Hostile WAN router blocking direct Branch -> Private-App plaintext bypass"},
+    {"name": "HQ-GOST-GW", "template": "FRR - LabForge", "interfaces": {"eth0": "172.16.33.10/24"}, "role": "go-gost v3.3.3 mutual-TLS relay gateway (:8443)"},
+    {"name": "Private-App", "template": "FRR - LabForge", "interfaces": {"eth0": "10.33.20.10/24"}, "role": "Internal sensitive HTTP API (:9000) accessible only via HQ-GOST-GW"},
+    {"name": "OOB-NAT", "template": "NAT", "interfaces": {"nat0": "DHCP"}, "role": "Temporary binary install NAT (disabled prior to verification)"}
+  ],
+  "links": [
+    "Branch-Client:eth0 <-> Untrusted-WAN:eth0 (10.33.30.0/24 — GNS3 Wire Confidentiality PCAP)",
+    "Untrusted-WAN:eth1 <-> HQ-GOST-GW:eth0 (172.16.33.0/24)",
+    "Untrusted-WAN:eth2 <-> Private-App:eth0 (10.33.20.0/24)",
+    "Branch-Client:eth1 <-> OOB-NAT:nat0 (disabled during verification)"
+  ]
+}

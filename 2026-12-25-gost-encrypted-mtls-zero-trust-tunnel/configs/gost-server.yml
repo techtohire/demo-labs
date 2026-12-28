@@ -1,0 +1,13 @@
+# HQ-GOST-GW v3.3.3 Mutual-TLS Zero-Trust Tunnel Server Configuration
+# Terminates encrypted mTLS relay tunnels on :8443 requiring client certs signed by Corp-GOST-Root-CA
+services:
+  - name: hq-mtls-relay
+    addr: ":8443"
+    handler:
+      type: relay
+    listener:
+      type: mtls
+      tls:
+        certFile: /etc/gost-tls/server.crt
+        keyFile: /etc/gost-tls/server.key
+        caFile: /etc/gost-tls/ca.crt
