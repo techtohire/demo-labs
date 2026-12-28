@@ -1,0 +1,36 @@
+{
+  "project_name": "ag-demo-nikto-dmz-web-misconfig-hardening-audit",
+  "category": "Open-Source Security Tools",
+  "upstream_repo": "https://github.com/sullo/nikto",
+  "nodes": [
+    {
+      "name": "Sec-Scanner",
+      "template": "FRR - LabForge",
+      "interfaces": {"eth0": "10.64.10.10/24", "eth1": "DOWN (air-gapped OOB)"},
+      "role": "Runs Nikto 2.6.1 JSON perimeter web audit against DMZ-Web-Target (blocked from Internal-Vault)"
+    },
+    {
+      "name": "Edge-FRR-FW",
+      "template": "FRR - LabForge",
+      "interfaces": {"eth0": "10.64.10.1/24", "eth1": "172.16.64.1/24", "eth2": "10.64.30.1/24", "eth3": "DOWN (air-gapped OOB)"},
+      "role": "Stateful iptables-nft firewall blocking Sec-Scanner->Internal-Vault & capturing eth1 TCP/80 PCAP"
+    },
+    {
+      "name": "DMZ-Web-Target",
+      "template": "FRR - LabForge",
+      "interfaces": {"eth0": "172.16.64.10/24", "eth1": "DOWN (air-gapped OOB)"},
+      "role": "NGINX server transitioning from Phase 1 unhardened baseline to Phase 2 hardened security headers"
+    },
+    {
+      "name": "Internal-Vault",
+      "template": "FRR - LabForge",
+      "interfaces": {"eth0": "10.64.30.10/24", "eth1": "DOWN (air-gapped OOB)"},
+      "role": "Sensitive internal service (:8200) strictly isolated from Sec-Scanner"
+    }
+  ],
+  "links": [
+    {"a": "Sec-Scanner:eth0", "b": "Edge-FRR-FW:eth0", "subnet": "10.64.10.0/24"},
+    {"a": "Edge-FRR-FW:eth1", "b": "DMZ-Web-Target:eth0", "subnet": "172.16.64.0/24"},
+    {"a": "Edge-FRR-FW:eth2", "b": "Internal-Vault:eth0", "subnet": "10.64.30.0/24"}
+  ]
+}
