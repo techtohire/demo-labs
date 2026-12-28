@@ -1,36 +1,49 @@
-# NTC-Templates v9.4.1 TextFSM Structured Multi-Vendor Router Telemetry Audit Lab (GNS3)
+# NTC-Templates v9.4.1 TextFSM Structured Multi-Vendor Router Audit Lab
 
-- **Featured GitHub Project:** [networktocode/ntc-templates](https://github.com/networktocode/ntc-templates) (**1,311★**, industry-standard TextFSM structured CLI parser library for multi-vendor networking, `v9.4.1`)
-- **Category:** Network Automation
-- **GNS3 Project:** `ag-demo-ntc-templates-textfsm-router-audit`
+Watch the demo: https://www.youtube.com/watch?v=YfJwupqxYLY
 
-## Overview & Learning Objectives
+## Overview
 
-Screen-scraping router CLI output with fragile ad-hoc regular expressions breaks whenever whitespace shifts or a peer drops to `Idle`. **NTC-Templates** (`TextFSM`) turns raw multi-vendor CLI tables (`ip route show`, `show ip interface brief`, `show ip bgp summary`) into clean typed JSON dictionaries automatically. In this 3-zone air-gapped GNS3 lab, you will:
+GNS3 Live Masterclass #74 — NTC-Templates TextFSM Telemetry & Grafana
 
-1. Isolate `Core-Router` (`172.16.76.10:22`) behind `Mgmt-FRR-FW`, dropping `Corp-User` (`10.76.30.10`) cold on SSH `:22` while pinning Ed25519 host keys (`RejectPolicy`).
-2. Collect live CLI output over SSHv2 and parse Linux routing tables, Cisco IOS interface tables, and BGP summary tables into structured JSON via `ntc_templates.parse.parse_output()`.
-3. Inject an interface shutdown (`GigabitEthernet0/1 administratively down`) and BGP peer drop (`10.200.76.3 Idle`), prove automated structured drift detection catches both instantly, and verify clean restoration (`42` total BGP prefixes, `0` drift).
-4. Inspect live encrypted SSHv2 wire traffic in `captures/ntc-templates-ssh.pcap` (`cleartext_leak=False`).
+Hands-on GNS3 live lab walkthrough covering Network Automation with full automated verification and wire packet capture proof.
 
-## Topology
+Upstream GitHub Repository: https://github.com/networktocode/ntc-templates
+Full Networking, Routing, Automation & Security Courses on Udemy: https://www.udemy.com/user/ccai/
+Consulting Services (Need help? Send a request and we'll get back to you ASAP): https://techtohire.com
+Engineering Guides & About: https://www.techtohire.com/about
 
-![NTC-Templates Structured Router Audit Topology](gns3/topology.png)
+Chapters:
+00:00 Intro: NTC-Templates TextFSM Multi-Vendor Router Audit & Live Grafana Masterclass
+02:21 Core Concepts & Jargon Demystified: TextFSM, NTC-Templates, Structured JSON, BGP State, RejectPolicy & TSDB!
+05:02 3-Zone Management Architecture (NetAuto-Parser → Mgmt-FRR-FW → Core-Router & Blocked Corp-User)
+06:10 Hop-by-Hop Walk #1: SSH Lockdown, Pinned Ed25519 Collection & Multi-Fault TextFSM Drift Catch!
+07:29 Hop-by-Hop Walk #2: Clean Router Recovery (0 Drift, 42 BGP Prefixes) & Live Grafana Crossover!
+08:38 Config Files & Syntax Walkthrough: Mgmt-FRR-FW, parse_and_audit.py, TextFSM Exporter & Prometheus!
+11:53 Live Terminal #1: Real Internet Install of NTC-Templates, Paramiko & Ed25519 Host-Key Pinning!
+13:57 Live Terminal #2: Supporting Stack — TextFSM Exporter (:9174), Prometheus v3.2.1 & Grafana OSS!
+16:39 Live Terminal #3: Phase 1 — TextFSM Catches Gi0/1 Admin Down & BGP Idle + RejectPolicy Proof!
+18:14 Live Terminal #4: Phase 2 — Router Recovery Confirmed (0 Drift, 42 BGP Prefixes & Linux Routes)!
+19:31 Live Light-Theme Google Chrome Web GUI Tour: Prometheus (:9090) & Grafana OSS (:3000)!
+21:08 Knowledge Check Quiz: Test Your NTC-Templates, TextFSM & SSHv2 Pinning Mastery!
+22:47 Enterprise Structured Telemetry Blueprint, Replication Kit & Udemy / TechToHire Resources
 
-## Replication Paths
+Check out our Udemy classes at https://www.udemy.com/user/ccai/ — and at https://techtohire.com we offer consulting services; please send a request if you need help and we will get back to you as soon as possible!
 
-### Option A: Import Portable GNS3 Project
-1. **File -> Import portable project** -> `gns3/ntc-templates-textfsm-router-audit.gns3project`.
-2. Start nodes and run `python3 scripts/setup_lab.py`.
+## Contents
 
-### Option B: Build from Scratch via REST API
-```bash
-export GNS3_SERVER="http://127.0.0.1:3080"
-python3 scripts/build_gns3_lab.py
-python3 scripts/setup_lab.py
-python3 scripts/verify.py
-```
+- `README.md`
+- `configs/mgmt-firewall.sh`
+- `configs/parse_and_audit.py`
+- `demo-walkthrough.md`
+- `gns3/ntc-templates-textfsm-router-audit.gns3`
+- `gns3/ntc-templates-textfsm-router-audit.gns3project`
+- `gns3/topology.json`
+- `gns3/topology.png`
+- `ntc-templates-textfsm-router-audit-chapters.txt`
+- `ntc-templates-textfsm-router-audit-youtube-description.txt`
+- `scripts/build_gns3_lab.py`
+- `scripts/setup_lab.py`
+- `scripts/verify.py`
 
-## Cleanup
-
-Stop all nodes and close the GNS3 project after verification.
+These files accompany the video on the Network Technician channel.
