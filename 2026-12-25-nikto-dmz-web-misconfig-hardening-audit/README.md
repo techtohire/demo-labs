@@ -1,37 +1,59 @@
-# Nikto Perimeter Web Server Misconfiguration Audit & NGINX Hardening Lab (GNS3)
+# Nikto DMZ Web Misconfiguration Audit & NGINX Hardening Lab
 
-- **Upstream Repository:** [sullo/nikto](https://github.com/sullo/nikto) (**10,940★** at discovery, `Nikto 2.6.1`)
-- **Category:** Open-Source Security Tools
-- **GNS3 Project:** `ag-demo-nikto-dmz-web-misconfig-hardening-audit`
+Watch the demo: https://www.youtube.com/watch?v=I0yWmYPrSCI
 
-## Overview & Learning Objectives
-**Nikto** is one of the industry's most trusted open-source web server security scanners for catching missing HTTP hardening headers, version disclosure banners, and accidentally exposed backup/robots files. In this air-gapped 3-zone GNS3 lab, you will:
-1. Enforce strict scanner scoping on `Edge-FRR-FW` so `Sec-Scanner` can audit `DMZ-Web-Target:80` while `Internal-Vault:8200` remains completely unreachable.
-2. Run a **Phase 1 Nikto JSON audit** against an unhardened NGINX server (`server_tokens on`, missing security headers, exposed `/robots.txt` & `/backup.sql`).
-3. Apply **Phase 2 NGINX hardening** (`server_tokens off`, `X-Content-Type-Options: nosniff`, `X-Frame-Options: DENY`, `Content-Security-Policy`, blocking `/backup.sql` & `/robots.txt` leaks) and re-run Nikto to prove remediation quantitatively.
-4. Capture and verify live Nikto HTTP audit traffic on `Edge-FRR-FW eth1` PCAP.
+## Overview
 
-## Topology Diagram
-![Nikto Web Audit Topology](gns3/topology.png)
+Nikto DMZ Web Misconfiguration Audit & NGINX Hardening (8 -> 0 Findings) + Live Prometheus/Grafana (Real-Screen GNS3 Lab #63!)
 
-| Node | GNS3 Template | Interfaces & Lab IPs | Role |
-|---|---|---|---|
-| `Sec-Scanner` | `FRR - LabForge` | `eth0: 10.64.10.10/24` (`eth1` DOWN) | Authorized Nikto 2.6.1 web audit node |
-| `Edge-FRR-FW` | `FRR - LabForge` | `eth0: 10.64.10.1/24`, `eth1: 172.16.64.1/24`, `eth2: 10.64.30.1/24` | Stateful `iptables-nft` firewall + `eth1` PCAP |
-| `DMZ-Web-Target` | `FRR - LabForge` | `eth0: 172.16.64.10/24` (`eth1` DOWN) | NGINX DMZ web server (Phase 1 baseline → Phase 2 hardened) |
-| `Internal-Vault` | `FRR - LabForge` | `eth0: 10.64.30.10/24` (`eth1` DOWN) | Isolated internal vault (`:8200`) blocked from scanner |
+Build and verify a real 3-zone scoped web-hardening lab in GNS3 featuring sullo/nikto (10,940★), Prometheus v3.2.1, and Grafana OSS v11.5.2! Watch real un-doctored GNS3 device consoles (one command per line with full flag explanations and pager-controlled output) and real Google Chrome Web GUIs as we:
+- Install Nikto from GitHub, our custom Web-Hardening Exporter (:9163), Prometheus v3.2.1 (:9090), and Grafana OSS v11.5.2 (:3000) live over OOB-NAT
+- Prove Edge-FRR-FW strictly scopes Sec-Scanner away from Internal-Vault (:8200)
+- Run Phase 1 Nikto JSON audits catching 8 concrete NGINX misconfigurations + exposed /backup.sql (HTTP 200)
+- Reload hardened NGINX (server_tokens off + 6 'always' security headers + 404 blocks) slashing findings 8 -> 0 while keeping / HTTP 200 OK
+- Tour real Google Chrome Prometheus Targets & Grafana OSS live 8 -> 0 findings drop graphs
+- Test your mastery with a 3-question end-of-video Knowledge Check Quiz!
 
-## Replication Paths
-### Option A — Import Portable GNS3 Project
-Import `gns3/nikto-dmz-web-misconfig-hardening-audit.gns3project`, start nodes, and run `python3 scripts/setup_lab.py` + `python3 scripts/verify.py`.
+Enroll in Full Hands-On Networking & Security Courses:
+- Udemy Courses: https://www.udemy.com/user/ccai/
+- Engineering Guides & Resources: https://www.techtohire.com/about
+• Consulting Services (Need help? Send a request and we'll get back to you ASAP): https://techtohire.com
 
-### Option B — Build From Scratch via GNS3 REST API
-```bash
-export GNS3_SERVER=http://127.0.0.1:3080
-python3 scripts/build_gns3_lab.py
-python3 scripts/setup_lab.py
-python3 scripts/verify.py
-```
+Upstream Open-Source Projects:
+- sullo/nikto: https://github.com/sullo/nikto
+- Prometheus: https://github.com/prometheus/prometheus
+- Grafana OSS: https://github.com/grafana/grafana
 
-## Cleanup
-Stop all nodes and close `ag-demo-nikto-dmz-web-misconfig-hardening-audit` in GNS3 when finished.
+Chapters:
+00:00 Intro: Nikto DMZ Web Misconfiguration Audit & NGINX Hardening Masterclass
+02:54 Core Concepts & Jargon Demystified: DAST, HTTP Security Headers, Server Banner, Backup Exposure & WAF/NGINX!
+05:27 3-Zone Scoped Audit Topology (Sec-Scanner → Edge-FRR-FW → DMZ-Web-Target & Internal-Vault)
+06:41 Hop-by-Hop Walk #1: Vault Scoping Enforced & Phase 1 Nikto Audit Catches 8 Findings
+07:52 Hop-by-Hop Walk #2: Phase 2 NGINX Hardening Reload → Findings Drop 8 → 0 & /backup.sql 404
+09:06 Config Files Line-by-Line Walkthrough: edge-firewall.sh, Vulnerable vs Hardened NGINX & prometheus.yml!
+11:50 Live GNS3 Screen: Upstream Nikto Installation from GitHub sullo/nikto on Sec-Scanner
+13:15 Live GNS3 Screen: Live Install of Nikto Exporter (:9163), Prometheus v3.2.1 & Grafana OSS
+14:56 Live GNS3 Screen: Phase-1 Vault Isolation & Nikto JSON Audit Catching 8 Findings
+16:31 Live GNS3 Screen: Phase-2 Hardened NGINX Reload — Findings Cut 8 → 0 & /backup.sql 404
+18:00 Live Google Chrome Web GUI: Prometheus Targets (:9090) & Grafana 8 → 0 Hardening Dashboard (:3000)
+19:13 Knowledge Check Quiz: Test Your Nikto & NGINX Hardening Mastery!
+21:58 Outro: Continuous Web-Hardening CI/CD Blueprint & Next Steps
+
+## Contents
+
+- `README.md`
+- `configs/edge-firewall.sh`
+- `configs/nginx-hardened.conf`
+- `configs/nginx-vulnerable.conf`
+- `demo-walkthrough.md`
+- `gns3/nikto-dmz-web-misconfig-hardening-audit.gns3`
+- `gns3/nikto-dmz-web-misconfig-hardening-audit.gns3project`
+- `gns3/topology.json`
+- `gns3/topology.png`
+- `nikto-dmz-web-misconfig-hardening-audit-chapters.txt`
+- `nikto-dmz-web-misconfig-hardening-audit-youtube-description.txt`
+- `scripts/build_gns3_lab.py`
+- `scripts/setup_lab.py`
+- `scripts/verify.py`
+
+These files accompany the video on the Network Technician channel.
