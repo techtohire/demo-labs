@@ -1,0 +1,29 @@
+# configs/otelcol-config.yaml — OpenTelemetry Collector v0.167.0 SecOps OTLP/HTTP Pipeline
+receivers:
+  otlp:
+    protocols:
+      http:
+        endpoint: 0.0.0.0:4318
+
+processors:
+  batch:
+    timeout: 500ms
+    send_batch_size: 16
+
+exporters:
+  file:
+    path: /var/log/otel-siem-logs.jsonl
+  prometheus:
+    endpoint: 0.0.0.0:8889
+    namespace: secops
+
+service:
+  pipelines:
+    logs:
+      receivers: [otlp]
+      processors: [batch]
+      exporters: [file]
+    metrics:
+      receivers: [otlp]
+      processors: [batch]
+      exporters: [prometheus]

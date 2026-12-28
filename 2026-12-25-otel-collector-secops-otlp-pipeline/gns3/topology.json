@@ -1,0 +1,39 @@
+{
+  "project_name": "ag-demo-otel-collector-secops-otlp-pipeline",
+  "slug": "otel-collector-secops-otlp-pipeline",
+  "nodes": [
+    {
+      "name": "Prod-App-Sensor",
+      "template": "FRR - LabForge",
+      "role": "Production SecOps sensor shipping OTLP/HTTP JSON logs (/v1/logs) & metrics (/v1/metrics) to :4318",
+      "interfaces": [{"name": "eth0", "ip": "10.86.10.10/24", "gateway": "10.86.10.1"}]
+    },
+    {
+      "name": "Edge-FRR-FW",
+      "template": "FRR - LabForge",
+      "role": "3-Zone Telemetry Ingestion Firewall (default-drop FORWARD, blocks WAN-Spoofer :4318 & :8889, captures eth1 PCAP)",
+      "interfaces": [
+        {"name": "eth0", "ip": "10.86.10.1/24", "zone": "Prod-App"},
+        {"name": "eth1", "ip": "172.16.86.1/24", "zone": "SecOps-Telemetry-DMZ"},
+        {"name": "eth2", "ip": "10.86.30.1/24", "zone": "WAN-Untrusted"}
+      ]
+    },
+    {
+      "name": "OTel-Collector-Hub",
+      "template": "FRR - LabForge",
+      "role": "open-telemetry/opentelemetry-collector v0.167.0 (OTLP/HTTP :4318, batch processor, JSONL file SIEM exporter & :8889 Prometheus)",
+      "interfaces": [{"name": "eth0", "ip": "172.16.86.10/24", "gateway": "172.16.86.1"}]
+    },
+    {
+      "name": "WAN-Spoofer",
+      "template": "FRR - LabForge",
+      "role": "Untrusted external attacker dropped cold from OTLP :4318 & Prometheus :8889",
+      "interfaces": [{"name": "eth0", "ip": "10.86.30.10/24", "gateway": "10.86.30.1"}]
+    }
+  ],
+  "links": [
+    {"a": "Prod-App-Sensor:eth0", "b": "Edge-FRR-FW:eth0", "subnet": "10.86.10.0/24"},
+    {"a": "OTel-Collector-Hub:eth0", "b": "Edge-FRR-FW:eth1", "subnet": "172.16.86.0/24"},
+    {"a": "WAN-Spoofer:eth0", "b": "Edge-FRR-FW:eth2", "subnet": "10.86.30.0/24"}
+  ]
+}
