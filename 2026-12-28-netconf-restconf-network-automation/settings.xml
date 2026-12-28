@@ -1,0 +1,22 @@
+<clixon-config xmlns="http://clicon.org/config">
+  <CLICON_YANG_DIR>/usr/local/share/clixon</CLICON_YANG_DIR>
+  <CLICON_YANG_MAIN_FILE>/lab/edge.yang</CLICON_YANG_MAIN_FILE>
+  <CLICON_SOCK>/run/edge.sock</CLICON_SOCK>
+  <CLICON_SOCK_GROUP>root</CLICON_SOCK_GROUP>
+  <CLICON_BACKEND_PIDFILE>/run/edge.pid</CLICON_BACKEND_PIDFILE>
+  <CLICON_XMLDB_DIR>/run/store</CLICON_XMLDB_DIR>
+  <restconf>
+    <enable>true</enable>
+    <auth-type>client-certificate</auth-type>
+    <server-cert-path>/run/web.crt</server-cert-path>
+    <server-key-path>/run/web.key</server-key-path>
+    <server-ca-cert-path>/run/issuer.crt</server-ca-cert-path>
+    <pretty>true</pretty>
+    <socket>
+      <namespace>default</namespace>
+      <address>127.0.0.1</address>
+      <port>443</port>
+      <ssl>true</ssl>
+    </socket>
+  </restconf>
+</clixon-config>

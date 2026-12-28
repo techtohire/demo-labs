@@ -1,0 +1,14 @@
+services:
+  router:
+    image: alpine:3.22
+    container_name: netconf-demo-router
+    hostname: edge
+    sysctls:
+      net.ipv4.ip_forward: "1"
+    volumes:
+      - .:/lab:ro
+    working_dir: /lab
+    command: ["sleep", "infinity"]
+networks:
+  default:
+    name: netconf-demo-net

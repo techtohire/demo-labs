@@ -1,0 +1,2 @@
+set -eu
+sh nc "$1" close | sed -n '/<rpc-reply.*message-id="5"/q; /<rpc-reply/,/<\/rpc-reply>/p'

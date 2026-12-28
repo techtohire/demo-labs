@@ -1,0 +1,8 @@
+#!/bin/sh
+set -eu
+{
+  for part in hello "$@"; do
+    cat "$part.xml"
+    printf ']]>]]>'
+  done
+} | ssh -F /dev/null -o BatchMode=yes -o UserKnownHostsFile=/run/known -i /run/visitor -p 830 -s root@127.0.0.1 netconf | sed 's/]]>]]>/\n/g;s/></>\n</g'

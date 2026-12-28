@@ -1,0 +1,10 @@
+set -eu
+url=https://127.0.0.1/restconf/data/edge:system/location
+if [ "$#" = 1 ]; then
+  set -- -X PUT -H 'Content-Type: application/yang-data+json' \
+    --data-binary "@$1"
+fi
+curl -siS --http1.1 --cacert /run/issuer.crt \
+  --cert /run/visitor.crt --key /run/visitor.key \
+  -H 'Accept: application/yang-data+json' "$@" "$url"
+echo
