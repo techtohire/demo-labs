@@ -1,0 +1,40 @@
+{
+  "project_name": "ag-demo-feroxbuster-shadow-api-perimeter-audit",
+  "featured_repo": "https://github.com/epi052/feroxbuster",
+  "category": "Open-Source Security Tools",
+  "nodes": [
+    {
+      "name": "Sec-Scanner",
+      "template": "FRR - LabForge",
+      "role": "Authorized Feroxbuster v2.14.0 Recursive Content Discovery Scanner",
+      "interfaces": [{"name": "eth0", "ip": "10.68.10.10/24", "gateway": "10.68.10.1"}]
+    },
+    {
+      "name": "Edge-FRR-FW",
+      "template": "FRR - LabForge",
+      "role": "3-Zone Perimeter Router & Scoped iptables-nft Firewall",
+      "interfaces": [
+        {"name": "eth0", "ip": "10.68.10.1/24", "zone": "Security-Audit"},
+        {"name": "eth1", "ip": "172.16.68.1/24", "zone": "DMZ-API"},
+        {"name": "eth2", "ip": "10.68.30.1/24", "zone": "Internal-DB"}
+      ]
+    },
+    {
+      "name": "DMZ-API-Gateway",
+      "template": "FRR - LabForge",
+      "role": "NGINX API Gateway (Phase 1 Exposed Shadow Routes -> Phase 2 Hardened Lockout)",
+      "interfaces": [{"name": "eth0", "ip": "172.16.68.10/24", "gateway": "172.16.68.1"}]
+    },
+    {
+      "name": "Internal-DB",
+      "template": "FRR - LabForge",
+      "role": "Isolated Internal Database Stub (:5432, Blocked from Scanner)",
+      "interfaces": [{"name": "eth0", "ip": "10.68.30.10/24", "gateway": "10.68.30.1"}]
+    }
+  ],
+  "links": [
+    {"a": "Sec-Scanner:eth0", "b": "Edge-FRR-FW:eth0", "subnet": "10.68.10.0/24"},
+    {"a": "Edge-FRR-FW:eth1", "b": "DMZ-API-Gateway:eth0", "subnet": "172.16.68.0/24"},
+    {"a": "Edge-FRR-FW:eth2", "b": "Internal-DB:eth0", "subnet": "10.68.30.0/24"}
+  ]
+}
