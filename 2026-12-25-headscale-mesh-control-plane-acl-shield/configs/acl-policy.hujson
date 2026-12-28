@@ -1,0 +1,19 @@
+{
+  "tagOwners": {
+    "tag:netops": ["netops@"],
+    "tag:routers": ["netops@"],
+    "tag:secops": ["secops@"]
+  },
+  "acls": [
+    {
+      "action": "accept",
+      "src": ["tag:netops"],
+      "dst": ["tag:routers:22"]
+    },
+    {
+      "action": "accept",
+      "src": ["tag:secops"],
+      "dst": ["tag:routers:9100"]
+    }
+  ]
+}

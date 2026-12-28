@@ -1,0 +1,40 @@
+{
+  "project_name": "ag-demo-headscale-mesh-control-plane-acl-shield",
+  "featured_repo": "https://github.com/juanfont/headscale",
+  "category": "Network Security",
+  "nodes": [
+    {
+      "name": "Corp-Admin",
+      "template": "FRR - LabForge",
+      "role": "Authorized Tailnet Admin Client (Bearer API Key, Policy/PreAuth & Metrics)",
+      "interfaces": [{"name": "eth0", "ip": "10.75.10.10/24", "gateway": "10.75.10.1"}]
+    },
+    {
+      "name": "Edge-FRR-FW",
+      "template": "FRR - LabForge",
+      "role": "3-Zone Mesh Control-Plane Shield (Isolates :9090 Metrics & :50443 gRPC from WAN)",
+      "interfaces": [
+        {"name": "eth0", "ip": "10.75.10.1/24", "zone": "Corp-Admin"},
+        {"name": "eth1", "ip": "172.16.75.1/24", "zone": "Headscale-CP"},
+        {"name": "eth2", "ip": "10.75.30.1/24", "zone": "WAN-Untrusted"}
+      ]
+    },
+    {
+      "name": "Headscale-Control-Plane",
+      "template": "FRR - LabForge",
+      "role": "Headscale v0.29.9 Self-Hosted WireGuard Mesh Control Plane (:8080, :9090, :50443)",
+      "interfaces": [{"name": "eth0", "ip": "172.16.75.10/24", "gateway": "172.16.75.1"}]
+    },
+    {
+      "name": "WAN-Untrusted",
+      "template": "FRR - LabForge",
+      "role": "Untrusted WAN Host (Blocked :9090/:50443 at FW; 401 Unauthorized on REST API)",
+      "interfaces": [{"name": "eth0", "ip": "10.75.30.10/24", "gateway": "10.75.30.1"}]
+    }
+  ],
+  "links": [
+    {"a": "Corp-Admin:eth0", "b": "Edge-FRR-FW:eth0", "subnet": "10.75.10.0/24"},
+    {"a": "Edge-FRR-FW:eth1", "b": "Headscale-Control-Plane:eth0", "subnet": "172.16.75.0/24"},
+    {"a": "Edge-FRR-FW:eth2", "b": "WAN-Untrusted:eth0", "subnet": "10.75.30.0/24"}
+  ]
+}
