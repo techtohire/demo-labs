@@ -8,11 +8,11 @@ Build a complete multi-protocol synthetic monitoring & defacement-detection stac
 
 ## Contents
 
--  — video chapters
--  — video description source
--  — demo walkthrough
--  — , 
--  — , , , , 
--  — , , 
+- `blackbox-exporter-secops-synthetic-probing-chapters.txt` — video chapters
+- `blackbox-exporter-secops-synthetic-probing-youtube-description.txt` — video description source
+- `demo-walkthrough.md` — demo walkthrough
+- `configs/` — `blackbox.yml`, `dmz_service.py`
+- `gns3/` — `blackbox-exporter-secops-synthetic-probing.gns3`, `blackbox-exporter-secops-synthetic-probing.gns3project`, `topology.json`, `topology.png`, `topology.svg`
+- `scripts/` — `build_gns3_lab.py`, `setup_lab.py`, `verify.py`
 
 These files accompany the video on the Network Technician channel.
