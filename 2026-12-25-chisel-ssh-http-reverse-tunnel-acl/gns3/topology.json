@@ -1,0 +1,36 @@
+{
+  "project_name": "ag-demo-chisel-ssh-http-reverse-tunnel-acl",
+  "category": "Network Security",
+  "upstream_repo": "https://github.com/jpillora/chisel",
+  "nodes": [
+    {
+      "name": "Private-App-Agent",
+      "template": "FRR - LabForge",
+      "interfaces": {"eth0": "10.62.10.10/24", "eth1": "DOWN (air-gapped OOB)"},
+      "role": "Hosts loopback-only internal app (127.0.0.1:8080) & runs authenticated, fingerprint-pinned chisel client"
+    },
+    {
+      "name": "Edge-FRR-FW",
+      "template": "FRR - LabForge",
+      "interfaces": {"eth0": "10.62.10.1/24", "eth1": "172.16.62.1/24", "eth2": "10.62.30.1/24", "eth3": "DOWN (air-gapped OOB)"},
+      "role": "Stateful iptables-nft zero-inbound firewall dropping WAN->LAN & WAN->:8000 + eth1 PCAP"
+    },
+    {
+      "name": "DMZ-Chisel-Edge",
+      "template": "FRR - LabForge",
+      "interfaces": {"eth0": "172.16.62.10/24", "eth1": "DOWN (air-gapped OOB)"},
+      "role": "Hardened chisel server (:8000 --reverse --authfile users.json --keyfile server.key) publishing :18080"
+    },
+    {
+      "name": "WAN-Client",
+      "template": "FRR - LabForge",
+      "interfaces": {"eth0": "10.62.30.10/24", "eth1": "DOWN (air-gapped OOB)"},
+      "role": "External client blocked from LAN & :8000; accesses published app exclusively via :18080"
+    }
+  ],
+  "links": [
+    {"a": "Private-App-Agent:eth0", "b": "Edge-FRR-FW:eth0", "subnet": "10.62.10.0/24"},
+    {"a": "Edge-FRR-FW:eth1", "b": "DMZ-Chisel-Edge:eth0", "subnet": "172.16.62.0/24"},
+    {"a": "Edge-FRR-FW:eth2", "b": "WAN-Client:eth0", "subnet": "10.62.30.0/24"}
+  ]
+}
