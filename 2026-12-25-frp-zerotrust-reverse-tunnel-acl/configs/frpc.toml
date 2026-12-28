@@ -1,0 +1,18 @@
+# configs/frpc.toml — Private LAN FRP Client (Outbound TLS Tunnel to DMZ-FRP-Edge :7000)
+serverAddr = "172.16.58.10"
+serverPort = 7000
+
+auth.method = "token"
+auth.token = "lab-frp-token-57"
+
+transport.tls.enable = true
+
+log.to = "/var/log/frp/frpc.log"
+log.level = "info"
+
+[[proxies]]
+name = "private-web-app"
+type = "tcp"
+localIP = "127.0.0.1"
+localPort = 8080
+remotePort = 18080

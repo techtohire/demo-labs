@@ -1,0 +1,51 @@
+{
+  "project_name": "ag-demo-frp-zerotrust-reverse-tunnel-acl",
+  "slug": "frp-zerotrust-reverse-tunnel-acl",
+  "featured_project": {
+    "name": "fatedier/frp",
+    "url": "https://github.com/fatedier/frp",
+    "stars": 111303,
+    "category": "Network Security"
+  },
+  "nodes": [
+    {
+      "name": "Private-App-Host",
+      "template": "FRR - LabForge",
+      "role": "Private LAN App (127.0.0.1:8080) + frpc Outbound TLS Tunnel Client (0 Inbound FW Ports!)",
+      "interfaces": [
+        {"name": "eth0", "ip": "10.58.10.10/24", "gateway": "10.58.10.1", "zone": "Private-LAN"}
+      ]
+    },
+    {
+      "name": "Edge-FRR-FW",
+      "template": "FRR - LabForge",
+      "role": "3-Zone Zero-Inbound Perimeter Firewall (Drops WAN->LAN & WAN->:7000) + Wire PCAP on eth1",
+      "interfaces": [
+        {"name": "eth0", "ip": "10.58.10.1/24", "zone": "Private-LAN"},
+        {"name": "eth1", "ip": "172.16.58.1/24", "zone": "DMZ-FRP-Edge"},
+        {"name": "eth2", "ip": "10.58.30.1/24", "zone": "WAN-Users"}
+      ]
+    },
+    {
+      "name": "DMZ-FRP-Edge",
+      "template": "FRR - LabForge",
+      "role": "frps v0.72.1 (:7000 forced TLS + token auth + allowPorts 18080-18090)",
+      "interfaces": [
+        {"name": "eth0", "ip": "172.16.58.10/24", "gateway": "172.16.58.1", "zone": "DMZ-FRP-Edge"}
+      ]
+    },
+    {
+      "name": "WAN-User",
+      "template": "FRR - LabForge",
+      "role": "External WAN Client reaching private app strictly via FRP Edge :18080",
+      "interfaces": [
+        {"name": "eth0", "ip": "10.58.30.10/24", "gateway": "10.58.30.1", "zone": "WAN-Users"}
+      ]
+    }
+  ],
+  "links": [
+    {"from": "Private-App-Host:eth0", "to": "Edge-FRR-FW:eth0", "subnet": "10.58.10.0/24", "purpose": "Private LAN (Outbound TLS :7000 ONLY)"},
+    {"from": "Edge-FRR-FW:eth1", "to": "DMZ-FRP-Edge:eth0", "subnet": "172.16.58.0/24", "purpose": "DMZ FRP Edge (:7000 TLS + :18080 Ingress) + PCAP"},
+    {"from": "Edge-FRR-FW:eth2", "to": "WAN-User:eth0", "subnet": "10.58.30.0/24", "purpose": "External WAN User (Direct LAN & :7000 DROPPED)"}
+  ]
+}

@@ -1,0 +1,17 @@
+# configs/frps.toml — Hardened FRP Edge Server (v0.72.1: Forced TLS, Token Auth & Strict allowPorts)
+bindAddr = "0.0.0.0"
+bindPort = 7000
+
+auth.method = "token"
+auth.token = "lab-frp-token-57"
+
+# Enforce encrypted TLS on every frpc control & tunnel connection!
+transport.tls.force = true
+
+# Strict Port-Publishing Guardrail: Only allow 18080-18090 (blocks rogue SSH/admin port publishing!)
+allowPorts = [
+  { start = 18080, end = 18090 }
+]
+
+log.to = "/var/log/frp/frps.log"
+log.level = "info"
