@@ -1,0 +1,70 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1280 720" width="1280" height="720" style="background:#F8FAFC; font-family:'DejaVu Sans', Arial, sans-serif;">
+  <rect x="20" y="20" width="1240" height="680" rx="18" fill="#FFFFFF" stroke="#CBD5E1" stroke-width="2"/>
+  <rect x="44" y="38" width="290" height="30" rx="15" fill="#EFF6FF" stroke="#93C5FD" stroke-width="1.5"/>
+  <text x="189" y="58" text-anchor="middle" font-size="13" font-weight="900" fill="#1D4ED8">NETWORK SECURITY • DEMO #45</text>
+  <text x="44" y="102" font-size="28" font-weight="900" fill="#0F172A">Squid Zero-Trust Egress Forward Proxy &amp; Domain Allowlist Lab</text>
+  <text x="44" y="128" font-size="14.5" font-weight="600" fill="#475569">squid-cache/squid v5.5 (3,200★) • Force All LAN Egress via DMZ Proxy, Allow Trusted Domains &amp; Block C2/Exfil + Methods</text>
+
+  <!-- Zone 1: LAN -->
+  <rect x="44" y="154" width="320" height="444" rx="14" fill="#EFF6FF" stroke="#93C5FD" stroke-width="1.8"/>
+  <text x="204" y="182" text-anchor="middle" font-size="14" font-weight="900" fill="#1D4ED8">CORPORATE LAN (10.45.10.0/24)</text>
+  <rect x="64" y="236" width="280" height="264" rx="12" fill="#FFFFFF" stroke="#2563EB" stroke-width="2.5"/>
+  <text x="204" y="268" text-anchor="middle" font-size="18" font-weight="900" fill="#0F172A">Corp-Client</text>
+  <text x="204" y="292" text-anchor="middle" font-size="13.5" font-weight="800" fill="#2563EB">eth0: 10.45.10.10/24</text>
+  <text x="204" y="320" text-anchor="middle" font-size="12.5" font-weight="700" fill="#334155">curl -x http://172.16.45.10:3128</text>
+  <rect x="82" y="340" width="244" height="32" rx="7" fill="#ECFDF5" stroke="#6EE7B7" stroke-width="1.2"/>
+  <text x="204" y="361" text-anchor="middle" font-size="12" font-weight="800" fill="#047857">ALLOW: updates.corp.lab</text>
+  <rect x="82" y="382" width="244" height="32" rx="7" fill="#FEF2F2" stroke="#FCA5A5" stroke-width="1.2"/>
+  <text x="204" y="403" text-anchor="middle" font-size="12" font-weight="800" fill="#B91C1C">403: evil-c2 &amp; exfil.shadow</text>
+  <text x="204" y="468" text-anchor="middle" font-size="12" font-weight="700" fill="#64748B">OOB eth1: DOWN (Air-Gapped)</text>
+
+  <!-- Zone 2: Firewall -->
+  <rect x="414" y="154" width="356" height="444" rx="14" fill="#FFFBEB" stroke="#FCD34D" stroke-width="1.8"/>
+  <text x="592" y="182" text-anchor="middle" font-size="14" font-weight="900" fill="#B45309">PERIMETER ROUTER &amp; FIREWALL</text>
+  <rect x="436" y="236" width="312" height="264" rx="12" fill="#FFFFFF" stroke="#D97706" stroke-width="2.5"/>
+  <text x="592" y="268" text-anchor="middle" font-size="18" font-weight="900" fill="#0F172A">Edge-FRR-FW</text>
+  <text x="592" y="292" text-anchor="middle" font-size="13" font-weight="800" fill="#B45309">eth0: .10.1 | eth1: .45.1 | eth2: .100.1</text>
+  <text x="592" y="318" text-anchor="middle" font-size="12.5" font-weight="700" fill="#334155">iptables-nft Default FORWARD DROP</text>
+  <rect x="454" y="336" width="276" height="32" rx="7" fill="#ECFDF5" stroke="#6EE7B7" stroke-width="1.2"/>
+  <text x="592" y="357" text-anchor="middle" font-size="12" font-weight="800" fill="#047857">ALLOW: LAN → Squid :3128 → WAN :80</text>
+  <rect x="454" y="378" width="276" height="32" rx="7" fill="#FEF2F2" stroke="#FCA5A5" stroke-width="1.2"/>
+  <text x="592" y="399" text-anchor="middle" font-size="12" font-weight="800" fill="#B91C1C">DROP: Direct LAN → WAN (:80)!</text>
+  <text x="592" y="444" text-anchor="middle" font-size="12" font-weight="800" fill="#1D4ED8">Wire PCAP Sensor on eth1 (:3128 + :80)</text>
+  <text x="592" y="476" text-anchor="middle" font-size="12" font-weight="700" fill="#64748B">OOB eth3: DOWN (Air-Gapped)</text>
+
+  <!-- Zone 3: DMZ Proxy & WAN -->
+  <rect x="820" y="154" width="416" height="444" rx="14" fill="#ECFDF5" stroke="#6EE7B7" stroke-width="1.8"/>
+  <text x="1028" y="182" text-anchor="middle" font-size="14" font-weight="900" fill="#047857">DMZ EGRESS PROXY &amp; SIMULATED WAN</text>
+
+  <rect x="842" y="206" width="372" height="176" rx="12" fill="#FFFFFF" stroke="#059669" stroke-width="2.5"/>
+  <text x="1028" y="236" text-anchor="middle" font-size="17" font-weight="900" fill="#0F172A">DMZ-Squid-Proxy (172.16.45.10:3128)</text>
+  <text x="1028" y="260" text-anchor="middle" font-size="12.5" font-weight="800" fill="#047857">Squid v5.5 • dstdomain Allowlist + Safe_ports</text>
+  <text x="1028" y="284" text-anchor="middle" font-size="12" font-weight="700" fill="#334155">Deny DELETE/TRACE/PUT &amp; Non-SSL CONNECT :22</text>
+  <rect x="860" y="298" width="336" height="32" rx="7" fill="#ECFDF5" stroke="#6EE7B7" stroke-width="1.2"/>
+  <text x="1028" y="319" text-anchor="middle" font-size="12" font-weight="800" fill="#047857">Logs: TCP_MISS/200 &amp; TCP_DENIED/403</text>
+  <text x="1028" y="362" text-anchor="middle" font-size="11.5" font-weight="700" fill="#64748B">OOB eth1: DOWN (Air-Gapped)</text>
+
+  <rect x="842" y="408" width="372" height="168" rx="12" fill="#FFFFFF" stroke="#DC2626" stroke-width="2.5"/>
+  <text x="1028" y="438" text-anchor="middle" font-size="17" font-weight="900" fill="#0F172A">WAN-Sim-Targets (198.51.100.10:80)</text>
+  <text x="1028" y="462" text-anchor="middle" font-size="12.5" font-weight="800" fill="#B91C1C">Multi-VHost WAN Origin + Hit Counter</text>
+  <text x="1028" y="486" text-anchor="middle" font-size="12" font-weight="700" fill="#334155">Verifies Via + XFF Headers &amp; 0 C2 Hits!</text>
+  <rect x="860" y="500" width="336" height="32" rx="7" fill="#FEF2F2" stroke="#FCA5A5" stroke-width="1.2"/>
+  <text x="1028" y="521" text-anchor="middle" font-size="12" font-weight="800" fill="#B91C1C">evil-c2 &amp; exfil.shadow Hits: 0!</text>
+  <text x="1028" y="558" text-anchor="middle" font-size="11.5" font-weight="700" fill="#64748B">OOB eth1: DOWN (Air-Gapped)</text>
+
+  <!-- Orthogonal Links -->
+  <line x1="344" y1="368" x2="436" y2="368" stroke="#2563EB" stroke-width="3.5"/>
+  <path d="M 748 346 L 794 346 L 794 294 L 842 294" fill="none" stroke="#059669" stroke-width="3.5"/>
+  <path d="M 748 400 L 794 400 L 794 492 L 842 492" fill="none" stroke="#DC2626" stroke-width="3.5"/>
+
+  <!-- Footer Legend -->
+  <rect x="44" y="618" width="1192" height="58" rx="12" fill="#F8FAFC" stroke="#CBD5E1" stroke-width="1.5"/>
+  <line x1="72" y1="647" x2="112" y2="647" stroke="#2563EB" stroke-width="4"/>
+  <text x="124" y="652" font-size="13.5" font-weight="800" fill="#0F172A">LAN → Proxy (:3128)</text>
+  <line x1="330" y1="647" x2="370" y2="647" stroke="#059669" stroke-width="4"/>
+  <text x="382" y="652" font-size="13.5" font-weight="800" fill="#0F172A">Allowed Egress → WAN (:80)</text>
+  <line x1="640" y1="647" x2="680" y2="647" stroke="#DC2626" stroke-width="4" stroke-dasharray="6,4"/>
+  <text x="692" y="652" font-size="13.5" font-weight="800" fill="#0F172A">Blocked Bypass / C2 / DELETE</text>
+  <rect x="936" y="631" width="280" height="32" rx="8" fill="#ECFDF5" stroke="#6EE7B7" stroke-width="1.2"/>
+  <text x="1076" y="652" text-anchor="middle" font-size="13" font-weight="900" fill="#047857">Air-Gapped GNS3 Lab • 6/6 Verified</text>
+</svg>

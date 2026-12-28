@@ -1,0 +1,40 @@
+{
+  "project_name": "ag-demo-squid-egress-allowlist-proxy-acl",
+  "category": "Network Security",
+  "upstream_repo": "https://github.com/squid-cache/squid",
+  "nodes": [
+    {
+      "name": "Corp-Client",
+      "template": "FRR - LabForge",
+      "zone": "Corporate LAN",
+      "interfaces": {"eth0": "10.45.10.10/24", "eth1": "OOB (DOWN during verify)"},
+      "default_gateway": "10.45.10.1"
+    },
+    {
+      "name": "Edge-FRR-FW",
+      "template": "FRR - LabForge",
+      "zone": "Perimeter Firewall",
+      "interfaces": {"eth0": "10.45.10.1/24", "eth1": "172.16.45.1/24", "eth2": "198.51.100.1/24", "eth3": "OOB (DOWN)"},
+      "policy": "Default FORWARD DROP; ALLOW LAN->DMZ:3128 & DMZ->WAN:80; DROP direct LAN->WAN"
+    },
+    {
+      "name": "DMZ-Squid-Proxy",
+      "template": "FRR - LabForge",
+      "zone": "DMZ Egress Proxy",
+      "interfaces": {"eth0": "172.16.45.10/24", "eth1": "OOB (DOWN)"},
+      "service": "Squid v5.5 Forward Proxy (:3128) — Domain Allowlist + Safe Ports + Method Deny"
+    },
+    {
+      "name": "WAN-Sim-Targets",
+      "template": "FRR - LabForge",
+      "zone": "Simulated External WAN",
+      "interfaces": {"eth0": "198.51.100.10/24", "eth1": "OOB (DOWN)"},
+      "service": "Multi-vhost ThreadingHTTPServer (:80) for updates.corp.lab, api.trusted.lab, evil-c2.attacker.lab, exfil.shadow.lab"
+    }
+  ],
+  "links": [
+    "Corp-Client:eth0 <-> Edge-FRR-FW:eth0 (10.45.10.0/24)",
+    "Edge-FRR-FW:eth1 <-> DMZ-Squid-Proxy:eth0 (172.16.45.0/24)",
+    "Edge-FRR-FW:eth2 <-> WAN-Sim-Targets:eth0 (198.51.100.0/24)"
+  ]
+}
