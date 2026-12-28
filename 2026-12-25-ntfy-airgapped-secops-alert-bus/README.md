@@ -1,26 +1,18 @@
-# ntfy v2.39.0 Air-Gapped SecOps Alert Bus & Least-Privilege RBAC Streaming (GNS3 Lab)
+# ntfy v2.39.0 Air-Gapped SecOps Alert Bus & Least-Privilege RBAC Streaming
 
-**Category:** Security Operations (SecOps)  
-**Upstream Repository:** [binwiederhier/ntfy](https://github.com/binwiederhier/ntfy) (`36,340★` at discovery • release `v2.39.0`)  
-**GNS3 Project Name:** `ag-demo-ntfy-airgapped-secops-alert-bus`
+Watch the demo: https://www.youtube.com/watch?v=TuV9XtMRYBY
 
-## Overview & Why ntfy Is Trending
-[ntfy](https://github.com/binwiederhier/ntfy) (`36,340★`, actively maintained Go static binary) is one of the most popular self-hosted HTTP pub-sub push notification and incident-alerting buses on GitHub. For **air-gapped, classified, or sovereign on-prem SOC environments** that cannot route security incidents through cloud Slack/PagerDuty APIs, `ntfy` provides a single static binary with **fail-closed `deny-all` RBAC**, **separate `write-only` sensor tokens vs `read-only` analyst tokens**, **SQLite message persistence**, and **real-time NDJSON/SSE/WebSocket streaming**!
+## Overview
 
-## Topology Diagram
-![ntfy Air-Gapped SecOps Alert Bus GNS3 Topology](gns3/topology.png)
+Build a sovereign on-prem Security Operations (SecOps) real-time alerting hub LIVE in GNS3 powered by binwiederhier/ntfy v2.39.0 (36,340 stars)! Watch the real live GitHub installation, enforce fail-closed deny-all RBAC separating write-only DMZ/Edge sensors from read-only SOC analysts, prove 4x cross-role 403 rejections, replay a 3-vector MITRE attack, and log into the REAL ntfy Web GUI (:8085) in Google Chrome - all recorded from un-doctored GNS3 device screens!
 
-## Two Ways to Replicate
+## Contents
 
-### Option A: Import Portable GNS3 Project
-Import `gns3/ntfy-airgapped-secops-alert-bus.gns3project`, start all nodes, and run `python3 scripts/setup_lab.py`.
+- `ntfy-airgapped-secops-alert-bus-chapters.txt` - video chapters
+- `ntfy-airgapped-secops-alert-bus-youtube-description.txt` - original YouTube description text
+- `demo-walkthrough.md` - demo walkthrough
+- `configs/` - dmz_web_app.py, edge-frr-fw.sh, edge_sensor.py, server.yml
+- `gns3/` - ntfy-airgapped-secops-alert-bus.gns3, ntfy-airgapped-secops-alert-bus.gns3project, topology.json, topology.png, topology.svg
+- `scripts/` - build_gns3_lab.py, setup_lab.py, verify.py
 
-### Option B: Build From Scratch via GNS3 REST API
-```bash
-export GNS3_SERVER="http://127.0.0.1:3080"
-python3 scripts/build_gns3_lab.py
-python3 scripts/setup_lab.py
-python3 scripts/verify.py | tee captures/verify-output.txt
-```
-Expected summary: `SUMMARY: 6/6 CHECKS PASSED`.  
-When done, stop all nodes and close `ag-demo-ntfy-airgapped-secops-alert-bus` in GNS3.
+These files accompany the video on the Network Technician channel.
