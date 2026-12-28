@@ -1,0 +1,19 @@
+# GoBGP v4.12.0 Programmatic RTBH Controller Configuration (AS 65400)
+[global.config]
+  as = 65400
+  router-id = "10.34.10.10"
+
+[[neighbors]]
+  [neighbors.config]
+    neighbor-address = "10.34.10.1"
+    peer-as = 65401
+  [neighbors.ebgp-multihop.config]
+    enabled = true
+    multihop-ttl = 2
+  [neighbors.timers.config]
+    connect-retry = 3
+    hold-time = 15
+    keepalive-interval = 5
+  [[neighbors.afi-safis]]
+    [neighbors.afi-safis.config]
+      afi-safi-name = "ipv4-unicast"

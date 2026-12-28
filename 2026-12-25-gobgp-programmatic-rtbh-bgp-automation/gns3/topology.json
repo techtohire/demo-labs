@@ -1,0 +1,16 @@
+{
+  "project_name": "ag-demo-gobgp-programmatic-rtbh-bgp-automation",
+  "nodes": [
+    {"name": "GoBGP-Controller", "template": "FRR - LabForge", "interfaces": {"eth0": "10.34.10.10/24", "eth1": "OOB-NAT (disabled before tests)"}, "asn": 65400, "role": "osrg/gobgp v4.12.0 programmatic BGP RTBH controller"},
+    {"name": "Edge-FRR-GW", "template": "FRR - LabForge", "interfaces": {"eth0": "10.34.10.1/24", "eth1": "10.34.30.1/24", "eth2": "172.16.34.1/24"}, "asn": 65401, "role": "FRR edge router matching community 65400:666 -> blackhole 192.0.2.1"},
+    {"name": "Attacker-WAN", "template": "FRR - LabForge", "interfaces": {"eth0": "10.34.30.10/24"}, "role": "WAN client/attacker testing baseline, RTBH drop, and post-withdraw recovery"},
+    {"name": "Protected-App", "template": "FRR - LabForge", "interfaces": {"eth0": "172.16.34.10/24", "lo": "172.16.34.100/32"}, "role": "Protected DMZ host & surgical /32 VIP (:8080)"},
+    {"name": "OOB-NAT", "template": "NAT", "interfaces": {"nat0": "DHCP"}, "role": "Temporary binary install NAT (disabled prior to verification)"}
+  ],
+  "links": [
+    "GoBGP-Controller:eth0 <-> Edge-FRR-GW:eth0 (10.34.10.0/24 — eBGP TCP/179 Wire PCAP)",
+    "Attacker-WAN:eth0 <-> Edge-FRR-GW:eth1 (10.34.30.0/24)",
+    "Edge-FRR-GW:eth2 <-> Protected-App:eth0 (172.16.34.0/24)",
+    "GoBGP-Controller:eth1 <-> OOB-NAT:nat0 (disabled during verification)"
+  ]
+}
