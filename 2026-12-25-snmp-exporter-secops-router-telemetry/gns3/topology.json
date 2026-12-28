@@ -1,0 +1,53 @@
+{
+  "project_name": "ag-demo-snmp-exporter-secops-router-telemetry",
+  "title": "Prometheus SNMP Exporter v0.31.0 Multi-Zone SecOps Router Telemetry Lab",
+  "upstream_repo": "https://github.com/prometheus/snmp_exporter",
+  "stars_at_discovery": 2214,
+  "category": "Security Operations (SecOps)",
+  "nodes": [
+    {
+      "name": "SecOps-Scraper",
+      "template": "FRR - LabForge",
+      "role": "Authorized SecOps Prometheus Scraper Querying :9116 (Direct UDP/161 Blocked!)",
+      "interfaces": [{"name": "eth0", "ip": "10.78.10.10/24", "gateway": "10.78.10.1"}]
+    },
+    {
+      "name": "Mgmt-FRR-FW",
+      "template": "FRR - LabForge",
+      "role": "4-Zone iptables-nft Default FORWARD DROP Firewall & Live PCAP Sensor",
+      "interfaces": [
+        {"name": "eth0", "ip": "10.78.10.1/24", "zone": "SecOps Scraper Zone"},
+        {"name": "eth1", "ip": "172.16.78.1/24", "zone": "SNMP Exporter Proxy Zone"},
+        {"name": "eth2", "ip": "10.78.20.1/24", "zone": "Core Router Telemetry Zone"},
+        {"name": "eth3", "ip": "10.78.30.1/24", "zone": "Untrusted WAN Zone"}
+      ]
+    },
+    {
+      "name": "SNMP-Exporter-Hub",
+      "template": "FRR - LabForge",
+      "role": "Prometheus snmp_exporter v0.31.0 Proxy (:9116) Holding Scoped SNMP Auth",
+      "interfaces": [{"name": "eth0", "ip": "172.16.78.10/24", "gateway": "172.16.78.1"}]
+    },
+    {
+      "name": "Core-FRR-Router",
+      "template": "FRR - LabForge",
+      "role": "Managed Core Router Running Hardened Net-SNMP snmpd (UDP/161 Restricted to .78.10/32)",
+      "interfaces": [
+        {"name": "eth0", "ip": "10.78.20.10/24", "gateway": "10.78.20.1"},
+        {"name": "dummy0", "ip": "10.255.78.1/32", "role": "Monitored Transit Link (Flap Test)"}
+      ]
+    },
+    {
+      "name": "WAN-Spoofer",
+      "template": "FRR - LabForge",
+      "role": "Untrusted External Host Probing :9116 and UDP/161 (Dropped Cold at Mgmt-FRR-FW)",
+      "interfaces": [{"name": "eth0", "ip": "10.78.30.10/24", "gateway": "10.78.30.1"}]
+    }
+  ],
+  "links": [
+    {"a": "SecOps-Scraper:eth0", "b": "Mgmt-FRR-FW:eth0", "subnet": "10.78.10.0/24"},
+    {"a": "Mgmt-FRR-FW:eth1", "b": "SNMP-Exporter-Hub:eth0", "subnet": "172.16.78.0/24"},
+    {"a": "Mgmt-FRR-FW:eth2", "b": "Core-FRR-Router:eth0", "subnet": "10.78.20.0/24"},
+    {"a": "Mgmt-FRR-FW:eth3", "b": "WAN-Spoofer:eth0", "subnet": "10.78.30.0/24"}
+  ]
+}
