@@ -1,0 +1,63 @@
+{
+  "project_name": "ag-demo-openvpn-tlscrypt-s2s-routed-tunnel",
+  "slug": "openvpn-tlscrypt-s2s-routed-tunnel",
+  "featured_project": {
+    "name": "OpenVPN/openvpn",
+    "url": "https://github.com/OpenVPN/openvpn",
+    "stars": 15033,
+    "category": "Network Security"
+  },
+  "nodes": [
+    {
+      "name": "HQ-App-Host",
+      "template": "FRR - LabForge",
+      "role": "Internal HQ Confidential API (:8080 serving SECRET_OPENVPN_PAYLOAD_54)",
+      "interfaces": [
+        {"name": "eth0", "ip": "10.55.10.10/24", "gateway": "10.55.10.1", "zone": "HQ-LAN"}
+      ]
+    },
+    {
+      "name": "HQ-OpenVPN-GW",
+      "template": "FRR - LabForge",
+      "role": "OpenVPN Server (UDP/1194, X.509 PKI + tls-crypt + AES-256-GCM, tun0 10.254.55.1)",
+      "interfaces": [
+        {"name": "eth0", "ip": "10.55.10.1/24", "zone": "HQ-LAN"},
+        {"name": "eth1", "ip": "198.51.100.10/24", "zone": "ISP-A"},
+        {"name": "tun0", "ip": "10.254.55.1/24", "zone": "OpenVPN-Tunnel"}
+      ]
+    },
+    {
+      "name": "ISP-WAN-Router",
+      "template": "FRR - LabForge",
+      "role": "Blind Public Transit Router (0 private routes!) + Wire PCAP on eth0",
+      "interfaces": [
+        {"name": "eth0", "ip": "198.51.100.1/24", "zone": "ISP-A"},
+        {"name": "eth1", "ip": "203.0.113.1/24", "zone": "ISP-B"}
+      ]
+    },
+    {
+      "name": "Branch-OpenVPN-GW",
+      "template": "FRR - LabForge",
+      "role": "OpenVPN Client (dials 198.51.100.10:1194, tls-crypt + remote-cert-tls server, tun0 10.254.55.2)",
+      "interfaces": [
+        {"name": "eth0", "ip": "203.0.113.10/24", "zone": "ISP-B"},
+        {"name": "eth1", "ip": "10.55.20.1/24", "zone": "Branch-LAN"},
+        {"name": "tun0", "ip": "10.254.55.2/24", "zone": "OpenVPN-Tunnel"}
+      ]
+    },
+    {
+      "name": "Branch-Client",
+      "template": "FRR - LabForge",
+      "role": "Branch Workstation querying HQ Confidential API across encrypted tunnel",
+      "interfaces": [
+        {"name": "eth0", "ip": "10.55.20.10/24", "gateway": "10.55.20.1", "zone": "Branch-LAN"}
+      ]
+    }
+  ],
+  "links": [
+    {"from": "HQ-App-Host:eth0", "to": "HQ-OpenVPN-GW:eth0", "subnet": "10.55.10.0/24", "purpose": "HQ Private LAN"},
+    {"from": "HQ-OpenVPN-GW:eth1", "to": "ISP-WAN-Router:eth0", "subnet": "198.51.100.0/24", "purpose": "Untrusted ISP-A Transit (Encrypted UDP/1194 + PCAP)"},
+    {"from": "ISP-WAN-Router:eth1", "to": "Branch-OpenVPN-GW:eth0", "subnet": "203.0.113.0/24", "purpose": "Untrusted ISP-B Transit (Encrypted UDP/1194)"},
+    {"from": "Branch-OpenVPN-GW:eth1", "to": "Branch-Client:eth0", "subnet": "10.55.20.0/24", "purpose": "Branch Private LAN"}
+  ]
+}

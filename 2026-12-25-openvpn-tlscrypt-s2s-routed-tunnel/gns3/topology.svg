@@ -1,0 +1,106 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1200 680" width="1200" height="680">
+  <defs>
+    <marker id="arr-blue" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse">
+      <path d="M 0 1 L 10 5 L 0 9 z" fill="#2563EB"/>
+    </marker>
+    <marker id="arr-green" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse">
+      <path d="M 0 1 L 10 5 L 0 9 z" fill="#059669"/>
+    </marker>
+  </defs>
+
+  <rect x="0" y="0" width="1200" height="680" fill="#F8FAFC"/>
+  <rect x="20" y="18" width="1160" height="644" rx="14" fill="#FFFFFF" stroke="#CBD5E1" stroke-width="1.5"/>
+
+  <text x="48" y="58" font-family="Inter, Arial, sans-serif" font-size="24" font-weight="700" fill="#0F172A">OpenVPN TLS-Crypt &amp; AES-256-GCM Site-to-Site Routed VPN Lab</text>
+  <text x="48" y="84" font-family="Inter, Arial, sans-serif" font-size="13.5" fill="#475569">OpenVPN/openvpn (15,033&#9733;) | 5-Node Air-Gapped GNS3 Lab | Blind ISP Transit (0 Private Routes) • Zero Cleartext Leaks in Wire PCAP</text>
+
+  <!-- Zones -->
+  <rect x="44" y="116" width="386" height="410" rx="12" fill="#EFF6FF" stroke="#93C5FD" stroke-width="1.5"/>
+  <text x="62" y="142" font-family="Inter, Arial, sans-serif" font-size="12.5" font-weight="700" fill="#1D4ED8">SITE A: HQ SITE (10.55.10.0/24)</text>
+
+  <rect x="454" y="116" width="292" height="410" rx="12" fill="#FEF2F2" stroke="#FCA5A5" stroke-width="1.5"/>
+  <text x="472" y="142" font-family="Inter, Arial, sans-serif" font-size="12.5" font-weight="700" fill="#B91C1C">BLIND PUBLIC ISP (0 PRIV ROUTES)</text>
+
+  <rect x="770" y="116" width="386" height="410" rx="12" fill="#ECFDF5" stroke="#6EE7B7" stroke-width="1.5"/>
+  <text x="788" y="142" font-family="Inter, Arial, sans-serif" font-size="12.5" font-weight="700" fill="#047857">SITE B: BRANCH SITE (10.55.20.0/24)</text>
+
+  <!-- Encrypted Tunnel Arch Banner -->
+  <rect x="242" y="160" width="716" height="36" rx="18" fill="#ECFDF5" stroke="#059669" stroke-width="2" stroke-dasharray="7 4"/>
+  <text x="600" y="183" text-anchor="middle" font-family="Inter, Arial, sans-serif" font-size="13" font-weight="700" fill="#065F46">OpenVPN Encrypted Tunnel (UDP/1194 • tls-crypt • AES-256-GCM • tun0 10.254.55.1 &#8596; .2)</text>
+
+  <!-- 5 Nodes -->
+  <rect x="58" y="236" width="166" height="218" rx="10" fill="#FFFFFF" stroke="#2563EB" stroke-width="2"/>
+  <rect x="58" y="236" width="166" height="32" rx="10" fill="#2563EB"/>
+  <rect x="58" y="258" width="166" height="10" fill="#2563EB"/>
+  <text x="141" y="257" text-anchor="middle" font-family="Inter, Arial, sans-serif" font-size="12.5" font-weight="700" fill="#FFFFFF">HQ-App-Host</text>
+  <text x="70" y="290" font-family="monospace" font-size="11" fill="#1E293B">eth0: .55.10.10</text>
+  <text x="70" y="312" font-family="Inter, Arial, sans-serif" font-size="11" font-weight="600" fill="#1E40AF">Confidential API</text>
+  <text x="70" y="332" font-family="monospace" font-size="10.5" fill="#334155">TCP :8080</text>
+  <text x="70" y="362" font-family="Inter, Arial, sans-serif" font-size="10.5" font-weight="600" fill="#047857">SECRET_OPENVPN</text>
+  <text x="70" y="378" font-family="Inter, Arial, sans-serif" font-size="10.5" font-weight="600" fill="#047857">_PAYLOAD_54</text>
+  <text x="70" y="428" font-family="monospace" font-size="10" fill="#64748B">OOB eth1: DOWN</text>
+
+  <rect x="242" y="220" width="174" height="250" rx="10" fill="#FFFFFF" stroke="#2563EB" stroke-width="2"/>
+  <rect x="242" y="220" width="174" height="32" rx="10" fill="#2563EB"/>
+  <rect x="242" y="242" width="174" height="10" fill="#2563EB"/>
+  <text x="329" y="241" text-anchor="middle" font-family="Inter, Arial, sans-serif" font-size="12.5" font-weight="700" fill="#FFFFFF">HQ-OpenVPN-GW</text>
+  <text x="254" y="274" font-family="monospace" font-size="10.5" fill="#1E293B">eth0: 10.55.10.1</text>
+  <text x="254" y="294" font-family="monospace" font-size="10.5" fill="#B91C1C">eth1: 198.51.100.10</text>
+  <text x="254" y="314" font-family="monospace" font-size="10.5" fill="#047857">tun0: 10.254.55.1</text>
+  <line x1="254" y1="328" x2="404" y2="328" stroke="#E2E8F0"/>
+  <text x="254" y="348" font-family="Inter, Arial, sans-serif" font-size="11" font-weight="700" fill="#1D4ED8">OpenVPN Server</text>
+  <text x="254" y="368" font-family="Inter, Arial, sans-serif" font-size="10.5" fill="#334155">UDP/1194 + tls-crypt</text>
+  <text x="254" y="388" font-family="Inter, Arial, sans-serif" font-size="10.5" fill="#334155">X.509 PKI + iroute</text>
+  <text x="254" y="408" font-family="Inter, Arial, sans-serif" font-size="10.5" font-weight="600" fill="#047857">AES-256-GCM</text>
+  <text x="254" y="446" font-family="monospace" font-size="10" fill="#64748B">OOB eth2: DOWN</text>
+
+  <rect x="478" y="220" width="244" height="250" rx="10" fill="#FFFFFF" stroke="#DC2626" stroke-width="2"/>
+  <rect x="478" y="220" width="244" height="32" rx="10" fill="#DC2626"/>
+  <rect x="478" y="242" width="244" height="10" fill="#DC2626"/>
+  <text x="600" y="241" text-anchor="middle" font-family="Inter, Arial, sans-serif" font-size="13" font-weight="700" fill="#FFFFFF">ISP-WAN-Router (Blind)</text>
+  <text x="492" y="274" font-family="monospace" font-size="11" fill="#1E293B">eth0: 198.51.100.1/24</text>
+  <text x="492" y="294" font-family="monospace" font-size="11" fill="#1E293B">eth1: 203.0.113.1/24</text>
+  <line x1="492" y1="310" x2="708" y2="310" stroke="#E2E8F0"/>
+  <text x="492" y="332" font-family="Inter, Arial, sans-serif" font-size="11.5" font-weight="700" fill="#B91C1C">0 Private 10.55.x Routes!</text>
+  <text x="492" y="354" font-family="Inter, Arial, sans-serif" font-size="11" fill="#334155">Forwards ONLY public WAN</text>
+  <text x="492" y="374" font-family="Inter, Arial, sans-serif" font-size="11" fill="#334155">UDP/1194 ciphertext frames</text>
+  <text x="492" y="402" font-family="Inter, Arial, sans-serif" font-size="11" font-weight="700" fill="#047857">tcpdump eth0: 0 Cleartext Leaks!</text>
+  <text x="492" y="446" font-family="monospace" font-size="10" fill="#64748B">OOB eth2: DOWN</text>
+
+  <rect x="784" y="220" width="174" height="250" rx="10" fill="#FFFFFF" stroke="#059669" stroke-width="2"/>
+  <rect x="784" y="220" width="174" height="32" rx="10" fill="#059669"/>
+  <rect x="784" y="242" width="174" height="10" fill="#059669"/>
+  <text x="871" y="241" text-anchor="middle" font-family="Inter, Arial, sans-serif" font-size="12.5" font-weight="700" fill="#FFFFFF">Branch-OpenVPN-GW</text>
+  <text x="796" y="274" font-family="monospace" font-size="10.5" fill="#B91C1C">eth0: 203.0.113.10</text>
+  <text x="796" y="294" font-family="monospace" font-size="10.5" fill="#1E293B">eth1: 10.55.20.1</text>
+  <text x="796" y="314" font-family="monospace" font-size="10.5" fill="#047857">tun0: 10.254.55.2</text>
+  <line x1="796" y1="328" x2="946" y2="328" stroke="#E2E8F0"/>
+  <text x="796" y="348" font-family="Inter, Arial, sans-serif" font-size="11" font-weight="700" fill="#047857">OpenVPN Client</text>
+  <text x="796" y="368" font-family="Inter, Arial, sans-serif" font-size="10.5" fill="#334155">remote-cert-tls server</text>
+  <text x="796" y="388" font-family="Inter, Arial, sans-serif" font-size="10.5" fill="#334155">Fail-closed teardown</text>
+  <text x="796" y="408" font-family="Inter, Arial, sans-serif" font-size="10.5" font-weight="600" fill="#047857">Auto-reconnect OK</text>
+  <text x="796" y="446" font-family="monospace" font-size="10" fill="#64748B">OOB eth2: DOWN</text>
+
+  <rect x="976" y="236" width="166" height="218" rx="10" fill="#FFFFFF" stroke="#059669" stroke-width="2"/>
+  <rect x="976" y="236" width="166" height="32" rx="10" fill="#059669"/>
+  <rect x="976" y="258" width="166" height="10" fill="#059669"/>
+  <text x="1059" y="257" text-anchor="middle" font-family="Inter, Arial, sans-serif" font-size="12.5" font-weight="700" fill="#FFFFFF">Branch-Client</text>
+  <text x="988" y="290" font-family="monospace" font-size="11" fill="#1E293B">eth0: .55.20.10</text>
+  <text x="988" y="312" font-family="Inter, Arial, sans-serif" font-size="11" font-weight="600" fill="#047857">Encrypted Client</text>
+  <text x="988" y="334" font-family="Inter, Arial, sans-serif" font-size="10.5" fill="#334155">ping 10.55.10.10</text>
+  <text x="988" y="354" font-family="Inter, Arial, sans-serif" font-size="10.5" fill="#334155">curl :8080/secret</text>
+  <text x="988" y="380" font-family="Inter, Arial, sans-serif" font-size="10.5" font-weight="600" fill="#DC2626">Tunnel Down = ISO</text>
+  <text x="988" y="428" font-family="monospace" font-size="10" fill="#64748B">OOB eth1: DOWN</text>
+
+  <!-- Orthogonal Links -->
+  <line x1="224" y1="344" x2="242" y2="344" stroke="#2563EB" stroke-width="3"/>
+  <line x1="416" y1="344" x2="478" y2="344" stroke="#059669" stroke-width="3"/>
+  <line x1="722" y1="344" x2="784" y2="344" stroke="#059669" stroke-width="3"/>
+  <line x1="958" y1="344" x2="976" y2="344" stroke="#059669" stroke-width="3"/>
+
+  <!-- Bottom Strip -->
+  <rect x="44" y="556" width="1112" height="86" rx="10" fill="#F1F5F9" stroke="#CBD5E1" stroke-width="1.2"/>
+  <text x="66" y="582" font-family="Inter, Arial, sans-serif" font-size="13" font-weight="700" fill="#0F172A">Automated 6-Check Verification Flow (scripts/verify.py):</text>
+  <text x="66" y="604" font-family="Inter, Arial, sans-serif" font-size="12" fill="#334155">1. Air-Gap &amp; Blind ISP (0 private routes)   |   2. TLS-Crypt + AES-256-GCM tun0 UP   |   3. Branch &#8594; HQ Ping + SECRET_OPENVPN_PAYLOAD_54</text>
+  <text x="66" y="626" font-family="Inter, Arial, sans-serif" font-size="12" fill="#334155">4. OpenVPN status rx/tx counters verified   |   5. Fail-closed teardown &amp; 200 recovery   |   6. Blind ISP PCAP: UDP/1194 ONLY, 0 cleartext leaks!</text>
+</svg>
