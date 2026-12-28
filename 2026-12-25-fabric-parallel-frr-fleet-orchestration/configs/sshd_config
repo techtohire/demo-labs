@@ -1,0 +1,10 @@
+# Hardened Pubkey-Only OpenSSH Config for Core FRR Router Fleet (Demo #66)
+Port 22
+HostKey /etc/ssh/ssh_host_ed25519_key
+PermitRootLogin prohibit-password
+PasswordAuthentication no
+KbdInteractiveAuthentication no
+PubkeyAuthentication yes
+AuthorizedKeysFile /root/.ssh/authorized_keys
+Subsystem sftp /usr/lib/ssh/sftp-server
+AllowUsers root

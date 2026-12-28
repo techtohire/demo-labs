@@ -1,0 +1,44 @@
+{
+  "project_name": "ag-demo-fabric-parallel-frr-fleet-orchestration",
+  "category": "Network Automation",
+  "upstream_repo": "https://github.com/fabric/fabric",
+  "nodes": [
+    {
+      "name": "NetAuto-Fabric",
+      "template": "FRR - LabForge",
+      "interfaces": {"eth0": "10.67.10.10/24", "eth1": "DOWN (air-gapped OOB)"},
+      "role": "Fabric 3.2.3 ThreadingGroup controller managing Core-FRR-R1 & R2 in parallel over Ed25519 SSHv2"
+    },
+    {
+      "name": "Mgmt-FRR-FW",
+      "template": "FRR - LabForge",
+      "interfaces": {"eth0": "10.67.10.1/24", "eth1": "172.16.67.1/24", "eth2": "10.67.30.1/24", "eth3": "DOWN (air-gapped OOB)"},
+      "role": "Stateful iptables-nft firewall dropping Corp-User :22 & capturing eth1 parallel SSHv2 PCAP"
+    },
+    {
+      "name": "Core-FRR-R1",
+      "template": "FRR - LabForge",
+      "interfaces": {"eth0": "172.16.67.11/24", "lo": "10.255.67.1/32", "eth1": "DOWN (air-gapped OOB)"},
+      "role": "Core FRR router #1 with pubkey-only OpenSSH + SFTP"
+    },
+    {
+      "name": "Core-FRR-R2",
+      "template": "FRR - LabForge",
+      "interfaces": {"eth0": "172.16.67.12/24", "lo": "10.255.67.2/32", "eth1": "DOWN (air-gapped OOB)"},
+      "role": "Core FRR router #2 with pubkey-only OpenSSH + SFTP"
+    },
+    {
+      "name": "Corp-User",
+      "template": "FRR - LabForge",
+      "interfaces": {"eth0": "10.67.30.10/24", "eth1": "DOWN (air-gapped OOB)"},
+      "role": "Untrusted user host blocked from reaching BOTH routers on TCP/22"
+    }
+  ],
+  "links": [
+    {"a": "NetAuto-Fabric:eth0", "b": "Mgmt-FRR-FW:eth0", "subnet": "10.67.10.0/24"},
+    {"a": "Mgmt-FRR-FW:eth1", "b": "Core-Mgmt-Switch:port0", "subnet": "172.16.67.0/24"},
+    {"a": "Core-Mgmt-Switch:port1", "b": "Core-FRR-R1:eth0", "subnet": "172.16.67.0/24"},
+    {"a": "Core-Mgmt-Switch:port2", "b": "Core-FRR-R2:eth0", "subnet": "172.16.67.0/24"},
+    {"a": "Mgmt-FRR-FW:eth2", "b": "Corp-User:eth0", "subnet": "10.67.30.0/24"}
+  ]
+}
