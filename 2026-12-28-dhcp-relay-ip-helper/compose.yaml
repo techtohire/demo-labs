@@ -1,0 +1,14 @@
+services:
+  relay:
+    image: alpine:3.22
+    container_name: dhcprelay-demo-relay
+    cap_add: [NET_ADMIN, SYS_ADMIN]
+    sysctls:
+      net.ipv4.ip_forward: "1"
+    volumes:
+      - .:/lab:ro
+    working_dir: /lab
+    command: ["sleep", "infinity"]
+networks:
+  default:
+    name: dhcprelay-demo-net

@@ -1,0 +1,4 @@
+#!/bin/sh
+pid=$(cat /run/"$1")
+shift
+exec nsenter -t "$pid" -n -- "$@"
