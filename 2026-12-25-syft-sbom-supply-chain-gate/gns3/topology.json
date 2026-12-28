@@ -1,0 +1,42 @@
+{
+  "project_name": "ag-demo-syft-sbom-supply-chain-gate",
+  "title": "Anchore Syft v1.58.0 Multi-Zone DevSecOps SBOM Supply-Chain Gate Lab",
+  "upstream_repo": "https://github.com/anchore/syft",
+  "stars_at_discovery": 10129,
+  "category": "Open-Source Security Tools",
+  "nodes": [
+    {
+      "name": "Build-Runner",
+      "template": "FRR - LabForge",
+      "role": "CI/CD Artifact Builder & Anchore Syft v1.58.0 SBOM Generator (CycloneDX 1.6 & SPDX 2.3)",
+      "interfaces": [{"name": "eth0", "ip": "10.77.10.10/24", "gateway": "10.77.10.1"}]
+    },
+    {
+      "name": "Edge-FRR-FW",
+      "template": "FRR - LabForge",
+      "role": "3-Zone iptables-nft Perimeter Firewall (Default FORWARD DROP + Live Wire PCAP on eth1)",
+      "interfaces": [
+        {"name": "eth0", "ip": "10.77.10.1/24", "zone": "CI/CD Build Zone"},
+        {"name": "eth1", "ip": "172.16.77.1/24", "zone": "Protected Release Gate Zone"},
+        {"name": "eth2", "ip": "10.77.30.1/24", "zone": "Untrusted WAN Zone"}
+      ]
+    },
+    {
+      "name": "Release-Gate-Hub",
+      "template": "FRR - LabForge",
+      "role": "Authenticated CycloneDX SBOM Policy Admission Gate (:8080) & Immutable Audit Ledger",
+      "interfaces": [{"name": "eth0", "ip": "172.16.77.10/24", "gateway": "172.16.77.1"}]
+    },
+    {
+      "name": "WAN-Untrusted",
+      "template": "FRR - LabForge",
+      "role": "Untrusted External Host Probing Release-Gate-Hub :8080 (Dropped Cold by Edge-FRR-FW)",
+      "interfaces": [{"name": "eth0", "ip": "10.77.30.10/24", "gateway": "10.77.30.1"}]
+    }
+  ],
+  "links": [
+    {"a": "Build-Runner:eth0", "b": "Edge-FRR-FW:eth0", "subnet": "10.77.10.0/24"},
+    {"a": "Edge-FRR-FW:eth1", "b": "Release-Gate-Hub:eth0", "subnet": "172.16.77.0/24"},
+    {"a": "Edge-FRR-FW:eth2", "b": "WAN-Untrusted:eth0", "subnet": "10.77.30.0/24"}
+  ]
+}

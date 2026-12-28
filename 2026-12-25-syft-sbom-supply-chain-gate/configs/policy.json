@@ -1,0 +1,17 @@
+{
+  "policy_name": "enterprise-python-supply-chain-gate-v1",
+  "required_bom_format": "CycloneDX",
+  "min_components": 3,
+  "blocked_packages": [
+    {
+      "name": "pyyaml",
+      "max_blocked_version": "5.3.1",
+      "reason": "CVE-2020-14343 arbitrary code execution in legacy PyYAML < 5.4"
+    },
+    {
+      "name": "telnetlib3",
+      "max_blocked_version": "99.0.0",
+      "reason": "Unencrypted legacy telnet transport prohibited in production builds"
+    }
+  ]
+}
