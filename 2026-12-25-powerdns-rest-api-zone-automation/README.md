@@ -1,20 +1,19 @@
-# PowerDNS Authoritative REST API Zone Automation & AXFR ACL Lab (GNS3 Demo #50)
+# PowerDNS Authoritative REST API Zone Automation & AXFR ACL Lab
 
-Build and verify a 100% air-gapped 3-zone DNS automation lab in GNS3 using **[PowerDNS/pdns](https://github.com/PowerDNS/pdns)** (4,558★ on GitHub).
+Watch the demo: https://www.youtube.com/watch?v=vHvU1HPihto
 
-## Learning Objectives
-- Protect the PowerDNS Authoritative HTTP REST API (`:8081`) at both the perimeter firewall (`Edge-FRR-FW` drops untrusted client access) and `webserver-allow-from`.
-- Programmatically create zone `corp.lab.` (`HTTP 201`) and perform zero-downtime live blue/green `PATCH /rrsets` cutovers (`api.corp.lab` `172.16.50.100 -> 172.16.50.200` + `canary.corp.lab -> 172.16.50.201`).
-- Enforce `allow-axfr-ips` so untrusted `Client-Resolver` AXFR zone transfers are REFUSED while authorized `NetAuto-Controller` succeeds.
-- Capture real PowerDNS REST API (`TCP/8081`) and DNS/AXFR (`UDP/TCP 53`) packets on `Edge-FRR-FW eth1`.
+## Overview
 
-## Topology & IP Plan
+Celebrate our 50th GNS3 masterclass by building a live-internet 3-zone DNS automation lab featuring PowerDNS/pdns (4,558★), Prometheus v3.2.1, and Grafana OSS v11.5.2! Watch real un-doctored GNS3 consoles install all three products live over GNS3 NAT, shield REST API :8081 on Edge-FRR-FW, automate corp.lab. zone creation (HTTP 201) & live blue/green PATCH cutover (.100 -> .200 + canary .201), explore ALL THREE Web GUIs in Google Chrome (PowerDNS :8081, Prometheus :9090, Grafana :3000), prove strict AXFR ACL enforcement, and test your knowledge with a 3-question Quiz!
 
-![Topology](gns3/topology.png)
+## Contents
 
-## Two Replication Paths
-- **Option A:** Import `gns3/powerdns-rest-api-zone-automation.gns3project` in GNS3, then run `python3 scripts/setup_lab.py && python3 scripts/verify.py`.
-- **Option B:** Run `python3 scripts/build_gns3_lab.py && python3 scripts/setup_lab.py && python3 scripts/verify.py`.
+- `scripts/` — build_gns3_lab.py, setup_lab.py, verify.py
+- `configs/` — pdns-schema.sql, pdns.conf
+- `gns3/` — powerdns-rest-api-zone-automation.gns3, powerdns-rest-api-zone-automation.gns3project, topology.json, topology.png, topology.svg
+- `README.md` (this file)
+- `demo-walkthrough.md`
+- `powerdns-rest-api-zone-automation-chapters.txt`
+- `powerdns-rest-api-zone-automation-youtube-description.txt`
 
-## Cleanup
-Stop all nodes and close project `ag-demo-powerdns-rest-api-zone-automation` in GNS3 when finished.
+These files accompany the video on the Network Technician channel.
