@@ -1,0 +1,36 @@
+{
+  "project_name": "ag-demo-dnscrypt-proxy-doh-gateway-cloaking-blocklist",
+  "category": "Network Security",
+  "upstream_repo": "https://github.com/DNSCrypt/dnscrypt-proxy",
+  "nodes": [
+    {
+      "name": "Corp-Client",
+      "template": "FRR - LabForge",
+      "interfaces": {"eth0": "10.66.10.10/24", "eth1": "DOWN (air-gapped OOB)"},
+      "role": "Corporate client forced through DMZ-DNSCrypt-Proxy; direct upstream bypass dropped"
+    },
+    {
+      "name": "Edge-FRR-FW",
+      "template": "FRR - LabForge",
+      "interfaces": {"eth0": "10.66.10.1/24", "eth1": "172.16.66.1/24", "eth2": "10.66.30.1/24", "eth3": "DOWN (air-gapped OOB)"},
+      "role": "Zero-bypass iptables-nft firewall allowing ONLY encrypted TCP/443 upstream DoH + eth2 PCAP"
+    },
+    {
+      "name": "DMZ-DNSCrypt-Proxy",
+      "template": "FRR - LabForge",
+      "interfaces": {"eth0": "172.16.66.10/24", "eth1": "DOWN (air-gapped OOB)"},
+      "role": "DNSCrypt-Proxy v2.1.22 with sdns:// pinned DoH, cloaking-rules.txt, blocked-names.txt & query.log"
+    },
+    {
+      "name": "Upstream-DoH-DNS",
+      "template": "FRR - LabForge",
+      "interfaces": {"eth0": "10.66.30.10/24", "eth1": "DOWN (air-gapped OOB)"},
+      "role": "RFC 8484 DNS-over-HTTPS TLS server (:443/dns-query)"
+    }
+  ],
+  "links": [
+    {"a": "Corp-Client:eth0", "b": "Edge-FRR-FW:eth0", "subnet": "10.66.10.0/24"},
+    {"a": "Edge-FRR-FW:eth1", "b": "DMZ-DNSCrypt-Proxy:eth0", "subnet": "172.16.66.0/24"},
+    {"a": "Edge-FRR-FW:eth2", "b": "Upstream-DoH-DNS:eth0", "subnet": "10.66.30.0/24"}
+  ]
+}

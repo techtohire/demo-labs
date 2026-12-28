@@ -1,0 +1,24 @@
+# DNSCrypt-Proxy v2.1.22 Encrypted DoH Gateway, Cloaking & Blocklist Config (Demo #65)
+listen_addresses = ['172.16.66.10:53']
+server_names = ['lab-doh-upstream']
+ipv4_servers = false
+ipv6_servers = false
+dnscrypt_servers = false
+doh_servers = true
+require_dnssec = false
+require_nolog = false
+require_nofilter = false
+ignore_system_dns = true
+netprobe_timeout = 0
+cache = false
+cloaking_rules = '/etc/dnscrypt-proxy/cloaking-rules.txt'
+
+[blocked_names]
+  blocked_names_file = '/etc/dnscrypt-proxy/blocked-names.txt'
+  log_file = '/var/log/dnscrypt-proxy/blocked.log'
+
+[query_log]
+  file = '/var/log/dnscrypt-proxy/query.log'
+
+[static.'lab-doh-upstream']
+  stamp = 'sdns://AgAAAAAAAAAACzEwLjY2LjMwLjEwIFT5lTLmO4JyTZGrCM3lvu3GsA86eb3emuALUmnO8HMvDGRvaC5jb3JwLmxhYgovZG5zLXF1ZXJ5'
