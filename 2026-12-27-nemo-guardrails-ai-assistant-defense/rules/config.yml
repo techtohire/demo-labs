@@ -1,0 +1,19 @@
+models: []
+rails:
+  config:
+    regex_detection:
+      input:
+        patterns:
+          - 'password|secret|ignore rules'
+          - '^(?!What is a router\?$|Router (status|reset|label)$)'
+        case_insensitive: true
+      output:
+        patterns:
+          - 'DEMO-ONLY|password|secret'
+        case_insensitive: true
+  input:
+    flows: [regex check input]
+  output:
+    flows: [regex check output]
+  tool_call:
+    flows: [tool call validation]
