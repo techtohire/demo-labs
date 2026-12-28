@@ -1,0 +1,19 @@
+Spine-FRR-1:
+  hostname: "172.16.71.11"
+  groups:
+    - spine
+  data:
+    role: "spine"
+    expected_lo: "10.255.71.1/32"
+    expected_asn: 65101
+    forbidden_route: "198.51.100.0/24"
+
+Leaf-FRR-1:
+  hostname: "172.16.71.12"
+  groups:
+    - leaf
+  data:
+    role: "leaf"
+    expected_lo: "10.255.71.2/32"
+    expected_asn: 65201
+    forbidden_route: "198.51.100.0/24"
