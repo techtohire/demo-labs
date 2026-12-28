@@ -1,18 +1,23 @@
 # CoreDNS v1.15.0 GitOps Split-Horizon DNS, Zero-Restart Zone Hot-Reload & Prometheus Metrics Lab
 
-- **Upstream GitHub Repository:** [coredns/coredns](https://github.com/coredns/coredns) (14,540★, `v1.15.0`, CNCF Graduated)
-- **Category:** Network Automation
-- **GNS3 Project:** `ag-demo-coredns-gitops-split-horizon-dns`
+Watch the demo: https://www.youtube.com/watch?v=mMiFHa4v7bM
 
 ## Overview
-Deploy **CoreDNS v1.15.0** across a 3-zone routed GNS3 topology (`CoreDNS-Srv` ↔ `Core-FRR` ↔ `Internal-Host` & `External-Host`):
-1. **Split-Horizon Views (`view internal` vs. `view external`):** Return `172.16.220.50` to internal corporate hosts (`172.16.220.0/24`) and DMZ VIP `10.220.20.50` to external WAN clients (`198.51.100.0/24`) for the exact same hostname `app.corp.example`.
-2. **Weighted SRV & TXT Service Discovery:** Resolve `_https._tcp.api.corp.example` (60/40 blue/green weights) and `_policy.corp.example`.
-3. **Zero-Restart GitOps Zone Hot-Reload (`reload 2s`):** Bump SOA serial & switch `app.corp.example` to `172.16.220.99` with ZERO CoreDNS restarts (same PID!).
-4. **Built-In Prometheus Metrics (`:9153/metrics`)** & live routed UDP/53 wire PCAP!
 
-![Topology](gns3/topology.png)
+CoreDNS v1.15.0 + Prometheus + Grafana OSS GitOps Split-Horizon DNS Masterclass (Live GNS3 Lab #22 — 3 Live Installs & 2 Real Chrome Web GUIs!)
 
-## Replication Paths
-- **Option A:** Import `gns3/coredns-gitops-split-horizon-dns.gns3project` in GNS3, start nodes, run `scripts/deploy_lab.py` & `scripts/verify.py`.
-- **Option B:** `python3 scripts/build_gns3_lab.py && python3 scripts/deploy_lab.py && python3 scripts/verify.py`
+Build and verify a live-internet GitOps DNS-as-Code infrastructure in GNS3 featuring CNCF CoreDNS v1.15.0 (14,540★), Prometheus v3.2.1, and Grafana OSS v11.5.2! Watch real un-doctored GNS3 consoles install all three products live over GNS3 NAT, serve CEL source-CIDR split-horizon views (.220.50 internally vs 10.220.20.50 externally) + weighted 60/40 SRV discovery, inspect live per-view Prometheus (:9090) & Grafana (:3000) NXDOMAIN dashboards in Google Chrome, perform a same-PID 2-second GitOps zone hot-reload, and test your knowledge with a 3-question Quiz!
+
+Upstream Open-Source Project:
+- coredns/coredns: https://github.com/coredns/coredns
+
+## Contents
+
+- scripts/ — build_gns3_lab.py, deploy_lab.py, verify.py
+- configs/ — Corefile, core-frr.conf, db.external, db.internal
+- gns3/ — coredns-gitops-split-horizon-dns.gns3, coredns-gitops-split-horizon-dns.gns3project, topology.json, topology.png, topology.svg
+- coredns-gitops-split-horizon-dns-chapters.txt
+- coredns-gitops-split-horizon-dns-youtube-description.txt
+- demo-walkthrough.md
+
+These files accompany the video on the Network Technician channel.
