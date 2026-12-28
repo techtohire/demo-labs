@@ -1,0 +1,55 @@
+# Traefik v3.8.3 Dynamic Zero-Trust mTLS + IPAllowList + RateLimit + Security Headers (Demo #69)
+tls:
+  certificates:
+    - certFile: "/etc/traefik/certs/server.crt"
+      keyFile: "/etc/traefik/certs/server.key"
+  options:
+    default:
+      minVersion: "VersionTLS12"
+      clientAuth:
+        caFiles:
+          - "/etc/traefik/certs/ca.crt"
+        clientAuthType: "RequireAndVerifyClientCert"
+    mtls-strict:
+      minVersion: "VersionTLS12"
+      clientAuth:
+        caFiles:
+          - "/etc/traefik/certs/ca.crt"
+        clientAuthType: "RequireAndVerifyClientCert"
+
+http:
+  routers:
+    protected-api:
+      rule: "PathPrefix(`/api`)"
+      entryPoints:
+        - "websecure"
+      tls:
+        options: "mtls-strict"
+      middlewares:
+        - "corp-ip-only"
+        - "api-ratelimit"
+        - "sec-headers"
+      service: "backend-api"
+
+  middlewares:
+    corp-ip-only:
+      ipAllowList:
+        sourceRange:
+          - "10.70.10.0/24"
+    api-ratelimit:
+      rateLimit:
+        average: 2
+        burst: 3
+    sec-headers:
+      headers:
+        frameDeny: true
+        contentTypeNosniff: true
+        stsSeconds: 31536000
+        customResponseHeaders:
+          X-Edge-Gateway: "Traefik-v3-ZeroTrust"
+
+  services:
+    backend-api:
+      loadBalancer:
+        servers:
+          - url: "http://172.16.70.10:8080"
