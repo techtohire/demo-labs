@@ -1,28 +1,18 @@
-# go-gost v3.3.3 — Encrypted Mutual-TLS Zero-Trust Tunnel & Wire Confidentiality Lab (GNS3)
+# go-gost v3.3.3 Encrypted Mutual-TLS Zero-Trust Tunnel & Wire Confidentiality Lab
 
-- **Upstream Repository:** [go-gost/gost](https://github.com/go-gost/gost) (`8,122★` at discovery, `v3.3.3` static Linux binary)
-- **Category:** Network Security
-- **GNS3 Project:** `ag-demo-gost-encrypted-mtls-zero-trust-tunnel`
+Watch the demo: https://www.youtube.com/watch?v=adGhKVfYL5s
 
-## Overview & Learning Objectives
-Transporting internal plaintext APIs across untrusted WAN links exposes credentials and sensitive payloads to trivial packet sniffing. **GOST v3** (`go-gost/gost`) builds high-speed, zero-dependency encrypted **mutual-TLS (`mtls`)** relay tunnels from a single static Go binary! In this live 3-zone routed GNS3 lab, you will:
-1. Deploy an air-gapped private X.509 CA + **GOST v3.3.3** `relay+mtls` server (`HQ-GOST-GW:8443`) and client (`Branch-Client:8080`).
-2. Prove direct plaintext bypass (`Branch-Client -> Private-App:9000`) is **BLOCKED** by `Untrusted-WAN` `iptables-nft`.
-3. Verify fail-closed mTLS: missing and rogue self-signed client certificates are **REJECTED** at the TLS handshake on `HQ-GOST-GW:8443`.
-4. Send 5/5 authenticated requests through the encrypted tunnel (`TOP_SECRET_PAYLOAD_GOST_MTLS_VERIFIED`), inspect EVERY raw byte of the live `Untrusted-WAN` wire PCAP proving **0 plaintext secret leaks**, and verify `Private-App` access logs!
+## Overview
 
-## Topology
-![Topology](gns3/topology.png)
+Watch a 100% REAL, un-doctored GNS3 lab installing go-gost v3.3.3, Prometheus v3.2.1 & Grafana OSS v11.5.2 live over GNS3 NAT, minting an EKU X.509 mTLS PKI, proving direct plaintext bypass DROPs at Untrusted-WAN and rogue self-signed certs fail closed at HQ-GOST-GW :8443, delivering TOP_SECRET_PAYLOAD_GOST_MTLS_VERIFIED cleanly over TLS 1.3 mTLS, touring BOTH live Prometheus & Grafana Web GUIs in real Google Chrome, and testing your mastery with a 3-question Quiz!
 
-## Two Replication Paths
-- **Option A (Portable GNS3 Archive):** `File -> Import portable project` -> `gns3/gost-encrypted-mtls-zero-trust-tunnel.gns3project`
-- **Option B (Automated REST API Build):**
-```bash
-export GNS3_SERVER=http://127.0.0.1:3080
-python3 scripts/build_gns3_lab.py
-python3 scripts/setup_lab.py
-python3 scripts/verify.py
-```
+## Contents
 
-## Verification & Cleanup
-Run `python3 scripts/verify.py` and confirm `SUMMARY: 6/6 CHECKS PASSED`. Real outputs are written to `captures/verify-output.txt`, `captures/gost-mtls-wan-wire.pcap`, `captures/private-app-access.jsonl`, and `captures/gost-tunnel-audit.json`. Stop all nodes and close the GNS3 project when finished.
+- `scripts/` — build_gns3_lab.py, setup_lab.py, verify.py
+- `configs/` — gost-client.yml, gost-server.yml, private_app.py
+- `gns3/` — gost-encrypted-mtls-zero-trust-tunnel.gns3, gost-encrypted-mtls-zero-trust-tunnel.gns3project, topology.json, topology.png, topology.svg
+- `demo-walkthrough.md`
+- `gost-encrypted-mtls-zero-trust-tunnel-chapters.txt`
+- `gost-encrypted-mtls-zero-trust-tunnel-youtube-description.txt`
+
+These files accompany the video on the Network Technician channel.
