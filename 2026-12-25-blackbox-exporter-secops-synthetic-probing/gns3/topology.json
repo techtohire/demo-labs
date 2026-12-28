@@ -1,0 +1,37 @@
+{
+  "project_name": "ag-demo-blackbox-exporter-secops-synthetic-probing",
+  "slug": "blackbox-exporter-secops-synthetic-probing",
+  "category": "Security Operations (SecOps)",
+  "upstream_repo": "https://github.com/prometheus/blackbox_exporter",
+  "nodes": [
+    {
+      "name": "SOC-Blackbox",
+      "template": "FRR - LabForge",
+      "role": "SecOps Synthetic Prober running Prometheus Blackbox Exporter v0.30.0 (:9115)",
+      "interfaces": {"eth0": "10.40.10.10/24", "eth1": "OOB-NAT (disabled during tests)"}
+    },
+    {
+      "name": "Edge-FRR-FW",
+      "template": "FRR - LabForge",
+      "role": "3-Zone Routed Perimeter Firewall (Allows SOC probes, blocks DMZ->SOC:9115, PCAP sensor)",
+      "interfaces": {"eth0": "10.40.10.1/24", "eth1": "172.16.40.1/24", "eth2": "10.40.20.1/24", "eth3": "OOB-NAT (disabled)"}
+    },
+    {
+      "name": "DMZ-API",
+      "template": "FRR - LabForge",
+      "role": "Dual-Protocol Target (HTTP :8080/health with 503 & defacement modes + TCP banner :8443)",
+      "interfaces": {"eth0": "172.16.40.10/24", "eth1": "OOB-NAT (disabled)"}
+    },
+    {
+      "name": "Core-DB",
+      "template": "FRR - LabForge",
+      "role": "Private Core Zone ICMP Target (10.40.20.10/24)",
+      "interfaces": {"eth0": "10.40.20.10/24", "eth1": "OOB-NAT (disabled)"}
+    }
+  ],
+  "links": [
+    {"a": "SOC-Blackbox:eth0", "b": "Edge-FRR-FW:eth0", "subnet": "10.40.10.0/24"},
+    {"a": "DMZ-API:eth0", "b": "Edge-FRR-FW:eth1", "subnet": "172.16.40.0/24"},
+    {"a": "Core-DB:eth0", "b": "Edge-FRR-FW:eth2", "subnet": "10.40.20.0/24"}
+  ]
+}

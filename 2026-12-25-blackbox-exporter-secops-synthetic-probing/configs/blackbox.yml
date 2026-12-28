@@ -1,0 +1,29 @@
+# configs/blackbox.yml — Prometheus Blackbox Exporter v0.30.0 Multi-Protocol Synthetic Prober
+# Deployed on SOC-Blackbox (10.40.10.10:9115) for L3/L4/L7 SecOps perimeter & SLA monitoring.
+
+modules:
+  http_2xx_health:
+    prober: http
+    timeout: 5s
+    http:
+      valid_http_versions: ["HTTP/1.1", "HTTP/2.0"]
+      valid_status_codes: [200]
+      method: GET
+      fail_if_body_not_matches_regexp:
+        - '"service":\s*"payment-api"'
+        - '"integrity":\s*"verified"'
+      preferred_ip_protocol: "ip4"
+
+  tcp_banner_check:
+    prober: tcp
+    timeout: 4s
+    tcp:
+      preferred_ip_protocol: "ip4"
+      query_response:
+        - expect: "^PAYMENT-GW-READY-v2$"
+
+  icmp_reachability:
+    prober: icmp
+    timeout: 4s
+    icmp:
+      preferred_ip_protocol: "ip4"

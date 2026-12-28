@@ -1,0 +1,82 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1280 720" width="1280" height="720" font-family="Inter, Segoe UI, Arial, sans-serif">
+  <rect width="1280" height="720" fill="#F8FAFC"/>
+  <rect x="24" y="20" width="1232" height="680" rx="16" fill="#FFFFFF" stroke="#CBD5E1" stroke-width="2"/>
+
+  <!-- Header -->
+  <rect x="44" y="38" width="340" height="28" rx="14" fill="#F5F3FF" stroke="#C4B5FD"/>
+  <text x="214" y="57" text-anchor="middle" font-size="13" font-weight="700" fill="#6D28D9">SECURITY OPERATIONS (SECOPS) • DEMO #40</text>
+  <text x="44" y="96" font-size="28" font-weight="800" fill="#0F172A">Blackbox Exporter Multi-Protocol SecOps Synthetic Probing Lab</text>
+  <text x="44" y="120" font-size="14.5" fill="#475569">prometheus/blackbox_exporter v0.30.0 (6,015★) • HTTP 503, Silent 200 Defacement Regex, TCP Banner &amp; ICMP Isolation</text>
+
+  <!-- Zone 1: SOC Monitoring -->
+  <rect x="44" y="146" width="320" height="444" rx="14" fill="#F5F3FF" stroke="#C4B5FD" stroke-width="2"/>
+  <text x="204" y="174" text-anchor="middle" font-size="13.5" font-weight="800" fill="#6D28D9">SOC MONITORING (10.40.10.0/24)</text>
+
+  <rect x="64" y="232" width="280" height="260" rx="12" fill="#FFFFFF" stroke="#7C3AED" stroke-width="2.5"/>
+  <text x="204" y="264" text-anchor="middle" font-size="18" font-weight="800" fill="#0F172A">SOC-Blackbox</text>
+  <text x="204" y="288" text-anchor="middle" font-size="14" font-weight="700" fill="#7C3AED">eth0: 10.40.10.10/24 (:9115)</text>
+  <text x="204" y="314" text-anchor="middle" font-size="13.2" fill="#334155">blackbox_exporter v0.30.0</text>
+  <rect x="82" y="330" width="244" height="30" rx="7" fill="#EFF6FF" stroke="#93C5FD"/>
+  <text x="204" y="350" text-anchor="middle" font-size="12.5" font-weight="700" fill="#1D4ED8">http_2xx_health (200 + Body Regex)</text>
+  <rect x="82" y="368" width="244" height="30" rx="7" fill="#FFFBEB" stroke="#FCD34D"/>
+  <text x="204" y="388" text-anchor="middle" font-size="12.5" font-weight="700" fill="#92400E">tcp_banner_check (:8443 Ready)</text>
+  <rect x="82" y="406" width="244" height="30" rx="7" fill="#ECFDF5" stroke="#6EE7B7"/>
+  <text x="204" y="426" text-anchor="middle" font-size="12.5" font-weight="700" fill="#047857">icmp_reachability (L3 DMZ + Core)</text>
+  <text x="204" y="472" text-anchor="middle" font-size="12" font-weight="600" fill="#64748B">OOB eth1: DOWN (Air-Gapped)</text>
+
+  <!-- Zone 2: Perimeter Firewall -->
+  <rect x="414" y="146" width="356" height="444" rx="14" fill="#FFFBEB" stroke="#FCD34D" stroke-width="2"/>
+  <text x="592" y="174" text-anchor="middle" font-size="13.5" font-weight="800" fill="#B45309">PERIMETER ROUTER &amp; FIREWALL</text>
+
+  <rect x="436" y="232" width="312" height="260" rx="12" fill="#FFFFFF" stroke="#D97706" stroke-width="2.5"/>
+  <text x="592" y="264" text-anchor="middle" font-size="18" font-weight="800" fill="#0F172A">Edge-FRR-FW</text>
+  <text x="592" y="288" text-anchor="middle" font-size="13.5" font-weight="700" fill="#B45309">eth0: .10.1 | eth1: 172.16.40.1 | eth2: .20.1</text>
+  <text x="592" y="314" text-anchor="middle" font-size="13.2" fill="#334155">iptables-nft Default FORWARD DROP</text>
+  <rect x="454" y="330" width="276" height="32" rx="7" fill="#ECFDF5" stroke="#6EE7B7"/>
+  <text x="592" y="351" text-anchor="middle" font-size="12.5" font-weight="700" fill="#047857">ALLOW: SOC -&gt; :8080, :8443 &amp; ICMP</text>
+  <rect x="454" y="372" width="276" height="32" rx="7" fill="#FEF2F2" stroke="#FCA5A5"/>
+  <text x="592" y="393" text-anchor="middle" font-size="12.5" font-weight="700" fill="#B91C1C">DROP: DMZ -&gt; SOC-Blackbox (:9115)</text>
+  <text x="592" y="438" text-anchor="middle" font-size="12.5" font-weight="700" fill="#1D4ED8">Live Wire PCAP Sensor on eth1</text>
+  <text x="592" y="472" text-anchor="middle" font-size="12" font-weight="600" fill="#64748B">OOB eth3: DOWN (Air-Gapped)</text>
+
+  <!-- Zone 3: Probed Production Zones -->
+  <rect x="820" y="146" width="416" height="444" rx="14" fill="#EFF6FF" stroke="#93C5FD" stroke-width="2"/>
+  <text x="1028" y="174" text-anchor="middle" font-size="13.5" font-weight="800" fill="#1D4ED8">PROBED DMZ &amp; CORE SERVICES</text>
+
+  <!-- DMZ-API -->
+  <rect x="842" y="198" width="372" height="176" rx="12" fill="#FFFFFF" stroke="#2563EB" stroke-width="2.5"/>
+  <text x="1028" y="226" text-anchor="middle" font-size="17.5" font-weight="800" fill="#0F172A">DMZ-API (172.16.40.10/24)</text>
+  <text x="1028" y="250" text-anchor="middle" font-size="13.2" font-weight="700" fill="#1D4ED8">HTTP :8080/health • TCP Banner :8443</text>
+  <text x="1028" y="272" text-anchor="middle" font-size="13" fill="#334155">Modes: healthy (200) | degraded (503) | defaced (200!)</text>
+  <rect x="860" y="290" width="336" height="32" rx="7" fill="#FEF2F2" stroke="#FCA5A5"/>
+  <text x="1028" y="311" text-anchor="middle" font-size="12.2" font-weight="700" fill="#B91C1C">Defacement Caught: probe_failed_due_to_regex = 1!</text>
+  <text x="1028" y="352" text-anchor="middle" font-size="12" font-weight="600" fill="#64748B">OOB eth1: DOWN (Air-Gapped)</text>
+
+  <!-- Core-DB -->
+  <rect x="842" y="404" width="372" height="164" rx="12" fill="#FFFFFF" stroke="#16A34A" stroke-width="2.5"/>
+  <text x="1028" y="432" text-anchor="middle" font-size="17.5" font-weight="800" fill="#0F172A">Core-DB (10.40.20.10/24)</text>
+  <text x="1028" y="456" text-anchor="middle" font-size="13.2" font-weight="700" fill="#15803D">Private Core Tier L3 ICMP Target</text>
+  <text x="1028" y="478" text-anchor="middle" font-size="13" fill="#334155">Proves Routed L3 Reachability Across FW</text>
+  <rect x="860" y="496" width="336" height="32" rx="7" fill="#ECFDF5" stroke="#6EE7B7"/>
+  <text x="1028" y="517" text-anchor="middle" font-size="12.5" font-weight="700" fill="#047857">icmp_reachability: probe_success = 1.0</text>
+  <text x="1028" y="551" text-anchor="middle" font-size="12" font-weight="600" fill="#64748B">OOB eth1: DOWN (Air-Gapped)</text>
+
+  <!-- Orthogonal Connectors -->
+  <line x1="344" y1="362" x2="436" y2="362" stroke="#7C3AED" stroke-width="3.5"/>
+  <polyline points="748,340 794,340 794,286 842,286" fill="none" stroke="#2563EB" stroke-width="3.5"/>
+  <polyline points="748,395 794,395 794,486 842,486" fill="none" stroke="#16A34A" stroke-width="3.5"/>
+
+  <!-- Legend -->
+  <rect x="44" y="610" width="1192" height="66" rx="12" fill="#F8FAFC" stroke="#CBD5E1" stroke-width="1.5"/>
+  <line x1="72" y1="643" x2="112" y2="643" stroke="#7C3AED" stroke-width="4"/>
+  <text x="122" y="648" font-size="13.5" font-weight="700" fill="#0F172A">Blackbox Prober (:9115)</text>
+
+  <line x1="344" y1="643" x2="384" y2="643" stroke="#2563EB" stroke-width="4"/>
+  <text x="394" y="648" font-size="13.5" font-weight="700" fill="#0F172A">HTTP :8080 &amp; TCP :8443</text>
+
+  <line x1="636" y1="643" x2="676" y2="643" stroke="#16A34A" stroke-width="4"/>
+  <text x="686" y="648" font-size="13.5" font-weight="700" fill="#0F172A">L3 ICMP Reachability</text>
+
+  <rect x="910" y="627" width="306" height="32" rx="8" fill="#ECFDF5" stroke="#6EE7B7"/>
+  <text x="1063" y="648" text-anchor="middle" font-size="13" font-weight="700" fill="#047857">Air-Gapped GNS3 Lab • 6/6 Verified</text>
+</svg>
