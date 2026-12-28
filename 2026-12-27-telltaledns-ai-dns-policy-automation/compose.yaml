@@ -1,0 +1,38 @@
+services:
+  dns:
+    image: ghcr.io/paimonsoror/telltale:0.14.0
+    container_name: telltaledns-demo-dns
+    command: [run, -c, /etc/telltale/telltale.toml]
+    user: "0:0"
+    cap_drop: [ALL]
+    cap_add: [NET_BIND_SERVICE]
+    volumes:
+      - ./telltale.toml:/etc/telltale/telltale.toml:ro
+      - state:/var/lib/telltale
+    ports:
+      - "127.0.0.1:13553:53/udp"
+      - "127.0.0.1:13553:53/tcp"
+      - "127.0.0.1:13580:8053"
+    networks:
+      default: {ipv4_address: 10.203.67.2}
+  staff:
+    image: alpine:3.22
+    container_name: telltaledns-demo-staff
+    command: sh -c "apk add --no-cache bind-tools && sleep infinity"
+    networks:
+      default: {ipv4_address: 10.203.67.10}
+  guest:
+    image: alpine:3.22
+    container_name: telltaledns-demo-guest
+    command: sh -c "apk add --no-cache bind-tools && sleep infinity"
+    networks:
+      default: {ipv4_address: 10.203.67.130}
+networks:
+  default:
+    name: telltaledns-demo-net
+    ipam:
+      config:
+        - subnet: 10.203.67.0/24
+volumes:
+  state:
+    name: telltaledns-demo-state
