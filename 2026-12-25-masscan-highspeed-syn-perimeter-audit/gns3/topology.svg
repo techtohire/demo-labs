@@ -1,0 +1,104 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1200 680" width="1200" height="680">
+  <defs>
+    <marker id="arr-blue" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse">
+      <path d="M 0 1 L 10 5 L 0 9 z" fill="#2563EB"/>
+    </marker>
+    <marker id="arr-green" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse">
+      <path d="M 0 1 L 10 5 L 0 9 z" fill="#059669"/>
+    </marker>
+    <marker id="arr-red" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse">
+      <path d="M 0 1 L 10 5 L 0 9 z" fill="#DC2626"/>
+    </marker>
+  </defs>
+
+  <!-- Light Canvas Background -->
+  <rect x="0" y="0" width="1200" height="680" fill="#F8FAFC"/>
+  <rect x="20" y="18" width="1160" height="644" rx="14" fill="#FFFFFF" stroke="#CBD5E1" stroke-width="1.5"/>
+
+  <!-- Header -->
+  <text x="48" y="60" font-family="Inter, Arial, sans-serif" font-size="24" font-weight="700" fill="#0F172A">Masscan High-Speed Stateless SYN Perimeter Audit &amp; Hardening Lab</text>
+  <text x="48" y="86" font-family="Inter, Arial, sans-serif" font-size="13.5" fill="#475569">robertdavidgraham/masscan (26,238&#9733;) | 3-Zone GNS3 Lab | Phase-1 Drift Exposure (5 Ports) &#8594; Phase-2 Hardening (:80 &amp; :443 ONLY)</text>
+
+  <!-- Zone Containers -->
+  <rect x="46" y="114" width="290" height="420" rx="12" fill="#EFF6FF" stroke="#93C5FD" stroke-width="1.5"/>
+  <text x="64" y="142" font-family="Inter, Arial, sans-serif" font-size="13" font-weight="700" fill="#1D4ED8">ZONE 1: WAN RECON (10.52.30.0/24)</text>
+
+  <rect x="404" y="114" width="320" height="420" rx="12" fill="#FEFCE8" stroke="#FCD34D" stroke-width="1.5"/>
+  <text x="422" y="142" font-family="Inter, Arial, sans-serif" font-size="13" font-weight="700" fill="#B45309">ZONE 2: PERIMETER FIREWALL</text>
+
+  <rect x="792" y="114" width="362" height="202" rx="12" fill="#ECFDF5" stroke="#6EE7B7" stroke-width="1.5"/>
+  <text x="810" y="142" font-family="Inter, Arial, sans-serif" font-size="13" font-weight="700" fill="#047857">ZONE 3A: DMZ SERVICES (172.16.52.0/24)</text>
+
+  <rect x="792" y="332" width="362" height="202" rx="12" fill="#FEF2F2" stroke="#FCA5A5" stroke-width="1.5"/>
+  <text x="810" y="360" font-family="Inter, Arial, sans-serif" font-size="13" font-weight="700" fill="#B91C1C">ZONE 3B: INTERNAL VAULT (10.52.20.0/24)</text>
+
+  <!-- Node 1: Recon-Masscan -->
+  <rect x="70" y="218" width="242" height="196" rx="10" fill="#FFFFFF" stroke="#2563EB" stroke-width="2"/>
+  <rect x="70" y="218" width="242" height="36" rx="10" fill="#2563EB"/>
+  <rect x="70" y="242" width="242" height="12" fill="#2563EB"/>
+  <text x="191" y="242" text-anchor="middle" font-family="Inter, Arial, sans-serif" font-size="14" font-weight="700" fill="#FFFFFF">Recon-Masscan</text>
+  <text x="86" y="276" font-family="monospace" font-size="12" fill="#1E293B">eth0: 10.52.30.10/24</text>
+  <text x="86" y="296" font-family="monospace" font-size="11.5" fill="#64748B">eth1: DOWN (air-gapped)</text>
+  <line x1="86" y1="312" x2="296" y2="312" stroke="#E2E8F0" stroke-width="1"/>
+  <text x="86" y="334" font-family="Inter, Arial, sans-serif" font-size="12" font-weight="600" fill="#1E40AF">Masscan Stateless SYN</text>
+  <text x="86" y="354" font-family="monospace" font-size="11" fill="#334155">-p80,443,2375,8080,9200</text>
+  <text x="86" y="374" font-family="monospace" font-size="11" fill="#334155">--rate 1000 -oJ audit.json</text>
+  <text x="86" y="394" font-family="Inter, Arial, sans-serif" font-size="11" fill="#475569">Custom user-space TCP/IP stack</text>
+
+  <!-- Node 2: Edge-FRR-FW -->
+  <rect x="430" y="198" width="268" height="236" rx="10" fill="#FFFFFF" stroke="#D97706" stroke-width="2"/>
+  <rect x="430" y="198" width="268" height="36" rx="10" fill="#D97706"/>
+  <rect x="430" y="222" width="268" height="12" fill="#D97706"/>
+  <text x="564" y="222" text-anchor="middle" font-family="Inter, Arial, sans-serif" font-size="14" font-weight="700" fill="#FFFFFF">Edge-FRR-FW</text>
+  <text x="446" y="256" font-family="monospace" font-size="11.5" fill="#1E293B">eth0 (WAN):   10.52.30.1/24</text>
+  <text x="446" y="276" font-family="monospace" font-size="11.5" fill="#1E293B">eth1 (DMZ):   172.16.52.1/24</text>
+  <text x="446" y="296" font-family="monospace" font-size="11.5" fill="#1E293B">eth2 (Vault): 10.52.20.1/24</text>
+  <text x="446" y="316" font-family="monospace" font-size="11" fill="#64748B">eth3: DOWN | tcpdump on eth1</text>
+  <line x1="446" y1="330" x2="682" y2="330" stroke="#E2E8F0" stroke-width="1"/>
+  <text x="446" y="352" font-family="Inter, Arial, sans-serif" font-size="12" font-weight="700" fill="#B45309">iptables-nft FORWARD Policy:</text>
+  <text x="446" y="372" font-family="Inter, Arial, sans-serif" font-size="11.5" fill="#DC2626">Phase 1: ALLOW all DMZ TCP (drift)</text>
+  <text x="446" y="392" font-family="Inter, Arial, sans-serif" font-size="11.5" fill="#047857">Phase 2: ALLOW :80 &amp; :443 ONLY</text>
+  <text x="446" y="412" font-family="Inter, Arial, sans-serif" font-size="11.5" fill="#991B1B">Vault 10.52.20.0/24: ALWAYS DROP</text>
+
+  <!-- Node 3: DMZ-Fleet -->
+  <rect x="820" y="160" width="308" height="138" rx="10" fill="#FFFFFF" stroke="#059669" stroke-width="2"/>
+  <rect x="820" y="160" width="308" height="34" rx="10" fill="#059669"/>
+  <rect x="820" y="182" width="308" height="12" fill="#059669"/>
+  <text x="974" y="182" text-anchor="middle" font-family="Inter, Arial, sans-serif" font-size="14" font-weight="700" fill="#FFFFFF">DMZ-Fleet (5 Services)</text>
+  <text x="836" y="214" font-family="monospace" font-size="12" fill="#1E293B">eth0: 172.16.52.10/24</text>
+  <text x="836" y="236" font-family="Inter, Arial, sans-serif" font-size="11.5" font-weight="600" fill="#047857">Allowed: :80 Public HTTP | :443 TLS</text>
+  <text x="836" y="256" font-family="Inter, Arial, sans-serif" font-size="11.5" font-weight="600" fill="#DC2626">Shadow/Drift: :2375 Docker API</text>
+  <text x="836" y="276" font-family="Inter, Arial, sans-serif" font-size="11.5" font-weight="600" fill="#DC2626">Shadow/Drift: :8080 Admin | :9200 Elastic</text>
+
+  <!-- Node 4: Internal-Vault -->
+  <rect x="820" y="378" width="308" height="134" rx="10" fill="#FFFFFF" stroke="#DC2626" stroke-width="2"/>
+  <rect x="820" y="378" width="308" height="34" rx="10" fill="#DC2626"/>
+  <rect x="820" y="400" width="308" height="12" fill="#DC2626"/>
+  <text x="974" y="400" text-anchor="middle" font-family="Inter, Arial, sans-serif" font-size="14" font-weight="700" fill="#FFFFFF">Internal-Vault (Segmented)</text>
+  <text x="836" y="432" font-family="monospace" font-size="12" fill="#1E293B">eth0: 10.52.20.10/24</text>
+  <text x="836" y="454" font-family="Inter, Arial, sans-serif" font-size="11.5" font-weight="600" fill="#991B1B">TCP :8200 Secrets Vault Listener</text>
+  <text x="836" y="476" font-family="Inter, Arial, sans-serif" font-size="11.5" fill="#475569">0 Open Ports from WAN (Firewall DROP)</text>
+  <text x="836" y="496" font-family="monospace" font-size="11" fill="#64748B">eth1: DOWN (air-gapped)</text>
+
+  <!-- Strictly 90-Degree Orthogonal Links -->
+  <!-- Recon-Masscan <-> Edge-FRR-FW -->
+  <path d="M 312 316 L 430 316" fill="none" stroke="#2563EB" stroke-width="3" marker-end="url(#arr-blue)"/>
+  <rect x="330" y="286" width="84" height="22" rx="5" fill="#DBEAFE" stroke="#93C5FD"/>
+  <text x="372" y="301" text-anchor="middle" font-family="Inter, Arial, sans-serif" font-size="11" font-weight="700" fill="#1E40AF">SYN Probes</text>
+
+  <!-- Edge-FRR-FW -> DMZ-Fleet -->
+  <path d="M 698 272 L 758 272 L 758 228 L 820 228" fill="none" stroke="#059669" stroke-width="3" marker-end="url(#arr-green)"/>
+  <rect x="706" y="200" width="102" height="22" rx="5" fill="#D1FAE5" stroke="#6EE7B7"/>
+  <text x="757" y="215" text-anchor="middle" font-family="Inter, Arial, sans-serif" font-size="10.5" font-weight="700" fill="#065F46">PCAP + Filter</text>
+
+  <!-- Edge-FRR-FW -> Internal-Vault (DROP) -->
+  <path d="M 698 370 L 758 370 L 758 446 L 820 446" fill="none" stroke="#DC2626" stroke-width="2.5" stroke-dasharray="6 4" marker-end="url(#arr-red)"/>
+  <rect x="710" y="454" width="96" height="22" rx="5" fill="#FEE2E2" stroke="#FCA5A5"/>
+  <text x="758" y="469" text-anchor="middle" font-family="Inter, Arial, sans-serif" font-size="10.5" font-weight="700" fill="#991B1B">WAN &#8594; DROP</text>
+
+  <!-- Bottom Verification Summary Strip -->
+  <rect x="46" y="556" width="1108" height="86" rx="10" fill="#F1F5F9" stroke="#CBD5E1" stroke-width="1.2"/>
+  <text x="68" y="582" font-family="Inter, Arial, sans-serif" font-size="13" font-weight="700" fill="#0F172A">Automated 6-Check Verification Flow (scripts/verify.py):</text>
+  <text x="68" y="604" font-family="Inter, Arial, sans-serif" font-size="12" fill="#334155">1. Air-Gap &amp; Vault :8200 DROPPED (0 open)   |   2. Phase-1 Sweep catches 5 ports [80, 443, 2375, 8080, 9200]   |   3. JSON attributes Docker :2375 &amp; Elastic :9200</text>
+  <text x="68" y="626" font-family="Inter, Arial, sans-serif" font-size="12" fill="#334155">4. Phase-2 Hardening cuts 5 &#8594; 2 ([80, 443])  |   5. Public :80 stays 200 OK while Docker :2375 BLOCKED       |   6. Edge-FRR-FW eth1 PCAP proves stateless SYN/SYN-ACK/RST</text>
+</svg>
