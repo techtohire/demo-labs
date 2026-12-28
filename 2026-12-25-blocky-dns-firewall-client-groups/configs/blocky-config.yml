@@ -1,0 +1,49 @@
+# configs/blocky-config.yml — 0xERR0R/blocky v0.39.0 DNS Firewall & Per-Subnet Client-Group Policy
+upstreams:
+  groups:
+    default:
+      - 10.83.20.10:53
+
+blocking:
+  denylists:
+    malware:
+      - |
+        c2.evil.lab
+        beacon.malware.lab
+    shadowai:
+      - |
+        shadow-ai.external.lab
+        paste.unapproved.lab
+  clientGroupsBlock:
+    default:
+      - malware
+      - shadowai
+    10.83.10.0/24:
+      - malware
+    10.83.30.0/24:
+      - malware
+      - shadowai
+  blockType: zeroIp
+  blockTTL: 5m
+
+customDNS:
+  customTTL: 5m
+  mapping:
+    siem.corp.lab: 172.16.83.50
+    dns-fw.corp.lab: 172.16.83.10
+
+caching:
+  minTime: 0s
+  maxTime: 0s
+
+ports:
+  dns: 53
+  http: 4000
+
+prometheus:
+  enable: true
+  path: /metrics
+
+log:
+  level: info
+  format: json
