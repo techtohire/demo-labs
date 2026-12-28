@@ -1,0 +1,4 @@
+#!/bin/sh
+set -eu
+tcpdump -l -n -i east2 -c 2 'ether dst 01:80:c2:00:00:00' 2>/tmp/listen.log |
+ awk '/STP/{print $1,"  spanning tree message on east2";fflush()}'

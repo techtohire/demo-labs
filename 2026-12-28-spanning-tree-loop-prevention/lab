@@ -1,0 +1,7 @@
+#!/bin/sh
+set -eu
+case "$1" in
+  start) docker run -d --privileged --network stp-demo-net --name stp-demo-lab \
+    -v "$PWD:/lab:ro" -w /lab alpine:3.22 sleep infinity ;;
+  *) exec docker exec stp-demo-lab "$@" ;;
+esac

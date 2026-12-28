@@ -1,0 +1,20 @@
+#!/bin/sh
+set -eu
+case "$1" in
+  root)
+    brctl showstp "$2" | awk 'NR==2{print "Switch name tag    ",$3} NR==3{print "Root name tag      ",$3} NR==4{print "Port toward root   ",$3; print "Path cost          ",$6}' ;;
+  ports)
+    bridge link | awk '{split($2,p,"@"); printf "%-9s %-9s %-14s cost %s\n",$7,p[1],$9,$13}' ;;
+  times)
+    brctl showstp east | awk 'NR==5{print "Forget old news after ",$3,"seconds"} NR==6{print "Send news every       ",$3,"seconds"} NR==7{print "Wait at each stage    ",$3,"seconds"}' ;;
+  learned)
+    bridge fdb show dynamic | awk '/master (east|west)/{print $1,"  learned on  ",$3}' ;;
+  watch)
+    for i in $(seq 1 11); do
+      bridge link | awk '/: east1@/{a=$9} /: east2@/{printf "east1  %-13s   east2  %s\n",a,$9; fflush()}'
+      sleep 1
+    done ;;
+  ping)
+    ip netns exec red ping -W 1 -c "$2" 10.7.0.2 | awk '/bytes from/{split($5,s,"=");print "Reply from Blue    request",s[2],"   ",$7,$8;fflush()} /transmitted/{print $1,"sent   ",$4,"received   ",$6,"lost"}' ;;
+  *) exit 1 ;;
+esac

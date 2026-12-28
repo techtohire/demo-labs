@@ -1,0 +1,10 @@
+#!/bin/sh
+set -eu
+case "$1" in up|down) ;; *) exit 1;; esac
+sh read ping 20 > /tmp/"$1" &
+testpid=$!
+sleep 2
+echo "ip link set east1 $1"
+ip link set east1 "$1"
+sh read watch
+wait "$testpid"
