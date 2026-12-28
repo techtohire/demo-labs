@@ -1,0 +1,351 @@
+{
+    "auto_close": true,
+    "auto_open": false,
+    "auto_start": false,
+    "drawing_grid_size": 25,
+    "grid_size": 75,
+    "name": "ag-demo-victorialogs-secops-logsql-threat-hunting",
+    "project_id": "756d12f7-1265-442f-ab9c-a044d598581d",
+    "revision": 9,
+    "scene_height": 1000,
+    "scene_width": 2000,
+    "show_grid": false,
+    "show_interface_labels": false,
+    "show_layers": false,
+    "snap_to_grid": false,
+    "supplier": null,
+    "topology": {
+        "computes": [],
+        "drawings": [],
+        "links": [
+            {
+                "filters": {},
+                "link_id": "7804f5e2-a0c8-4e2c-8dc7-5c65817f4b9e",
+                "link_style": {},
+                "nodes": [
+                    {
+                        "adapter_number": 0,
+                        "label": {
+                            "style": "font-family: TypeWriter;font-size: 10.0;font-weight: bold;fill: #000000;fill-opacity: 1.0;",
+                            "text": "0/0"
+                        },
+                        "node_id": "11596e45-7a06-4db5-9d8c-5a67205002d9",
+                        "port_number": 0
+                    },
+                    {
+                        "adapter_number": 0,
+                        "label": {
+                            "style": "font-family: TypeWriter;font-size: 10.0;font-weight: bold;fill: #000000;fill-opacity: 1.0;",
+                            "text": "0/0"
+                        },
+                        "node_id": "b56cfb85-822b-4ec4-a9f8-cd124aeb25d0",
+                        "port_number": 0
+                    }
+                ],
+                "suspend": false
+            },
+            {
+                "filters": {},
+                "link_id": "0d786375-091a-43ba-b3f4-06e24e038fc4",
+                "link_style": {},
+                "nodes": [
+                    {
+                        "adapter_number": 1,
+                        "label": {
+                            "style": "font-family: TypeWriter;font-size: 10.0;font-weight: bold;fill: #000000;fill-opacity: 1.0;",
+                            "text": "1/0"
+                        },
+                        "node_id": "b56cfb85-822b-4ec4-a9f8-cd124aeb25d0",
+                        "port_number": 0
+                    },
+                    {
+                        "adapter_number": 0,
+                        "label": {
+                            "style": "font-family: TypeWriter;font-size: 10.0;font-weight: bold;fill: #000000;fill-opacity: 1.0;",
+                            "text": "0/0"
+                        },
+                        "node_id": "e58f7af9-8611-4a4c-943b-34c960872752",
+                        "port_number": 0
+                    }
+                ],
+                "suspend": false
+            },
+            {
+                "filters": {},
+                "link_id": "3c2d5277-c86b-4270-b556-8217e6ee2716",
+                "link_style": {},
+                "nodes": [
+                    {
+                        "adapter_number": 2,
+                        "label": {
+                            "style": "font-family: TypeWriter;font-size: 10.0;font-weight: bold;fill: #000000;fill-opacity: 1.0;",
+                            "text": "2/0"
+                        },
+                        "node_id": "b56cfb85-822b-4ec4-a9f8-cd124aeb25d0",
+                        "port_number": 0
+                    },
+                    {
+                        "adapter_number": 0,
+                        "label": {
+                            "style": "font-family: TypeWriter;font-size: 10.0;font-weight: bold;fill: #000000;fill-opacity: 1.0;",
+                            "text": "0/0"
+                        },
+                        "node_id": "5a415b9a-16c0-49e3-9473-76ce59f0ebbe",
+                        "port_number": 0
+                    }
+                ],
+                "suspend": false
+            },
+            {
+                "filters": {},
+                "link_id": "85a15185-0ff8-4c5e-96b0-b7be65181710",
+                "link_style": {},
+                "nodes": [
+                    {
+                        "adapter_number": 1,
+                        "label": {
+                            "style": "font-family: TypeWriter;font-size: 10.0;font-weight: bold;fill: #000000;fill-opacity: 1.0;",
+                            "text": "1/0"
+                        },
+                        "node_id": "5a415b9a-16c0-49e3-9473-76ce59f0ebbe",
+                        "port_number": 0
+                    },
+                    {
+                        "adapter_number": 0,
+                        "label": {
+                            "style": "font-family: TypeWriter;font-size: 10.0;font-weight: bold;fill: #000000;fill-opacity: 1.0;",
+                            "text": "0/0"
+                        },
+                        "node_id": "47469d8b-dab3-49b5-940d-0d9381b5dae3",
+                        "port_number": 0
+                    }
+                ],
+                "suspend": false
+            }
+        ],
+        "nodes": [
+            {
+                "compute_id": "local",
+                "console": 5000,
+                "console_auto_start": false,
+                "console_type": "telnet",
+                "custom_adapters": [],
+                "first_port_name": null,
+                "height": 45,
+                "label": {
+                    "rotation": 0,
+                    "style": null,
+                    "text": "Attacker-WAN",
+                    "x": null,
+                    "y": -32
+                },
+                "locked": false,
+                "name": "Attacker-WAN",
+                "node_id": "11596e45-7a06-4db5-9d8c-5a67205002d9",
+                "node_type": "docker",
+                "port_name_format": "Ethernet{0}",
+                "port_segment_size": 0,
+                "properties": {
+                    "adapters": 8,
+                    "aux": 5001,
+                    "console_http_path": "/",
+                    "console_http_port": 80,
+                    "console_resolution": "1024x768",
+                    "container_id": "8869c75c6073ed5824ef99a621e29002d20e9abaf752b0de4925cb50c028cfb0",
+                    "environment": "TERM=xterm",
+                    "extra_hosts": null,
+                    "extra_volumes": [
+                        "/etc/frr"
+                    ],
+                    "image": "frrouting/frr:latest",
+                    "mac_address": "02:42:59:6e:45:00",
+                    "start_command": "/usr/lib/frr/docker-start",
+                    "usage": "FRRouting container from the LabForge guest (upstream frrouting/frr image). Complements the older VM-based frr / frr-ebgp QEMU templates. /etc/frr is a per-project volume so 'write memory' persists. Run vtysh on the node for the routing CLI."
+                },
+                "symbol": ":/symbols/router.svg",
+                "template_id": "b1afcb76-3b4a-4115-a54d-88a881ea15cb",
+                "width": 66,
+                "x": -360,
+                "y": 0,
+                "z": 1
+            },
+            {
+                "compute_id": "local",
+                "console": 5002,
+                "console_auto_start": false,
+                "console_type": "telnet",
+                "custom_adapters": [],
+                "first_port_name": null,
+                "height": 45,
+                "label": {
+                    "rotation": 0,
+                    "style": null,
+                    "text": "Edge-FRR-FW",
+                    "x": null,
+                    "y": -32
+                },
+                "locked": false,
+                "name": "Edge-FRR-FW",
+                "node_id": "b56cfb85-822b-4ec4-a9f8-cd124aeb25d0",
+                "node_type": "docker",
+                "port_name_format": "Ethernet{0}",
+                "port_segment_size": 0,
+                "properties": {
+                    "adapters": 8,
+                    "aux": 5003,
+                    "console_http_path": "/",
+                    "console_http_port": 80,
+                    "console_resolution": "1024x768",
+                    "container_id": "3022c0d283f8bb8d65ed7fad573a7bef0967fa7a478b38820312376952be84d2",
+                    "environment": "TERM=xterm",
+                    "extra_hosts": null,
+                    "extra_volumes": [
+                        "/etc/frr"
+                    ],
+                    "image": "frrouting/frr:latest",
+                    "mac_address": "02:42:6c:fb:85:00",
+                    "start_command": "/usr/lib/frr/docker-start",
+                    "usage": "FRRouting container from the LabForge guest (upstream frrouting/frr image). Complements the older VM-based frr / frr-ebgp QEMU templates. /etc/frr is a per-project volume so 'write memory' persists. Run vtysh on the node for the routing CLI."
+                },
+                "symbol": ":/symbols/router.svg",
+                "template_id": "b1afcb76-3b4a-4115-a54d-88a881ea15cb",
+                "width": 66,
+                "x": 0,
+                "y": 0,
+                "z": 1
+            },
+            {
+                "compute_id": "local",
+                "console": 5008,
+                "console_auto_start": false,
+                "console_type": "telnet",
+                "custom_adapters": [],
+                "first_port_name": null,
+                "height": 45,
+                "label": {
+                    "rotation": 0,
+                    "style": null,
+                    "text": "DMZ-App-GW",
+                    "x": null,
+                    "y": -32
+                },
+                "locked": false,
+                "name": "DMZ-App-GW",
+                "node_id": "e58f7af9-8611-4a4c-943b-34c960872752",
+                "node_type": "docker",
+                "port_name_format": "Ethernet{0}",
+                "port_segment_size": 0,
+                "properties": {
+                    "adapters": 8,
+                    "aux": 5009,
+                    "console_http_path": "/",
+                    "console_http_port": 80,
+                    "console_resolution": "1024x768",
+                    "container_id": "b22e23a5fcfec45efa0cfaf67e0da4c1cab66ee3470d91c72c24d469f423d80b",
+                    "environment": "TERM=xterm",
+                    "extra_hosts": null,
+                    "extra_volumes": [
+                        "/etc/frr"
+                    ],
+                    "image": "frrouting/frr:latest",
+                    "mac_address": "02:42:8f:7a:f9:00",
+                    "start_command": "/usr/lib/frr/docker-start",
+                    "usage": "FRRouting container from the LabForge guest (upstream frrouting/frr image). Complements the older VM-based frr / frr-ebgp QEMU templates. /etc/frr is a per-project volume so 'write memory' persists. Run vtysh on the node for the routing CLI."
+                },
+                "symbol": ":/symbols/router.svg",
+                "template_id": "b1afcb76-3b4a-4115-a54d-88a881ea15cb",
+                "width": 66,
+                "x": 360,
+                "y": -140,
+                "z": 1
+            },
+            {
+                "compute_id": "local",
+                "console": 5010,
+                "console_auto_start": false,
+                "console_type": "telnet",
+                "custom_adapters": [],
+                "first_port_name": null,
+                "height": 45,
+                "label": {
+                    "rotation": 0,
+                    "style": null,
+                    "text": "SOC-VictoriaLogs",
+                    "x": null,
+                    "y": -32
+                },
+                "locked": false,
+                "name": "SOC-VictoriaLogs",
+                "node_id": "5a415b9a-16c0-49e3-9473-76ce59f0ebbe",
+                "node_type": "docker",
+                "port_name_format": "Ethernet{0}",
+                "port_segment_size": 0,
+                "properties": {
+                    "adapters": 8,
+                    "aux": 5011,
+                    "console_http_path": "/",
+                    "console_http_port": 80,
+                    "console_resolution": "1024x768",
+                    "container_id": "e94dc6cb7d496a2786411a2e7eff894ddbf668db2f999c3cac883c96505f1351",
+                    "environment": "TERM=xterm",
+                    "extra_hosts": null,
+                    "extra_volumes": [
+                        "/etc/frr"
+                    ],
+                    "image": "frrouting/frr:latest",
+                    "mac_address": "02:42:41:5b:9a:00",
+                    "start_command": "/usr/lib/frr/docker-start",
+                    "usage": "FRRouting container from the LabForge guest (upstream frrouting/frr image). Complements the older VM-based frr / frr-ebgp QEMU templates. /etc/frr is a per-project volume so 'write memory' persists. Run vtysh on the node for the routing CLI."
+                },
+                "symbol": ":/symbols/router.svg",
+                "template_id": "b1afcb76-3b4a-4115-a54d-88a881ea15cb",
+                "width": 66,
+                "x": 360,
+                "y": 140,
+                "z": 1
+            },
+            {
+                "compute_id": "local",
+                "console": null,
+                "console_auto_start": false,
+                "console_type": null,
+                "custom_adapters": [],
+                "first_port_name": null,
+                "height": 71,
+                "label": {
+                    "rotation": 0,
+                    "style": null,
+                    "text": "OOB-NAT",
+                    "x": null,
+                    "y": -46
+                },
+                "locked": false,
+                "name": "OOB-NAT",
+                "node_id": "47469d8b-dab3-49b5-940d-0d9381b5dae3",
+                "node_type": "nat",
+                "port_name_format": "Ethernet{0}",
+                "port_segment_size": 0,
+                "properties": {
+                    "ports_mapping": [
+                        {
+                            "interface": "virbr0",
+                            "name": "nat0",
+                            "port_number": 0,
+                            "type": "ethernet"
+                        }
+                    ]
+                },
+                "symbol": ":/symbols/nat.svg",
+                "template_id": "df8f4ea9-33b7-3e96-86a2-c39bc9bb649c",
+                "width": 159,
+                "x": 360,
+                "y": 320,
+                "z": 1
+            }
+        ]
+    },
+    "type": "topology",
+    "variables": null,
+    "version": "2.2.63",
+    "zoom": 100
+}

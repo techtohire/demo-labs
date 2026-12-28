@@ -1,0 +1,35 @@
+VictoriaLogs v1.57.0 Real-Screen SecOps SIEM & Live Chrome VMUI LogsQL Hunting — GNS3 Masterclass (#32)
+
+Build a high-speed zero-JVM SecOps SIEM LIVE in GNS3 using VictoriaMetrics VictoriaLogs v1.57.0 (2,682★)! Watch the real live GitHub installation, block direct WAN-to-SIEM tampering at Edge-FRR-FW, replay a live 3-stage MITRE ATT&CK attack (T1046 + T1110 + T1190), stream dual-sensor NDJSON logs, and hunt threats live inside the REAL VictoriaLogs VMUI Web GUI (:9428/select/vmui/) in Google Chrome — all recorded from un-doctored GNS3 device screens!
+
+🎓 HANDS-ON COURSES & ENGINEERING RESOURCES
+• Udemy Networking, Cloud & Security Courses: https://www.udemy.com/user/ccai/
+• TechToHire Engineering Guides & Career Resources: https://www.techtohire.com/about
+• Consulting Services (Need help? Send a request and we'll get back to you ASAP): https://techtohire.com
+
+🔗 UPSTREAM OPEN-SOURCE PROJECT
+• VictoriaMetrics/VictoriaLogs: https://github.com/VictoriaMetrics/VictoriaLogs
+
+⏱️ CHAPTERS
+00:00 Intro: VictoriaLogs v1.57.0 Real-Screen SecOps Ingestion & Live Chrome VMUI LogsQL Masterclass
+02:24 Core Concepts & Jargon Demystified: Structured JSON Logs, LogsQL, Syslog/HTTP Ingest, High Cardinality & TSDB
+04:34 3-Zone Routed SecOps Topology (Attacker-WAN → Edge-FRR-FW → DMZ-App-GW & SOC-VictoriaLogs)
+05:54 Hop-by-Hop Walk #1: Multi-Vector Attack & Fail-Closed Perimeter Isolation (T1046, T1110, T1190)
+07:12 Hop-by-Hop Walk #2: Dual-Sensor JSONL Ingest & Real-Time LogsQL MITRE ATT&CK Correlation
+08:27 Config Files & Syntax Walkthrough: dmz_app_gw.py & fw_log_shipper.py Line-by-Line
+10:13 LIVE Console: Internet Install of VictoriaLogs v1.57.0 on SOC-VictoriaLogs
+12:06 LIVE Console: Edge-FRR-FW SIEM Tamper-Block Rules & Firewall Log Shipper Startup
+13:21 LIVE Console: Attacker-WAN Tamper Block Proof & 3-Stage Routed Attack Replay
+14:40 LIVE Chrome Web GUI: VictoriaLogs v1.57.0 VMUI LogsQL Threat Hunting (:9428/select/vmui/)
+16:05 LIVE Console: VictoriaLogs LogsQL CLI Correlation API & Automatic Schema Discovery
+17:09 Knowledge Check Quiz: Test Your VictoriaLogs & LogsQL Threat-Hunting Mastery (3 Questions)
+18:50 Enterprise VictoriaLogs SIEM Blueprint (Vector/Fluent-Bit + vmalert), Replication & Outro
+
+🔬 WHAT WE BUILD & VERIFY LIVE IN GNS3 (REAL SCREENS + REAL CHROME VMUI)
+• 3-Zone Routed SOC with Live OOB-NAT: Attacker-WAN <-> Edge-FRR-FW <-> DMZ-App-GW (:8080) & SOC-VictoriaLogs (:9428)
+• Perimeter Isolation: Direct WAN -> SOC :9428 tampering BLOCKED at Edge-FRR-FW via iptables-nft
+• Live 3-Stage Attack: T1046 FW Drops + 18x T1110 Brute-Force (401) + 12x T1190 WAF SQLi/Traversal (403)
+• Real Chrome VMUI (:9428/select/vmui/): Live hits histogram, MITRE filter & pipe-based LogsQL stats aggregation
+• Knowledge Check Quiz: 3 SIEM & threat-hunting exam questions with full rationales
+
+#VictoriaLogs #LogsQL #SecOps #SIEM #MITREATTACK #ThreatHunting #GNS3 #NetworkSecurity #OpenSource #NetworkTechnician

@@ -1,0 +1,16 @@
+{
+  "project_name": "ag-demo-victorialogs-secops-logsql-threat-hunting",
+  "nodes": [
+    {"name": "Attacker-WAN", "template": "FRR - LabForge", "interfaces": {"eth0": "10.32.30.10/24"}, "role": "Multi-vector attacker (T1046 FW probes, T1110 brute-force, T1190 SQLi/traversal)"},
+    {"name": "Edge-FRR-FW", "template": "FRR - LabForge", "interfaces": {"eth0": "10.32.30.1/24", "eth1": "172.16.32.1/24", "eth2": "10.32.10.1/24"}, "role": "Perimeter iptables-nft firewall + real-time T1046 JSONL log shipper"},
+    {"name": "DMZ-App-GW", "template": "FRR - LabForge", "interfaces": {"eth0": "172.16.32.10/24"}, "role": "DMZ HTTP gateway (:8080) streaming structured JSONL security logs to VictoriaLogs"},
+    {"name": "SOC-VictoriaLogs", "template": "FRR - LabForge", "interfaces": {"eth0": "10.32.10.10/24", "eth1": "OOB-NAT (disabled before tests)"}, "role": "Air-gapped VictoriaLogs v1.57.0 (:9428) LogsQL analytics & SIEM"},
+    {"name": "OOB-NAT", "template": "NAT", "interfaces": {"nat0": "DHCP"}, "role": "Temporary binary download NAT (disabled prior to verification)"}
+  ],
+  "links": [
+    "Attacker-WAN:eth0 <-> Edge-FRR-FW:eth0 (10.32.30.0/24)",
+    "Edge-FRR-FW:eth1 <-> DMZ-App-GW:eth0 (172.16.32.0/24)",
+    "Edge-FRR-FW:eth2 <-> SOC-VictoriaLogs:eth0 (10.32.10.0/24 — GNS3 Wire PCAP)",
+    "SOC-VictoriaLogs:eth1 <-> OOB-NAT:nat0 (disabled during SOC verification)"
+  ]
+}
