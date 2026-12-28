@@ -32,19 +32,19 @@ Check out our Udemy classes at https://www.udemy.com/user/ccai/ — and at https
 
 ## Contents
 
-- 
-- 
-- 
-- 
-- 
-- 
-- 
-- 
-- 
-- 
-- 
-- 
-- 
-- 
+- `README.md`
+- `configs/frr_netconf_api.py`
+- `configs/main.tf`
+- `demo-walkthrough.md`
+- `gns3/opentofu-declarative-ebgp-iac-drift.gns3`
+- `gns3/opentofu-declarative-ebgp-iac-drift.gns3project`
+- `gns3/topology.json`
+- `gns3/topology.png`
+- `gns3/topology.svg`
+- `opentofu-declarative-ebgp-iac-drift-chapters.txt`
+- `opentofu-declarative-ebgp-iac-drift-youtube-description.txt`
+- `scripts/build_gns3_lab.py`
+- `scripts/setup_lab.py`
+- `scripts/verify.py`
 
 These files accompany the video on the Network Technician channel.
