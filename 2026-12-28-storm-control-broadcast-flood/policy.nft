@@ -1,0 +1,8 @@
+table netdev guard {
+ chain access {
+  type filter hook ingress device "p1" priority 0;
+  ether daddr ff:ff:ff:ff:ff:ff counter
+  ether daddr ff:ff:ff:ff:ff:ff limit rate over 2/second burst 3 packets counter drop
+  ether daddr ff:ff:ff:ff:ff:ff counter
+ }
+}
