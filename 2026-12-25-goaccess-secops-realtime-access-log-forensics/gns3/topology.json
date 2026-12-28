@@ -1,0 +1,16 @@
+{
+  "project_name": "ag-demo-goaccess-secops-realtime-access-log-forensics",
+  "category": "Security Operations (SecOps)",
+  "upstream_repo": "https://github.com/allinurl/goaccess",
+  "nodes": [
+    {"name": "WAN-Traffic-Mix", "template": "FRR - LabForge", "interfaces": {"eth0": "10.51.30.10/24", "eth1": "OOB (DOWN)"}, "role": "Generates mixed 200/403/404 traffic mix & tests blocked :8090 SOC portal"},
+    {"name": "Edge-FRR-FW", "template": "FRR - LabForge", "interfaces": {"eth0": "10.51.30.1/24", "eth1": "172.16.51.1/24", "eth2": "10.51.10.1/24", "eth3": "OOB (DOWN)"}, "policy": "ALLOW WAN->DMZ:80 & SOC->DMZ:8090; DROP WAN->DMZ:8090"},
+    {"name": "DMZ-Web-GoAccess", "template": "FRR - LabForge", "interfaces": {"eth0": "172.16.51.10/24", "eth1": "OOB (DOWN)"}, "service": "NGINX (:80 public, :8090 SOC portal) + GoAccess real-time HTML/JSON log analyzer"},
+    {"name": "SOC-Analyst", "template": "FRR - LabForge", "interfaces": {"eth0": "10.51.10.10/24", "eth1": "OOB (DOWN)"}, "role": "Pulls GoAccess JSON & HTML reports across Edge-FRR-FW"}
+  ],
+  "links": [
+    "WAN-Traffic-Mix:eth0 <-> Edge-FRR-FW:eth0 (10.51.30.0/24)",
+    "Edge-FRR-FW:eth1 <-> DMZ-Web-GoAccess:eth0 (172.16.51.0/24)",
+    "Edge-FRR-FW:eth2 <-> SOC-Analyst:eth0 (10.51.10.0/24)"
+  ]
+}
