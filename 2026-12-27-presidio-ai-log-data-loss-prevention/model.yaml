@@ -1,0 +1,13 @@
+lm_recognizer:
+  supported_entities: [PERSON]
+  min_score: 0.5
+langextract:
+  prompt_file: /demo/task.j2
+  examples_file: /demo/example.yaml
+  entity_mappings: {person: PERSON, name: PERSON}
+  model:
+    model_id: qwen4-uncensored:latest
+    provider:
+      name: ollama
+      language_model_params: {timeout: 900, num_ctx: 8192}
+      extract_params: {show_progress: false, temperature: 0}

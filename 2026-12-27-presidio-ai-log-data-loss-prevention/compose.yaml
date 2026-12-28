@@ -1,0 +1,27 @@
+services:
+  worker:
+    build:
+      context: .
+      additional_contexts:
+        upstream: ${PRESIDIO_SRC:-../../work/presidio-upstream}
+    image: presidio-demo-worker:local
+    container_name: presidio-demo-worker
+    command: sleep infinity
+    environment:
+      - OLLAMA_BASE_URL
+    volumes:
+      - .:/demo:ro
+  store:
+    image: presidio-demo-worker:local
+    pull_policy: never
+    container_name: presidio-demo-store
+    command: python store.py
+    volumes:
+      - .:/demo:ro
+      - data:/data
+networks:
+  default:
+    name: presidio-demo-net
+volumes:
+  data:
+    name: presidio-demo-data
