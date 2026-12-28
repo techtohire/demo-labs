@@ -1,0 +1,80 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1280 720" width="1280" height="720" font-family="Inter, Segoe UI, Arial, sans-serif">
+  <rect width="1280" height="720" fill="#F8FAFC"/>
+  <rect x="24" y="20" width="1232" height="680" rx="16" fill="#FFFFFF" stroke="#CBD5E1" stroke-width="2"/>
+
+  <!-- Header -->
+  <rect x="44" y="38" width="256" height="28" rx="14" fill="#EFF6FF" stroke="#93C5FD"/>
+  <text x="172" y="57" text-anchor="middle" font-size="13" font-weight="700" fill="#1D4ED8">NETWORK SECURITY • DEMO #41</text>
+  <text x="44" y="96" font-size="28" font-weight="800" fill="#0F172A">NGINX TLS 1.3 Mutual TLS Gateway &amp; Per-IP Rate Limit Lab</text>
+  <text x="44" y="120" font-size="14.5" fill="#475569">nginx/nginx (34,654★) • Fail-Closed Client Cert Auth, TLS 1.2 Rejection, limit_req 429 &amp; Identity Header Propagation</text>
+
+  <!-- Zone 1 -->
+  <rect x="44" y="146" width="320" height="444" rx="14" fill="#FEF2F2" stroke="#FCA5A5" stroke-width="2"/>
+  <text x="204" y="174" text-anchor="middle" font-size="13.5" font-weight="800" fill="#B91C1C">UNTRUSTED WAN (10.41.30.0/24)</text>
+
+  <rect x="64" y="226" width="280" height="270" rx="12" fill="#FFFFFF" stroke="#DC2626" stroke-width="2.5"/>
+  <text x="204" y="258" text-anchor="middle" font-size="18" font-weight="800" fill="#0F172A">Client-Host</text>
+  <text x="204" y="282" text-anchor="middle" font-size="14" font-weight="700" fill="#DC2626">eth0: 10.41.30.10/24</text>
+  <rect x="82" y="302" width="244" height="30" rx="7" fill="#ECFDF5" stroke="#6EE7B7"/>
+  <text x="204" y="322" text-anchor="middle" font-size="12.5" font-weight="700" fill="#047857">Valid Cert (ops-alice) -&gt; 200 OK</text>
+  <rect x="82" y="340" width="244" height="30" rx="7" fill="#FEF2F2" stroke="#FCA5A5"/>
+  <text x="204" y="360" text-anchor="middle" font-size="12.5" font-weight="700" fill="#B91C1C">No Cert / Rogue Cert -&gt; 400 Fail</text>
+  <rect x="82" y="378" width="244" height="30" rx="7" fill="#FFFBEB" stroke="#FCD34D"/>
+  <text x="204" y="398" text-anchor="middle" font-size="12.5" font-weight="700" fill="#92400E">12-Req Burst -&gt; HTTP 429</text>
+  <text x="204" y="438" text-anchor="middle" font-size="12.5" font-weight="700" fill="#B91C1C">TLS 1.2 Downgrade REJECTED!</text>
+  <text x="204" y="476" text-anchor="middle" font-size="12" font-weight="600" fill="#64748B">OOB eth1: DOWN (Air-Gapped)</text>
+
+  <!-- Zone 2 -->
+  <rect x="414" y="146" width="356" height="444" rx="14" fill="#FFFBEB" stroke="#FCD34D" stroke-width="2"/>
+  <text x="592" y="174" text-anchor="middle" font-size="13.5" font-weight="800" fill="#B45309">PERIMETER ROUTER &amp; FIREWALL</text>
+
+  <rect x="436" y="226" width="312" height="270" rx="12" fill="#FFFFFF" stroke="#D97706" stroke-width="2.5"/>
+  <text x="592" y="258" text-anchor="middle" font-size="18" font-weight="800" fill="#0F172A">Edge-FRR-FW</text>
+  <text x="592" y="282" text-anchor="middle" font-size="13.5" font-weight="700" fill="#B45309">eth0: .30.1 | eth1: 172.16.41.1 | eth2: .20.1</text>
+  <text x="592" y="310" text-anchor="middle" font-size="13.2" fill="#334155">iptables-nft Default FORWARD DROP</text>
+  <rect x="454" y="328" width="276" height="32" rx="7" fill="#ECFDF5" stroke="#6EE7B7"/>
+  <text x="592" y="349" text-anchor="middle" font-size="12.5" font-weight="700" fill="#047857">ALLOW: WAN -&gt; NGINX (:443) -&gt; App</text>
+  <rect x="454" y="370" width="276" height="32" rx="7" fill="#FEF2F2" stroke="#FCA5A5"/>
+  <text x="592" y="391" text-anchor="middle" font-size="12.5" font-weight="700" fill="#B91C1C">DROP: Direct WAN -&gt; App (:8080)</text>
+  <text x="592" y="438" text-anchor="middle" font-size="12.5" font-weight="700" fill="#1D4ED8">Live Wire PCAP Sensor on eth1</text>
+  <text x="592" y="476" text-anchor="middle" font-size="12" font-weight="600" fill="#64748B">OOB eth3: DOWN (Air-Gapped)</text>
+
+  <!-- Zone 3 -->
+  <rect x="820" y="146" width="416" height="444" rx="14" fill="#EFF6FF" stroke="#93C5FD" stroke-width="2"/>
+  <text x="1028" y="174" text-anchor="middle" font-size="13.5" font-weight="800" fill="#1D4ED8">DMZ MTLS GATEWAY &amp; PRIVATE APP</text>
+
+  <rect x="842" y="198" width="372" height="176" rx="12" fill="#FFFFFF" stroke="#2563EB" stroke-width="2.5"/>
+  <text x="1028" y="226" text-anchor="middle" font-size="17.5" font-weight="800" fill="#0F172A">NGINX-mTLS-GW (172.16.41.10)</text>
+  <text x="1028" y="250" text-anchor="middle" font-size="13.2" font-weight="700" fill="#1D4ED8">:443 TLS 1.3 ONLY • ssl_verify_client on</text>
+  <text x="1028" y="272" text-anchor="middle" font-size="13" fill="#334155">limit_req 2r/s burst=3 -&gt; 429 • HSTS &amp; XFO</text>
+  <rect x="860" y="290" width="336" height="32" rx="7" fill="#EFF6FF" stroke="#93C5FD"/>
+  <text x="1028" y="311" text-anchor="middle" font-size="12.2" font-weight="700" fill="#1D4ED8">Injects X-Client-DN &amp; X-Client-Verify</text>
+  <text x="1028" y="352" text-anchor="middle" font-size="12" font-weight="600" fill="#64748B">OOB eth1: DOWN (Air-Gapped)</text>
+
+  <rect x="842" y="404" width="372" height="164" rx="12" fill="#FFFFFF" stroke="#16A34A" stroke-width="2.5"/>
+  <text x="1028" y="432" text-anchor="middle" font-size="17.5" font-weight="800" fill="#0F172A">Private-App (10.41.20.10:8080)</text>
+  <text x="1028" y="456" text-anchor="middle" font-size="13.2" font-weight="700" fill="#15803D">Isolated Backend Vault API</text>
+  <text x="1028" y="478" text-anchor="middle" font-size="13" fill="#334155">Echoes Authenticated Client CN &amp; Verify</text>
+  <rect x="860" y="496" width="336" height="32" rx="7" fill="#ECFDF5" stroke="#6EE7B7"/>
+  <text x="1028" y="517" text-anchor="middle" font-size="12.2" font-weight="700" fill="#047857">CN=ops-alice.corp.lab • SUCCESS</text>
+  <text x="1028" y="551" text-anchor="middle" font-size="12" font-weight="600" fill="#64748B">OOB eth1: DOWN (Air-Gapped)</text>
+
+  <!-- Orthogonal Connectors -->
+  <line x1="344" y1="362" x2="436" y2="362" stroke="#2563EB" stroke-width="3.5"/>
+  <polyline points="748,340 794,340 794,286 842,286" fill="none" stroke="#2563EB" stroke-width="3.5"/>
+  <polyline points="748,395 794,395 794,486 842,486" fill="none" stroke="#16A34A" stroke-width="3.5"/>
+
+  <!-- Legend -->
+  <rect x="44" y="610" width="1192" height="66" rx="12" fill="#F8FAFC" stroke="#CBD5E1" stroke-width="1.5"/>
+  <line x1="72" y1="643" x2="112" y2="643" stroke="#2563EB" stroke-width="4"/>
+  <text x="122" y="648" font-size="13.5" font-weight="700" fill="#0F172A">TLS 1.3 mTLS (:443)</text>
+
+  <line x1="334" y1="643" x2="374" y2="643" stroke="#16A34A" stroke-width="4"/>
+  <text x="384" y="648" font-size="13.5" font-weight="700" fill="#0F172A">Verified Proxy (:8080)</text>
+
+  <line x1="610" y1="643" x2="650" y2="643" stroke="#DC2626" stroke-width="4" stroke-dasharray="8,4"/>
+  <text x="660" y="648" font-size="13.5" font-weight="700" fill="#0F172A">No/Rogue Cert &amp; Bypass Blocked</text>
+
+  <rect x="920" y="627" width="296" height="32" rx="8" fill="#ECFDF5" stroke="#6EE7B7"/>
+  <text x="1068" y="648" text-anchor="middle" font-size="13" font-weight="700" fill="#047857">Air-Gapped GNS3 Lab • 6/6 Verified</text>
+</svg>

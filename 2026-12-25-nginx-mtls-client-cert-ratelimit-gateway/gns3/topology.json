@@ -1,0 +1,37 @@
+{
+  "project_name": "ag-demo-nginx-mtls-client-cert-ratelimit-gateway",
+  "slug": "nginx-mtls-client-cert-ratelimit-gateway",
+  "category": "Network Security",
+  "upstream_repo": "https://github.com/nginx/nginx",
+  "nodes": [
+    {
+      "name": "Client-Host",
+      "template": "FRR - LabForge",
+      "role": "WAN Client holding Valid CA-signed cert, Rogue self-signed cert & no-cert tests",
+      "interfaces": {"eth0": "10.41.30.10/24", "eth1": "OOB-NAT (disabled during tests)"}
+    },
+    {
+      "name": "Edge-FRR-FW",
+      "template": "FRR - LabForge",
+      "role": "3-Zone Perimeter Firewall (Blocks direct WAN->Private-App:8080, PCAP sensor)",
+      "interfaces": {"eth0": "10.41.30.1/24", "eth1": "172.16.41.1/24", "eth2": "10.41.20.1/24", "eth3": "OOB-NAT (disabled)"}
+    },
+    {
+      "name": "NGINX-mTLS-GW",
+      "template": "FRR - LabForge",
+      "role": "TLS 1.3 Mutual TLS Gateway (ssl_verify_client on, limit_req 429, HSTS/XFO)",
+      "interfaces": {"eth0": "172.16.41.10/24", "eth1": "OOB-NAT (disabled)"}
+    },
+    {
+      "name": "Private-App",
+      "template": "FRR - LabForge",
+      "role": "Isolated Private API (:8080 verifying X-Client-DN & X-Client-Verify headers)",
+      "interfaces": {"eth0": "10.41.20.10/24", "eth1": "OOB-NAT (disabled)"}
+    }
+  ],
+  "links": [
+    {"a": "Client-Host:eth0", "b": "Edge-FRR-FW:eth0", "subnet": "10.41.30.0/24"},
+    {"a": "NGINX-mTLS-GW:eth0", "b": "Edge-FRR-FW:eth1", "subnet": "172.16.41.0/24"},
+    {"a": "Private-App:eth0", "b": "Edge-FRR-FW:eth2", "subnet": "10.41.20.0/24"}
+  ]
+}
