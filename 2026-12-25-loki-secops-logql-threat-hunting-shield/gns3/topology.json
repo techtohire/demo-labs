@@ -1,0 +1,40 @@
+{
+  "project_name": "ag-demo-loki-secops-logql-threat-hunting-shield",
+  "featured_repo": "https://github.com/grafana/loki",
+  "category": "Security Operations (SecOps)",
+  "nodes": [
+    {
+      "name": "Prod-App",
+      "template": "FRR - LabForge",
+      "role": "Authorized SecOps Telemetry Shipper & LogQL Threat-Hunting Client",
+      "interfaces": [{"name": "eth0", "ip": "10.69.10.10/24", "gateway": "10.69.10.1"}]
+    },
+    {
+      "name": "Edge-FRR-FW",
+      "template": "FRR - LabForge",
+      "role": "3-Zone Anti-Spoof Router & iptables-nft Telemetry Shield",
+      "interfaces": [
+        {"name": "eth0", "ip": "10.69.10.1/24", "zone": "Prod-App"},
+        {"name": "eth1", "ip": "172.16.69.1/24", "zone": "SecOps-Loki"},
+        {"name": "eth2", "ip": "10.69.30.1/24", "zone": "WAN-Untrusted"}
+      ]
+    },
+    {
+      "name": "Loki-SecOps-Hub",
+      "template": "FRR - LabForge",
+      "role": "Grafana Loki v3.7.11 Single-Binary TSDB v13 Log Engine (:3100)",
+      "interfaces": [{"name": "eth0", "ip": "172.16.69.10/24", "gateway": "172.16.69.1"}]
+    },
+    {
+      "name": "WAN-Spoofer",
+      "template": "FRR - LabForge",
+      "role": "Untrusted External Attacker Attempting Log Poisoning (:3100 Blocked)",
+      "interfaces": [{"name": "eth0", "ip": "10.69.30.10/24", "gateway": "10.69.30.1"}]
+    }
+  ],
+  "links": [
+    {"a": "Prod-App:eth0", "b": "Edge-FRR-FW:eth0", "subnet": "10.69.10.0/24"},
+    {"a": "Edge-FRR-FW:eth1", "b": "Loki-SecOps-Hub:eth0", "subnet": "172.16.69.0/24"},
+    {"a": "Edge-FRR-FW:eth2", "b": "WAN-Spoofer:eth0", "subnet": "10.69.30.0/24"}
+  ]
+}
