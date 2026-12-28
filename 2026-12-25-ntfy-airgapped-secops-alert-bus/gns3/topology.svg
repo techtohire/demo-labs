@@ -1,0 +1,70 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1280" height="680" viewBox="0 0 1280 680" font-family="Inter, Segoe UI, Arial, sans-serif">
+  <defs>
+    <marker id="arrRed" markerWidth="10" markerHeight="10" refX="8" refY="3" orient="auto"><path d="M0,0 L8,3 L0,6 Z" fill="#DC2626"/></marker>
+    <marker id="arrTeal" markerWidth="10" markerHeight="10" refX="8" refY="3" orient="auto"><path d="M0,0 L8,3 L0,6 Z" fill="#0D9488"/></marker>
+    <marker id="arrBlue" markerWidth="10" markerHeight="10" refX="8" refY="3" orient="auto"><path d="M0,0 L8,3 L0,6 Z" fill="#2563EB"/></marker>
+  </defs>
+  <rect width="1280" height="680" fill="#F8FAFC"/>
+  <rect x="24" y="20" width="1232" height="64" rx="12" fill="#FFFFFF" stroke="#CBD5E1" stroke-width="1.5"/>
+  <text x="48" y="50" font-size="22" font-weight="700" fill="#0F172A">ntfy v2.39.0 Air-Gapped SecOps Alert Bus &amp; Least-Privilege RBAC Streaming</text>
+  <text x="48" y="72" font-size="13" fill="#475569">GNS3 3-Zone Routed Topology • auth-default-access: deny-all • Write-Only Sensors vs Read-Only SOC • MITRE T1046 / T1110 / T1190</text>
+
+  <rect x="28" y="108" width="276" height="460" rx="14" fill="#FEF2F2" stroke="#FCA5A5" stroke-width="1.5"/>
+  <text x="166" y="136" text-anchor="middle" font-size="13" font-weight="700" fill="#991B1B">WAN UNTRUSTED ZONE</text>
+  <text x="166" y="155" text-anchor="middle" font-size="12" fill="#B91C1C">10.28.10.0/24</text>
+
+  <rect x="364" y="108" width="320" height="460" rx="14" fill="#F5F3FF" stroke="#C4B5FD" stroke-width="1.5"/>
+  <text x="524" y="136" text-anchor="middle" font-size="13" font-weight="700" fill="#5B21B6">EDGE ROUTER &amp; FW SENSOR</text>
+  <text x="524" y="155" text-anchor="middle" font-size="12" fill="#6D28D9">iptables-nft Scan Guard + write-only Token</text>
+
+  <rect x="744" y="108" width="510" height="218" rx="14" fill="#EFF6FF" stroke="#93C5FD" stroke-width="1.5"/>
+  <text x="999" y="134" text-anchor="middle" font-size="13" font-weight="700" fill="#1D4ED8">DMZ APPLICATION ZONE (172.16.28.0/24)</text>
+
+  <rect x="744" y="346" width="510" height="222" rx="14" fill="#F0FDFA" stroke="#5EEAD4" stroke-width="1.5"/>
+  <text x="999" y="372" text-anchor="middle" font-size="13" font-weight="700" fill="#0F766E">AIR-GAPPED SECOPS ZONE (10.28.30.0/24)</text>
+
+  <path d="M 278 320 L 392 320" stroke="#DC2626" stroke-width="3.5" fill="none" marker-end="url(#arrRed)"/>
+  <path d="M 656 260 L 700 260 L 700 226 L 784 226" stroke="#DC2626" stroke-width="3.5" fill="none" marker-end="url(#arrRed)"/>
+  <path d="M 656 382 L 700 382 L 700 468 L 784 468" stroke="#2563EB" stroke-width="3.5" fill="none" marker-end="url(#arrBlue)"/>
+  <path d="M 784 260 L 722 260 L 722 440 L 784 440" stroke="#0D9488" stroke-width="3" stroke-dasharray="7 5" fill="none" marker-end="url(#arrTeal)"/>
+
+  <rect x="54" y="236" width="224" height="172" rx="12" fill="#FFFFFF" stroke="#DC2626" stroke-width="2.5"/>
+  <text x="166" y="268" text-anchor="middle" font-size="17" font-weight="700" fill="#0F172A">WAN-Attacker</text>
+  <text x="166" y="292" text-anchor="middle" font-size="13" font-weight="600" fill="#DC2626">eth0: 10.28.10.10/24</text>
+  <text x="166" y="318" text-anchor="middle" font-size="12" fill="#334155">12x HTTP 401 (T1110)</text>
+  <text x="166" y="338" text-anchor="middle" font-size="12" fill="#334155">6x SQLi Probes (T1190)</text>
+  <text x="166" y="358" text-anchor="middle" font-size="12" fill="#334155">TCP/22,8443 Scan (T1046)</text>
+  <text x="166" y="386" text-anchor="middle" font-size="11" fill="#64748B">FRR - LabForge (Alpine)</text>
+
+  <rect x="392" y="206" width="264" height="236" rx="12" fill="#FFFFFF" stroke="#7C3AED" stroke-width="2.5"/>
+  <text x="524" y="238" text-anchor="middle" font-size="18" font-weight="700" fill="#0F172A">Edge-FRR</text>
+  <text x="524" y="262" text-anchor="middle" font-size="12.5" font-weight="600" fill="#6D28D9">eth0: 10.28.10.1/24 (WAN)</text>
+  <text x="524" y="282" text-anchor="middle" font-size="12.5" font-weight="600" fill="#2563EB">eth1: 172.16.28.1/24 (DMZ)</text>
+  <text x="524" y="302" text-anchor="middle" font-size="12.5" font-weight="600" fill="#0D9488">eth2: 10.28.30.1/24 (SecOps)</text>
+  <rect x="412" y="318" width="224" height="48" rx="8" fill="#FEF3C7" stroke="#F59E0B" stroke-width="1.2"/>
+  <text x="524" y="338" text-anchor="middle" font-size="11.5" font-weight="700" fill="#92400E">edge-fw-sensor (write-only)</text>
+  <text x="524" y="355" text-anchor="middle" font-size="11" fill="#92400E">Drops TCP/22,8443 -&gt; T1046</text>
+  <text x="524" y="392" text-anchor="middle" font-size="11.5" fill="#475569">GNS3 Wire PCAP on eth2</text>
+
+  <rect x="784" y="154" width="430" height="150" rx="12" fill="#FFFFFF" stroke="#2563EB" stroke-width="2.5"/>
+  <text x="999" y="186" text-anchor="middle" font-size="18" font-weight="700" fill="#0F172A">DMZ-Web-App (:8080)</text>
+  <text x="999" y="210" text-anchor="middle" font-size="13" font-weight="600" fill="#2563EB">eth0: 172.16.28.10/24</text>
+  <text x="999" y="236" text-anchor="middle" font-size="12" fill="#334155">dmz-waf-sensor (write-only Bearer Token)</text>
+  <text x="999" y="258" text-anchor="middle" font-size="12" font-weight="600" fill="#DC2626">Publishes T1110 (Prio 4) &amp; T1190 (Prio 5)</text>
+  <text x="999" y="280" text-anchor="middle" font-size="11.5" fill="#475569">POST http://10.28.30.10:8085/soc-alerts</text>
+
+  <rect x="784" y="392" width="430" height="154" rx="12" fill="#FFFFFF" stroke="#0D9488" stroke-width="2.5"/>
+  <text x="999" y="422" text-anchor="middle" font-size="18" font-weight="700" fill="#0F172A">SecOps-Ntfy (v2.39.0)</text>
+  <text x="999" y="446" text-anchor="middle" font-size="13" font-weight="600" fill="#0D9488">eth0: 10.28.30.10:8085 (OOB eth1: DOWN)</text>
+  <text x="999" y="472" text-anchor="middle" font-size="12" fill="#0F172A">deny-all RBAC • SQLite Cache • 403 Cross-Role Block</text>
+  <text x="999" y="494" text-anchor="middle" font-size="12" font-weight="700" fill="#0F766E">Live NDJSON /soc-alerts/json -&gt; 3/3 Pushed!</text>
+  <text x="999" y="518" text-anchor="middle" font-size="11.5" fill="#475569">soc-analyst (read-only Bearer Token)</text>
+
+  <rect x="28" y="592" width="1226" height="62" rx="10" fill="#FFFFFF" stroke="#CBD5E1" stroke-width="1.5"/>
+  <line x1="56" y1="623" x2="100" y2="623" stroke="#DC2626" stroke-width="3.5" marker-end="url(#arrRed)"/>
+  <text x="112" y="628" font-size="12.5" font-weight="600" fill="#0F172A">Routed Attacks (T1110 / T1190 / T1046)</text>
+  <line x1="426" y1="623" x2="470" y2="623" stroke="#2563EB" stroke-width="3.5" marker-end="url(#arrBlue)"/>
+  <text x="482" y="628" font-size="12.5" font-weight="600" fill="#0F172A">Edge Sensor Alert (write-only)</text>
+  <line x1="746" y1="623" x2="790" y2="623" stroke="#0D9488" stroke-width="3" stroke-dasharray="7 5" marker-end="url(#arrTeal)"/>
+  <text x="802" y="628" font-size="12.5" font-weight="600" fill="#0F172A">DMZ WAF Alerts (write-only -&gt; SQLite + Live Stream)</text>
+</svg>

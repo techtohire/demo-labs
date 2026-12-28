@@ -1,0 +1,33 @@
+ntfy v2.39.0 Real-Screen SecOps Alert Bus, Deny-All RBAC & Live Chrome Web GUI — GNS3 Masterclass (#28)
+
+Build a sovereign on-prem Security Operations (SecOps) real-time alerting hub LIVE in GNS3 powered by binwiederhier/ntfy v2.39.0 (36,340★)! Watch the real live GitHub installation, enforce fail-closed deny-all RBAC separating write-only DMZ/Edge sensors from read-only SOC analysts, prove 4x cross-role 403 rejections, replay a 3-vector MITRE attack, and log into the REAL ntfy Web GUI (:8085) in Google Chrome — all recorded from un-doctored GNS3 device screens!
+
+🎓 HANDS-ON COURSES & ENGINEERING RESOURCES
+• Udemy Networking, Cloud & Security Courses: https://www.udemy.com/user/ccai/
+• TechToHire Engineering Guides & Career Resources: https://www.techtohire.com/about
+
+🔗 UPSTREAM OPEN-SOURCE PROJECT
+• binwiederhier/ntfy: https://github.com/binwiederhier/ntfy
+
+⏱️ CHAPTERS
+00:00 Intro: ntfy v2.39.0 Real-Screen SecOps Alert Bus, Deny-All RBAC & Live Chrome Web GUI Masterclass
+02:19 3-Zone Routed SecOps Topology (WAN-Attacker → Edge-FRR → DMZ-Web-App & SecOps-Ntfy)
+03:32 Hop-by-Hop Walk #1: Fail-Closed Deny-All RBAC & Cross-Role Token Isolation (4× HTTP 403)
+04:51 Hop-by-Hop Walk #2: Multi-Vector Routed Attack → SQLite Persistence & Real-Time SOC Push
+06:07 LIVE Console: Internet Install of ntfy v2.39.0 & Deny-All RBAC User/ACL Provisioning
+07:17 LIVE Console: Edge-FRR Scan-Guard Firewall Rules & Write-Only ntfy Sensor Startup
+08:02 LIVE Console: 4-Way Fail-Closed RBAC Negative Tests (Anonymous & Cross-Role HTTP 403 Proof)
+08:52 LIVE Console: WAN-Attacker 3-Vector Routed MITRE Assault (T1110 + T1190 + T1046)
+09:37 LIVE Chrome Web GUI: Logging Into ntfy v2.39.0 as soc-analyst & Inspecting Live MITRE Alerts!
+10:47 LIVE Console: SQLite Alert Cache Poll API, RBAC User Table & Persistent Storage Verification
+11:39 Knowledge Check Quiz: Test Your ntfy SecOps & RBAC Mastery (3 Questions)
+13:24 Enterprise On-Prem SOC Alerting Blueprint (TLS 1.3 + Per-Zone Topics), Replication & Outro
+
+🔬 WHAT WE BUILD & VERIFY LIVE IN GNS3 (REAL SCREENS + REAL CHROME WEB GUI)
+• 3-Zone Routed Topology with Live OOB-NAT: WAN-Attacker -> Edge-FRR (iptables-nft + edge-fw-sensor) -> DMZ-Web-App (:8080 + dmz-waf-sensor) & SecOps-Ntfy (:8085)
+• Live Internet Install: Official GitHub ntfy v2.39.0 static Go binary + deny-all server.yml + RBAC user/ACL provisioning
+• 4-Way Fail-Closed RBAC (403 Forbidden): Anonymous pub/sub, write-only sensor read & read-only analyst spoof ALL blocked!
+• Real Chrome Web GUI (:8085): Login as read-only soc-analyst, view live MITRE T1190/T1110/T1046 priority cards & inspect Account ACLs
+• Knowledge Check Quiz: 3 SecOps exam questions with full rationales
+
+#ntfy #SecOps #RBAC #MITRE #GNS3 #SOC #IncidentResponse #OpenSource #NetworkTechnician

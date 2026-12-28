@@ -1,0 +1,14 @@
+# ntfy v2.39.0 Air-Gapped SecOps Alert Bus Configuration (10.28.30.10:8085)
+base-url: "http://10.28.30.10:8085"
+listen-http: ":8085"
+
+# Persistent SQLite message cache & RBAC auth database
+cache-file: "/var/lib/ntfy/cache.db"
+cache-duration: "24h"
+auth-file: "/var/lib/ntfy/user.db"
+
+# Fail-closed zero-trust default: deny ALL anonymous publish & subscribe!
+auth-default-access: "deny-all"
+enable-login: true
+enable-signup: false
+behind-proxy: false
