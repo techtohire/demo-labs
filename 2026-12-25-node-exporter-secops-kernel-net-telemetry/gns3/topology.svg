@@ -1,0 +1,68 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1280 720" width="1280" height="720" style="background:#F8FAFC; font-family:'DejaVu Sans', Arial, sans-serif;">
+  <rect x="20" y="20" width="1240" height="680" rx="18" fill="#FFFFFF" stroke="#CBD5E1" stroke-width="2"/>
+  <rect x="44" y="38" width="375" height="30" rx="15" fill="#F5F3FF" stroke="#C4B5FD" stroke-width="1.5"/>
+  <text x="231" y="58" text-anchor="middle" font-size="13" font-weight="900" fill="#6D28D9">SECURITY OPERATIONS (SECOPS) • DEMO #48</text>
+  <text x="44" y="102" font-size="28" font-weight="900" fill="#0F172A">Prometheus Node Exporter SecOps Kernel &amp; NIC Telemetry Lab</text>
+  <text x="44" y="128" font-size="14.5" font-weight="600" fill="#475569">prometheus/node_exporter v1.13.1 (14,076★) • Block WAN :9100 Recon, Track Live NIC/TCP Burst &amp; Catch SecOps Textfile Spikes</text>
+
+  <!-- Zone 1: WAN -->
+  <rect x="44" y="154" width="320" height="444" rx="14" fill="#FEF2F2" stroke="#FCA5A5" stroke-width="1.8"/>
+  <text x="204" y="182" text-anchor="middle" font-size="14" font-weight="900" fill="#B91C1C">UNTRUSTED WAN (10.48.30.0/24)</text>
+  <rect x="64" y="236" width="280" height="264" rx="12" fill="#FFFFFF" stroke="#DC2626" stroke-width="2.5"/>
+  <text x="204" y="268" text-anchor="middle" font-size="18" font-weight="900" fill="#0F172A">WAN-LoadGen</text>
+  <text x="204" y="292" text-anchor="middle" font-size="13.5" font-weight="800" fill="#DC2626">eth0: 10.48.30.10/24</text>
+  <text x="204" y="320" text-anchor="middle" font-size="12.5" font-weight="700" fill="#334155">40-Req HTTP Burst → DMZ :8080</text>
+  <rect x="82" y="340" width="244" height="32" rx="7" fill="#FEF2F2" stroke="#FCA5A5" stroke-width="1.2"/>
+  <text x="204" y="361" text-anchor="middle" font-size="12" font-weight="800" fill="#B91C1C">WAN → :9100 Recon BLOCKED</text>
+  <rect x="82" y="382" width="244" height="32" rx="7" fill="#FFFBEB" stroke="#FCD34D" stroke-width="1.2"/>
+  <text x="204" y="403" text-anchor="middle" font-size="12" font-weight="800" fill="#B45309">Triggers NIC &amp; TCP Counter Δ</text>
+  <text x="204" y="468" text-anchor="middle" font-size="12" font-weight="700" fill="#64748B">OOB eth1: DOWN (Air-Gapped)</text>
+
+  <!-- Zone 2: FW -->
+  <rect x="414" y="154" width="356" height="444" rx="14" fill="#FFFBEB" stroke="#FCD34D" stroke-width="1.8"/>
+  <text x="592" y="182" text-anchor="middle" font-size="14" font-weight="900" fill="#B45309">PERIMETER ROUTER &amp; FIREWALL</text>
+  <rect x="436" y="236" width="312" height="264" rx="12" fill="#FFFFFF" stroke="#D97706" stroke-width="2.5"/>
+  <text x="592" y="268" text-anchor="middle" font-size="18" font-weight="900" fill="#0F172A">Edge-FRR-FW</text>
+  <text x="592" y="292" text-anchor="middle" font-size="13" font-weight="800" fill="#B45309">eth0: .30.1 | eth1: .48.1 | eth2: .10.1</text>
+  <text x="592" y="318" text-anchor="middle" font-size="12.5" font-weight="700" fill="#334155">iptables-nft Default FORWARD DROP</text>
+  <rect x="454" y="336" width="276" height="32" rx="7" fill="#ECFDF5" stroke="#6EE7B7" stroke-width="1.2"/>
+  <text x="592" y="357" text-anchor="middle" font-size="12" font-weight="800" fill="#047857">ALLOW: SOC → :9100 &amp; WAN → :8080</text>
+  <rect x="454" y="378" width="276" height="32" rx="7" fill="#FEF2F2" stroke="#FCA5A5" stroke-width="1.2"/>
+  <text x="592" y="399" text-anchor="middle" font-size="12" font-weight="800" fill="#B91C1C">DROP: WAN → DMZ :9100 Metrics!</text>
+  <text x="592" y="444" text-anchor="middle" font-size="12" font-weight="800" fill="#1D4ED8">Wire PCAP on eth1 (:9100 + :8080)</text>
+  <text x="592" y="476" text-anchor="middle" font-size="12" font-weight="700" fill="#64748B">OOB eth3: DOWN (Air-Gapped)</text>
+
+  <!-- Zone 3: DMZ & SOC -->
+  <rect x="820" y="154" width="416" height="444" rx="14" fill="#F5F3FF" stroke="#C4B5FD" stroke-width="1.8"/>
+  <text x="1028" y="182" text-anchor="middle" font-size="14" font-weight="900" fill="#6D28D9">DMZ TELEMETRY &amp; SOC SCRAPER</text>
+
+  <rect x="842" y="206" width="372" height="176" rx="12" fill="#FFFFFF" stroke="#7C3AED" stroke-width="2.5"/>
+  <text x="1028" y="236" text-anchor="middle" font-size="17" font-weight="900" fill="#0F172A">DMZ-Edge-Host (172.16.48.10)</text>
+  <text x="1028" y="260" text-anchor="middle" font-size="12.5" font-weight="800" fill="#6D28D9">node_exporter v1.13.1 (:9100) + App (:8080)</text>
+  <text x="1028" y="284" text-anchor="middle" font-size="12" font-weight="700" fill="#334155">eth0 NIC + Tcp_PassiveOpens + Textfile Collector</text>
+  <rect x="860" y="298" width="336" height="32" rx="7" fill="#F5F3FF" stroke="#C4B5FD" stroke-width="1.2"/>
+  <text x="1028" y="319" text-anchor="middle" font-size="12" font-weight="800" fill="#6D28D9">secops_audit.prom: SSH 14 → 42 Spike!</text>
+  <text x="1028" y="362" text-anchor="middle" font-size="11.5" font-weight="700" fill="#64748B">OOB eth1: DOWN (Air-Gapped)</text>
+
+  <rect x="842" y="408" width="372" height="168" rx="12" fill="#FFFFFF" stroke="#059669" stroke-width="2.5"/>
+  <text x="1028" y="438" text-anchor="middle" font-size="17" font-weight="900" fill="#0F172A">SOC-Scraper (10.48.10.10)</text>
+  <text x="1028" y="462" text-anchor="middle" font-size="12.5" font-weight="800" fill="#047857">Authorized SecOps Telemetry Collector</text>
+  <text x="1028" y="486" text-anchor="middle" font-size="12" font-weight="700" fill="#334155">Scrapes :9100/metrics Across Edge-FRR-FW</text>
+  <rect x="860" y="500" width="336" height="32" rx="7" fill="#ECFDF5" stroke="#6EE7B7" stroke-width="1.2"/>
+  <text x="1028" y="521" text-anchor="middle" font-size="12" font-weight="800" fill="#047857">Verifies NIC Δ + Brute-Force Alert!</text>
+  <text x="1028" y="558" text-anchor="middle" font-size="11.5" font-weight="700" fill="#64748B">OOB eth1: DOWN (Air-Gapped)</text>
+
+  <!-- Orthogonal Links -->
+  <line x1="344" y1="368" x2="436" y2="368" stroke="#DC2626" stroke-width="3.5"/>
+  <path d="M 748 346 L 794 346 L 794 294 L 842 294" fill="none" stroke="#7C3AED" stroke-width="3.5"/>
+  <path d="M 748 400 L 794 400 L 794 492 L 842 492" fill="none" stroke="#059669" stroke-width="3.5"/>
+
+  <!-- Footer Legend -->
+  <rect x="44" y="618" width="1192" height="58" rx="12" fill="#F8FAFC" stroke="#CBD5E1" stroke-width="1.5"/>
+  <line x1="72" y1="647" x2="112" y2="647" stroke="#DC2626" stroke-width="4"/>
+  <text x="124" y="652" font-size="13.5" font-weight="800" fill="#0F172A">WAN :8080 Burst / Blocked :9100</text>
+  <line x1="420" y1="647" x2="460" y2="647" stroke="#059669" stroke-width="4"/>
+  <text x="472" y="652" font-size="13.5" font-weight="800" fill="#0F172A">Authorized SOC :9100 Scrape</text>
+  <rect x="936" y="631" width="280" height="32" rx="8" fill="#ECFDF5" stroke="#6EE7B7" stroke-width="1.2"/>
+  <text x="1076" y="652" text-anchor="middle" font-size="13" font-weight="900" fill="#047857">Air-Gapped GNS3 Lab • 6/6 Verified</text>
+</svg>

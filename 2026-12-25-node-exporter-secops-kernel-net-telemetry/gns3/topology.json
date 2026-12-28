@@ -1,0 +1,40 @@
+{
+  "project_name": "ag-demo-node-exporter-secops-kernel-net-telemetry",
+  "category": "Security Operations (SecOps)",
+  "upstream_repo": "https://github.com/prometheus/node_exporter",
+  "nodes": [
+    {
+      "name": "WAN-LoadGen",
+      "template": "FRR - LabForge",
+      "zone": "Untrusted WAN",
+      "interfaces": {"eth0": "10.48.30.10/24", "eth1": "OOB (DOWN)"},
+      "role": "Generates HTTP :8080 traffic bursts & tests blocked :9100 metrics recon"
+    },
+    {
+      "name": "Edge-FRR-FW",
+      "template": "FRR - LabForge",
+      "zone": "Perimeter Firewall",
+      "interfaces": {"eth0": "10.48.30.1/24", "eth1": "172.16.48.1/24", "eth2": "10.48.10.1/24", "eth3": "OOB (DOWN)"},
+      "policy": "ALLOW WAN->DMZ:8080 & SOC->DMZ:9100; DROP unauthorized WAN->DMZ:9100"
+    },
+    {
+      "name": "DMZ-Edge-Host",
+      "template": "FRR - LabForge",
+      "zone": "Monitored DMZ Host",
+      "interfaces": {"eth0": "172.16.48.10/24", "eth1": "OOB (DOWN)"},
+      "service": "Prometheus node_exporter v1.13.1 (:9100 + textfile collector) & HTTP app (:8080)"
+    },
+    {
+      "name": "SOC-Scraper",
+      "template": "FRR - LabForge",
+      "zone": "Authorized SOC Zone",
+      "interfaces": {"eth0": "10.48.10.10/24", "eth1": "OOB (DOWN)"},
+      "role": "Scrapes DMZ-Edge-Host :9100/metrics and detects traffic & SSH brute-force spikes"
+    }
+  ],
+  "links": [
+    "WAN-LoadGen:eth0 <-> Edge-FRR-FW:eth0 (10.48.30.0/24)",
+    "Edge-FRR-FW:eth1 <-> DMZ-Edge-Host:eth0 (172.16.48.0/24)",
+    "Edge-FRR-FW:eth2 <-> SOC-Scraper:eth0 (10.48.10.0/24)"
+  ]
+}
