@@ -1,0 +1,48 @@
+# configs/configuration.yml — Authelia v4.39.28 Zero-Trust Forward-Auth Policy Engine
+theme: light
+
+server:
+  address: 'tcp://127.0.0.1:9091'
+
+log:
+  level: info
+
+identity_validation:
+  reset_password:
+    jwt_secret: 'lab79-authelia-jwt-reset-secret-key-9876543210'
+
+authentication_backend:
+  file:
+    path: '/etc/authelia/users_database.yml'
+    password:
+      algorithm: 'argon2'
+
+access_control:
+  default_policy: deny
+  rules:
+    - domain: 'admin.lab.internal'
+      subject: 'group:netsec-admins'
+      policy: one_factor
+    - domain: 'app.lab.internal'
+      subject:
+        - 'group:netsec-admins'
+        - 'group:corp-users'
+      policy: one_factor
+
+session:
+  secret: 'lab79-authelia-session-secret-key-0123456789abcd'
+  cookies:
+    - domain: 'lab.internal'
+      authelia_url: 'https://auth.lab.internal'
+      default_redirection_url: 'https://app.lab.internal'
+      inactivity: '1h'
+      expiration: '4h'
+
+storage:
+  encryption_key: 'lab79-authelia-storage-encryption-key-0123456789'
+  local:
+    path: '/var/lib/authelia/db.sqlite3'
+
+notifier:
+  filesystem:
+    filename: '/var/lib/authelia/notification.txt'

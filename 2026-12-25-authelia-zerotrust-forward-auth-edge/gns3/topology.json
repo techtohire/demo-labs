@@ -1,0 +1,50 @@
+{
+  "project_name": "ag-demo-authelia-zerotrust-forward-auth-edge",
+  "title": "Authelia v4.39.28 Zero-Trust Forward-Auth Edge SSO & RBAC Policy Lab",
+  "upstream_repo": "https://github.com/authelia/authelia",
+  "stars_at_discovery": 30016,
+  "category": "Network Security",
+  "nodes": [
+    {
+      "name": "Corp-Client",
+      "template": "FRR - LabForge",
+      "role": "Corporate User Workstation Authenticating via Authelia SSO (Direct :8080 & :9091 Blocked!)",
+      "interfaces": [{"name": "eth0", "ip": "10.79.10.10/24", "gateway": "10.79.10.1"}]
+    },
+    {
+      "name": "Edge-FRR-FW",
+      "template": "FRR - LabForge",
+      "role": "4-Zone iptables-nft Default FORWARD DROP Anti-Bypass Firewall & Wire PCAP Sensor",
+      "interfaces": [
+        {"name": "eth0", "ip": "10.79.10.1/24", "zone": "Corporate Client Zone"},
+        {"name": "eth1", "ip": "172.16.79.1/24", "zone": "DMZ Authelia Auth Gateway Zone"},
+        {"name": "eth2", "ip": "10.79.20.1/24", "zone": "Protected Internal App Zone"},
+        {"name": "eth3", "ip": "10.79.30.1/24", "zone": "Untrusted WAN Zone"}
+      ]
+    },
+    {
+      "name": "Auth-Edge-Gateway",
+      "template": "FRR - LabForge",
+      "role": "NGINX auth_request (:80) + Authelia v4.39.28 Forward-Auth SSO Engine (127.0.0.1:9091)",
+      "interfaces": [{"name": "eth0", "ip": "172.16.79.10/24", "gateway": "172.16.79.1"}]
+    },
+    {
+      "name": "Internal-App",
+      "template": "FRR - LabForge",
+      "role": "Protected JSON Application (:8080) Echoing Verified Remote-User & Remote-Groups Headers",
+      "interfaces": [{"name": "eth0", "ip": "10.79.20.10/24", "gateway": "10.79.20.1"}]
+    },
+    {
+      "name": "WAN-Untrusted",
+      "template": "FRR - LabForge",
+      "role": "Untrusted External Host Testing Direct :8080/:9091 Bypass (L3 Drop) & Unauthenticated 401 Block",
+      "interfaces": [{"name": "eth0", "ip": "10.79.30.10/24", "gateway": "10.79.30.1"}]
+    }
+  ],
+  "links": [
+    {"a": "Corp-Client:eth0", "b": "Edge-FRR-FW:eth0", "subnet": "10.79.10.0/24"},
+    {"a": "Edge-FRR-FW:eth1", "b": "Auth-Edge-Gateway:eth0", "subnet": "172.16.79.0/24"},
+    {"a": "Edge-FRR-FW:eth2", "b": "Internal-App:eth0", "subnet": "10.79.20.0/24"},
+    {"a": "Edge-FRR-FW:eth3", "b": "WAN-Untrusted:eth0", "subnet": "10.79.30.0/24"}
+  ]
+}
