@@ -1,0 +1,39 @@
+services:
+  master:
+    stop_grace_period: 1s
+    image: alpine:3.22
+    container_name: salt-v2-demo-master
+    environment: {PYTHONWARNINGS: "ignore::DeprecationWarning"}
+    command: sleep infinity
+    networks: [control]
+    volumes:
+      - ./master.conf:/etc/salt/master.d/lab.conf:ro
+      - ./states:/srv/salt:ro
+  edge:
+    stop_grace_period: 1s
+    image: alpine:3.22
+    container_name: salt-v2-demo-edge
+    environment: {PYTHONWARNINGS: "ignore::DeprecationWarning"}
+    command: sleep infinity
+    cap_add: [NET_ADMIN]
+    sysctls:
+      net.ipv4.ip_forward: "1"
+    volumes:
+      - ./minion.conf:/etc/salt/minion.d/lab.conf:ro
+    networks:
+      control: {interface_name: mgmt0}
+  probe:
+    stop_grace_period: 1s
+    image: alpine:3.22
+    container_name: salt-v2-demo-probe
+    network_mode: none
+    command: sleep infinity
+  target:
+    stop_grace_period: 1s
+    image: alpine:3.22
+    container_name: salt-v2-demo-target
+    network_mode: none
+    command: sleep infinity
+networks:
+  control:
+    name: salt-v2-demo-net
