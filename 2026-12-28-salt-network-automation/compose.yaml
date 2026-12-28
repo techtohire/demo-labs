@@ -1,0 +1,31 @@
+x-node: &node
+  image: alpine:3.22
+  command: ["sleep", "infinity"]
+services:
+  master:
+    <<: *node
+    container_name: salt-demo-master
+    volumes:
+      - ./states:/srv/salt:ro
+  router:
+    <<: *node
+    container_name: salt-demo-router
+    cap_add: [NET_ADMIN]
+    sysctls:
+      net.ipv4.ip_forward: "1"
+  client:
+    <<: *node
+    container_name: salt-demo-client
+    network_mode: none
+    cap_add: [NET_ADMIN]
+  server:
+    <<: *node
+    container_name: salt-demo-server
+    network_mode: none
+    cap_add: [NET_ADMIN]
+networks:
+  default:
+    name: salt-demo-net
+    ipam:
+      config:
+        - subnet: 10.193.10.0/24
