@@ -1,0 +1,39 @@
+{
+  "project_name": "ag-demo-smallstep-private-ca-acme-mtls",
+  "category": "Network Security",
+  "nodes": [
+    {
+      "name": "Internal-PKI-CA",
+      "template": "FRR - LabForge",
+      "role": "Smallstep step-ca v0.31.0 Private CA + RFC 8555 ACME Server (:9000) issuing & renewing 24h X.509 certificates",
+      "interfaces": {"eth0": "10.29.10.10/24", "eth1": "OOB-NAT (bootstrap only; DOWN during tests)"},
+      "default_gw": "10.29.10.1"
+    },
+    {
+      "name": "Edge-FRR",
+      "template": "FRR - LabForge",
+      "role": "3-zone L3 router interconnecting Air-Gapped PKI, DMZ mTLS Service, and Corp Client",
+      "interfaces": {"eth0": "10.29.10.1/24", "eth1": "172.16.29.1/24", "eth2": "10.29.30.1/24"}
+    },
+    {
+      "name": "DMZ-Service",
+      "template": "FRR - LabForge",
+      "role": "Strict mTLS HTTPS API (:8443, ssl.CERT_REQUIRED) using 24h Smallstep server cert with live serial renewal",
+      "interfaces": {"eth0": "172.16.29.10/24"},
+      "default_gw": "172.16.29.1"
+    },
+    {
+      "name": "Corp-Client",
+      "template": "FRR - LabForge",
+      "role": "Enterprise client testing no-cert deny, rogue-cert deny, and verified Smallstep 24h mTLS access",
+      "interfaces": {"eth0": "10.29.30.10/24"},
+      "default_gw": "10.29.30.1"
+    }
+  ],
+  "links": [
+    {"from": "Internal-PKI-CA:eth0", "to": "Edge-FRR:eth0", "subnet": "10.29.10.0/24"},
+    {"from": "Edge-FRR:eth1", "to": "DMZ-Service:eth0", "subnet": "172.16.29.0/24"},
+    {"from": "Edge-FRR:eth2", "to": "Corp-Client:eth0", "subnet": "10.29.30.0/24"},
+    {"from": "Internal-PKI-CA:eth1", "to": "OOB-NAT:nat0", "subnet": "OOB bootstrap only"}
+  ]
+}
