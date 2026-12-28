@@ -1,0 +1,40 @@
+{
+  "project_name": "ag-demo-nmap-syn-nse-perimeter-firewall-audit",
+  "category": "Open-Source Security Tools",
+  "upstream_repo": "https://github.com/nmap/nmap",
+  "nodes": [
+    {
+      "name": "Recon-Nmap",
+      "template": "FRR - LabForge",
+      "zone": "Untrusted WAN",
+      "interfaces": {"eth0": "10.47.30.10/24", "eth1": "OOB (DOWN)"},
+      "service": "Nmap v7.92 + NSE Scripts (-sS -sV --script http-title,banner -oX)"
+    },
+    {
+      "name": "Edge-FRR-FW",
+      "template": "FRR - LabForge",
+      "zone": "Perimeter Firewall",
+      "interfaces": {"eth0": "10.47.30.1/24", "eth1": "172.16.47.1/24", "eth2": "10.47.20.1/24", "eth3": "OOB (DOWN)"},
+      "policy": "Phase 1 broad DMZ TCP ALLOW -> Phase 2 hardened TCP/8080 ONLY; Internal-Core always DROPPED"
+    },
+    {
+      "name": "DMZ-Services",
+      "template": "FRR - LabForge",
+      "zone": "DMZ Services",
+      "interfaces": {"eth0": "172.16.47.10/24", "eth1": "OOB (DOWN)"},
+      "services": ["HTTP :8080 (Corp Public Portal)", "SSH :2222 (OpenSSH 8.9p1)", "Redis :6379 (NOAUTH)", "Admin API :9000"]
+    },
+    {
+      "name": "Internal-Core",
+      "template": "FRR - LabForge",
+      "zone": "Isolated Internal Zone",
+      "interfaces": {"eth0": "10.47.20.10/24", "eth1": "OOB (DOWN)"},
+      "service": "PostgreSQL Listener (:5432) — filtered from WAN"
+    }
+  ],
+  "links": [
+    "Recon-Nmap:eth0 <-> Edge-FRR-FW:eth0 (10.47.30.0/24)",
+    "Edge-FRR-FW:eth1 <-> DMZ-Services:eth0 (172.16.47.0/24)",
+    "Edge-FRR-FW:eth2 <-> Internal-Core:eth0 (10.47.20.0/24)"
+  ]
+}

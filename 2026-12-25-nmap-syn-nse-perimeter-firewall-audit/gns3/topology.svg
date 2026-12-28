@@ -1,0 +1,70 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1280 720" width="1280" height="720" style="background:#F8FAFC; font-family:'DejaVu Sans', Arial, sans-serif;">
+  <rect x="20" y="20" width="1240" height="680" rx="18" fill="#FFFFFF" stroke="#CBD5E1" stroke-width="2"/>
+  <rect x="44" y="38" width="355" height="30" rx="15" fill="#FEF2F2" stroke="#FCA5A5" stroke-width="1.5"/>
+  <text x="221" y="58" text-anchor="middle" font-size="13" font-weight="900" fill="#B91C1C">OPEN-SOURCE SECURITY TOOLS • DEMO #47</text>
+  <text x="44" y="102" font-size="28" font-weight="900" fill="#0F172A">Nmap SYN, Service-Version &amp; NSE Perimeter Firewall Audit Lab</text>
+  <text x="44" y="128" font-size="14.5" font-weight="600" fill="#475569">nmap/nmap (14,373★) • Catch 4 Over-Exposed DMZ Ports with -sS -sV -sC, Then Harden FW to Public :8080 Only</text>
+
+  <!-- Zone 1 -->
+  <rect x="44" y="154" width="320" height="444" rx="14" fill="#FEF2F2" stroke="#FCA5A5" stroke-width="1.8"/>
+  <text x="204" y="182" text-anchor="middle" font-size="14" font-weight="900" fill="#B91C1C">UNTRUSTED WAN (10.47.30.0/24)</text>
+  <rect x="64" y="236" width="280" height="264" rx="12" fill="#FFFFFF" stroke="#DC2626" stroke-width="2.5"/>
+  <text x="204" y="268" text-anchor="middle" font-size="18" font-weight="900" fill="#0F172A">Recon-Nmap</text>
+  <text x="204" y="292" text-anchor="middle" font-size="13.5" font-weight="800" fill="#DC2626">eth0: 10.47.30.10/24</text>
+  <text x="204" y="320" text-anchor="middle" font-size="12" font-weight="700" fill="#334155">nmap -sS -sV --script http-title,banner</text>
+  <rect x="82" y="340" width="244" height="32" rx="7" fill="#FEF2F2" stroke="#FCA5A5" stroke-width="1.2"/>
+  <text x="204" y="361" text-anchor="middle" font-size="12" font-weight="800" fill="#B91C1C">Phase 1: 4 Open Ports Found!</text>
+  <rect x="82" y="382" width="244" height="32" rx="7" fill="#ECFDF5" stroke="#6EE7B7" stroke-width="1.2"/>
+  <text x="204" y="403" text-anchor="middle" font-size="12" font-weight="800" fill="#047857">Phase 2: Only :8080 Open!</text>
+  <text x="204" y="468" text-anchor="middle" font-size="12" font-weight="700" fill="#64748B">OOB eth1: DOWN (Air-Gapped)</text>
+
+  <!-- Zone 2 -->
+  <rect x="414" y="154" width="356" height="444" rx="14" fill="#FFFBEB" stroke="#FCD34D" stroke-width="1.8"/>
+  <text x="592" y="182" text-anchor="middle" font-size="14" font-weight="900" fill="#B45309">PERIMETER ROUTER &amp; FIREWALL</text>
+  <rect x="436" y="236" width="312" height="264" rx="12" fill="#FFFFFF" stroke="#D97706" stroke-width="2.5"/>
+  <text x="592" y="268" text-anchor="middle" font-size="18" font-weight="900" fill="#0F172A">Edge-FRR-FW</text>
+  <text x="592" y="292" text-anchor="middle" font-size="13" font-weight="800" fill="#B45309">eth0: .30.1 | eth1: .47.1 | eth2: .20.1</text>
+  <text x="592" y="318" text-anchor="middle" font-size="12.5" font-weight="700" fill="#334155">iptables-nft Default FORWARD DROP</text>
+  <rect x="454" y="336" width="276" height="32" rx="7" fill="#ECFDF5" stroke="#6EE7B7" stroke-width="1.2"/>
+  <text x="592" y="357" text-anchor="middle" font-size="12" font-weight="800" fill="#047857">Phase 2: ALLOW DMZ :8080 ONLY</text>
+  <rect x="454" y="378" width="276" height="32" rx="7" fill="#FEF2F2" stroke="#FCA5A5" stroke-width="1.2"/>
+  <text x="592" y="399" text-anchor="middle" font-size="12" font-weight="800" fill="#B91C1C">DROP: :2222, :6379, :9000 &amp; Core</text>
+  <text x="592" y="444" text-anchor="middle" font-size="12" font-weight="800" fill="#1D4ED8">Wire PCAP Sensor on eth1 (SYN/NSE)</text>
+  <text x="592" y="476" text-anchor="middle" font-size="12" font-weight="700" fill="#64748B">OOB eth3: DOWN (Air-Gapped)</text>
+
+  <!-- Zone 3 -->
+  <rect x="820" y="154" width="416" height="444" rx="14" fill="#EFF6FF" stroke="#93C5FD" stroke-width="1.8"/>
+  <text x="1028" y="182" text-anchor="middle" font-size="14" font-weight="900" fill="#1D4ED8">AUDITED DMZ &amp; ISOLATED CORE</text>
+
+  <rect x="842" y="206" width="372" height="176" rx="12" fill="#FFFFFF" stroke="#2563EB" stroke-width="2.5"/>
+  <text x="1028" y="236" text-anchor="middle" font-size="17" font-weight="900" fill="#0F172A">DMZ-Services (172.16.47.10)</text>
+  <text x="1028" y="260" text-anchor="middle" font-size="12.5" font-weight="800" fill="#1D4ED8">HTTP :8080 • SSH :2222 • Redis :6379 • API :9000</text>
+  <text x="1028" y="284" text-anchor="middle" font-size="12" font-weight="700" fill="#334155">Phase 1: 4/4 Open → Phase 2: 1 Open, 3 Filtered</text>
+  <rect x="860" y="298" width="336" height="32" rx="7" fill="#ECFDF5" stroke="#6EE7B7" stroke-width="1.2"/>
+  <text x="1028" y="319" text-anchor="middle" font-size="12" font-weight="800" fill="#047857">Public :8080 (200 OK) • Admin :9000 Blocked</text>
+  <text x="1028" y="362" text-anchor="middle" font-size="11.5" font-weight="700" fill="#64748B">OOB eth1: DOWN (Air-Gapped)</text>
+
+  <rect x="842" y="408" width="372" height="168" rx="12" fill="#FFFFFF" stroke="#059669" stroke-width="2.5"/>
+  <text x="1028" y="438" text-anchor="middle" font-size="17" font-weight="900" fill="#0F172A">Internal-Core (10.47.20.10:5432)</text>
+  <text x="1028" y="462" text-anchor="middle" font-size="12.5" font-weight="800" fill="#047857">Isolated Private Database Zone</text>
+  <text x="1028" y="486" text-anchor="middle" font-size="12" font-weight="700" fill="#334155">Nmap SYN Scan Returns State: FILTERED</text>
+  <rect x="860" y="500" width="336" height="32" rx="7" fill="#FEF2F2" stroke="#FCA5A5" stroke-width="1.2"/>
+  <text x="1028" y="521" text-anchor="middle" font-size="12" font-weight="800" fill="#B91C1C">Direct WAN :5432 Probes DROPPED by FW!</text>
+  <text x="1028" y="558" text-anchor="middle" font-size="11.5" font-weight="700" fill="#64748B">OOB eth1: DOWN (Air-Gapped)</text>
+
+  <!-- Orthogonal Links -->
+  <line x1="344" y1="368" x2="436" y2="368" stroke="#DC2626" stroke-width="3.5"/>
+  <path d="M 748 346 L 794 346 L 794 294 L 842 294" fill="none" stroke="#2563EB" stroke-width="3.5"/>
+  <path d="M 748 400 L 794 400 L 794 492 L 842 492" fill="none" stroke="#DC2626" stroke-width="3.5" stroke-dasharray="6,4"/>
+
+  <!-- Footer Legend -->
+  <rect x="44" y="618" width="1192" height="58" rx="12" fill="#F8FAFC" stroke="#CBD5E1" stroke-width="1.5"/>
+  <line x1="72" y1="647" x2="112" y2="647" stroke="#DC2626" stroke-width="4"/>
+  <text x="124" y="652" font-size="13.5" font-weight="800" fill="#0F172A">Nmap -sS -sV -sC Scan</text>
+  <line x1="360" y1="647" x2="400" y2="647" stroke="#2563EB" stroke-width="4"/>
+  <text x="412" y="652" font-size="13.5" font-weight="800" fill="#0F172A">Permitted DMZ :8080</text>
+  <line x1="630" y1="647" x2="670" y2="647" stroke="#DC2626" stroke-width="4" stroke-dasharray="6,4"/>
+  <text x="682" y="652" font-size="13.5" font-weight="800" fill="#0F172A">Filtered :2222/:6379/:9000/:5432</text>
+  <rect x="936" y="631" width="280" height="32" rx="8" fill="#ECFDF5" stroke="#6EE7B7" stroke-width="1.2"/>
+  <text x="1076" y="652" text-anchor="middle" font-size="13" font-weight="900" fill="#047857">Air-Gapped GNS3 Lab • 6/6 Verified</text>
+</svg>
