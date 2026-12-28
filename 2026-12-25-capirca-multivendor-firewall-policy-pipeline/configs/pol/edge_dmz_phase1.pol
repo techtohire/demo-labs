@@ -1,0 +1,42 @@
+# configs/pol/edge_dmz_phase1.pol — Capirca Phase 1 Multi-Vendor Policy (HTTPS Allowed; Telemetry & DB Denied!)
+header {
+  comment:: "Demo #78 Phase 1 — Enterprise DMZ Edge Policy compiled to Cisco IOS & Linux iptables"
+  target:: cisco edge-dmz-acl extended
+  target:: iptables FORWARD DROP
+}
+
+term allow-established-return {
+  comment:: "Permit stateful TCP return packets"
+  protocol:: tcp
+  option:: established
+  action:: accept
+}
+
+term block-wan-to-dmz {
+  comment:: "Explicitly drop untrusted WAN access to DMZ services"
+  source-address:: WAN_UNTRUSTED
+  destination-address:: DMZ_SERVICES
+  action:: deny
+}
+
+term allow-corp-https-api {
+  comment:: "Allow authorized corporate subnet to DMZ HTTPS API (443/tcp)"
+  source-address:: CORP_NETAUTO
+  destination-address:: DMZ_SERVICES
+  destination-port:: HTTPS_API
+  protocol:: tcp
+  action:: accept
+}
+
+term block-postgres-db {
+  comment:: "Explicitly deny all direct access to DMZ PostgreSQL (5432/tcp)"
+  destination-address:: DMZ_SERVICES
+  destination-port:: POSTGRES_DB
+  protocol:: tcp
+  action:: deny
+}
+
+term default-deny-all {
+  comment:: "Fail closed default deny"
+  action:: deny
+}
