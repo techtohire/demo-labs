@@ -1,0 +1,25 @@
+corp.example:53 {
+    view internal {
+        expr incidr(client_ip(), '172.16.220.0/24')
+    }
+    file /etc/coredns/zones/db.internal {
+        reload 2s
+    }
+    log
+    errors
+    prometheus 0.0.0.0:9153
+    health :8080
+    ready :8181
+}
+
+corp.example:53 {
+    view external {
+        expr incidr(client_ip(), '198.51.100.0/24')
+    }
+    file /etc/coredns/zones/db.external {
+        reload 2s
+    }
+    log
+    errors
+    prometheus 0.0.0.0:9153
+}

@@ -1,0 +1,16 @@
+$ORIGIN corp.example.
+$TTL 30
+@       IN SOA  ns1.corp.example. netops.corp.example. (
+                2026122501 ; serial
+                60         ; refresh
+                30         ; retry
+                300        ; expire
+                30 )       ; minimum
+@       IN NS   ns1.corp.example.
+ns1     IN A    10.220.10.10
+app     IN A    172.16.220.50
+api-blue  IN A  172.16.220.61
+api-green IN A  172.16.220.62
+_https._tcp.api IN SRV 10 60 8443 api-blue.corp.example.
+_https._tcp.api IN SRV 10 40 8443 api-green.corp.example.
+_policy IN TXT  "v=gitops-dns-1; managed=coredns; view=internal"

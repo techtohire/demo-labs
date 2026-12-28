@@ -1,0 +1,47 @@
+{
+  "project": "ag-demo-coredns-gitops-split-horizon-dns",
+  "nodes": [
+    {
+      "name": "CoreDNS-Srv",
+      "node_type": "docker",
+      "x": -360,
+      "y": 40
+    },
+    {
+      "name": "Core-FRR",
+      "node_type": "docker",
+      "x": 0,
+      "y": 40
+    },
+    {
+      "name": "Internal-Host",
+      "node_type": "docker",
+      "x": 340,
+      "y": -90
+    },
+    {
+      "name": "External-Host",
+      "node_type": "docker",
+      "x": 340,
+      "y": 170
+    },
+    {
+      "name": "NAT-SW",
+      "node_type": "ethernet_switch",
+      "x": -180,
+      "y": -210
+    },
+    {
+      "name": "OOB-NAT",
+      "node_type": "nat",
+      "x": -360,
+      "y": -210
+    }
+  ],
+  "links": 7,
+  "subnets": {
+    "dns_zone": "10.220.10.0/24 (CoreDNS-Srv .10:53/:9153 <-> Core-FRR eth0 .1)",
+    "internal": "172.16.220.0/24 (Core-FRR eth1 .1 <-> Internal-Host .10)",
+    "external": "198.51.100.0/24 (Core-FRR eth2 .1 <-> External-Host .10)"
+  }
+}
