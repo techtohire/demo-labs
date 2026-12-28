@@ -1,0 +1,40 @@
+{
+  "project": "ag-demo-gitleaks-gitops-secret-gate",
+  "nodes": [
+    {
+      "name": "DevOps-Workstation",
+      "node_type": "docker",
+      "x": -340,
+      "y": 40
+    },
+    {
+      "name": "Core-FRR",
+      "node_type": "docker",
+      "x": 0,
+      "y": 40
+    },
+    {
+      "name": "Git-Server",
+      "node_type": "docker",
+      "x": 340,
+      "y": 40
+    },
+    {
+      "name": "NAT-SW",
+      "node_type": "ethernet_switch",
+      "x": 0,
+      "y": -180
+    },
+    {
+      "name": "OOB-NAT",
+      "node_type": "nat",
+      "x": -260,
+      "y": -180
+    }
+  ],
+  "links": 6,
+  "subnets": {
+    "devops": "10.230.10.0/24 (DevOps-Workstation .10 <-> Core-FRR eth0 .1)",
+    "git_srv": "172.16.230.0/24 (Core-FRR eth1 .1 <-> Git-Server .10:22)"
+  }
+}
