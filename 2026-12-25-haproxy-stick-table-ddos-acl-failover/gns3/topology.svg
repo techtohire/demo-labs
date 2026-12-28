@@ -1,0 +1,72 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1600 840" width="1600" height="840" font-family="DejaVu Sans, Arial, sans-serif">
+  <defs>
+    <marker id="arr-blue" viewBox="0 0 12 12" refX="10" refY="6" markerWidth="10" markerHeight="10" orient="auto-start-reverse"><path d="M0,1 L11,6 L0,11 Z" fill="#2563EB"/></marker>
+    <marker id="arr-green" viewBox="0 0 12 12" refX="10" refY="6" markerWidth="10" markerHeight="10" orient="auto-start-reverse"><path d="M0,1 L11,6 L0,11 Z" fill="#059669"/></marker>
+    <marker id="arr-red" viewBox="0 0 12 12" refX="10" refY="6" markerWidth="10" markerHeight="10" orient="auto-start-reverse"><path d="M0,1 L11,6 L0,11 Z" fill="#DC2626"/></marker>
+  </defs>
+  <rect width="1600" height="840" fill="#F8FAFC"/>
+  <rect x="28" y="20" width="1544" height="74" rx="14" fill="#FFFFFF" stroke="#CBD5E1" stroke-width="2"/>
+  <text x="56" y="54" font-size="26" font-weight="900" fill="#0F172A">HAProxy L7 Edge Defense: Stick-Table DDoS Rate Limit, ACLs &amp; Live Failover</text>
+  <text x="56" y="80" font-size="16" font-weight="600" fill="#475569">6-Node GNS3 Lab • /admin &amp; SQLi → 403 • Per-IP Flood → 429 (Benign .20 = 200 OK) • Live Backend-A Crash Failover!</text>
+
+  <!-- Zone 1 -->
+  <rect x="34" y="122" width="380" height="580" rx="18" fill="#FEF2F2" stroke="#FCA5A5" stroke-width="2"/>
+  <text x="224" y="158" text-anchor="middle" font-size="17" font-weight="900" fill="#B91C1C">WAN CLIENTS (10.37.30.0/24)</text>
+  <rect x="62" y="264" width="324" height="292" rx="16" fill="#FFFFFF" stroke="#DC2626" stroke-width="3"/>
+  <text x="224" y="306" text-anchor="middle" font-size="23" font-weight="900" fill="#0F172A">Client-Attacker</text>
+  <text x="224" y="338" text-anchor="middle" font-size="15.5" font-weight="800" fill="#DC2626">Attacker IP: 10.37.30.10/24</text>
+  <text x="224" y="366" text-anchor="middle" font-size="15.5" font-weight="800" fill="#059669">Benign IP: 10.37.30.20/24</text>
+  <text x="224" y="406" text-anchor="middle" font-size="14.5" font-weight="700" fill="#334155">Tests /admin, /.env, SQLi → 403</text>
+  <text x="224" y="436" text-anchor="middle" font-size="14.5" font-weight="700" fill="#334155">16-Req Burst (.10) → HTTP 429!</text>
+  <text x="224" y="466" text-anchor="middle" font-size="14.5" font-weight="800" fill="#047857">Benign (.20) Stays 200 OK!</text>
+  <text x="224" y="506" text-anchor="middle" font-size="14" font-weight="800" fill="#B91C1C">Direct → Backends BLOCKED!</text>
+
+  <!-- Zone 2 -->
+  <rect x="458" y="122" width="440" height="580" rx="18" fill="#EFF6FF" stroke="#93C5FD" stroke-width="2"/>
+  <text x="678" y="158" text-anchor="middle" font-size="17" font-weight="900" fill="#1D4ED8">PERIMETER FW &amp; HAPROXY EDGE</text>
+
+  <rect x="488" y="190" width="380" height="202" rx="16" fill="#FFFFFF" stroke="#2563EB" stroke-width="3"/>
+  <text x="678" y="228" text-anchor="middle" font-size="22" font-weight="900" fill="#0F172A">HAProxy-Edge (172.16.37.10)</text>
+  <text x="678" y="258" text-anchor="middle" font-size="13.5" font-weight="800" fill="#1D4ED8">:80 Frontend • :8404/stats;csv • Admin Sock</text>
+  <text x="678" y="290" text-anchor="middle" font-size="13.5" font-weight="800" fill="#DC2626">Stick-Table: rate(10s) &gt; 8 → 429 | ACL → 403</text>
+  <text x="678" y="322" text-anchor="middle" font-size="14.5" font-weight="800" fill="#059669">Active /health Check (inter 1s fall 2)</text>
+  <text x="678" y="356" text-anchor="middle" font-size="14" font-weight="700" fill="#475569">OOB-NAT eth1: DOWN • Air-Gapped!</text>
+
+  <rect x="488" y="446" width="380" height="202" rx="16" fill="#FFFFFF" stroke="#D97706" stroke-width="3"/>
+  <text x="678" y="486" text-anchor="middle" font-size="22" font-weight="900" fill="#0F172A">Edge-FRR-FW</text>
+  <text x="678" y="518" text-anchor="middle" font-size="13.5" font-weight="800" fill="#B91C1C">eth0: 10.37.30.1 | eth1: 172.16.37.1 (PCAP)</text>
+  <text x="678" y="548" text-anchor="middle" font-size="15" font-weight="800" fill="#047857">eth2: 10.37.20.1 | eth3: 10.37.21.1</text>
+  <text x="678" y="588" text-anchor="middle" font-size="14.5" font-weight="800" fill="#DC2626">DROP Direct WAN → Backend-A/B (:8080)</text>
+  <text x="678" y="618" text-anchor="middle" font-size="14" font-weight="700" fill="#475569">Forces 100% of Traffic Through HAProxy!</text>
+
+  <!-- Zone 3 -->
+  <rect x="942" y="122" width="624" height="580" rx="18" fill="#ECFDF5" stroke="#6EE7B7" stroke-width="2"/>
+  <text x="1254" y="158" text-anchor="middle" font-size="17" font-weight="900" fill="#047857">ISOLATED BACKEND APP POOL</text>
+
+  <rect x="984" y="192" width="540" height="196" rx="16" fill="#FFFFFF" stroke="#DC2626" stroke-width="3"/>
+  <text x="1254" y="232" text-anchor="middle" font-size="22" font-weight="900" fill="#0F172A">Backend-A (10.37.20.10:8080)</text>
+  <text x="1254" y="266" text-anchor="middle" font-size="15.5" font-weight="800" fill="#059669">Phase 1: Serves 50% Round-Robin Traffic</text>
+  <text x="1254" y="298" text-anchor="middle" font-size="15.5" font-weight="800" fill="#DC2626">Phase 2: Simulated Crash → Marked DOWN in ~2s!</text>
+  <text x="1254" y="334" text-anchor="middle" font-size="14.5" font-weight="700" fill="#334155">Verified in captures/haproxy-stats.csv</text>
+
+  <rect x="984" y="448" width="540" height="196" rx="16" fill="#FFFFFF" stroke="#059669" stroke-width="3"/>
+  <text x="1254" y="488" text-anchor="middle" font-size="22" font-weight="900" fill="#0F172A">Backend-B (10.37.21.10:8080)</text>
+  <text x="1254" y="522" text-anchor="middle" font-size="15.5" font-weight="800" fill="#047857">Phase 1: Serves 50% Round-Robin Traffic</text>
+  <text x="1254" y="556" text-anchor="middle" font-size="15.5" font-weight="800" fill="#059669">Phase 2: Absorbs 100% Failover Traffic (200 OK)!</text>
+  <text x="1254" y="592" text-anchor="middle" font-size="14.5" font-weight="700" fill="#334155">Zero Customer Downtime During Backend Outage</text>
+
+  <!-- Orthogonal Links -->
+  <path d="M 386 410 L 436 410 L 436 546 L 480 546" fill="none" stroke="#2563EB" stroke-width="5" marker-end="url(#arr-blue)"/>
+  <line x1="678" y1="446" x2="678" y2="400" stroke="#2563EB" stroke-width="5" marker-end="url(#arr-blue)"/>
+  <path d="M 868 514 L 916 514 L 916 290 L 976 290" fill="none" stroke="#DC2626" stroke-width="5" marker-end="url(#arr-red)"/>
+  <path d="M 868 578 L 916 578 L 916 546 L 976 546" fill="none" stroke="#059669" stroke-width="5" marker-end="url(#arr-green)"/>
+
+  <!-- Footer Legend -->
+  <rect x="34" y="732" width="1532" height="76" rx="14" fill="#FFFFFF" stroke="#CBD5E1" stroke-width="1.5"/>
+  <line x1="72" y1="770" x2="128" y2="770" stroke="#2563EB" stroke-width="5" marker-end="url(#arr-blue)"/>
+  <text x="142" y="776" font-size="16" font-weight="800" fill="#0F172A">Routed Client Traffic → HAProxy (:80)</text>
+  <line x1="590" y1="770" x2="646" y2="770" stroke="#059669" stroke-width="5" marker-end="url(#arr-green)"/>
+  <text x="660" y="776" font-size="16" font-weight="800" fill="#0F172A">Surviving Backend-B Failover (200 OK)</text>
+  <line x1="1120" y1="770" x2="1176" y2="770" stroke="#DC2626" stroke-width="5" marker-end="url(#arr-red)"/>
+  <text x="1190" y="776" font-size="16" font-weight="800" fill="#0F172A">403 ACL / 429 Flood / Crashed Backend-A</text>
+</svg>

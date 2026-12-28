@@ -1,0 +1,18 @@
+{
+  "project_name": "ag-demo-haproxy-stick-table-ddos-acl-failover",
+  "nodes": [
+    {"name": "Client-Attacker", "template": "FRR - LabForge", "interfaces": {"eth0": "10.37.30.10/24 & 10.37.30.20/24"}, "role": "Dual-IP tester proving per-IP 429 rate limiting & 403 ACL denials without impacting benign .20"},
+    {"name": "Edge-FRR-FW", "template": "FRR - LabForge", "interfaces": {"eth0": "10.37.30.1/24", "eth1": "172.16.37.1/24", "eth2": "10.37.20.1/24", "eth3": "10.37.21.1/24"}, "role": "Perimeter router blocking direct WAN -> Backend bypasses + GNS3 wire PCAP tap"},
+    {"name": "HAProxy-Edge", "template": "FRR - LabForge", "interfaces": {"eth0": "172.16.37.10/24", "eth1": "OOB-NAT (disabled before tests)"}, "role": "HAProxy L7 edge defense (:80), CSV stats (:8404) & stick-table admin socket"},
+    {"name": "Backend-A", "template": "FRR - LabForge", "interfaces": {"eth0": "10.37.20.10/24"}, "role": "Primary backend HTTP app (:8080) crashed in Check 5 to prove failover"},
+    {"name": "Backend-B", "template": "FRR - LabForge", "interfaces": {"eth0": "10.37.21.10/24"}, "role": "Secondary backend HTTP app (:8080) absorbing 100% failover traffic"},
+    {"name": "OOB-NAT", "template": "NAT", "interfaces": {"nat0": "DHCP"}, "role": "Temporary apk install NAT (disabled prior to verification)"}
+  ],
+  "links": [
+    "Client-Attacker:eth0 <-> Edge-FRR-FW:eth0 (10.37.30.0/24)",
+    "Edge-FRR-FW:eth1 <-> HAProxy-Edge:eth0 (172.16.37.0/24 — GNS3 Wire PCAP)",
+    "Edge-FRR-FW:eth2 <-> Backend-A:eth0 (10.37.20.0/24)",
+    "Edge-FRR-FW:eth3 <-> Backend-B:eth0 (10.37.21.0/24)",
+    "HAProxy-Edge:eth1 <-> OOB-NAT:nat0 (disabled during verification)"
+  ]
+}
