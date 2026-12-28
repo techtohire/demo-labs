@@ -1,0 +1,16 @@
+{
+  "project_name": "ag-demo-trufflehog-internal-git-secret-audit",
+  "nodes": [
+    {"name": "Sec-Scanner", "template": "FRR - LabForge", "interfaces": {"eth0": "10.35.30.10/24", "eth1": "OOB-NAT (disabled before scan)"}, "role": "TruffleHog v3.101.0 air-gapped Git history secret auditor"},
+    {"name": "Edge-FRR-FW", "template": "FRR - LabForge", "interfaces": {"eth0": "10.35.30.1/24", "eth1": "172.16.35.1/24", "eth2": "10.35.20.1/24"}, "role": "Perimeter firewall allowing Git :8000 audit & blocking Prod-Vault :9000"},
+    {"name": "DevOps-Git-Srv", "template": "FRR - LabForge", "interfaces": {"eth0": "172.16.35.10/24"}, "role": "Internal HTTP Git server serving Phase 1 exposed & Phase 2 scrubbed bare repos"},
+    {"name": "Prod-Vault", "template": "FRR - LabForge", "interfaces": {"eth0": "10.35.20.10/24"}, "role": "Isolated production secrets store (:9000) blocked from Sec-Scanner"},
+    {"name": "OOB-NAT", "template": "NAT", "interfaces": {"nat0": "DHCP"}, "role": "Temporary binary download NAT (disabled prior to scanning)"}
+  ],
+  "links": [
+    "Sec-Scanner:eth0 <-> Edge-FRR-FW:eth0 (10.35.30.0/24 — GNS3 Wire PCAP)",
+    "Edge-FRR-FW:eth1 <-> DevOps-Git-Srv:eth0 (172.16.35.0/24)",
+    "Edge-FRR-FW:eth2 <-> Prod-Vault:eth0 (10.35.20.0/24)",
+    "Sec-Scanner:eth1 <-> OOB-NAT:nat0 (disabled during audit)"
+  ]
+}
