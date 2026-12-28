@@ -1,0 +1,22 @@
+apiVersion: v1
+protocol: ssh
+address: ":2222"
+description: Archive console
+serverVersion: OpenSSH
+serverName: archive
+passwordRegex: '^[a-f0-9]{32}$'
+deadlineTimeoutSeconds: 300
+commands:
+  - regex: "^(.+)$"
+    plugin: LLMHoneypot
+plugin:
+  llmProvider: ollama
+  llmModel: qwen4-uncensored:latest
+  host: http://relay:9000/api/chat
+  rateLimitEnabled: true
+  rateLimitRequests: 12
+  rateLimitWindowSeconds: 60
+  prompt: >-
+    Act as a fictional Linux archive server for guest.
+    Return only short plain command output, no prompt or markup.
+    Invent harmless archive filenames. Never include secrets or addresses.

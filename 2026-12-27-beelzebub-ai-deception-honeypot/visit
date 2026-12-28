@@ -1,0 +1,4 @@
+#!/bin/sh
+set -eu
+export SSHPASS=$(python -c 'import secrets; print(secrets.token_hex(16))')
+exec sshpass -e ssh -o StrictHostKeyChecking=accept-new -p 2222 guest@decoy "$@"

@@ -1,0 +1,61 @@
+services:
+  decoy:
+    image: beelzebub-demo-core
+    build:
+      context: ${UPSTREAM:-../../work/beelzebub-upstream}
+      dockerfile_inline: |
+        FROM golang:alpine AS build
+        WORKDIR /src
+        COPY . .
+        RUN CGO_ENABLED=0 go build -o /main .
+        FROM scratch
+        COPY --from=build /main /main
+        ENTRYPOINT ["/main", "run"]
+    container_name: beelzebub-demo-decoy
+    environment:
+      BEELZEBUB_CLOUD_ENABLED: "false"
+    volumes:
+      - ./config:/configurations:ro
+    networks: [lab]
+    cap_drop: [ALL]
+  forward:
+    image: python:3.12-alpine
+    container_name: beelzebub-demo-forward
+    command: python /forward.py
+    read_only: true
+    volumes:
+      - ./forward.py:/forward.py:ro
+    networks: [lab, outbound]
+    ports:
+      - "127.0.0.1:13022:2222"
+      - "127.0.0.1:13080:8080"
+    cap_drop: [ALL]
+  client:
+    image: beelzebub-demo-client
+    build:
+      context: .
+      dockerfile_inline: |
+        FROM python:3.12-alpine
+        RUN apk add --no-cache openssh-client sshpass curl
+        COPY visit /usr/local/bin/visit
+        RUN chmod +x /usr/local/bin/visit
+    container_name: beelzebub-demo-client
+    command: sleep infinity
+    networks: [lab]
+  relay:
+    image: python:3.12-alpine
+    container_name: beelzebub-demo-relay
+    command: python -u /relay.py
+    environment:
+      OLLAMA_BASE_URL: ${OLLAMA_BASE_URL:-}
+    volumes:
+      - ./relay.py:/relay.py:ro
+    networks: [lab, outbound]
+    cap_drop: [ALL]
+    read_only: true
+networks:
+  lab:
+    name: beelzebub-demo-net
+    internal: true
+  outbound:
+    name: beelzebub-demo-outbound

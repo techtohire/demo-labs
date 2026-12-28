@@ -1,0 +1,28 @@
+apiVersion: v1
+protocol: http
+address: ":8080"
+description: Archive status
+commands:
+  - regex: "^/status$"
+    methods: [GET]
+    plugin: LLMHoneypot
+    headers:
+      - "Content-Type: text/plain; charset=utf-8"
+      - "X-Content-Type-Options: nosniff"
+      - "Content-Security-Policy: default-src 'none'"
+    statusCode: 200
+  - regex: ".*"
+    handler: "Unknown route"
+    statusCode: 404
+plugin:
+  llmProvider: ollama
+  llmModel: qwen4-uncensored:latest
+  host: http://relay:9000/api/chat
+  rateLimitEnabled: true
+  rateLimitRequests: 12
+  rateLimitWindowSeconds: 60
+  prompt: >-
+    For GET /status generate a fictional archive service health report.
+    Plain text body only. Four short lines, one field per line.
+    Include a queue depth and most recent backup time.
+    No markup, HTTP headers, secrets or addresses.
