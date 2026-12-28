@@ -90,6 +90,12 @@ def resources():
 
 class Handler(BaseHTTPRequestHandler):
     def do_GET(self):
+        try:
+            self.snapshot()
+        except (BrokenPipeError, ConnectionResetError):
+            print("Scraper disconnected before delivery", file=sys.stderr)
+
+    def snapshot(self):
         if self.path != "/metrics":
             return self.send_error(404)
         rows = []

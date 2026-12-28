@@ -17,6 +17,7 @@ services:
     image: grafana/grafana:12.1
     environment:
       GF_SECURITY_ADMIN_PASSWORD__FILE: /run/secrets/grafana_password
+      GF_USERS_DEFAULT_THEME: light
       GF_USERS_ALLOW_SIGN_UP: "false"
     secrets: [grafana_password]
     volumes:
