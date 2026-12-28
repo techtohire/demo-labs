@@ -1,0 +1,31 @@
+{
+  "project_name": "ag-demo-katana-dmz-js-attack-surface-audit",
+  "category": "Open-Source Security Tools",
+  "nodes": [
+    {
+      "name": "Recon-Katana",
+      "template": "FRR - LabForge",
+      "role": "AppSec/Red-Team scanner running ProjectDiscovery Katana v1.9.0 (-jc -kf all -d 3 -jsonl)",
+      "interfaces": {"eth0": "10.27.10.10/24", "eth1": "OOB-NAT (bootstrap only; DOWN during tests)"},
+      "default_gw": "10.27.10.1"
+    },
+    {
+      "name": "Edge-FRR",
+      "template": "FRR - LabForge",
+      "role": "L3 router separating WAN Recon zone and DMZ Web Portal with GNS3 wire PCAP tap on eth1",
+      "interfaces": {"eth0": "10.27.10.1/24", "eth1": "172.16.27.1/24"}
+    },
+    {
+      "name": "DMZ-Portal",
+      "template": "FRR - LabForge",
+      "role": "DMZ Corp Portal (:8080) toggled live from vulnerable (5 leaked JS/robots/sitemap routes) to hardened (0 leaks, 403)",
+      "interfaces": {"eth0": "172.16.27.10/24"},
+      "default_gw": "172.16.27.1"
+    }
+  ],
+  "links": [
+    {"from": "Recon-Katana:eth0", "to": "Edge-FRR:eth0", "subnet": "10.27.10.0/24"},
+    {"from": "Edge-FRR:eth1", "to": "DMZ-Portal:eth0", "subnet": "172.16.27.0/24"},
+    {"from": "Recon-Katana:eth1", "to": "OOB-NAT:nat0", "subnet": "OOB bootstrap only"}
+  ]
+}
