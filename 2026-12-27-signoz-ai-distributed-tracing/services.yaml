@@ -1,0 +1,30 @@
+# Extra services for the isolated lab
+  delay:
+    image: ghcr.io/shopify/toxiproxy:2.12.0
+    container_name: signoz-demo-delay
+    networks: [signoz-net]
+    ports: ["127.0.0.1:13081:8474"]
+  reader:
+    image: signoz/signoz-mcp-server:v1.3.0
+    container_name: signoz-demo-reader
+    networks: [signoz-net]
+    environment:
+      TRANSPORT_MODE: http
+      MCP_SERVER_PORT: "8000"
+      SIGNOZ_URL: http://signoz:8080
+    ports: ["127.0.0.1:13082:8000"]
+  shop: &app
+    image: python:3.12-slim
+    container_name: signoz-demo-shop
+    networks: [signoz-net]
+    volumes: ["./service.py:/service.py:ro"]
+    command: ["sh", "-ec", "pip install --no-cache-dir opentelemetry-exporter-otlp-proto-http==1.38.0 && exec python -B /service.py"]
+    environment: {ROLE: shop}
+  orders:
+    <<: *app
+    container_name: signoz-demo-orders
+    environment: {ROLE: orders}
+  stock:
+    <<: *app
+    container_name: signoz-demo-stock
+    environment: {ROLE: stock}
