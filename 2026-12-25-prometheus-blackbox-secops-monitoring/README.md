@@ -1,6 +1,6 @@
 # Prometheus v3.17.0 + Blackbox Exporter v0.30.0 SecOps Network SLA Monitoring & PromQL Alerting Lab
 
-Watch the demo: https://www.youtube.com/watch?v=v0_3QIO__I8
+Watch the demo: https://www.youtube.com/watch?v=5MNAnUwqsDE
 
 ## Overview
 
