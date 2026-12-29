@@ -1,6 +1,6 @@
 # Netmiko Multi-Vendor Network Automation & Config Drift Remediation Lab (Cisco IOSv + Arista cEOS)
 
-Watch the demo: https://www.youtube.com/watch?v=b3l6tg40tBE
+Watch the demo: https://www.youtube.com/watch?v=Clo-c6ahUA0
 
 ## Overview
 
