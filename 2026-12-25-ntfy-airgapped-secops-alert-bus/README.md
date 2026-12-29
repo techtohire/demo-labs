@@ -1,6 +1,6 @@
 # ntfy v2.39.0 Air-Gapped SecOps Alert Bus & Least-Privilege RBAC Streaming
 
-Watch the demo: https://www.youtube.com/watch?v=TuV9XtMRYBY
+Watch the demo: https://www.youtube.com/watch?v=vDe4B8_XHwY
 
 ## Overview
 
