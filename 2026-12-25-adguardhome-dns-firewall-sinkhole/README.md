@@ -1,6 +1,6 @@
 # AdGuard Home v1.0.3 Enterprise DNS Firewall, C2 Sinkhole & Anti-Bypass nftables Lab
 
-Watch the demo: https://www.youtube.com/watch?v=tyselt4DrLA
+Watch the demo: https://www.youtube.com/watch?v=F0qqg6BU-EQ
 
 ## Overview
 
