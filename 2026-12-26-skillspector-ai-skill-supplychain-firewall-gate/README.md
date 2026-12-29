@@ -1,6 +1,6 @@
 # NVIDIA SkillSpector AI Agent Skill Supply-Chain Inspection Gate
 
-Watch the demo: https://www.youtube.com/watch?v=TwmoGkeg564
+Watch the demo: https://www.youtube.com/watch?v=KtJ5ihAZY5k
 
 ## Overview
 
