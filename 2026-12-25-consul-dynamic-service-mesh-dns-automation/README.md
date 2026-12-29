@@ -1,6 +1,6 @@
 # HashiCorp Consul v2.1.1 Dynamic Service Discovery, DNS Failover & NetOps KV Automation
 
-Watch the demo: https://www.youtube.com/watch?v=y86Pn9bOFhg
+Watch the demo: https://www.youtube.com/watch?v=BTVvFsADgFw
 
 ## Overview
 
