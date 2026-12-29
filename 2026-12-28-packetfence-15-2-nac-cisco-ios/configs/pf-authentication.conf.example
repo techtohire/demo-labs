@@ -1,0 +1,26 @@
+[CORP-AD]
+type=AD
+host=<AD_DC_IP>
+port=389
+encryption=starttls
+basedn=DC=corp,DC=example,DC=local
+binddn=CN=pfbind,CN=Users,DC=corp,DC=example,DC=local
+password=<AD_BIND_PASSWORD>
+usernameattribute=sAMAccountName
+email_attribute=mail
+scope=sub
+realms=default,null
+
+[CORP-AD rule Employees_Group]
+action0=set_role=Employees
+action1=set_access_duration=5D
+condition0=memberOf,equals,CN=Employees,CN=Users,DC=corp,DC=example,DC=local
+match=all
+class=authentication
+
+[CORP-AD rule Contractors_Group]
+action0=set_role=Contractors
+action1=set_access_duration=1D
+condition0=memberOf,equals,CN=Contractors,CN=Users,DC=corp,DC=example,DC=local
+match=all
+class=authentication

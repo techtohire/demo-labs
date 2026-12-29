@@ -1,0 +1,18 @@
+[<SWITCH_MGMT_IP>]
+description=SW-ACCESS-01 Cisco IOSvL2 15.2 (CML)
+type=Cisco::Cisco_IOS_15_0
+mode=production
+deauthMethod=RADIUS
+useCoA=Y
+radiusSecret=<RADIUS_SHARED_SECRET>
+SNMPVersion=2c
+SNMPCommunityRead=<SNMP_RO_COMMUNITY>
+SNMPCommunityWrite=<SNMP_RW_COMMUNITY>
+VlanMap=Y
+registrationVlan=20
+isolationVlan=30
+EmployeesVlan=40
+ContractorsVlan=45
+Printers_IoTVlan=40
+guestVlan=50
+defaultVlan=40
