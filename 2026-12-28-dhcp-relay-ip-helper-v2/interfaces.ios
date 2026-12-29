@@ -1,0 +1,9 @@
+configure terminal
+interface GigabitEthernet0/0
+ ip address 10.10.0.1 255.255.255.0
+ no shutdown
+interface GigabitEthernet0/1
+ ip address 10.20.0.1 255.255.255.0
+ no shutdown
+end
+show ip interface brief

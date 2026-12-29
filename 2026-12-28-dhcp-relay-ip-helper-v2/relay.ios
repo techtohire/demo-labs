@@ -1,0 +1,6 @@
+configure terminal
+interface GigabitEthernet0/0
+ ip helper-address 10.20.0.10
+end
+show running-config interface GigabitEthernet0/0
+show ip interface GigabitEthernet0/0 | include Helper
