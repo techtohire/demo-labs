@@ -1,6 +1,6 @@
 # OAuth2-Proxy v7.15.6 Zero-Trust OIDC / RS256 JWT Identity-Aware Gateway
 
-Watch the demo: https://www.youtube.com/watch?v=v7FnA9JSAbs
+Watch the demo: https://www.youtube.com/watch?v=kSwxajj4cYM
 
 ## Overview
 
