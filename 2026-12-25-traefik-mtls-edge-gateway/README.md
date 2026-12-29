@@ -1,6 +1,6 @@
 # Traefik v3.8.3 Zero-Trust mTLS Edge Gateway, Rate-Limiting & IP-Allowlist Lab
 
-Watch the demo: https://www.youtube.com/watch?v=FLBbk7gdRmQ
+Watch the demo: https://www.youtube.com/watch?v=RK9cx8ufJfU
 
 ## Overview
 
