@@ -1,6 +1,6 @@
 # ffuf v2.3.0 DMZ Web Fuzzing, Header Cracking & nftables Rate-Limit Defense Lab
 
-Watch the demo: https://www.youtube.com/watch?v=EjFfkEhPjCQ
+Watch the demo: https://www.youtube.com/watch?v=iDMgrRrbzgU
 
 ## Overview
 
