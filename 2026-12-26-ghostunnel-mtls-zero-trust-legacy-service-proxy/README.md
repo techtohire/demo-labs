@@ -1,6 +1,6 @@
 # Ghostunnel v1.12.0 Zero-Trust mTLS Proxy for Legacy Plaintext APIs
 
-Watch the demo: https://www.youtube.com/watch?v=W_1yaNSnBkQ
+Watch the demo: https://www.youtube.com/watch?v=XTLkxZ7GxLc
 
 ## Overview
 
