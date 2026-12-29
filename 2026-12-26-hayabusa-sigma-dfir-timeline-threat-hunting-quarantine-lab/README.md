@@ -1,6 +1,6 @@
 # Sigma DFIR Timeline Threat Hunting & Automated C2 Containment with Yamato-Security/hayabusa
 
-Watch the demo: https://www.youtube.com/watch?v=M4BqgljwU9o
+Watch the demo: https://www.youtube.com/watch?v=x0rEcFMSjFE
 
 ## Overview
 
