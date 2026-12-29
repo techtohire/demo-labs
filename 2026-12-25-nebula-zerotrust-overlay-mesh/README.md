@@ -1,6 +1,6 @@
 # Slack Nebula Zero-Trust Encrypted Overlay Mesh & Cryptographic Group Firewall Lab
 
-Watch the demo: https://www.youtube.com/watch?v=4rsNgpl4fJk
+Watch the demo: https://www.youtube.com/watch?v=FwqPTba7f4k
 
 ## Overview
 
