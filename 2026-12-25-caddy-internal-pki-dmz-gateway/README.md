@@ -1,6 +1,6 @@
 # Caddy v2.11.9 Automatic Internal PKI, Active HA Failover & Zero-Downtime Admin API Lab
 
-**Watch the demo:** https://www.youtube.com/watch?v=1qIwrG-5V_E
+**Watch the demo:** https://www.youtube.com/watch?v=NgyTXUf7yT8
 
 ## Overview
 
