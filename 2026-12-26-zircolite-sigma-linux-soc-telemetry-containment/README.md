@@ -1,6 +1,6 @@
 # Zircolite v4.12.0 Sigma Linux Telemetry Detection & Automated Containment
 
-Watch the demo: https://www.youtube.com/watch?v=so1JWO9qM1o
+Watch the demo: https://www.youtube.com/watch?v=57Dt0Me9vSs
 
 ## Overview
 
