@@ -1,6 +1,6 @@
 # Trivy Automated DevSecOps IaC Security Gate Across a Firewalled GNS3 Network
 
-Watch the demo: https://www.youtube.com/watch?v=IoWmq_nxIs4
+Watch the demo: https://www.youtube.com/watch?v=xm37XVsJdKE
 
 ## Overview
 
