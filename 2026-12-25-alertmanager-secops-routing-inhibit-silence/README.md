@@ -1,6 +1,6 @@
 # Prometheus Alertmanager v0.35.1 Air-Gapped SecOps Routing, Inhibition & Silencing Lab
 
-Watch the demo: https://www.youtube.com/watch?v=31Q_DwyzEK8
+Watch the demo: https://www.youtube.com/watch?v=82oGWgDjr_M
 
 ## Overview
 
