@@ -1,0 +1,31 @@
+! Cisco IOSvL2 2020 (CML)
+! Baseline for the isolated VLAN. Apply each line individually.
+configure terminal
+vlan 30
+exit
+interface range GigabitEthernet0/0 - 3
+switchport mode access
+switchport access vlan 30
+spanning-tree portfast
+no ip dhcp snooping trust
+no ip arp inspection trust
+exit
+interface GigabitEthernet0/0
+ip dhcp snooping trust
+ip arp inspection trust
+exit
+no ip dhcp snooping information option
+ip dhcp snooping vlan 30
+ip dhcp snooping
+end
+! Acquire a lease and verify the row before proceeding.
+show ip dhcp snooping
+show ip dhcp snooping binding
+! Pause here until every dynamic sender has a binding.
+configure terminal
+ip arp inspection vlan 30
+end
+show ip arp inspection vlan 30
+show ip arp inspection interfaces gi0/1
+show ip dhcp snooping statistics
+show ip arp inspection statistics vlan 30
