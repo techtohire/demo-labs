@@ -1,6 +1,6 @@
 # PydanticAI 2.54.0 Typed BGP Intent Agent with ModelRetry & Multi-Layer FRR Guardrails
 
-Watch the demo: https://www.youtube.com/watch?v=eMaDwbTavBs
+Watch the demo: https://www.youtube.com/watch?v=EVHWhPU20U4
 
 ## Overview
 
