@@ -1,6 +1,6 @@
 # ProjectDiscovery Nuclei YAML Vulnerability Scanning & Patch Verification Lab (FRR OSPF)
 
-Watch the demo: https://www.youtube.com/watch?v=OFDR9iRv4ko
+Watch the demo: https://www.youtube.com/watch?v=ilu7_U9phFA
 
 ## Overview
 
