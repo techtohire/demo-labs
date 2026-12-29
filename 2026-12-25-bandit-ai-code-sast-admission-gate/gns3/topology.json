@@ -1,0 +1,56 @@
+{
+  "project_name": "ag-demo-bandit-ai-code-sast-admission-gate",
+  "nodes": [
+    {
+      "name": "AI-Code-Agent",
+      "template": "FRR - LabForge",
+      "role": "AI Coding Assistant Submitting Python NetOps Scripts",
+      "interfaces": {
+        "eth0": "10.96.10.10/24"
+      }
+    },
+    {
+      "name": "Edge-FRR-FW",
+      "template": "FRR - LabForge",
+      "role": "Forced SAST Egress Firewall (iptables-nft)",
+      "interfaces": {
+        "eth0": "10.96.10.1/24",
+        "eth1": "172.16.96.1/24",
+        "eth2": "198.51.100.1/24"
+      }
+    },
+    {
+      "name": "Bandit-SAST-Gate",
+      "template": "FRR - LabForge",
+      "role": "PyCQA/bandit 1.9.4 AST Security Gate (:8080)",
+      "interfaces": {
+        "eth0": "172.16.96.10/24"
+      }
+    },
+    {
+      "name": "Prod-Automation-Runner",
+      "template": "FRR - LabForge",
+      "role": "Production NetOps Runner (:8080) + Wire PCAP",
+      "interfaces": {
+        "eth0": "198.51.100.20/24"
+      }
+    }
+  ],
+  "links": [
+    {
+      "from": "AI-Code-Agent:eth0",
+      "to": "Edge-FRR-FW:eth0",
+      "subnet": "10.96.10.0/24"
+    },
+    {
+      "from": "Edge-FRR-FW:eth1",
+      "to": "Bandit-SAST-Gate:eth0",
+      "subnet": "172.16.96.0/24"
+    },
+    {
+      "from": "Edge-FRR-FW:eth2",
+      "to": "Prod-Automation-Runner:eth0",
+      "subnet": "198.51.100.0/24"
+    }
+  ]
+}
