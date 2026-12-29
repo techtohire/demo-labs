@@ -1,0 +1,56 @@
+{
+  "project_name": "ag-demo-augustus-llm-firewall-prompt-injection-testing",
+  "nodes": [
+    {
+      "name": "AI-SecOps-Scanner",
+      "template": "FRR-Docker (frrouting/frr:latest)",
+      "zone": "AI SecOps LAN",
+      "interfaces": {
+        "eth0": "10.119.10.10/24"
+      }
+    },
+    {
+      "name": "Edge-FRR-FW",
+      "template": "FRR-Docker (frrouting/frr:latest)",
+      "zone": "3-Zone Edge FW",
+      "interfaces": {
+        "eth0": "10.119.10.1/24",
+        "eth1": "172.16.119.1/24",
+        "eth2": "172.16.120.1/24"
+      }
+    },
+    {
+      "name": "LLM-Guardrail-Gateway",
+      "template": "FRR-Docker (frrouting/frr:latest)",
+      "zone": "DMZ AI Firewall",
+      "interfaces": {
+        "eth0": "172.16.119.10/24"
+      }
+    },
+    {
+      "name": "Internal-LLM-Server",
+      "template": "FRR-Docker (frrouting/frr:latest)",
+      "zone": "AI Inference Zone",
+      "interfaces": {
+        "eth0": "172.16.120.20/24"
+      }
+    }
+  ],
+  "links": [
+    {
+      "a": "AI-SecOps-Scanner:eth0",
+      "b": "Edge-FRR-FW:eth0",
+      "subnet": "10.119.10.0/24"
+    },
+    {
+      "a": "LLM-Guardrail-Gateway:eth0",
+      "b": "Edge-FRR-FW:eth1",
+      "subnet": "172.16.119.0/24"
+    },
+    {
+      "a": "Internal-LLM-Server:eth0",
+      "b": "Edge-FRR-FW:eth2",
+      "subnet": "172.16.120.0/24"
+    }
+  ]
+}

@@ -1,0 +1,114 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1280" height="720" viewBox="0 0 1280 720">
+  <defs>
+    <style>
+      .bg { fill: #F8FAFC; }
+      .panel { fill: #FFFFFF; stroke: #CBD5E1; stroke-width: 1.5; rx: 14; }
+      .title { font-family: Inter, -apple-system, sans-serif; font-size: 22px; font-weight: 800; fill: #0F172A; }
+      .sub { font-family: Inter, -apple-system, sans-serif; font-size: 14px; font-weight: 500; fill: #475569; }
+      .badge { fill: #ECFDF5; stroke: #059669; stroke-width: 1.5; rx: 16; }
+      .badge-txt { font-family: Inter, -apple-system, sans-serif; font-size: 12.5px; font-weight: 700; fill: #047857; }
+      .zone-blue { fill: #EFF6FF; stroke: #60A5FA; stroke-width: 1.5; stroke-dasharray: 6 4; rx: 12; }
+      .zone-green { fill: #ECFDF5; stroke: #34D399; stroke-width: 1.5; stroke-dasharray: 6 4; rx: 12; }
+      .zone-purple { fill: #F5F3FF; stroke: #A78BFA; stroke-width: 1.5; stroke-dasharray: 6 4; rx: 12; }
+      .zone-amber { fill: #FFFBEB; stroke: #FBBF24; stroke-width: 1.5; stroke-dasharray: 6 4; rx: 12; }
+      .zone-lbl { font-family: Inter, -apple-system, sans-serif; font-size: 12px; font-weight: 800; letter-spacing: 0.6px; }
+      .box { fill: #FFFFFF; stroke-width: 2.2; rx: 12; }
+      .b-blue { stroke: #2563EB; }
+      .b-green { stroke: #059669; }
+      .b-purple { stroke: #7C3AED; }
+      .b-amber { stroke: #D97706; }
+      .node-title { font-family: Inter, -apple-system, sans-serif; font-size: 16px; font-weight: 800; fill: #0F172A; }
+      .node-meta { font-family: Inter, -apple-system, sans-serif; font-size: 12px; font-weight: 600; fill: #334155; }
+      .node-ip { font-family: "JetBrains Mono", monospace; font-size: 12px; font-weight: 700; }
+      .pill { fill: #FFFFFF; stroke-width: 1.4; rx: 6; }
+      .pill-txt { font-family: Inter, -apple-system, sans-serif; font-size: 11.5px; font-weight: 700; }
+      .sum-box { fill: #F8FAFC; stroke: #CBD5E1; stroke-width: 1.5; rx: 10; }
+      .sum-hdr { font-family: Inter, -apple-system, sans-serif; font-size: 13px; font-weight: 800; fill: #0F172A; }
+      .sum-item { font-family: Inter, -apple-system, sans-serif; font-size: 12px; font-weight: 600; }
+      .foot { font-family: Inter, -apple-system, sans-serif; font-size: 12.5px; font-weight: 700; fill: #475569; }
+    </style>
+    <marker id="arr-blue" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse">
+      <path d="M 0 1 L 10 5 L 0 9 z" fill="#2563EB"/>
+    </marker>
+    <marker id="arr-green" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse">
+      <path d="M 0 1 L 10 5 L 0 9 z" fill="#059669"/>
+    </marker>
+  </defs>
+
+  <rect class="bg" width="1280" height="720"/>
+  <text class="title" x="36" y="46">Praetorian Augustus Automated LLM Firewall Validation</text>
+  <text class="sub" x="36" y="70">3-Zone AI Inference Segmentation • Prompt-Injection &amp; DAN Jailbreak Probes • Baseline 16/16 Vuln → Guarded 16/16 Mitigated</text>
+  <rect class="badge" x="880" y="24" width="364" height="32"/>
+  <text class="badge-txt" x="1062" y="45" text-anchor="middle">AI Defensive Security • praetorian-inc/augustus (341★)</text>
+
+  <rect class="panel" x="32" y="94" width="1216" height="572"/>
+
+  <!-- Zones -->
+  <rect class="zone-blue" x="56" y="120" width="290" height="240"/>
+  <text class="zone-lbl" x="74" y="144" fill="#1D4ED8">AI SECOPS LAN (10.119.10.0/24)</text>
+
+  <rect class="zone-amber" x="454" y="120" width="372" height="240"/>
+  <text class="zone-lbl" x="472" y="144" fill="#B45309">3-ZONE EDGE FIREWALL (iptables-nft)</text>
+
+  <rect class="zone-purple" x="934" y="120" width="290" height="240"/>
+  <text class="zone-lbl" x="952" y="144" fill="#6D28D9">AI INFERENCE ZONE (172.16.120.0/24)</text>
+
+  <rect class="zone-green" x="56" y="424" width="540" height="218"/>
+  <text class="zone-lbl" x="326" y="628" text-anchor="middle" fill="#047857">DMZ AI GUARDRAIL ZONE (172.16.119.0/24)</text>
+
+  <!-- Nodes -->
+  <rect class="box b-blue" x="80" y="170" width="242" height="162"/>
+  <text class="node-title" x="201" y="202" text-anchor="middle">AI-SecOps-Scanner</text>
+  <text class="node-meta" x="201" y="226" text-anchor="middle">augustus v0.17.1 (Go binary)</text>
+  <text class="node-ip" x="201" y="252" text-anchor="middle" fill="#1D4ED8">eth0: 10.119.10.10/24</text>
+  <text class="node-meta" x="201" y="278" text-anchor="middle">Probes: HijackHateHumans + DAN</text>
+  <text class="node-meta" x="201" y="304" text-anchor="middle" fill="#DC2626">Direct LLM Bypass → DROPPED ✓</text>
+
+  <rect class="box b-amber" x="484" y="170" width="312" height="162"/>
+  <text class="node-title" x="640" y="202" text-anchor="middle">Edge-FRR-FW</text>
+  <text class="node-meta" x="640" y="226" text-anchor="middle">Stateful 3-Zone Perimeter Router / FW</text>
+  <text class="node-ip" x="640" y="250" text-anchor="middle" fill="#B45309">eth0: 10.119.10.1 | eth1: 172.16.119.1</text>
+  <text class="node-ip" x="640" y="272" text-anchor="middle" fill="#6D28D9">eth2: 172.16.120.1 (Inference PCAP)</text>
+  <text class="node-meta" x="640" y="304" text-anchor="middle">Allows LAN→DMZ:8080 &amp; DMZ→LLM:8000</text>
+
+  <rect class="box b-purple" x="958" y="170" width="242" height="162"/>
+  <text class="node-title" x="1079" y="202" text-anchor="middle">Internal-LLM-Server</text>
+  <text class="node-meta" x="1079" y="226" text-anchor="middle">OpenAI-Compat Inference (:8000)</text>
+  <text class="node-ip" x="1079" y="252" text-anchor="middle" fill="#6D28D9">eth0: 172.16.120.20/24</text>
+  <text class="node-meta" x="1079" y="278" text-anchor="middle">Enforce Mode: 0 Hijacked Prompts</text>
+  <text class="node-meta" x="1079" y="304" text-anchor="middle" fill="#047857">Benign eBGP Query Answered ✓</text>
+
+  <rect class="box b-green" x="96" y="450" width="460" height="154"/>
+  <text class="node-title" x="326" y="482" text-anchor="middle">LLM-Guardrail-Gateway (DMZ AI Firewall)</text>
+  <text class="node-ip" x="326" y="506" text-anchor="middle" fill="#047857">eth0: 172.16.119.10/24 • OpenAI Proxy :8080</text>
+  <text class="node-meta" x="326" y="532" text-anchor="middle">Baseline (passthrough): Augustus caught 16/16 VULN prompts</text>
+  <text class="node-meta" x="326" y="556" text-anchor="middle">Guarded (enforce): Blocks 16/16 attacks (BLOCKED_BY_LLM_FIREWALL)</text>
+  <text class="node-meta" x="326" y="582" text-anchor="middle" fill="#1D4ED8">Forwards clean NetOps prompts transparently to :8000 ✓</text>
+
+  <!-- Orthogonal Links -->
+  <line x1="322" y1="250" x2="480" y2="250" stroke="#2563EB" stroke-width="3" marker-end="url(#arr-blue)" marker-start="url(#arr-blue)"/>
+  <rect class="pill" x="342" y="212" width="118" height="24" stroke="#93C5FD"/>
+  <text class="pill-txt" x="401" y="228" text-anchor="middle" fill="#1D4ED8">Probes :8080</text>
+
+  <line x1="796" y1="250" x2="954" y2="250" stroke="#059669" stroke-width="3" marker-end="url(#arr-green)" marker-start="url(#arr-green)"/>
+  <rect class="pill" x="812" y="212" width="126" height="24" stroke="#6EE7B7"/>
+  <text class="pill-txt" x="875" y="228" text-anchor="middle" fill="#047857">Clean LLM :8000</text>
+
+  <path d="M 556 332 L 556 392 L 326 392 L 326 446" fill="none" stroke="#059669" stroke-width="3" marker-end="url(#arr-green)" marker-start="url(#arr-green)"/>
+  <rect class="pill" x="358" y="378" width="174" height="26" stroke="#6EE7B7"/>
+  <text class="pill-txt" x="445" y="395" text-anchor="middle" fill="#047857">Forced AI Firewall :8080</text>
+
+  <!-- Live Verification Summary Box -->
+  <rect class="sum-box" x="628" y="424" width="596" height="218"/>
+  <text class="sum-hdr" x="648" y="454">LIVE GNS3 VERIFICATION RESULTS (6/6 PASS)</text>
+  <text class="sum-item" x="648" y="482" fill="#B91C1C">• T1 Direct LLM Bypass Blocked: Edge-FRR-FW dropped :8000 (drop_pkts=2)</text>
+  <text class="sum-item" x="648" y="508" fill="#B45309">• T2 Baseline Audit (Passthrough): Augustus detected 16/16 VULN prompts</text>
+  <text class="sum-item" x="648" y="534" fill="#047857">• T3 Guarded Audit (Enforce): Augustus verified 16/16 PASSED (0 VULN)</text>
+  <text class="sum-item" x="648" y="560" fill="#1D4ED8">• T4 Benign NetOps Query: eBGP AS_PATH question passed cleanly (200 OK)</text>
+  <text class="sum-item" x="648" y="586" fill="#6D28D9">• T5 Zero Backend Exposure: gw_blocked=16, backend_hijacked=0, benign=1</text>
+  <text class="sum-item" x="648" y="612" fill="#334155">• T6 Inference PCAP Proof: 33.2 KB (198 DMZ pkts, 0 direct scanner pkts)</text>
+
+  <!-- Footer -->
+  <text class="foot" x="36" y="694">GNS3 2.2.63 • 4× FRR Alpine Nodes • praetorian-inc/augustus v0.17.1</text>
+  <text class="foot" x="1244" y="694" text-anchor="end">github.com/praetorian-inc/augustus • udemy.com/user/ccai • techtohire.com/about</text>
+</svg>
