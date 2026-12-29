@@ -1,6 +1,6 @@
 # Real Arista cEOS 4.37.0F OpenConfig gNMI Automation & Streaming Telemetry to Prometheus with openconfig/gnmic
 
-Watch the demo: https://www.youtube.com/watch?v=2__Z13HMnkk
+Watch the demo: https://www.youtube.com/watch?v=izLlaLveN3M
 
 ## Overview
 
