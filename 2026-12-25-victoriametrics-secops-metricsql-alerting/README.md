@@ -1,6 +1,6 @@
 # VictoriaMetrics v1.159.0 + vmalert Real-Time Network SecOps & MetricsQL Alerting
 
-Watch the demo: https://www.youtube.com/watch?v=2Yur2fQLzfg
+Watch the demo: https://www.youtube.com/watch?v=xd3zgWktSyM
 
 ## Overview
 
