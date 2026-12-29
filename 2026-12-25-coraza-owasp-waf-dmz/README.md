@@ -1,6 +1,6 @@
 # OWASP Coraza Layer 7 WAF & Core Rule Set (CRS v4) Routed DMZ Protection Lab (FRR eBGP + Caddy)
 
-Watch the demo: https://www.youtube.com/watch?v=LBzeKJ2uZd0
+Watch the demo: https://www.youtube.com/watch?v=pWdXSoXKhDo
 
 ## Overview
 
