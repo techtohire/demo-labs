@@ -1,6 +1,6 @@
 # OpenConfig YANG Data Modeling Deep Dive: config/state Pattern, Vendor Deviations & Validation
 
-Watch the demo: https://www.youtube.com/watch?v=XfEycfGXl0s
+Watch the demo: https://www.youtube.com/watch?v=XC7q9_qeaiI
 
 ## Overview
 
