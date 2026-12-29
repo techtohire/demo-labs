@@ -1,6 +1,6 @@
 # mitmproxy/mitmproxy v12.3.2 Enterprise TLS Inspection, Secret-Exfiltration DLP & Egress Enforcement
 
-Watch the demo: https://www.youtube.com/watch?v=GNEuABxBv_Q
+Watch the demo: https://www.youtube.com/watch?v=FvGIhDWxFJI
 
 ## Overview
 
