@@ -1,6 +1,6 @@
 # WatchYourLAN SecOps Continuous Asset Discovery & Automated Rogue-Host Quarantine Lab
 
-Watch the demo: https://www.youtube.com/watch?v=c-ClrXEi8Y0
+Watch the demo: https://www.youtube.com/watch?v=jTtJZDwUir0
 
 ## Overview
 
