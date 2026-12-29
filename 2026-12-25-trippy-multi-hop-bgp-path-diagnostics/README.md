@@ -1,6 +1,6 @@
 # Trippy 0.13.0 Multi-Hop eBGP Path Monitoring, tc netem Fault Isolation & Segmented Probe Control Plane
 
-Watch the demo: https://www.youtube.com/watch?v=YpQ2fimq_vY
+Watch the demo: https://www.youtube.com/watch?v=-Ig0-QhhyN0
 
 ## Overview
 
