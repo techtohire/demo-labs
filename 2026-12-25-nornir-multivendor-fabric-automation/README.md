@@ -1,6 +1,6 @@
 # Nornir v3.7.0 Concurrent 3-Vendor OSPF Automation, Git Backup & Drift Remediation Lab
 
-Watch the demo: https://www.youtube.com/watch?v=0X4eyLHv-jU
+Watch the demo: https://www.youtube.com/watch?v=rXS42PU-oyc
 
 ## Overview
 
