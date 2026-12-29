@@ -1,6 +1,6 @@
 # NAPALM Transactional eBGP Spine-Leaf Automation, Compliance & Rollback Lab (Arista cEOS)
 
-Watch the demo: https://www.youtube.com/watch?v=uYsda_wQuWQ
+Watch the demo: https://www.youtube.com/watch?v=pVNPgEYgpFo
 
 ## Overview
 
