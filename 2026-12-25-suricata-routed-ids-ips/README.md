@@ -1,6 +1,6 @@
 # Suricata Routed Enterprise IDS/IPS & Zone Segmentation Lab
 
-Watch the demo: https://www.youtube.com/watch?v=ATeYs3WKKfM
+Watch the demo: https://www.youtube.com/watch?v=1-2kf5lfNZg
 
 ## Overview
 
