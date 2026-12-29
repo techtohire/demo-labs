@@ -1,6 +1,6 @@
 # snyk/agent-scan v0.7.5 Live MCP Tool-Poisoning Scanner & Air-Gapped Firewall Quarantine Lab
 
-Watch the demo: https://www.youtube.com/watch?v=uorKhXpRPCs
+Watch the demo: https://www.youtube.com/watch?v=OSwrhGJOf94
 
 ## Overview
 
