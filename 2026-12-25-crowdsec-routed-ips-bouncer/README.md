@@ -1,6 +1,6 @@
 # CrowdSec Routed IPS & Dynamic nftables Bouncer SecOps Lab (Cisco IOSv + FRR OSPF + Nginx)
 
-Watch the demo: https://www.youtube.com/watch?v=n5HYjFRkvTY
+Watch the demo: https://www.youtube.com/watch?v=gMZTEw2YvB0
 
 ## Overview
 
