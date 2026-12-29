@@ -1,0 +1,18 @@
+enable
+configure terminal
+hostname SOURCE
+spanning-tree vlan 1 priority 4096
+interface GigabitEthernet0/0
+ shutdown
+ switchport mode access
+ spanning-tree bpdufilter enable
+ no shutdown
+exit
+interface GigabitEthernet0/1
+ switchport mode access
+ no shutdown
+exit
+interface Vlan1
+ ip address 192.0.2.2 255.255.255.0
+ no shutdown
+end

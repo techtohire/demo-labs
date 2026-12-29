@@ -1,0 +1,21 @@
+enable
+configure terminal
+hostname EDGE
+interface GigabitEthernet0/1
+ shutdown
+exit
+interface Vlan1
+ ip address 192.0.2.1 255.255.255.0
+ no shutdown
+exit
+ip dhcp excluded-address 192.0.2.1 192.0.2.9
+ip dhcp pool CLIENT
+ network 192.0.2.0 255.255.255.0
+exit
+interface GigabitEthernet0/0
+ shutdown
+ switchport mode access
+ spanning-tree portfast
+ spanning-tree bpduguard enable
+ no shutdown
+end
