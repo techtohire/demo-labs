@@ -1,6 +1,6 @@
 # Zero-CA eBPF TLS Plaintext Inspection & Automated Exfiltration Containment with gojue/ecapture
 
-Watch the demo: https://www.youtube.com/watch?v=S0WkmBi3po8
+Watch the demo: https://www.youtube.com/watch?v=IHsBc3QMx_E
 
 ## Overview
 
