@@ -1,18 +1,32 @@
-# PyCQA Bandit 1.9.4 — Forced AI-Generated Code SAST Admission Gate in GNS3
+# PyCQA Bandit 1.9.4 Forced AI-Generated Code SAST Admission Gate
 
-- **Featured Open-Source Project:** [PyCQA/bandit](https://github.com/PyCQA/bandit) (`v1.9.4`, **8,448★**)
-- **Category:** AI Defensive Security
-- **Why It Matters:** AI coding assistants frequently hallucinate dangerous Python patterns (`subprocess(..., shell=True)`, `eval()`, `yaml.load()`, `pickle.loads()`). Forcing every AI-generated automation script through a network-enforced **Bandit AST Admission Gate** blocks MEDIUM/HIGH vulnerabilities (`B602`, `B307`, `B506`) before code ever touches production NetOps runners.
+Watch the demo: https://www.youtube.com/watch?v=OvRg9uyOWr0
 
-## Topology Diagram
-![Bandit AI-Code SAST Gate Topology](gns3/topology.png)
+## Overview
 
-## Replication Paths
-- **Option A (Portable Archive):** Import `gns3/bandit-ai-code-sast-admission-gate.gns3project` in GNS3.
-- **Option B (Automated API Build):**
-  ```bash
-  export GNS3_SERVER="http://127.0.0.1:3080"
-  python3 scripts/build_gns3_lab.py
-  python3 scripts/setup_lab.py
-  python3 scripts/verify.py
-  ```
+GNS3 Live Masterclass #180 — PyCQA/bandit v1.9.4 Forced AI Code SAST Gate
+
+Hands-on GNS3 live lab walkthrough covering AI Defensive Security with full automated verification and wire packet capture proof.
+
+Upstream GitHub Repository: https://github.com/PyCQA/bandit
+
+## Contents
+
+- `scripts/` — GNS3 lab build, setup, and verification scripts
+  - `scripts/build_gns3_lab.py`
+  - `scripts/setup_lab.py`
+  - `scripts/verify.py`
+- `configs/` — SAST gate, firewall, and production runner configuration
+  - `configs/bandit_gate.py`
+  - `configs/edge-firewall.sh`
+  - `configs/prod_runner.py`
+- `gns3/` — GNS3 project and topology files
+  - `gns3/bandit-ai-code-sast-admission-gate.gns3`
+  - `gns3/bandit-ai-code-sast-admission-gate.gns3project`
+  - `gns3/topology.json`
+  - `gns3/topology.png`
+- `demo-walkthrough.md` — step-by-step lab walkthrough
+- `bandit-ai-code-sast-admission-gate-chapters.txt` — video chapters
+- `bandit-ai-code-sast-admission-gate-youtube-description.txt` — video description text
+
+These files accompany the video on the Network Technician channel.
