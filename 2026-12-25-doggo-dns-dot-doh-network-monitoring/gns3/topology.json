@@ -1,0 +1,56 @@
+{
+  "project_name": "ag-demo-doggo-dns-dot-doh-network-monitoring",
+  "nodes": [
+    {
+      "name": "NetMon-Doggo-Probe",
+      "template": "FRR - LabForge",
+      "role": "mr-karan/doggo v1.5.0 Multi-Protocol DNS/DoH Monitor",
+      "interfaces": {
+        "eth0": "10.97.10.10/24"
+      }
+    },
+    {
+      "name": "Edge-FRR-FW",
+      "template": "FRR - LabForge",
+      "role": "DNS/DoH Perimeter Firewall (iptables-nft)",
+      "interfaces": {
+        "eth0": "10.97.10.1/24",
+        "eth1": "172.16.97.1/24",
+        "eth2": "192.0.2.1/24"
+      }
+    },
+    {
+      "name": "Core-DNS-Server",
+      "template": "FRR - LabForge",
+      "role": "Authoritative UDP/53, TCP/53 & RFC 8484 DoH (:8443) Server",
+      "interfaces": {
+        "eth0": "172.16.97.10/24"
+      }
+    },
+    {
+      "name": "WAN-Spoofer",
+      "template": "FRR - LabForge",
+      "role": "Untrusted External DNS/DoH Scanner (Blocked)",
+      "interfaces": {
+        "eth0": "192.0.2.50/24"
+      }
+    }
+  ],
+  "links": [
+    {
+      "from": "NetMon-Doggo-Probe:eth0",
+      "to": "Edge-FRR-FW:eth0",
+      "subnet": "10.97.10.0/24"
+    },
+    {
+      "from": "Edge-FRR-FW:eth1",
+      "to": "Core-DNS-Server:eth0",
+      "subnet": "172.16.97.0/24"
+    },
+    {
+      "from": "WAN-Spoofer:eth0",
+      "to": "Edge-FRR-FW:eth2",
+      "subnet": "192.0.2.0/24"
+    }
+  ]
+}
