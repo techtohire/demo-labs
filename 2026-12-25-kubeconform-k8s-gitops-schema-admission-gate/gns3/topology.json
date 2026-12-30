@@ -1,0 +1,56 @@
+{
+  "project_name": "ag-demo-kubeconform-k8s-gitops-schema-admission-gate",
+  "nodes": [
+    {
+      "name": "GitOps-CI-Runner",
+      "template": "FRR-Docker (frrouting/frr:latest)",
+      "zone": "GitOps LAN",
+      "interfaces": {
+        "eth0": "10.125.10.10/24"
+      }
+    },
+    {
+      "name": "Edge-FRR-FW",
+      "template": "FRR-Docker (frrouting/frr:latest)",
+      "zone": "3-Zone Edge FW",
+      "interfaces": {
+        "eth0": "10.125.10.1/24",
+        "eth1": "172.16.125.1/24",
+        "eth2": "172.16.126.1/24"
+      }
+    },
+    {
+      "name": "Kubeconform-Gate",
+      "template": "FRR-Docker (frrouting/frr:latest)",
+      "zone": "DMZ Schema Gate",
+      "interfaces": {
+        "eth0": "172.16.125.10/24"
+      }
+    },
+    {
+      "name": "Prod-Cluster-API",
+      "template": "FRR-Docker (frrouting/frr:latest)",
+      "zone": "Prod Cluster Zone",
+      "interfaces": {
+        "eth0": "172.16.126.20/24"
+      }
+    }
+  ],
+  "links": [
+    {
+      "a": "GitOps-CI-Runner:eth0",
+      "b": "Edge-FRR-FW:eth0",
+      "subnet": "10.125.10.0/24"
+    },
+    {
+      "a": "Kubeconform-Gate:eth0",
+      "b": "Edge-FRR-FW:eth1",
+      "subnet": "172.16.125.0/24"
+    },
+    {
+      "a": "Prod-Cluster-API:eth0",
+      "b": "Edge-FRR-FW:eth2",
+      "subnet": "172.16.126.0/24"
+    }
+  ]
+}
