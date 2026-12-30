@@ -1,0 +1,14 @@
+{
+  "project_name": "ag-demo-instructor-structured-llm-firewall-change-agent",
+  "nodes": [
+    {"name": "Instructor-NetOps-Agent", "template": "FRR-Docker (frrouting/frr:latest)", "zone": "NetOps AI Control Plane", "interfaces": {"eth0": "10.110.10.10/24"}},
+    {"name": "Edge-FRR-FW", "template": "FRR-Docker (frrouting/frr:latest)", "zone": "Firewall Boundary + Control API", "interfaces": {"eth0": "10.110.10.1/24", "eth1": "172.16.110.1/24", "eth2": "198.51.100.1/24"}},
+    {"name": "LLM-And-App-DMZ", "template": "FRR-Docker (frrouting/frr:latest)", "zone": "Inference + Protected App DMZ", "interfaces": {"eth0": "172.16.110.20/24"}},
+    {"name": "WAN-Client", "template": "FRR-Docker (frrouting/frr:latest)", "zone": "Partner WAN", "interfaces": {"eth0": "198.51.100.20/24"}}
+  ],
+  "links": [
+    {"a": "Instructor-NetOps-Agent:eth0", "b": "Edge-FRR-FW:eth0", "subnet": "10.110.10.0/24"},
+    {"a": "Edge-FRR-FW:eth1", "b": "LLM-And-App-DMZ:eth0", "subnet": "172.16.110.0/24"},
+    {"a": "Edge-FRR-FW:eth2", "b": "WAN-Client:eth0", "subnet": "198.51.100.0/24"}
+  ]
+}
