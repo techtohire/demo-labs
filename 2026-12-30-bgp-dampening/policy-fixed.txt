@@ -1,0 +1,6 @@
+configure terminal
+route-map DAMPEN permit 20
+set dampening 1 750 6000 4
+router bgp 65001
+bgp dampening route-map DAMPEN
+end

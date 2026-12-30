@@ -1,0 +1,6 @@
+hostname CUST-HOST
+ip link set eth0 up
+ip address add 10.20.20.10/24 dev eth0
+ip address add 10.30.30.10/24 dev eth0
+ip address add 10.40.40.10/24 dev eth0
+ip route add default via 10.20.20.1

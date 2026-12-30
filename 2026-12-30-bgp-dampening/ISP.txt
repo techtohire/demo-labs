@@ -1,0 +1,16 @@
+terminal length 0
+configure terminal
+hostname ISP
+no logging console
+interface GigabitEthernet0/0
+ip address 10.0.0.1 255.255.255.252
+no shutdown
+interface GigabitEthernet0/1
+ip address 10.10.10.1 255.255.255.0
+no shutdown
+router bgp 65001
+bgp router-id 1.1.1.1
+neighbor 10.0.0.2 remote-as 65002
+neighbor 10.0.0.2 advertisement-interval 0
+network 10.10.10.0 mask 255.255.255.0
+end

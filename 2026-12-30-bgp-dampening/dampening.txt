@@ -1,0 +1,12 @@
+configure terminal
+ip prefix-list EXEMPT seq 5 permit 10.30.30.0/24
+ip prefix-list TEST seq 5 permit 10.20.20.0/24
+ip prefix-list TEST seq 10 permit 10.40.40.0/24
+route-map DAMPEN deny 10
+match ip address prefix-list EXEMPT
+route-map DAMPEN permit 20
+match ip address prefix-list TEST
+set dampening 1 750 2000 4
+router bgp 65001
+bgp dampening route-map DAMPEN
+end

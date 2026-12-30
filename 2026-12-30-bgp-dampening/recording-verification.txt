@@ -1,0 +1,327 @@
+Selected real console screens from the retained recording.
+
+=== 07-final-ISP.txt ===
+
+ISP#show ip bgp summary
+BGP router identifier 1.1.1.1, local AS number 65001
+BGP table version is 5, main routing table version 5
+4 network entries using 576 bytes of memory
+4 path entries using 336 bytes of memory
+2/2 BGP path/bestpath attribute entries using 320 bytes of memory
+1 BGP AS-PATH entries using 24 bytes of memory
+0 BGP route-map cache entries using 0 bytes of memory
+0 BGP filter-list cache entries using 0 bytes of memory
+BGP using 1256 total bytes of memory
+BGP activity 4/0 prefixes, 4/0 paths, scan interval 60 secs
+
+Neighbor        V           AS MsgRcvd MsgSent   TblVer  InQ OutQ Up/Down  State/PfxRcd
+10.0.0.2        4        65002       6       6        5    0    0 00:02:20        3
+ISP#show ip bgp
+BGP table version is 5, local router ID is 1.1.1.1
+Status codes: s suppressed, d damped, h history, * valid, > best, i - internal,
+              r RIB-failure, S Stale, m multipath, b backup-path, f RT-Filter,
+              x best-external, a additional-path, c RIB-compressed,
+              t secondary path,
+Origin codes: i - IGP, e - EGP, ? - incomplete
+RPKI validation codes: V valid, I invalid, N Not found
+
+     Network          Next Hop            Metric LocPrf Weight Path
+ *>   10.10.10.0/24    0.0.0.0                  0         32768 i
+ *>   10.20.20.0/24    10.0.0.2                 0             0 65002 i
+ *>   10.30.30.0/24    10.0.0.2                 0             0 65002 i
+ *>   10.40.40.0/24    10.0.0.2                 0             0 65002 i
+ISP#
+
+=== 10-final-ISP.txt ===
+
+ISP#show ip bgp dampening parameters
+ dampening 1 750 2000 4 (route-map DAMPEN 20)
+  Half-life time      : 1  mins       Decay Time       : 155 secs
+  Max suppress penalty: 12000         Max suppress time: 4 mins
+  Suppress penalty    :  2000         Reuse penalty    : 750
+
+ISP#show ip bgp 10.20.20.0
+BGP routing table entry for 10.20.20.0/24, version 3
+Paths: (1 available, best #1, table default)
+  Not advertised to any peer
+  Refresh Epoch 1
+  65002
+    10.0.0.2 from 10.0.0.2 (2.2.2.2)
+      Origin IGP, metric 0, localpref 100, valid, external, best
+      rx pathid: 0, tx pathid: 0x0
+ISP#show ip bgp dampening flap-statistics
+ISP#show ip bgp dampening dampened-paths
+ISP#show ip bgp 10.20.20.0
+BGP routing table entry for 10.20.20.0/24, version 6
+Paths: (1 available, no best path)
+  Not advertised to any peer
+  Refresh Epoch 1
+  65002 (history entry)
+    10.0.0.2 from 10.0.0.2 (2.2.2.2)
+      Origin IGP, metric 0, localpref 100, external
+      Dampinfo: penalty 943, flapped 1 times in 00:00:09
+      rx pathid: 0, tx pathid: 0
+ISP#
+
+=== 11-final-ISP.txt ===
+
+ISP#show ip bgp 10.20.20.0
+BGP routing table entry for 10.20.20.0/24, version 10
+Paths: (1 available, no best path)
+  Not advertised to any peer
+  Refresh Epoch 1
+  65002, (suppressed due to dampening)
+    10.0.0.2 from 10.0.0.2 (2.2.2.2)
+      Origin IGP, metric 0, localpref 100, valid, external
+      Dampinfo: penalty 2628, flapped 4 times in 00:01:22, reuse in 00:01:50
+      rx pathid: 0, tx pathid: 0
+ISP#show ip bgp dampening dampened-paths
+BGP table version is 10, local router ID is 1.1.1.1
+Status codes: s suppressed, d damped, h history, * valid, > best, i - internal,
+              r RIB-failure, S Stale, m multipath, b backup-path, f RT-Filter,
+              x best-external, a additional-path, c RIB-compressed,
+              t secondary path,
+Origin codes: i - IGP, e - EGP, ? - incomplete
+RPKI validation codes: V valid, I invalid, N Not found
+
+   Network          From             Reuse    Path
+*d 10.20.20.0/24    10.0.0.2         00:01:30 65002 i
+ISP#show ip bgp 10.20.20.0
+BGP routing table entry for 10.20.20.0/24, version 10
+Paths: (1 available, no best path)
+  Not advertised to any peer
+  Refresh Epoch 1
+  65002, (suppressed due to dampening)
+    10.0.0.2 from 10.0.0.2 (2.2.2.2)
+      Origin IGP, metric 0, localpref 100, valid, external
+      Dampinfo: penalty 1474, flapped 4 times in 00:02:16, reuse in 00:01:00
+      rx pathid: 0, tx pathid: 0
+ISP#clear ip bgp dampening
+ISP#
+
+=== 11-final-ISP-HOST.txt ===
+
+--- 10.20.20.10 ping statistics ---
+4 packets transmitted, 4 packets received, 0% packet loss
+round-trip min/avg/max = 1.830/2.409/4.094 ms
+ISP-HOST# ping -c 4 -W 1 10.20.20.10
+PING 10.20.20.10 (10.20.20.10): 56 data bytes
+64 bytes from 10.20.20.10: seq=0 ttl=62 time=2.249 ms
+64 bytes from 10.20.20.10: seq=1 ttl=62 time=2.493 ms
+64 bytes from 10.20.20.10: seq=2 ttl=62 time=2.189 ms
+64 bytes from 10.20.20.10: seq=3 ttl=62 time=2.155 ms
+
+--- 10.20.20.10 ping statistics ---
+4 packets transmitted, 4 packets received, 0% packet loss
+round-trip min/avg/max = 2.155/2.271/2.493 ms
+ISP-HOST# ping -c 4 -W 1 10.30.30.10
+PING 10.30.30.10 (10.30.30.10): 56 data bytes
+64 bytes from 10.30.30.10: seq=0 ttl=62 time=3.445 ms
+64 bytes from 10.30.30.10: seq=1 ttl=62 time=2.449 ms
+64 bytes from 10.30.30.10: seq=2 ttl=62 time=1.647 ms
+64 bytes from 10.30.30.10: seq=3 ttl=62 time=1.894 ms
+
+--- 10.30.30.10 ping statistics ---
+4 packets transmitted, 4 packets received, 0% packet loss
+round-trip min/avg/max = 1.647/2.358/3.445 ms
+ISP-HOST# ping -c 3 -W 1 10.20.20.10
+PING 10.20.20.10 (10.20.20.10): 56 data bytes
+
+--- 10.20.20.10 ping statistics ---
+3 packets transmitted, 0 packets received, 100% packet loss
+ISP-HOST# ping -c 3 -W 1 10.30.30.10
+PING 10.30.30.10 (10.30.30.10): 56 data bytes
+64 bytes from 10.30.30.10: seq=0 ttl=62 time=1.912 ms
+64 bytes from 10.30.30.10: seq=1 ttl=62 time=1.738 ms
+64 bytes from 10.30.30.10: seq=2 ttl=62 time=1.959 ms
+
+--- 10.30.30.10 ping statistics ---
+3 packets transmitted, 3 packets received, 0% packet loss
+round-trip min/avg/max = 1.738/1.869/1.959 ms
+ISP-HOST#
+
+=== 12-final-ISP-HOST.txt ===
+
+--- 10.20.20.10 ping statistics ---
+4 packets transmitted, 4 packets received, 0% packet loss
+round-trip min/avg/max = 2.155/2.271/2.493 ms
+ISP-HOST# ping -c 4 -W 1 10.30.30.10
+PING 10.30.30.10 (10.30.30.10): 56 data bytes
+64 bytes from 10.30.30.10: seq=0 ttl=62 time=3.445 ms
+64 bytes from 10.30.30.10: seq=1 ttl=62 time=2.449 ms
+64 bytes from 10.30.30.10: seq=2 ttl=62 time=1.647 ms
+64 bytes from 10.30.30.10: seq=3 ttl=62 time=1.894 ms
+
+--- 10.30.30.10 ping statistics ---
+4 packets transmitted, 4 packets received, 0% packet loss
+round-trip min/avg/max = 1.647/2.358/3.445 ms
+ISP-HOST# ping -c 3 -W 1 10.20.20.10
+PING 10.20.20.10 (10.20.20.10): 56 data bytes
+
+--- 10.20.20.10 ping statistics ---
+3 packets transmitted, 0 packets received, 100% packet loss
+ISP-HOST# ping -c 3 -W 1 10.30.30.10
+PING 10.30.30.10 (10.30.30.10): 56 data bytes
+64 bytes from 10.30.30.10: seq=0 ttl=62 time=1.912 ms
+64 bytes from 10.30.30.10: seq=1 ttl=62 time=1.738 ms
+64 bytes from 10.30.30.10: seq=2 ttl=62 time=1.959 ms
+
+--- 10.30.30.10 ping statistics ---
+3 packets transmitted, 3 packets received, 0% packet loss
+round-trip min/avg/max = 1.738/1.869/1.959 ms
+ISP-HOST# ping -c 4 -W 1 10.20.20.10
+PING 10.20.20.10 (10.20.20.10): 56 data bytes
+64 bytes from 10.20.20.10: seq=0 ttl=62 time=2.001 ms
+64 bytes from 10.20.20.10: seq=1 ttl=62 time=1.726 ms
+64 bytes from 10.20.20.10: seq=2 ttl=62 time=1.837 ms
+64 bytes from 10.20.20.10: seq=3 ttl=62 time=1.911 ms
+
+--- 10.20.20.10 ping statistics ---
+4 packets transmitted, 4 packets received, 0% packet loss
+round-trip min/avg/max = 1.726/1.868/2.001 ms
+ISP-HOST#
+
+=== 14-final-ISP.txt ===
+ISP#show ip bgp dampening parameters
+ dampening 1 100 500 4 (route-map DAMPEN 20)
+  Half-life time      : 1  mins       Decay Time       : 100 secs
+  Max suppress penalty:  1600         Max suppress time: 4 mins
+  Suppress penalty    :   500         Reuse penalty    : 100
+
+ISP#show ip bgp 10.40.40.0
+BGP routing table entry for 10.40.40.0/24, version 12
+Paths: (1 available, no best path)
+  Not advertised to any peer
+  Refresh Epoch 1
+  65002, (suppressed due to dampening)
+    10.0.0.2 from 10.0.0.2 (2.2.2.2)
+      Origin IGP, metric 0, localpref 100, valid, external
+      Dampinfo: penalty 706, flapped 1 times in 00:00:32, reuse in 00:02:50
+      rx pathid: 0, tx pathid: 0
+ISP#show ip bgp dampening flap-statistics
+BGP table version is 12, local router ID is 1.1.1.1
+Status codes: s suppressed, d damped, h history, * valid, > best, i - internal,
+              r RIB-failure, S Stale, m multipath, b backup-path, f RT-Filter,
+              x best-external, a additional-path, c RIB-compressed,
+              t secondary path,
+Origin codes: i - IGP, e - EGP, ? - incomplete
+RPKI validation codes: V valid, I invalid, N Not found
+
+    Network          From            Flaps Duration Reuse    Path
+*d  10.40.40.0/24    10.0.0.2        1     00:00:47 00:02:30 65002
+ISP#show ip bgp dampening dampened-paths
+BGP table version is 12, local router ID is 1.1.1.1
+Status codes: s suppressed, d damped, h history, * valid, > best, i - internal,
+              r RIB-failure, S Stale, m multipath, b backup-path, f RT-Filter,
+              x best-external, a additional-path, c RIB-compressed,
+              t secondary path,
+Origin codes: i - IGP, e - EGP, ? - incomplete
+RPKI validation codes: V valid, I invalid, N Not found
+
+   Network          From             Reuse    Path
+*d 10.40.40.0/24    10.0.0.2         00:02:20 65002 i
+ISP#
+
+=== 14-final-ISP-HOST.txt ===
+PING 10.30.30.10 (10.30.30.10): 56 data bytes
+64 bytes from 10.30.30.10: seq=0 ttl=62 time=3.445 ms
+64 bytes from 10.30.30.10: seq=1 ttl=62 time=2.449 ms
+64 bytes from 10.30.30.10: seq=2 ttl=62 time=1.647 ms
+64 bytes from 10.30.30.10: seq=3 ttl=62 time=1.894 ms
+
+--- 10.30.30.10 ping statistics ---
+4 packets transmitted, 4 packets received, 0% packet loss
+round-trip min/avg/max = 1.647/2.358/3.445 ms
+ISP-HOST# ping -c 3 -W 1 10.20.20.10
+PING 10.20.20.10 (10.20.20.10): 56 data bytes
+
+--- 10.20.20.10 ping statistics ---
+3 packets transmitted, 0 packets received, 100% packet loss
+ISP-HOST# ping -c 3 -W 1 10.30.30.10
+PING 10.30.30.10 (10.30.30.10): 56 data bytes
+64 bytes from 10.30.30.10: seq=0 ttl=62 time=1.912 ms
+64 bytes from 10.30.30.10: seq=1 ttl=62 time=1.738 ms
+64 bytes from 10.30.30.10: seq=2 ttl=62 time=1.959 ms
+
+--- 10.30.30.10 ping statistics ---
+3 packets transmitted, 3 packets received, 0% packet loss
+round-trip min/avg/max = 1.738/1.869/1.959 ms
+ISP-HOST# ping -c 4 -W 1 10.20.20.10
+PING 10.20.20.10 (10.20.20.10): 56 data bytes
+64 bytes from 10.20.20.10: seq=0 ttl=62 time=2.001 ms
+64 bytes from 10.20.20.10: seq=1 ttl=62 time=1.726 ms
+64 bytes from 10.20.20.10: seq=2 ttl=62 time=1.837 ms
+64 bytes from 10.20.20.10: seq=3 ttl=62 time=1.911 ms
+
+--- 10.20.20.10 ping statistics ---
+4 packets transmitted, 4 packets received, 0% packet loss
+round-trip min/avg/max = 1.726/1.868/2.001 ms
+ISP-HOST# ping -c 3 -W 1 10.40.40.10
+PING 10.40.40.10 (10.40.40.10): 56 data bytes
+
+--- 10.40.40.10 ping statistics ---
+3 packets transmitted, 0 packets received, 100% packet loss
+ISP-HOST#
+
+=== 16-final-ISP.txt ===
+
+ISP#show ip bgp dampening parameters
+ dampening 1 750 6000 4 (route-map DAMPEN 20)
+  Half-life time      : 1  mins       Decay Time       : 60 secs
+  Max suppress penalty: 12000         Max suppress time: 4 mins
+  Suppress penalty    :  6000         Reuse penalty    : 750
+
+ISP#clear ip bgp dampening
+ISP#show ip bgp 10.40.40.0
+BGP routing table entry for 10.40.40.0/24, version 15
+Paths: (1 available, best #1, table default)
+  Not advertised to any peer
+  Refresh Epoch 1
+  65002
+    10.0.0.2 from 10.0.0.2 (2.2.2.2)
+      Origin IGP, metric 0, localpref 100, valid, external, best
+      Dampinfo: penalty 840, flapped 1 times in 00:00:18
+      rx pathid: 0, tx pathid: 0x0
+ISP#show ip bgp dampening dampened-paths
+ISP#
+
+=== 16-final-ISP-HOST.txt ===
+PING 10.20.20.10 (10.20.20.10): 56 data bytes
+
+--- 10.20.20.10 ping statistics ---
+3 packets transmitted, 0 packets received, 100% packet loss
+ISP-HOST# ping -c 3 -W 1 10.30.30.10
+PING 10.30.30.10 (10.30.30.10): 56 data bytes
+64 bytes from 10.30.30.10: seq=0 ttl=62 time=1.912 ms
+64 bytes from 10.30.30.10: seq=1 ttl=62 time=1.738 ms
+64 bytes from 10.30.30.10: seq=2 ttl=62 time=1.959 ms
+
+--- 10.30.30.10 ping statistics ---
+3 packets transmitted, 3 packets received, 0% packet loss
+round-trip min/avg/max = 1.738/1.869/1.959 ms
+ISP-HOST# ping -c 4 -W 1 10.20.20.10
+PING 10.20.20.10 (10.20.20.10): 56 data bytes
+64 bytes from 10.20.20.10: seq=0 ttl=62 time=2.001 ms
+64 bytes from 10.20.20.10: seq=1 ttl=62 time=1.726 ms
+64 bytes from 10.20.20.10: seq=2 ttl=62 time=1.837 ms
+64 bytes from 10.20.20.10: seq=3 ttl=62 time=1.911 ms
+
+--- 10.20.20.10 ping statistics ---
+4 packets transmitted, 4 packets received, 0% packet loss
+round-trip min/avg/max = 1.726/1.868/2.001 ms
+ISP-HOST# ping -c 3 -W 1 10.40.40.10
+PING 10.40.40.10 (10.40.40.10): 56 data bytes
+
+--- 10.40.40.10 ping statistics ---
+3 packets transmitted, 0 packets received, 100% packet loss
+ISP-HOST# ping -c 4 -W 1 10.40.40.10
+PING 10.40.40.10 (10.40.40.10): 56 data bytes
+64 bytes from 10.40.40.10: seq=0 ttl=62 time=4.835 ms
+64 bytes from 10.40.40.10: seq=1 ttl=62 time=2.006 ms
+64 bytes from 10.40.40.10: seq=2 ttl=62 time=2.216 ms
+64 bytes from 10.40.40.10: seq=3 ttl=62 time=2.055 ms
+
+--- 10.40.40.10 ping statistics ---
+4 packets transmitted, 4 packets received, 0% packet loss
+round-trip min/avg/max = 2.006/2.778/4.835 ms
+ISP-HOST#

@@ -1,0 +1,198 @@
+Real IOSv / Alpine console evidence; ANSI display controls removed.
+
+ISP configured
+CUST configured
+CUST configured
+ISP configured
+show ip bgp dampening parameters
+ dampening 1 750 2000 4 (route-map DAMPEN 20)
+  Half-life time      : 1  mins       Decay Time       : 155 secs
+  Max suppress penalty: 12000         Max suppress time: 4 mins
+  Suppress penalty    :  2000         Reuse penalty    : 750
+
+ISP#
+show ip bgp 10.20.20.0
+BGP routing table entry for 10.20.20.0/24, version 11
+Paths: (1 available, best #1, table default)
+  Not advertised to any peer
+  Refresh Epoch 1
+  65002
+    10.0.0.2 from 10.0.0.2 (2.2.2.2)
+      Origin IGP, metric 0, localpref 100, valid, external, best
+      Dampinfo: penalty 890, flapped 1 times in 00:00:12
+      rx pathid: 0, tx pathid: 0x0
+ISP#
+show ip bgp dampening flap-statistics
+BGP table version is 11, local router ID is 1.1.1.1
+Status codes: s suppressed, d damped, h history, * valid, > best, i - internal,
+              r RIB-failure, S Stale, m multipath, b backup-path, f RT-Filter,
+              x best-external, a additional-path, c RIB-compressed,
+              t secondary path,
+Origin codes: i - IGP, e - EGP, ? - incomplete
+RPKI validation codes: V valid, I invalid, N Not found
+
+    Network          From            Flaps Duration Reuse    Path
+*>  10.20.20.0/24    10.0.0.2        1     00:00:14          65002
+ISP#
+show ip bgp 10.20.20.0
+BGP routing table entry for 10.20.20.0/24, version 13
+Paths: (1 available, best #1, table default)
+  Not advertised to any peer
+  Refresh Epoch 1
+  65002
+    10.0.0.2 from 10.0.0.2 (2.2.2.2)
+      Origin IGP, metric 0, localpref 100, valid, external, best
+      Dampinfo: penalty 1736, flapped 2 times in 00:00:31
+      rx pathid: 0, tx pathid: 0x0
+ISP#
+show ip bgp dampening flap-statistics
+BGP table version is 13, local router ID is 1.1.1.1
+Status codes: s suppressed, d damped, h history, * valid, > best, i - internal,
+              r RIB-failure, S Stale, m multipath, b backup-path, f RT-Filter,
+              x best-external, a additional-path, c RIB-compressed,
+              t secondary path,
+Origin codes: i - IGP, e - EGP, ? - incomplete
+RPKI validation codes: V valid, I invalid, N Not found
+
+    Network          From            Flaps Duration Reuse    Path
+*>  10.20.20.0/24    10.0.0.2        2     00:00:33          65002
+ISP#
+show ip bgp 10.20.20.0
+BGP routing table entry for 10.20.20.0/24, version 14
+Paths: (1 available, no best path)
+  Not advertised to any peer
+  Refresh Epoch 1
+  65002, (suppressed due to dampening)
+    10.0.0.2 from 10.0.0.2 (2.2.2.2)
+      Origin IGP, metric 0, localpref 100, valid, external
+      Dampinfo: penalty 2268, flapped 3 times in 00:00:51, reuse in 00:01:40
+      rx pathid: 0, tx pathid: 0
+ISP#
+show ip bgp dampening flap-statistics
+BGP table version is 14, local router ID is 1.1.1.1
+Status codes: s suppressed, d damped, h history, * valid, > best, i - internal,
+              r RIB-failure, S Stale, m multipath, b backup-path, f RT-Filter,
+              x best-external, a additional-path, c RIB-compressed,
+              t secondary path,
+Origin codes: i - IGP, e - EGP, ? - incomplete
+RPKI validation codes: V valid, I invalid, N Not found
+
+    Network          From            Flaps Duration Reuse    Path
+*d  10.20.20.0/24    10.0.0.2        3     00:00:52 00:01:40 65002
+ISP#
+show ip bgp 10.20.20.0
+BGP routing table entry for 10.20.20.0/24, version 14
+Paths: (1 available, no best path)
+  Not advertised to any peer
+  Refresh Epoch 1
+  65002, (suppressed due to dampening)
+    10.0.0.2 from 10.0.0.2 (2.2.2.2)
+      Origin IGP, metric 0, localpref 100, valid, external
+      Dampinfo: penalty 2796, flapped 4 times in 00:01:10, reuse in 00:01:50
+      rx pathid: 0, tx pathid: 0
+ISP#
+show ip bgp dampening flap-statistics
+BGP table version is 14, local router ID is 1.1.1.1
+Status codes: s suppressed, d damped, h history, * valid, > best, i - internal,
+              r RIB-failure, S Stale, m multipath, b backup-path, f RT-Filter,
+              x best-external, a additional-path, c RIB-compressed,
+              t secondary path,
+Origin codes: i - IGP, e - EGP, ? - incomplete
+RPKI validation codes: V valid, I invalid, N Not found
+
+    Network          From            Flaps Duration Reuse    Path
+*d  10.20.20.0/24    10.0.0.2        4     00:01:12 00:01:50 65002
+ISP#
+show ip bgp dampening dampened-paths
+BGP table version is 14, local router ID is 1.1.1.1
+Status codes: s suppressed, d damped, h history, * valid, > best, i - internal,
+              r RIB-failure, S Stale, m multipath, b backup-path, f RT-Filter,
+              x best-external, a additional-path, c RIB-compressed,
+              t secondary path,
+Origin codes: i - IGP, e - EGP, ? - incomplete
+RPKI validation codes: V valid, I invalid, N Not found
+
+   Network          From             Reuse    Path
+*d 10.20.20.0/24    10.0.0.2         00:01:50 65002 i
+ISP#
+ping -c 3 -W 1 10.20.20.10
+PING 10.20.20.10 (10.20.20.10): 56 data bytes
+
+--- 10.20.20.10 ping statistics ---
+3 packets transmitted, 0 packets received, 100% packet loss
+ISP-HOST:~#
+ping -c 3 -W 1 10.30.30.10
+PING 10.30.30.10 (10.30.30.10): 56 data bytes
+64 bytes from 10.30.30.10: seq=0 ttl=62 time=1.753 ms
+64 bytes from 10.30.30.10: seq=1 ttl=62 time=1.884 ms
+64 bytes from 10.30.30.10: seq=2 ttl=62 time=1.722 ms
+
+--- 10.30.30.10 ping statistics ---
+3 packets transmitted, 3 packets received, 0% packet loss
+round-trip min/avg/max = 1.722/1.786/1.884 ms
+ISP-HOST:~#
+clear ip bgp dampening
+ISP#
+ping -c 3 -W 1 10.20.20.10
+PING 10.20.20.10 (10.20.20.10): 56 data bytes
+64 bytes from 10.20.20.10: seq=0 ttl=62 time=1.783 ms
+64 bytes from 10.20.20.10: seq=1 ttl=62 time=2.227 ms
+64 bytes from 10.20.20.10: seq=2 ttl=62 time=2.214 ms
+
+--- 10.20.20.10 ping statistics ---
+3 packets transmitted, 3 packets received, 0% packet loss
+round-trip min/avg/max = 1.783/2.074/2.227 ms
+ISP-HOST:~#
+ISP configured
+show ip bgp 10.40.40.0
+BGP routing table entry for 10.40.40.0/24, version 16
+Paths: (1 available, no best path)
+  Not advertised to any peer
+  Refresh Epoch 1
+  65002, (suppressed due to dampening)
+    10.0.0.2 from 10.0.0.2 (2.2.2.2)
+      Origin IGP, metric 0, localpref 100, valid, external
+      Dampinfo: penalty 890, flapped 1 times in 00:00:12, reuse in 00:03:10
+      rx pathid: 0, tx pathid: 0
+ISP#
+show ip bgp dampening dampened-paths
+BGP table version is 16, local router ID is 1.1.1.1
+Status codes: s suppressed, d damped, h history, * valid, > best, i - internal,
+              r RIB-failure, S Stale, m multipath, b backup-path, f RT-Filter,
+              x best-external, a additional-path, c RIB-compressed,
+              t secondary path,
+Origin codes: i - IGP, e - EGP, ? - incomplete
+RPKI validation codes: V valid, I invalid, N Not found
+
+   Network          From             Reuse    Path
+*d 10.40.40.0/24    10.0.0.2         00:03:10 65002 i
+ISP#
+ping -c 3 -W 1 10.40.40.10
+PING 10.40.40.10 (10.40.40.10): 56 data bytes
+
+--- 10.40.40.10 ping statistics ---
+3 packets transmitted, 0 packets received, 100% packet loss
+ISP-HOST:~#
+ISP configured
+clear ip bgp dampening
+ISP#
+show ip bgp 10.40.40.0
+BGP routing table entry for 10.40.40.0/24, version 19
+Paths: (1 available, best #1, table default)
+  Not advertised to any peer
+  Refresh Epoch 1
+  65002
+    10.0.0.2 from 10.0.0.2 (2.2.2.2)
+      Origin IGP, metric 0, localpref 100, valid, external, best
+      rx pathid: 0, tx pathid: 0x0
+ISP#
+ping -c 3 -W 1 10.40.40.10
+PING 10.40.40.10 (10.40.40.10): 56 data bytes
+64 bytes from 10.40.40.10: seq=0 ttl=62 time=3.161 ms
+64 bytes from 10.40.40.10: seq=1 ttl=62 time=1.855 ms
+64 bytes from 10.40.40.10: seq=2 ttl=62 time=1.773 ms
+
+--- 10.40.40.10 ping statistics ---
+3 packets transmitted, 3 packets received, 0% packet loss
+round-trip min/avg/max = 1.773/2.263/3.161 ms
+ISP-HOST:~#
