@@ -1,0 +1,76 @@
+{
+  "project_name": "ag-demo-ciscoconfparse-multirouter-acl-bgp-audit",
+  "nodes": [
+    {
+      "name": "CCP-Auditor",
+      "template": "FRR-Docker (frrouting/frr:latest)",
+      "zone": "OOB Mgmt Plane",
+      "interfaces": {
+        "eth0": "10.130.99.10/24"
+      }
+    },
+    {
+      "name": "R1-Edge",
+      "template": "FRR-Docker (frrouting/frr:latest)",
+      "zone": "AS 65431 Edge",
+      "interfaces": {
+        "eth0": "10.130.99.11/24",
+        "eth1": "10.130.12.1/30",
+        "lo": "10.255.130.1/32"
+      }
+    },
+    {
+      "name": "R2-Core",
+      "template": "FRR-Docker (frrouting/frr:latest)",
+      "zone": "AS 65432 Core",
+      "interfaces": {
+        "eth0": "10.130.99.12/24",
+        "eth1": "10.130.12.2/30",
+        "eth2": "10.130.23.1/30",
+        "lo": "10.255.130.2/32"
+      }
+    },
+    {
+      "name": "R3-Branch",
+      "template": "FRR-Docker (frrouting/frr:latest)",
+      "zone": "AS 65433 Branch",
+      "interfaces": {
+        "eth0": "10.130.99.13/24",
+        "eth1": "10.130.23.2/30",
+        "lo": "10.255.130.3/32"
+      }
+    }
+  ],
+  "links": [
+    {
+      "a": "CCP-Auditor:eth0",
+      "b": "Mgmt-Switch:p0",
+      "subnet": "10.130.99.0/24"
+    },
+    {
+      "a": "R1-Edge:eth0",
+      "b": "Mgmt-Switch:p1",
+      "subnet": "10.130.99.0/24"
+    },
+    {
+      "a": "R2-Core:eth0",
+      "b": "Mgmt-Switch:p2",
+      "subnet": "10.130.99.0/24"
+    },
+    {
+      "a": "R3-Branch:eth0",
+      "b": "Mgmt-Switch:p3",
+      "subnet": "10.130.99.0/24"
+    },
+    {
+      "a": "R1-Edge:eth1",
+      "b": "R2-Core:eth1",
+      "subnet": "10.130.12.0/30"
+    },
+    {
+      "a": "R2-Core:eth2",
+      "b": "R3-Branch:eth1",
+      "subnet": "10.130.23.0/30"
+    }
+  ]
+}

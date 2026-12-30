@@ -1,0 +1,105 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1280" height="720" viewBox="0 0 1280 720">
+  <defs>
+    <style>
+      .bg { fill: #F8FAFC; }
+      .panel { fill: #FFFFFF; stroke: #CBD5E1; stroke-width: 1.5; rx: 14; }
+      .title { font-family: Inter, -apple-system, sans-serif; font-size: 22px; font-weight: 800; fill: #0F172A; }
+      .sub { font-family: Inter, -apple-system, sans-serif; font-size: 14px; font-weight: 500; fill: #475569; }
+      .badge { fill: #EFF6FF; stroke: #2563EB; stroke-width: 1.5; rx: 16; }
+      .badge-txt { font-family: Inter, -apple-system, sans-serif; font-size: 12.5px; font-weight: 700; fill: #1D4ED8; }
+      .zone-blue { fill: #EFF6FF; stroke: #60A5FA; stroke-width: 1.5; stroke-dasharray: 6 4; rx: 12; }
+      .zone-green { fill: #ECFDF5; stroke: #34D399; stroke-width: 1.5; stroke-dasharray: 6 4; rx: 12; }
+      .zone-lbl { font-family: Inter, -apple-system, sans-serif; font-size: 12px; font-weight: 800; letter-spacing: 0.6px; }
+      .box { fill: #FFFFFF; stroke-width: 2.2; rx: 12; }
+      .b-blue { stroke: #2563EB; }
+      .b-green { stroke: #059669; }
+      .b-purple { stroke: #7C3AED; }
+      .b-amber { stroke: #D97706; }
+      .node-title { font-family: Inter, -apple-system, sans-serif; font-size: 16px; font-weight: 800; fill: #0F172A; }
+      .node-meta { font-family: Inter, -apple-system, sans-serif; font-size: 12px; font-weight: 600; fill: #334155; }
+      .node-ip { font-family: "JetBrains Mono", monospace; font-size: 12px; font-weight: 700; }
+      .pill { fill: #FFFFFF; stroke-width: 1.4; rx: 6; }
+      .pill-txt { font-family: Inter, -apple-system, sans-serif; font-size: 11.5px; font-weight: 700; }
+      .sum-box { fill: #F8FAFC; stroke: #CBD5E1; stroke-width: 1.5; rx: 10; }
+      .sum-hdr { font-family: Inter, -apple-system, sans-serif; font-size: 13px; font-weight: 800; fill: #0F172A; }
+      .sum-item { font-family: Inter, -apple-system, sans-serif; font-size: 12px; font-weight: 600; }
+      .foot { font-family: Inter, -apple-system, sans-serif; font-size: 12.5px; font-weight: 700; fill: #475569; }
+    </style>
+    <marker id="arr-blue" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse">
+      <path d="M 0 1 L 10 5 L 0 9 z" fill="#2563EB"/>
+    </marker>
+    <marker id="arr-green" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse">
+      <path d="M 0 1 L 10 5 L 0 9 z" fill="#059669"/>
+    </marker>
+  </defs>
+
+  <rect class="bg" width="1280" height="720"/>
+  <text class="title" x="36" y="46">CiscoConfParse Multi-Router FRR eBGP Config Auditor</text>
+  <text class="sub" x="36" y="70">3-Router FRR eBGP Fabric (AS 65431 ↔ 65432 ↔ 65433) • Parent/Child BGP Hierarchy Audit • Catches Rogue AS 65999 Drift</text>
+  <rect class="badge" x="880" y="24" width="364" height="32"/>
+  <text class="badge-txt" x="1062" y="45" text-anchor="middle">Network Automation • mpenning/ciscoconfparse (846★)</text>
+
+  <rect class="panel" x="32" y="94" width="1216" height="572"/>
+
+  <rect class="zone-blue" x="56" y="120" width="670" height="176"/>
+  <text class="zone-lbl" x="74" y="144" fill="#1D4ED8">OOB SSH MANAGEMENT PLANE (10.130.99.0/24)</text>
+
+  <rect class="box b-blue" x="232" y="162" width="320" height="114"/>
+  <text class="node-title" x="392" y="192" text-anchor="middle">CCP-Auditor Controller</text>
+  <text class="node-meta" x="392" y="214" text-anchor="middle">mpenning/ciscoconfparse v1.9.52 (IOS syntax)</text>
+  <text class="node-ip" x="392" y="238" text-anchor="middle" fill="#1D4ED8">eth0: 10.130.99.10/24 (SSH Ed25519)</text>
+  <text class="node-meta" x="392" y="260" text-anchor="middle" fill="#047857">Audits router bgp → neighbor &amp; prefix-list children</text>
+
+  <rect class="sum-box" x="754" y="120" width="470" height="176"/>
+  <text class="sum-hdr" x="774" y="146">LIVE GNS3 VERIFICATION (6/6 PASS)</text>
+  <text class="sum-item" x="774" y="170" fill="#047857">• T1 eBGP Fabric: R1 lo → R3 lo ping OK (rc=0)</text>
+  <text class="sum-item" x="774" y="192" fill="#047857">• T2 Baseline Audit: 3/3 routers compliant (rc=0)</text>
+  <text class="sum-item" x="774" y="214" fill="#B91C1C">• T3 Live Drift: Caught AS65999 + missing out prefix-list</text>
+  <text class="sum-item" x="774" y="236" fill="#047857">• T4 Remediation: Re-audit restored 100% (rc=0)</text>
+  <text class="sum-item" x="774" y="258" fill="#1D4ED8">• T5 Hierarchy Parse: ASNs [65431, 65432, 65433] exact</text>
+  <text class="sum-item" x="774" y="280" fill="#334155">• T6 SSH PCAP: 114.6 KB polling R1, R2 &amp; R3</text>
+
+  <!-- 3-Router Fabric Zone (label cleanly at bottom!) -->
+  <rect class="zone-green" x="56" y="356" width="1168" height="286"/>
+  <text class="zone-lbl" x="640" y="626" text-anchor="middle" fill="#047857">3-ROUTER FRR eBGP FABRIC (10.130.12.0/30 &amp; 10.130.23.0/30)</text>
+
+  <rect class="box b-green" x="84" y="396" width="290" height="156"/>
+  <text class="node-title" x="229" y="428" text-anchor="middle">R1-Edge (AS 65431)</text>
+  <text class="node-meta" x="229" y="452" text-anchor="middle">Mgmt: 10.130.99.11/24</text>
+  <text class="node-ip" x="229" y="478" text-anchor="middle" fill="#047857">eth1: 10.130.12.1/30 | lo: .130.1/32</text>
+  <text class="node-meta" x="229" y="504" text-anchor="middle" fill="#047857">Prefix-List: PERMIT-CORP-NETS ✓</text>
+  <text class="node-meta" x="229" y="530" text-anchor="middle">Ping → R3 10.255.130.3 OK</text>
+
+  <rect class="box b-purple" x="495" y="396" width="290" height="156"/>
+  <text class="node-title" x="640" y="428" text-anchor="middle">R2-Core (AS 65432)</text>
+  <text class="node-meta" x="640" y="452" text-anchor="middle">Mgmt: 10.130.99.12/24</text>
+  <text class="node-ip" x="640" y="478" text-anchor="middle" fill="#6D28D9">eth1: .12.2/30 | eth2: .23.1/30</text>
+  <text class="node-meta" x="640" y="504" text-anchor="middle" fill="#047857">lo: 10.255.130.2/32 | PERMIT-CORP-NETS ✓</text>
+  <text class="node-meta" x="640" y="530" text-anchor="middle">Transit eBGP Core Router</text>
+
+  <rect class="box b-amber" x="906" y="396" width="290" height="156"/>
+  <text class="node-title" x="1051" y="428" text-anchor="middle">R3-Branch (AS 65433)</text>
+  <text class="node-meta" x="1051" y="452" text-anchor="middle">Mgmt: 10.130.99.13/24</text>
+  <text class="node-ip" x="1051" y="478" text-anchor="middle" fill="#B45309">eth1: 10.130.23.2/30 | lo: .130.3/32</text>
+  <text class="node-meta" x="1051" y="504" text-anchor="middle" fill="#B91C1C">T3 Drift: Rogue AS65999 + No Out Filter</text>
+  <text class="node-meta" x="1051" y="530" text-anchor="middle" fill="#047857">T4 Remediated → 100% Compliant ✓</text>
+
+  <!-- Orthogonal SSH fan-out -->
+  <path d="M 392 276 L 392 324 L 229 324 L 229 392" fill="none" stroke="#2563EB" stroke-width="2.6" marker-end="url(#arr-blue)"/>
+  <path d="M 392 324 L 640 324 L 640 392" fill="none" stroke="#2563EB" stroke-width="2.6" marker-end="url(#arr-blue)"/>
+  <path d="M 640 324 L 1051 324 L 1051 392" fill="none" stroke="#2563EB" stroke-width="2.6" marker-end="url(#arr-blue)"/>
+  <rect class="pill" x="462" y="311" width="140" height="25" stroke="#93C5FD"/>
+  <text class="pill-txt" x="532" y="328" text-anchor="middle" fill="#1D4ED8">SSH Poll (TCP :22)</text>
+
+  <!-- Orthogonal eBGP peer links -->
+  <line x1="374" y1="474" x2="491" y2="474" stroke="#059669" stroke-width="3.2" marker-end="url(#arr-green)" marker-start="url(#arr-green)"/>
+  <rect class="pill" x="394" y="440" width="80" height="24" stroke="#6EE7B7"/>
+  <text class="pill-txt" x="434" y="456" text-anchor="middle" fill="#047857">eBGP /30</text>
+
+  <line x1="785" y1="474" x2="902" y2="474" stroke="#059669" stroke-width="3.2" marker-end="url(#arr-green)" marker-start="url(#arr-green)"/>
+  <rect class="pill" x="805" y="440" width="80" height="24" stroke="#6EE7B7"/>
+  <text class="pill-txt" x="845" y="456" text-anchor="middle" fill="#047857">eBGP /30</text>
+
+  <text class="foot" x="36" y="694">GNS3 2.2.63 • 4× FRR Alpine Nodes • mpenning/ciscoconfparse v1.9.52</text>
+  <text class="foot" x="1244" y="694" text-anchor="end">github.com/mpenning/ciscoconfparse • udemy.com/user/ccai • techtohire.com/about</text>
+</svg>
