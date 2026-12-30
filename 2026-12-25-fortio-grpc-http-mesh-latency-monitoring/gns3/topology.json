@@ -1,0 +1,16 @@
+{
+  "project_name": "ag-demo-fortio-grpc-http-mesh-latency-monitoring",
+  "nodes": [
+    {"name": "NetOps-Fortio-Prober", "template": "FRR-Docker (frrouting/frr:latest)", "zone": "Benchmark LAN", "interfaces": {"eth0": "10.112.10.10/24"}},
+    {"name": "R1-Edge", "template": "FRR-Docker (frrouting/frr:latest)", "zone": "AS 65311 Edge + Netem + FW", "interfaces": {"eth0": "10.112.10.1/24", "eth1": "10.112.12.1/30", "eth2": "198.51.100.1/24"}},
+    {"name": "R2-Core", "template": "FRR-Docker (frrouting/frr:latest)", "zone": "AS 65312 Core Router", "interfaces": {"eth0": "10.112.12.2/30", "eth1": "172.16.112.1/24"}},
+    {"name": "Prod-Fortio-Echo", "template": "FRR-Docker (frrouting/frr:latest)", "zone": "Service Mesh App Segment", "interfaces": {"eth0": "172.16.112.20/24"}},
+    {"name": "WAN-Scanner", "template": "FRR-Docker (frrouting/frr:latest)", "zone": "Untrusted WAN", "interfaces": {"eth0": "198.51.100.20/24"}}
+  ],
+  "links": [
+    {"a": "NetOps-Fortio-Prober:eth0", "b": "R1-Edge:eth0", "subnet": "10.112.10.0/24"},
+    {"a": "R1-Edge:eth1", "b": "R2-Core:eth0", "subnet": "10.112.12.0/30"},
+    {"a": "R2-Core:eth1", "b": "Prod-Fortio-Echo:eth0", "subnet": "172.16.112.0/24"},
+    {"a": "R1-Edge:eth2", "b": "WAN-Scanner:eth0", "subnet": "198.51.100.0/24"}
+  ]
+}
