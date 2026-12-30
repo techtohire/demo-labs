@@ -1,0 +1,14 @@
+{
+  "project_name": "ag-demo-dnsproxy-encrypted-dot-split-horizon-firewall",
+  "nodes": [
+    {"name": "Corp-Client", "template": "FRR-Docker (frrouting/frr:latest)", "zone": "Corp LAN", "interfaces": {"eth0": "10.107.10.10/24"}},
+    {"name": "Edge-FRR-FW", "template": "FRR-Docker (frrouting/frr:latest)", "zone": "Firewall Boundary", "interfaces": {"eth0": "10.107.10.1/24", "eth1": "172.16.107.1/24", "eth2": "198.51.100.1/24"}},
+    {"name": "DNSProxy-Edge", "template": "FRR-Docker (frrouting/frr:latest)", "zone": "Encrypted DNS DMZ", "interfaces": {"eth0": "172.16.107.10/24"}},
+    {"name": "Upstream-DoT-Resolver", "template": "FRR-Docker (frrouting/frr:latest)", "zone": "WAN DoT Resolver", "interfaces": {"eth0": "198.51.100.20/24"}}
+  ],
+  "links": [
+    {"a": "Corp-Client:eth0", "b": "Edge-FRR-FW:eth0", "subnet": "10.107.10.0/24"},
+    {"a": "Edge-FRR-FW:eth1", "b": "DNSProxy-Edge:eth0", "subnet": "172.16.107.0/24"},
+    {"a": "Edge-FRR-FW:eth2", "b": "Upstream-DoT-Resolver:eth0", "subnet": "198.51.100.0/24"}
+  ]
+}
