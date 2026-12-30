@@ -1,0 +1,47 @@
+{
+  "project_name": "ag-demo-lldap-segmented-ldap-rbac-netops-auth-lab",
+  "slug": "lldap-segmented-ldap-rbac-netops-auth-lab",
+  "topology_summary": "4-node segmented Zero-Trust LDAPv3 Identity & NetOps RBAC lab using lldap v0.6.4 behind an FRR iptables-nft firewall.",
+  "nodes": [
+    {
+      "name": "NetOps-Client",
+      "template": "FRR - LabForge",
+      "role": "Workstation Zone Client (Tests direct bypass, RBAC read-only vs admin, and post-revocation denial)",
+      "interfaces": {"eth0": "10.187.10.10/24"},
+      "gateway": "10.187.10.1",
+      "x": -340, "y": 0
+    },
+    {
+      "name": "Edge-Firewall-FRR",
+      "template": "FRR - LabForge",
+      "role": "Segmented L3 Router & iptables-nft Firewall (Drops direct Client -> LLDAP :3890/:17170; allows Gateway -> LLDAP)",
+      "interfaces": {
+        "eth0": "10.187.10.1/24",
+        "eth1": "10.187.20.1/24",
+        "eth2": "10.187.30.1/24"
+      },
+      "x": 0, "y": 0
+    },
+    {
+      "name": "Core-NetOps-Gateway",
+      "template": "FRR - LabForge",
+      "role": "NetOps API Gateway (:8080) performing live RFC 4511 LDAPv3 Simple Bind & Group Search against LLDAP :3890",
+      "interfaces": {"eth0": "10.187.20.10/24"},
+      "gateway": "10.187.20.1",
+      "x": 0, "y": -200
+    },
+    {
+      "name": "LLDAP-Server",
+      "template": "FRR - LabForge",
+      "role": "Identity Zone running real lldap v0.6.4 (SQLite backend, LDAPv3 :3890, GraphQL Admin API :17170)",
+      "interfaces": {"eth0": "10.187.30.10/24"},
+      "gateway": "10.187.30.1",
+      "x": 340, "y": 0
+    }
+  ],
+  "links": [
+    {"from": "NetOps-Client:eth0", "to": "Edge-Firewall-FRR:eth0", "subnet": "10.187.10.0/24"},
+    {"from": "Core-NetOps-Gateway:eth0", "to": "Edge-Firewall-FRR:eth1", "subnet": "10.187.20.0/24"},
+    {"from": "LLDAP-Server:eth0", "to": "Edge-Firewall-FRR:eth2", "subnet": "10.187.30.0/24"}
+  ]
+}
