@@ -1,0 +1,70 @@
+{
+  "project_name": "ag-demo-k6-ebgp-slo-threshold-gate-monitoring",
+  "nodes": [
+    {
+      "name": "NetOps-K6-Runner",
+      "template": "FRR-Docker (frrouting/frr:latest)",
+      "zone": "Monitoring LAN",
+      "interfaces": {
+        "eth0": "10.133.10.10/24"
+      }
+    },
+    {
+      "name": "R1-Edge",
+      "template": "FRR-Docker (frrouting/frr:latest)",
+      "zone": "AS 65351 Edge + netem + FW",
+      "interfaces": {
+        "eth0": "10.133.10.1/24",
+        "eth1": "10.133.12.1/30",
+        "eth2": "198.51.100.1/24"
+      }
+    },
+    {
+      "name": "R2-Core",
+      "template": "FRR-Docker (frrouting/frr:latest)",
+      "zone": "AS 65352 Core Router",
+      "interfaces": {
+        "eth0": "10.133.12.2/30",
+        "eth1": "172.16.133.1/24"
+      }
+    },
+    {
+      "name": "Prod-API-Service",
+      "template": "FRR-Docker (frrouting/frr:latest)",
+      "zone": "App Segment",
+      "interfaces": {
+        "eth0": "172.16.133.20/24"
+      }
+    },
+    {
+      "name": "WAN-Flood",
+      "template": "FRR-Docker (frrouting/frr:latest)",
+      "zone": "Untrusted WAN",
+      "interfaces": {
+        "eth0": "198.51.100.20/24"
+      }
+    }
+  ],
+  "links": [
+    {
+      "a": "NetOps-K6-Runner:eth0",
+      "b": "R1-Edge:eth0",
+      "subnet": "10.133.10.0/24"
+    },
+    {
+      "a": "R1-Edge:eth1",
+      "b": "R2-Core:eth0",
+      "subnet": "10.133.12.0/30"
+    },
+    {
+      "a": "R2-Core:eth1",
+      "b": "Prod-API-Service:eth0",
+      "subnet": "172.16.133.0/24"
+    },
+    {
+      "a": "R1-Edge:eth2",
+      "b": "WAN-Flood:eth0",
+      "subnet": "198.51.100.0/24"
+    }
+  ]
+}
