@@ -18,6 +18,10 @@ CLIENT eth0 — SW1 Gi0/1 [VLAN 10] Gi0/0 — R1 Gi0/0
                                            R1 Gi0/1 — SERVER eth0
 ```
 
+![Recorded port-security lab: CLIENT, SW1, R1, SERVER](network-diagram.png)
+
+The full-resolution diagram labels both ends of every recorded link. SW1 Gi0/1 is the secured VLAN 10 access port (sticky learning, maximum 1); Gi0/0 is the VLAN 10 access connection to R1. The video also shows this same four-node topology rebuilt in a separate GNS3 project, with all nodes running, before returning to the original console recording.
+
 CLIENT receives a real DHCP lease in 10.10.10.0/24 from R1. SERVER uses 10.20.20.2/24; R1 uses .1 on each subnet. There is no NAT or Cloud node. iperf3 is installed on the end hosts from an offline Alpine package, staged through their consoles. No switch or router is simulated with Linux.
 
 The legitimate client MAC is 0200.0000.0011; the controlled unknown MAC is 0200.0000.0022. Stop Alpine's background udhcpc once, then obtain the demonstration lease with `udhcpc -i eth0 -n -q`. Preserve the assigned address and restore the default route after each deliberate link-down/link-up MAC change. Otherwise a local routing failure can be mistaken for a port-security drop.
