@@ -1,0 +1,14 @@
+{
+  "project_name": "ag-demo-kubesec-risk-scoring-admission-gate",
+  "nodes": [
+    {"name": "DevSecOps-Client", "template": "FRR-Docker (frrouting/frr:latest)", "zone": "DevSecOps Zone", "interfaces": {"eth0": "10.111.10.10/24"}},
+    {"name": "Edge-FRR-FW", "template": "FRR-Docker (frrouting/frr:latest)", "zone": "Firewall Boundary", "interfaces": {"eth0": "10.111.10.1/24", "eth1": "172.16.111.1/24", "eth2": "198.51.100.1/24"}},
+    {"name": "Kubesec-Risk-Gate", "template": "FRR-Docker (frrouting/frr:latest)", "zone": "Air-Gapped Risk Scoring DMZ", "interfaces": {"eth0": "172.16.111.10/24"}},
+    {"name": "Prod-K8s-API", "template": "FRR-Docker (frrouting/frr:latest)", "zone": "Production Cluster API", "interfaces": {"eth0": "198.51.100.20/24"}}
+  ],
+  "links": [
+    {"a": "DevSecOps-Client:eth0", "b": "Edge-FRR-FW:eth0", "subnet": "10.111.10.0/24"},
+    {"a": "Edge-FRR-FW:eth1", "b": "Kubesec-Risk-Gate:eth0", "subnet": "172.16.111.0/24"},
+    {"a": "Edge-FRR-FW:eth2", "b": "Prod-K8s-API:eth0", "subnet": "198.51.100.0/24"}
+  ]
+}
