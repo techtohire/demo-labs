@@ -16,8 +16,14 @@ p=api('POST','/projects',{'name':'live-demo-vacl-gns3-'+uuid.uuid4().hex[:6],'au
 try:
  for name,t,x,y in [('SW1',sw,-100,0),('R1',router,450,0),('CLIENT',host,-650,-220),('WEB',host,-650,0),('ATTACKER',host,-650,220),('REMOTE',host,450,220)]:
   nodes[name]=api('POST',f'/projects/{pid}/templates/{lookup[t]}',{'name':name,'x':x,'y':y})
+  api('PUT',f'/projects/{pid}/nodes/{nodes[name]["node_id"]}',{'label':{'text':name,'x':0,'y':-60,'style':'font-family: Arial;font-size: 22;font-weight: bold;fill: #000000;'}})
  for left,a,right in [('SW1',0,'CLIENT'),('SW1',1,'WEB'),('SW1',2,'ATTACKER'),('SW1',3,'R1'),('SW1',4,'REMOTE')]:
-  api('POST',f'/projects/{pid}/links',{'nodes':[{'node_id':nodes[left]['node_id'],'adapter_number':a,'port_number':0},{'node_id':nodes[right]['node_id'],'adapter_number':0,'port_number':0}]})
+  link=api('POST',f'/projects/{pid}/links',{'nodes':[{'node_id':nodes[left]['node_id'],'adapter_number':a,'port_number':0},{'node_id':nodes[right]['node_id'],'adapter_number':0,'port_number':0}]})
+  for end in link['nodes']:
+   is_switch=end['node_id']==nodes['SW1']['node_id']
+   label=f'Gi{a//4}/{a%4}' if is_switch else ('Gi0/0' if right=='R1' else 'eth0')
+   end['label']={'text':label,'style':'font-family: Arial;font-size: 16;font-weight: bold;fill: #000000;'}
+  api('PUT',f"/projects/{pid}/links/{link['link_id']}",{'nodes':link['nodes']})
  statefile.write_text(json.dumps({'server':args.server,'project_id':pid,'name':p['name'],'nodes':nodes},indent=2))
  api('POST',f'/projects/{pid}/nodes/start')
  for name,n in nodes.items():print(name,'telnet 127.0.0.1',n['console'])
