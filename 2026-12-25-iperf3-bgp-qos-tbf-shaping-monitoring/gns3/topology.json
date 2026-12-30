@@ -1,0 +1,16 @@
+{
+  "project_name": "ag-demo-iperf3-bgp-qos-tbf-shaping-monitoring",
+  "nodes": [
+    {"name": "NetOps-Iperf-Client", "template": "FRR-Docker (frrouting/frr:latest)", "zone": "Benchmark LAN", "interfaces": {"eth0": "10.115.10.10/24"}},
+    {"name": "R1-Edge", "template": "FRR-Docker (frrouting/frr:latest)", "zone": "AS 65321 Edge + QoS TBF + FW", "interfaces": {"eth0": "10.115.10.1/24", "eth1": "10.115.12.1/30", "eth2": "198.51.100.1/24"}},
+    {"name": "R2-Core", "template": "FRR-Docker (frrouting/frr:latest)", "zone": "AS 65322 Core Router", "interfaces": {"eth0": "10.115.12.2/30", "eth1": "172.16.115.1/24"}},
+    {"name": "Prod-Iperf-Server", "template": "FRR-Docker (frrouting/frr:latest)", "zone": "App Segment", "interfaces": {"eth0": "172.16.115.20/24"}},
+    {"name": "WAN-Flood", "template": "FRR-Docker (frrouting/frr:latest)", "zone": "Untrusted WAN", "interfaces": {"eth0": "198.51.100.20/24"}}
+  ],
+  "links": [
+    {"a": "NetOps-Iperf-Client:eth0", "b": "R1-Edge:eth0", "subnet": "10.115.10.0/24"},
+    {"a": "R1-Edge:eth1", "b": "R2-Core:eth0", "subnet": "10.115.12.0/30"},
+    {"a": "R2-Core:eth1", "b": "Prod-Iperf-Server:eth0", "subnet": "172.16.115.0/24"},
+    {"a": "R1-Edge:eth2", "b": "WAN-Flood:eth0", "subnet": "198.51.100.0/24"}
+  ]
+}
