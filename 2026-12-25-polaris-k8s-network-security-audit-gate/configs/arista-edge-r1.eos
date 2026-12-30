@@ -1,0 +1,31 @@
+! Arista cEOS 4.37.0F 3-Zone Forced Polaris Audit Hairpin Config
+hostname Arista-Edge-R1
+ip routing
+!
+ip access-list PLATFORM-HAIRPIN-IN
+   counters per-entry
+   10 deny ip 10.103.10.0/24 198.51.100.0/24
+   20 permit tcp 10.103.10.0/24 host 172.16.103.10 eq 8080
+   30 permit icmp 10.103.10.0/24 host 172.16.103.10
+   40 deny ip any any
+!
+interface Ethernet1
+   description Platform-Deployer LAN (10.103.10.0/24)
+   no switchport
+   ip address 10.103.10.1/24
+   ip access-group PLATFORM-HAIRPIN-IN in
+   no shutdown
+!
+interface Ethernet2
+   description Polaris Audit DMZ (172.16.103.0/24)
+   no switchport
+   ip address 172.16.103.1/24
+   no shutdown
+!
+interface Ethernet3
+   description Prod-K8s-Cluster Zone (198.51.100.0/24)
+   no switchport
+   ip address 198.51.100.1/24
+   no shutdown
+!
+end

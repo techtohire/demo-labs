@@ -1,0 +1,14 @@
+{
+  "project_name": "ag-demo-polaris-k8s-network-security-audit-gate",
+  "nodes": [
+    {"name": "Platform-Deployer", "template": "FRR-Docker (frrouting/frr:latest)", "zone": "Platform Dev", "interfaces": {"eth0": "10.103.10.10/24"}},
+    {"name": "Edge-FRR-FW", "template": "FRR-Docker (frrouting/frr:latest)", "zone": "Firewall Boundary", "interfaces": {"eth0": "10.103.10.1/24", "eth1": "172.16.103.1/24", "eth2": "198.51.100.1/24"}},
+    {"name": "Polaris-Audit-Gate", "template": "FRR-Docker (frrouting/frr:latest)", "zone": "Air-Gapped Audit DMZ", "interfaces": {"eth0": "172.16.103.10/24"}},
+    {"name": "Prod-K8s-Cluster", "template": "FRR-Docker (frrouting/frr:latest)", "zone": "Production Cluster API", "interfaces": {"eth0": "198.51.100.20/24"}}
+  ],
+  "links": [
+    {"a": "Platform-Deployer:eth0", "b": "Edge-FRR-FW:eth0", "subnet": "10.103.10.0/24"},
+    {"a": "Edge-FRR-FW:eth1", "b": "Polaris-Audit-Gate:eth0", "subnet": "172.16.103.0/24"},
+    {"a": "Edge-FRR-FW:eth2", "b": "Prod-K8s-Cluster:eth0", "subnet": "198.51.100.0/24"}
+  ]
+}
