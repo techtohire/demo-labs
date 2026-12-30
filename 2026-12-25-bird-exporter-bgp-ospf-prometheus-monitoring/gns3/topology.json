@@ -1,0 +1,14 @@
+{
+  "project_name": "ag-demo-bird-exporter-bgp-ospf-prometheus-monitoring",
+  "nodes": [
+    {"name": "BIRD-Edge", "template": "FRR - LabForge (frrouting/frr:latest) + BIRD 2.0.9", "zone": "AS 65201 Edge + Exporter", "interfaces": {"eth0": "10.105.12.1/30", "eth1": "172.16.105.1/24", "eth2": "198.51.100.1/24", "lo": "10.255.105.1/32"}},
+    {"name": "FRR-Core", "template": "FRR - LabForge (frrouting/frr:latest)", "zone": "AS 65202 Core Router", "interfaces": {"eth0": "10.105.12.2/30", "lo": "10.255.105.2/32", "dummy0": "10.205.20.1/24"}},
+    {"name": "NetOps-Monitor", "template": "FRR - LabForge (frrouting/frr:latest)", "zone": "Monitoring LAN", "interfaces": {"eth0": "172.16.105.10/24"}},
+    {"name": "WAN-Probe", "template": "FRR - LabForge (frrouting/frr:latest)", "zone": "Untrusted WAN", "interfaces": {"eth0": "198.51.100.20/24"}}
+  ],
+  "links": [
+    {"a": "BIRD-Edge:eth0", "b": "FRR-Core:eth0", "subnet": "10.105.12.0/30"},
+    {"a": "BIRD-Edge:eth1", "b": "NetOps-Monitor:eth0", "subnet": "172.16.105.0/24"},
+    {"a": "BIRD-Edge:eth2", "b": "WAN-Probe:eth0", "subnet": "198.51.100.0/24"}
+  ]
+}
