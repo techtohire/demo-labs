@@ -1,0 +1,57 @@
+[
+  {
+    "node": "CLIENT",
+    "command": "ping -c 4 -W 1 198.51.100.10",
+    "output": "ping -c 4 -W 1 198.51.100.10\r\nPING 198.51.100.10 (198.51.100.10): 56 data bytes\r\n64 bytes from 198.51.100.10: seq=0 ttl=62 time=3.915 ms\r\n64 bytes from 198.51.100.10: seq=1 ttl=62 time=1.793 ms\r\n64 bytes from 198.51.100.10: seq=2 ttl=62 time=2.229 ms\r\n64 bytes from 198.51.100.10: seq=3 ttl=62 time=1.976 ms\r\n\r\n--- 198.51.100.10 ping statistics ---\r\n4 packets transmitted, 4 packets received, 0% packet loss\r\nround-trip min/avg/max = 1.793/2.478/3.915 ms\r\nHOST# "
+  },
+  {
+    "node": "CLIENT",
+    "command": "ping -c 4 -W 1 198.51.100.10",
+    "output": "ping -c 4 -W 1 198.51.100.10\r\nPING 198.51.100.10 (198.51.100.10): 56 data bytes\r\n64 bytes from 198.51.100.10: seq=0 ttl=62 time=1.851 ms\r\n64 bytes from 198.51.100.10: seq=1 ttl=62 time=1.787 ms\r\n64 bytes from 198.51.100.10: seq=2 ttl=62 time=1.912 ms\r\n64 bytes from 198.51.100.10: seq=3 ttl=62 time=1.760 ms\r\n\r\n--- 198.51.100.10 ping statistics ---\r\n4 packets transmitted, 4 packets received, 0% packet loss\r\nround-trip min/avg/max = 1.760/1.827/1.912 ms\r\nHOST# "
+  },
+  {
+    "node": "CLIENT",
+    "command": "ping -I 203.0.113.10 -c 4 -W 1 198.51.100.10",
+    "output": "ping -I 203.0.113.10 -c 4 -W 1 198.51.100.10\r\nPING 198.51.100.10 (198.51.100.10) from 203.0.113.10: 56 data bytes\r\n\r\n--- 198.51.100.10 ping statistics ---\r\n4 packets transmitted, 0 packets received, 100% packet loss\r\nHOST# "
+  },
+  {
+    "node": "EDGE",
+    "command": "show ip cef 192.0.2.10",
+    "output": "show ip cef 192.0.2.10\r\n192.0.2.0/24\r\n  nexthop 10.0.1.2 GigabitEthernet0/1\r\nEDGE#"
+  },
+  {
+    "node": "CLIENT",
+    "command": "ping -c 4 -W 1 198.51.100.10",
+    "output": "ping -c 4 -W 1 198.51.100.10\r\nPING 198.51.100.10 (198.51.100.10): 56 data bytes\r\n\r\n--- 198.51.100.10 ping statistics ---\r\n4 packets transmitted, 0 packets received, 100% packet loss\r\nHOST# "
+  },
+  {
+    "node": "CLIENT",
+    "command": "ping -c 4 -W 1 198.51.100.10",
+    "output": "ping -c 4 -W 1 198.51.100.10\r\nPING 198.51.100.10 (198.51.100.10): 56 data bytes\r\n64 bytes from 198.51.100.10: seq=0 ttl=62 time=2.216 ms\r\n64 bytes from 198.51.100.10: seq=1 ttl=62 time=1.828 ms\r\n64 bytes from 198.51.100.10: seq=2 ttl=62 time=2.076 ms\r\n64 bytes from 198.51.100.10: seq=3 ttl=62 time=1.774 ms\r\n\r\n--- 198.51.100.10 ping statistics ---\r\n4 packets transmitted, 4 packets received, 0% packet loss\r\nround-trip min/avg/max = 1.774/1.973/2.216 ms\r\nHOST# "
+  },
+  {
+    "node": "CLIENT",
+    "command": "ping -I 203.0.113.10 -c 4 -W 1 198.51.100.10",
+    "output": "ping -I 203.0.113.10 -c 4 -W 1 198.51.100.10\r\nPING 198.51.100.10 (198.51.100.10) from 203.0.113.10: 56 data bytes\r\n\r\n--- 198.51.100.10 ping statistics ---\r\n4 packets transmitted, 0 packets received, 100% packet loss\r\nHOST# "
+  },
+  {
+    "node": "CLIENT",
+    "command": "ping -I 203.0.113.10 -c 4 -W 1 198.51.100.10",
+    "output": "ping -I 203.0.113.10 -c 4 -W 1 198.51.100.10\r\nPING 198.51.100.10 (198.51.100.10) from 203.0.113.10: 56 data bytes\r\n\r\n--- 198.51.100.10 ping statistics ---\r\n4 packets transmitted, 0 packets received, 100% packet loss\r\nHOST# "
+  },
+  {
+    "node": "CLIENT",
+    "command": "ping -I 203.0.113.10 -c 4 -W 1 198.51.100.10",
+    "output": "ping -I 203.0.113.10 -c 4 -W 1 198.51.100.10\r\nPING 198.51.100.10 (198.51.100.10) from 203.0.113.10: 56 data bytes\r\n64 bytes from 198.51.100.10: seq=0 ttl=62 time=1.696 ms\r\n64 bytes from 198.51.100.10: seq=1 ttl=62 time=1.586 ms\r\n64 bytes from 198.51.100.10: seq=2 ttl=62 time=1.821 ms\r\n64 bytes from 198.51.100.10: seq=3 ttl=62 time=1.602 ms\r\n\r\n--- 198.51.100.10 ping statistics ---\r\n4 packets transmitted, 4 packets received, 0% packet loss\r\nround-trip min/avg/max = 1.586/1.676/1.821 ms\r\nHOST# "
+  },
+  {
+    "node": "CLIENT",
+    "command": "ping -I 203.0.113.10 -c 4 -W 1 198.51.100.10",
+    "output": "ping -I 203.0.113.10 -c 4 -W 1 198.51.100.10\r\nPING 198.51.100.10 (198.51.100.10) from 203.0.113.10: 56 data bytes\r\n64 bytes from 198.51.100.10: seq=0 ttl=62 time=1.940 ms\r\n64 bytes from 198.51.100.10: seq=1 ttl=62 time=1.972 ms\r\n64 bytes from 198.51.100.10: seq=2 ttl=62 time=1.871 ms\r\n64 bytes from 198.51.100.10: seq=3 ttl=62 time=1.734 ms\r\n\r\n--- 198.51.100.10 ping statistics ---\r\n4 packets transmitted, 4 packets received, 0% packet loss\r\nround-trip min/avg/max = 1.734/1.879/1.972 ms\r\nHOST# "
+  },
+  {
+    "node": "EDGE",
+    "command": "show access-lists 10",
+    "output": "show access-lists 10\r\nStandard IP access list 10\r\n    10 permit 203.0.113.10 (4 matches)\r\nEDGE#"
+  }
+]
