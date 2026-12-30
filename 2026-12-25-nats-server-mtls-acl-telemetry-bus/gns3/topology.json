@@ -1,0 +1,70 @@
+{
+  "project_name": "ag-demo-nats-server-mtls-acl-telemetry-bus",
+  "nodes": [
+    {
+      "name": "Edge-Telemetry-Sensor",
+      "template": "FRR-Docker (frrouting/frr:latest)",
+      "zone": "Sensor LAN",
+      "interfaces": {
+        "eth0": "10.127.10.10/24"
+      }
+    },
+    {
+      "name": "Edge-FRR-FW",
+      "template": "FRR-Docker (frrouting/frr:latest)",
+      "zone": "4-Zone Edge FW",
+      "interfaces": {
+        "eth0": "10.127.10.1/24",
+        "eth1": "172.16.127.1/24",
+        "eth2": "172.16.128.1/24",
+        "eth3": "198.51.100.1/24"
+      }
+    },
+    {
+      "name": "NATS-Broker",
+      "template": "FRR-Docker (frrouting/frr:latest)",
+      "zone": "DMZ Messaging Bus",
+      "interfaces": {
+        "eth0": "172.16.127.10/24"
+      }
+    },
+    {
+      "name": "SOC-Consumer",
+      "template": "FRR-Docker (frrouting/frr:latest)",
+      "zone": "SOC Analytics Zone",
+      "interfaces": {
+        "eth0": "172.16.128.20/24"
+      }
+    },
+    {
+      "name": "WAN-Attacker",
+      "template": "FRR-Docker (frrouting/frr:latest)",
+      "zone": "Untrusted WAN",
+      "interfaces": {
+        "eth0": "198.51.100.20/24"
+      }
+    }
+  ],
+  "links": [
+    {
+      "a": "Edge-Telemetry-Sensor:eth0",
+      "b": "Edge-FRR-FW:eth0",
+      "subnet": "10.127.10.0/24"
+    },
+    {
+      "a": "NATS-Broker:eth0",
+      "b": "Edge-FRR-FW:eth1",
+      "subnet": "172.16.127.0/24"
+    },
+    {
+      "a": "SOC-Consumer:eth0",
+      "b": "Edge-FRR-FW:eth2",
+      "subnet": "172.16.128.0/24"
+    },
+    {
+      "a": "WAN-Attacker:eth0",
+      "b": "Edge-FRR-FW:eth3",
+      "subnet": "198.51.100.0/24"
+    }
+  ]
+}
