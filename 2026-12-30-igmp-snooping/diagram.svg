@@ -1,0 +1,16 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1600 900" width="1600" height="900">
+<rect width="1600" height="900" fill="#f8fafc"/>
+<style>text{font-family:Arial,sans-serif;fill:#0f172a}.title{font-size:50px;font-weight:700}.sub{font-size:24px;fill:#475569}.name{font-size:28px;font-weight:700}.detail{font-size:19px}.port{font-size:19px;font-weight:700;fill:#334155}.link{stroke:#64748b;stroke-width:5}.flow{stroke:#0284c7;stroke-width:7;fill:none;marker-end:url(#arrow)}.box{fill:white;stroke:#94a3b8;stroke-width:3;rx:18}.sw{fill:#e0f2fe;stroke:#0284c7;stroke-width:4;rx:18}</style>
+<defs><marker id="arrow" markerWidth="12" markerHeight="12" refX="10" refY="6" orient="auto"><path d="M2 2 L10 6 L2 10" fill="none" stroke="#0284c7" stroke-width="2"/></marker></defs>
+<text x="70" y="80" class="title">IGMP snooping: one VLAN, three hosts</text>
+<text x="70" y="120" class="sub">GNS3 on Ubuntu KVM · VLAN 10 · 10.10.10.0/24 · UDP group 239.10.10.10:5001</text>
+<path class="link" d="M365 320 H610"/><path class="link" d="M800 380 L310 610"/><path class="link" d="M800 380 V610"/><path class="link" d="M800 380 L1290 610"/>
+<rect class="box" x="70" y="205" width="300" height="180"/><text class="name" x="96" y="250">R1 · IGMP querier</text><text class="detail" x="96" y="284">Cisco IOSv 15.9.3-M12 (CML)</text><text class="detail" x="96" y="316">Gi0/0 · 10.10.10.1/24</text><text class="detail" x="96" y="348">PIM sparse mode</text>
+<rect class="sw" x="610" y="205" width="380" height="180"/><text class="name" x="636" y="250">SW1 · snooping switch</text><text class="detail" x="636" y="284">Cisco IOSvL2 2020 (CML)</text><text class="detail" x="636" y="316">VLAN 10 · IGMP snooping</text><text class="detail" x="636" y="348">Gi0/0 through Gi0/3</text>
+<rect class="box" x="80" y="610" width="430" height="180"/><text class="name" x="106" y="655">SRC · multicast source</text><text class="detail" x="106" y="689">CML Alpine 3.23.3 Host</text><text class="detail" x="106" y="721">eth0 · 10.10.10.10/24</text><text class="detail" x="106" y="753">iperf UDP at 100 Kbit/s</text>
+<rect class="box" x="585" y="610" width="430" height="180"/><text class="name" x="611" y="655">RX-JOIN · subscriber</text><text class="detail" x="611" y="689">CML Alpine 3.23.3 Host</text><text class="detail" x="611" y="721">eth0 · 10.10.10.20/24</text><text class="detail" x="611" y="753">Joins 239.10.10.10</text>
+<rect class="box" x="1090" y="610" width="430" height="180"/><text class="name" x="1116" y="655">RX-NOJOIN · control</text><text class="detail" x="1116" y="689">CML Alpine 3.23.3 Host</text><text class="detail" x="1116" y="721">eth0 · 10.10.10.30/24</text><text class="detail" x="1116" y="753">Captures flood only</text>
+<text class="port" x="384" y="306">Gi0/0 ↔ Gi0/0</text><text class="port" x="410" y="476">Gi0/1 ↔ eth0</text><text class="port" x="837" y="475">Gi0/2 ↔ eth0</text><text class="port" x="1120" y="475">Gi0/3 ↔ eth0</text>
+<path class="flow" d="M330 595 L710 408"/><path class="flow" d="M820 409 L820 590"/>
+<text x="70" y="850" class="sub">Blue path: source → SW1 → subscribed receiver. With snooping off, SW1 also floods toward RX-NOJOIN.</text>
+</svg>
