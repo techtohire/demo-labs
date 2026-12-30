@@ -77,6 +77,10 @@ def main():
  finally:
   cleanup=[]
   if project:
+   # This installed cEOS image can stall a GNS3 stop request. Bound its own shutdown first.
+   for cid in containers:
+    r=docker(['stop','--timeout','10',cid])
+    cleanup.append('Stopped owned container '+cid+' rc='+str(r.returncode if r else 'unavailable'))
    for method,path in [('POST',f'/projects/{project["project_id"]}/nodes/stop'),('POST',f'/projects/{project["project_id"]}/close'),('DELETE',f'/projects/{project["project_id"]}')]:
     try:api(method,path);cleanup.append(method+' '+path+' OK')
     except Exception as error:cleanup.append(method+' '+path+' FAILED '+str(error))

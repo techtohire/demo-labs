@@ -40,7 +40,7 @@ The default server is `http://127.0.0.1:3080`. `--server` and `--console-host` c
 
 The runner saves the template inventory and project/Docker baselines before creating anything. It creates a uniquely named project, adds nodes from existing templates, links them, starts them, configures the native EOS CLI over GNS3's auxiliary telnet console, and checks the traffic matrix. The main cEOS telnet console carries system startup logs; its auxiliary console launches `Cli`, the actual EOS CLI. Linux is not used to implement replacement switching.
 
-Cleanup runs in a `finally` block: stop nodes, close and delete this newly created project, then remove only a residual container ID known to have been created by this run. No shared templates or pre-existing projects are changed. The transcript and cleanup log are written beside the script. The runner was assembled from the API calls and native configuration used in the recorded lab; template startup times may vary.
+Cleanup runs in a `finally` block: stop the known owned cEOS container with a bounded timeout, stop all project nodes through GNS3, close and delete this newly created project, then remove only a residual container ID known to have been created by this run. The bounded container stop handles an observed stall in this installed cEOS/GNS3 combination. No shared templates or pre-existing projects are changed. The transcript and cleanup log are written beside the script. The runner was assembled from the API calls and native configuration used in the recorded lab; template startup times may vary.
 
 ## Expected matrix
 
