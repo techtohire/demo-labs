@@ -16,6 +16,6 @@ Validated on the exact IOSvL2, IOSv, and Alpine templates named in the README, o
 | CLIENT to REMOTE via R1 | Successful replies, TTL 63 |
 | Delete access-map sequence 20 | Legitimate CLIENT HTTP timed out and same-VLAN ping lost all three probes |
 | Restore sequence 20 action forward | CLIENT HTTP/ping recovered; ATTACKER HTTP remained blocked |
-| ACL hit counters | Not usefully displayed by this image; no counter values are claimed |
+| ACL hit counters | Initially absent; later recording showed 3 HTTP matches and 2 TCP echo matches |
 
 The final acceptance condition is both availability and enforcement: permitted flows recover while the selected denied flows remain denied. The repository provides intended configuration snippets; the video QA folder retains raw console evidence, command/frame comparisons, and cleanup proof.

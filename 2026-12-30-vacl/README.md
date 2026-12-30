@@ -38,7 +38,7 @@ The recorded application server uses `busybox-extras httpd -p 80 -h /www` and `t
 
 With the filter removed, both sources must reach HTTP. With it applied, CLIENT HTTP/TCP succeed; ATTACKER HTTP times out and its TCP echo returns no marker. ATTACKER ping remains successful. CLIENT-to-REMOTE ping confirms the routed control path.
 
-Use `break-fix.txt` to remove sequence 20 deliberately, diagnose the resulting legitimate-flow failure, restore it, and retest both permitted and denied traffic. The image did not expose useful ACL hit counts in `show access-lists`; do not infer counters that are absent. The evidence is the actual application/ICMP results paired with `show vlan access-map` and `show vlan filter`.
+Use `break-fix.txt` to remove sequence 20 deliberately, diagnose the resulting legitimate-flow failure, restore it, and retest both permitted and denied traffic. The initial `show access-lists` had no counters; the later recorded diagnosis displayed three HTTP matches and two TCP echo matches. The evidence is the actual application/ICMP results paired with `show vlan access-map` and `show vlan filter`.
 
 The IP-match fall-through demonstrated here must not be generalized to every non-IP EtherType. Platform support, PACL coexistence/precedence, capture/logging actions, and physical TCAM programming require model/release-specific checks. A virtual image is not proof of ASIC capacity or line-rate behavior.
 
