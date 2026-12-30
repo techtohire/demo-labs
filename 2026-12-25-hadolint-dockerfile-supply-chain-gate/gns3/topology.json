@@ -1,0 +1,56 @@
+{
+  "project_name": "ag-demo-hadolint-dockerfile-supply-chain-gate",
+  "nodes": [
+    {
+      "name": "Dev-Builder",
+      "template": "FRR - LabForge",
+      "role": "Developer Submitting Container Build Specs",
+      "interfaces": {
+        "eth0": "10.99.10.10/24"
+      }
+    },
+    {
+      "name": "Edge-FRR-FW",
+      "template": "FRR - LabForge",
+      "role": "Forced Supply-Chain Firewall (iptables-nft)",
+      "interfaces": {
+        "eth0": "10.99.10.1/24",
+        "eth1": "172.16.99.1/24",
+        "eth2": "198.51.100.1/24"
+      }
+    },
+    {
+      "name": "Hadolint-Gate",
+      "template": "FRR - LabForge",
+      "role": "hadolint v2.17.0 Dockerfile Admission Gate (:8080)",
+      "interfaces": {
+        "eth0": "172.16.99.10/24"
+      }
+    },
+    {
+      "name": "Prod-Build-Registry",
+      "template": "FRR - LabForge",
+      "role": "Production Container Build Registry (:8080) + PCAP",
+      "interfaces": {
+        "eth0": "198.51.100.20/24"
+      }
+    }
+  ],
+  "links": [
+    {
+      "from": "Dev-Builder:eth0",
+      "to": "Edge-FRR-FW:eth0",
+      "subnet": "10.99.10.0/24"
+    },
+    {
+      "from": "Edge-FRR-FW:eth1",
+      "to": "Hadolint-Gate:eth0",
+      "subnet": "172.16.99.0/24"
+    },
+    {
+      "from": "Edge-FRR-FW:eth2",
+      "to": "Prod-Build-Registry:eth0",
+      "subnet": "198.51.100.0/24"
+    }
+  ]
+}
