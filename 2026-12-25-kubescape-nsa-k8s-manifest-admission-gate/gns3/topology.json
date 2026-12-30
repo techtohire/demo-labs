@@ -1,0 +1,56 @@
+{
+  "project_name": "ag-demo-kubescape-nsa-k8s-manifest-admission-gate",
+  "nodes": [
+    {
+      "name": "DevOps-Deployer",
+      "template": "FRR - LabForge",
+      "role": "Platform Engineer Submitting K8s Manifests",
+      "interfaces": {
+        "eth0": "10.100.10.10/24"
+      }
+    },
+    {
+      "name": "Edge-FRR-FW",
+      "template": "FRR - LabForge",
+      "role": "Forced Admission Firewall (iptables-nft)",
+      "interfaces": {
+        "eth0": "10.100.10.1/24",
+        "eth1": "172.16.100.1/24",
+        "eth2": "198.51.100.1/24"
+      }
+    },
+    {
+      "name": "Kubescape-Gate",
+      "template": "FRR - LabForge",
+      "role": "Air-Gapped Kubescape v4.0.23 NSA Gate (:8080)",
+      "interfaces": {
+        "eth0": "172.16.100.10/24"
+      }
+    },
+    {
+      "name": "Prod-K8s-API",
+      "template": "FRR - LabForge",
+      "role": "Production K8s Apply API (:8080) + Wire PCAP",
+      "interfaces": {
+        "eth0": "198.51.100.20/24"
+      }
+    }
+  ],
+  "links": [
+    {
+      "from": "DevOps-Deployer:eth0",
+      "to": "Edge-FRR-FW:eth0",
+      "subnet": "10.100.10.0/24"
+    },
+    {
+      "from": "Edge-FRR-FW:eth1",
+      "to": "Kubescape-Gate:eth0",
+      "subnet": "172.16.100.0/24"
+    },
+    {
+      "from": "Edge-FRR-FW:eth2",
+      "to": "Prod-K8s-API:eth0",
+      "subnet": "198.51.100.0/24"
+    }
+  ]
+}
