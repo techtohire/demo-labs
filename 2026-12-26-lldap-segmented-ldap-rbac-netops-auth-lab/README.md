@@ -1,7 +1,16 @@
-# LLDAP v0.6.4 — Segmented Zero-Trust LDAPv3 & NetOps RBAC Lab
+# LLDAP v0.6.4 Segmented Zero-Trust LDAPv3 & NetOps RBAC Lab
+
+Watch the demo: https://www.youtube.com/watch?v=EZWUFWl2LcI
 
 ## Overview
-This hands-on GNS3 security lab demonstrates **[lldap/lldap](https://github.com/lldap/lldap)** (`v0.6.4`, **6,744★** at discovery — a lightweight, fast, memory-safe Rust LDAPv3 & GraphQL identity server) deployed inside an isolated **Identity Zone** behind an `iptables-nft` segmented firewall (`Edge-Firewall-FRR`).
+
+GNS3 Live Masterclass #239 — Cisco IOSv + LLDAP v0.6.4 Zero-Trust RBAC Lab
+
+Hands-on GNS3 live lab walkthrough covering Open-Source Security Tools with full automated verification and wire packet capture proof.
+
+Upstream GitHub Repository: https://github.com/lldap/lldap
+
+This hands-on GNS3 security lab demonstrates [lldap/lldap](https://github.com/lldap/lldap) (`v0.6.4` — a lightweight, fast, memory-safe Rust LDAPv3 & GraphQL identity server) deployed inside an isolated **Identity Zone** behind an `iptables-nft` segmented firewall (`Edge-Firewall-FRR`).
 
 Rather than exposing directory servers to end-user subnets or hardcoding local router/API credentials, this topology enforces:
 - **Zero-Trust Identity Plane Isolation:** Workstation clients (`10.187.10.0/24`) are strictly blocked from reaching LLDAP LDAPv3 (`:3890`) or GraphQL Admin (`:17170`) directly.
@@ -50,13 +59,16 @@ python3 scripts/verify.py
 - **Check 5:** Gateway audit log (`captures/gateway_audit.json`) and LLDAP log (`captures/lldap_server.log`) prove `resets_executed=1` unchanged post-revocation.
 - **Check 6:** Live wire PCAP (`captures/lldap_identity_zone.pcap`) confirms real RFC 4511 LDAPv3 `:3890` and GraphQL `:17170` packets with `wan_pkts=0`.
 
-## Files Included
-- `gns3/lldap-segmented-ldap-rbac-netops-auth-lab.gns3project` & `gns3/lldap-segmented-ldap-rbac-netops-auth-lab.gns3`
-- `gns3/topology.json`, `gns3/topology.svg`, `gns3/topology.png`
-- `configs/edge_firewall_policy.sh`, `configs/lldap_config.toml`, `configs/netops_gateway.py`
-- `scripts/build_gns3_lab.py`, `scripts/setup_lab.py`, `scripts/verify.py`, `scripts/render_topology.py`
-- `captures/verify-output.txt`, `captures/gateway_audit.json`, `captures/lldap_server.log`, `captures/lldap_identity_zone.pcap`
-- `demo-walkthrough.md`, `metadata.json`
+## Contents
+
+- `scripts/` — build_gns3_lab.py, render_topology.py, setup_lab.py, verify.py
+- `configs/` — cisco-identity-r1.cfg, edge_firewall_policy.sh, lldap_config.toml, netops_gateway.py
+- `gns3/` — lldap-segmented-ldap-rbac-netops-auth-lab.gns3, lldap-segmented-ldap-rbac-netops-auth-lab.gns3project, topology.json, topology.png, topology.svg
+- `demo-walkthrough.md` — the step-by-step lab walkthrough
+- `lldap-segmented-ldap-rbac-netops-auth-lab-chapters.txt` — video chapters
+- `lldap-segmented-ldap-rbac-netops-auth-lab-youtube-description.txt` — the video description text
 
 ## Cleanup
 Stop all nodes and close the GNS3 project when finished to reclaim host RAM and CPU.
+
+These files accompany the video on the Network Technician channel.
