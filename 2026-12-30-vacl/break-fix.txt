@@ -1,0 +1,29 @@
+SW1 — deliberate break:
+configure terminal
+no vlan access-map EAST-WEST 20
+end
+
+CLIENT — legitimate flow now fails:
+curl --connect-timeout 3 http://10.10.10.20/
+ping -c 3 -W 2 10.10.10.20
+
+SW1 — diagnose:
+show vlan access-map
+show vlan filter
+show access-lists BLOCK-WEB
+
+SW1 — repair:
+configure terminal
+vlan access-map EAST-WEST 20
+action forward
+end
+
+CLIENT — permitted HTTP and TCP return:
+curl --connect-timeout 3 http://10.10.10.20/
+echo TCP-CHECK | nc -w 2 10.10.10.20 5001
+ping -c 3 -W 2 10.10.10.20
+
+ATTACKER — selected services remain blocked; ping succeeds:
+curl --connect-timeout 3 http://10.10.10.20/
+echo TCP-CHECK | nc -w 2 10.10.10.20 5001
+ping -c 3 -W 2 10.10.10.20
