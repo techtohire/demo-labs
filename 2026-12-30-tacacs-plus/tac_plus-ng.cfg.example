@@ -1,0 +1,18 @@
+id = spawnd { listen { port = 49 } }
+id = tac_plus-ng {
+ log authlog { destination = /var/log/tac_plus/auth.log }
+ log authzlog { destination = /var/log/tac_plus/authorization.log }
+ log acctlog { destination = /var/log/tac_plus/accounting.log }
+ authentication log = authlog
+ authorization log = authzlog
+ accounting log = acctlog
+ device lab { address = 10.49.0.0/24 key = REPLACE_WITH_PRIVATE_SHARED_KEY }
+ profile admin {
+  script { if (service == shell) { if (cmd == "") { set priv-lvl = 15 permit } permit } permit }
+ }
+ profile operator {
+  script { if (service == shell) { if (cmd == "") { set priv-lvl = 15 permit } if (cmd =~ /^show$/) permit deny } deny }
+ }
+ user netadmin { password login = clear REPLACE_WITH_PRIVATE_ADMIN_PASSWORD profile = admin }
+ user operator { password login = clear REPLACE_WITH_PRIVATE_OPERATOR_PASSWORD profile = operator }
+}
