@@ -1,0 +1,56 @@
+{
+  "project_name": "ag-demo-detect-secrets-egress-push-gate",
+  "nodes": [
+    {
+      "name": "Dev-Workstation",
+      "template": "FRR - LabForge",
+      "role": "Developer Pushing NetOps Configs",
+      "interfaces": {
+        "eth0": "10.94.10.10/24"
+      }
+    },
+    {
+      "name": "Edge-FRR-FW",
+      "template": "FRR - LabForge",
+      "role": "Forced Secret-Scan Firewall (iptables-nft)",
+      "interfaces": {
+        "eth0": "10.94.10.1/24",
+        "eth1": "172.16.94.1/24",
+        "eth2": "198.51.100.1/24"
+      }
+    },
+    {
+      "name": "SecretGate-Proxy",
+      "template": "FRR - LabForge",
+      "role": "Yelp/detect-secrets 1.5.0 Egress Gate (:8080)",
+      "interfaces": {
+        "eth0": "172.16.94.10/24"
+      }
+    },
+    {
+      "name": "Prod-Git-Registry",
+      "template": "FRR - LabForge",
+      "role": "Upstream Git/Config Registry (:8080) + Wire PCAP",
+      "interfaces": {
+        "eth0": "198.51.100.20/24"
+      }
+    }
+  ],
+  "links": [
+    {
+      "from": "Dev-Workstation:eth0",
+      "to": "Edge-FRR-FW:eth0",
+      "subnet": "10.94.10.0/24"
+    },
+    {
+      "from": "Edge-FRR-FW:eth1",
+      "to": "SecretGate-Proxy:eth0",
+      "subnet": "172.16.94.0/24"
+    },
+    {
+      "from": "Edge-FRR-FW:eth2",
+      "to": "Prod-Git-Registry:eth0",
+      "subnet": "198.51.100.0/24"
+    }
+  ]
+}
