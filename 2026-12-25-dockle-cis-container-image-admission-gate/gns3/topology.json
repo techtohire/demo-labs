@@ -1,0 +1,56 @@
+{
+  "project_name": "ag-demo-dockle-cis-container-image-admission-gate",
+  "nodes": [
+    {
+      "name": "Build-CI-Runner",
+      "template": "FRR-Docker (frrouting/frr:latest)",
+      "zone": "CI Build LAN",
+      "interfaces": {
+        "eth0": "10.122.10.10/24"
+      }
+    },
+    {
+      "name": "Edge-FRR-FW",
+      "template": "FRR-Docker (frrouting/frr:latest)",
+      "zone": "3-Zone Edge FW",
+      "interfaces": {
+        "eth0": "10.122.10.1/24",
+        "eth1": "172.16.122.1/24",
+        "eth2": "172.16.123.1/24"
+      }
+    },
+    {
+      "name": "Dockle-Gate",
+      "template": "FRR-Docker (frrouting/frr:latest)",
+      "zone": "DMZ CIS Gate",
+      "interfaces": {
+        "eth0": "172.16.122.10/24"
+      }
+    },
+    {
+      "name": "Prod-Image-Registry",
+      "template": "FRR-Docker (frrouting/frr:latest)",
+      "zone": "Prod Registry Zone",
+      "interfaces": {
+        "eth0": "172.16.123.20/24"
+      }
+    }
+  ],
+  "links": [
+    {
+      "a": "Build-CI-Runner:eth0",
+      "b": "Edge-FRR-FW:eth0",
+      "subnet": "10.122.10.0/24"
+    },
+    {
+      "a": "Dockle-Gate:eth0",
+      "b": "Edge-FRR-FW:eth1",
+      "subnet": "172.16.122.0/24"
+    },
+    {
+      "a": "Prod-Image-Registry:eth0",
+      "b": "Edge-FRR-FW:eth2",
+      "subnet": "172.16.123.0/24"
+    }
+  ]
+}
