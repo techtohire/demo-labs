@@ -1,0 +1,60 @@
+{
+  "project_name": "ag-demo-frr-exporter-bgp-ospf-prometheus-monitoring",
+  "nodes": [
+    {
+      "name": "NetMon-Scraper",
+      "template": "FRR - LabForge",
+      "role": "Authorized Prometheus Scraper",
+      "interfaces": {
+        "eth0": "10.92.10.10/24"
+      }
+    },
+    {
+      "name": "R1-Edge-FRR",
+      "template": "FRR - LabForge",
+      "role": "AS 65101 eBGP + OSPF Router + frr_exporter v1.12.0 (:9342) + iptables-nft FW",
+      "asn": 65101,
+      "interfaces": {
+        "eth0": "10.92.10.1/24",
+        "eth1": "10.92.12.1/30",
+        "eth2": "192.0.2.1/24",
+        "lo": "10.255.92.1/32"
+      }
+    },
+    {
+      "name": "R2-Peer-FRR",
+      "template": "FRR - LabForge",
+      "role": "AS 65102 eBGP + OSPF Peer (Advertises 198.51.100.0/24)",
+      "asn": 65102,
+      "interfaces": {
+        "eth0": "10.92.12.2/30",
+        "lo": "10.255.92.2/32, 198.51.100.1/24"
+      }
+    },
+    {
+      "name": "WAN-Scanner",
+      "template": "FRR - LabForge",
+      "role": "Untrusted External Scanner (Blocked on :9342)",
+      "interfaces": {
+        "eth0": "192.0.2.50/24"
+      }
+    }
+  ],
+  "links": [
+    {
+      "from": "NetMon-Scraper:eth0",
+      "to": "R1-Edge-FRR:eth0",
+      "subnet": "10.92.10.0/24"
+    },
+    {
+      "from": "R1-Edge-FRR:eth1",
+      "to": "R2-Peer-FRR:eth0",
+      "subnet": "10.92.12.0/30"
+    },
+    {
+      "from": "WAN-Scanner:eth0",
+      "to": "R1-Edge-FRR:eth2",
+      "subnet": "192.0.2.0/24"
+    }
+  ]
+}
