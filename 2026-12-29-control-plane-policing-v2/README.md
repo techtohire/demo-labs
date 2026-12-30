@@ -59,3 +59,5 @@ Stop all nodes in **only the project you created**, close that project, then del
 ## Reference
 
 [Cisco IOS QoS command reference: show policy-map control-plane](https://www.cisco.com/c/en/us/td/docs/ios/qos/command/reference/qos_book/qos_s4.html)
+
+Fresh on-camera results are recorded in [VERIFICATION.txt](VERIFICATION.txt), including the simultaneous test and native counter deltas.

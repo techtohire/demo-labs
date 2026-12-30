@@ -1,0 +1,23 @@
+Fresh recording verification — 2026-12-29, Linux GNS3 server 2.2.63
+Router: Cisco IOSv 15.9.3-M12 (CML), native QEMU vendor image
+Disk: cisco-iosv/cisco-iosv-15-9-3-m12.qcow2
+
+Baseline, before policy attachment:
+- Router reachability: 3 sent, 3 received, 0% loss.
+- Receiver reachability through router: 3 sent, 3 received, 0% loss.
+- Bounded transit baseline: 1000 sent, 1000 received, 0% loss.
+
+After input policy attachment under control-plane:
+- Low-rate router test: 5 sent, 5 received, 0% loss.
+- Router-directed burst: 1000 sent, 48 received, 95% reported loss.
+- Native policer counters after that burst: 53 conformed (includes 5 earlier requests), 952 exceeded; exceed action drop.
+- Those counters remained unchanged after the burst stopped.
+
+Transit and simultaneous tests:
+- Transit with the policy attached: 1000 sent, 1000 received, 0% loss.
+- Transit during a simultaneous bounded router-directed burst: 1000 sent, 1000 received, 0% loss.
+- Simultaneous router-directed burst: 3403 sent, 150 received, 95% reported loss.
+- Final native policy totals: 4408 matched, 203 conformed, 4205 exceeded; exceed action drop.
+- Concurrent burst counter deltas: 3403 matched, 150 conformed, 3253 exceeded.
+
+These are observations from real packets and native IOS counters, not injected counters or fixed test expectations. Exact timings and counts can vary on another run. The demonstrated rate is 8000 bits/second with a 1500-byte burst allowance. This verifies behavior at the shown offered load; it does not establish production capacity or suitable production rates.
