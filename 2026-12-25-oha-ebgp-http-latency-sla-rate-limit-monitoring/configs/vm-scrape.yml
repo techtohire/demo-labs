@@ -1,0 +1,8 @@
+# VictoriaMetrics v1.159.0 Single-Node Scrape Config (Zero Prometheus/Grafana!)
+global:
+  scrape_interval: 2s
+
+scrape_configs:
+  - job_name: oha-ebgp-sla
+    static_configs:
+      - targets: ['127.0.0.1:9495']

@@ -1,0 +1,126 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1280" height="720" viewBox="0 0 1280 720">
+  <defs>
+    <style>
+      .bg { fill: #F8FAFC; }
+      .panel { fill: #FFFFFF; stroke: #CBD5E1; stroke-width: 1.5; rx: 14; }
+      .title { font-family: Inter, -apple-system, sans-serif; font-size: 23px; font-weight: 800; fill: #0F172A; }
+      .sub { font-family: Inter, -apple-system, sans-serif; font-size: 14px; font-weight: 500; fill: #475569; }
+      .badge { fill: #EFF6FF; stroke: #2563EB; stroke-width: 1.5; rx: 16; }
+      .badge-txt { font-family: Inter, -apple-system, sans-serif; font-size: 13px; font-weight: 700; fill: #1D4ED8; }
+      .zone-blue { fill: #EFF6FF; stroke: #60A5FA; stroke-width: 1.5; stroke-dasharray: 6 4; rx: 12; }
+      .zone-green { fill: #ECFDF5; stroke: #34D399; stroke-width: 1.5; stroke-dasharray: 6 4; rx: 12; }
+      .zone-red { fill: #FEF2F2; stroke: #F87171; stroke-width: 1.5; stroke-dasharray: 6 4; rx: 12; }
+      .zone-lbl { font-family: Inter, -apple-system, sans-serif; font-size: 12px; font-weight: 800; letter-spacing: 0.6px; }
+      .box { fill: #FFFFFF; stroke-width: 2.2; rx: 12; }
+      .b-blue { stroke: #2563EB; }
+      .b-green { stroke: #059669; }
+      .b-purple { stroke: #7C3AED; }
+      .b-amber { stroke: #D97706; }
+      .b-red { stroke: #DC2626; }
+      .node-title { font-family: Inter, -apple-system, sans-serif; font-size: 16px; font-weight: 800; fill: #0F172A; }
+      .node-meta { font-family: Inter, -apple-system, sans-serif; font-size: 12px; font-weight: 600; fill: #334155; }
+      .node-ip { font-family: "JetBrains Mono", monospace; font-size: 12px; font-weight: 700; }
+      .pill { fill: #FFFFFF; stroke-width: 1.4; rx: 6; }
+      .pill-txt { font-family: Inter, -apple-system, sans-serif; font-size: 11.5px; font-weight: 700; }
+      .sum-box { fill: #F8FAFC; stroke: #CBD5E1; stroke-width: 1.5; rx: 10; }
+      .sum-hdr { font-family: Inter, -apple-system, sans-serif; font-size: 13px; font-weight: 800; fill: #0F172A; }
+      .sum-item { font-family: Inter, -apple-system, sans-serif; font-size: 12px; font-weight: 600; }
+      .foot { font-family: Inter, -apple-system, sans-serif; font-size: 12.5px; font-weight: 700; fill: #475569; }
+    </style>
+    <marker id="arr-blue" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse">
+      <path d="M 0 1 L 10 5 L 0 9 z" fill="#2563EB"/>
+    </marker>
+    <marker id="arr-green" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse">
+      <path d="M 0 1 L 10 5 L 0 9 z" fill="#059669"/>
+    </marker>
+    <marker id="arr-red" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse">
+      <path d="M 0 1 L 10 5 L 0 9 z" fill="#DC2626"/>
+    </marker>
+  </defs>
+
+  <rect class="bg" width="1280" height="720"/>
+  <text class="title" x="36" y="46">hatoo/oha FRR eBGP HTTP Latency SLA &amp; Rate-Limit Monitor</text>
+  <text class="sub" x="36" y="70">5-Node Routed FRR eBGP Fabric (AS 65341 ↔ AS 65342) • Rust HTTP Probe • 45ms tc netem Breach • HTTP 429 Detection</text>
+  <rect class="badge" x="936" y="24" width="308" height="32"/>
+  <text class="badge-txt" x="1090" y="45" text-anchor="middle">Network Monitoring • hatoo/oha (10,834★)</text>
+
+  <rect class="panel" x="32" y="94" width="1216" height="572"/>
+
+  <!-- Zones -->
+  <rect class="zone-blue" x="56" y="122" width="276" height="260"/>
+  <text class="zone-lbl" x="72" y="146" fill="#1D4ED8">MONITORING LAN (10.121.10.0/24)</text>
+
+  <rect class="zone-green" x="364" y="122" width="548" height="260"/>
+  <text class="zone-lbl" x="380" y="146" fill="#047857">FRR eBGP TRANSIT FABRIC (10.121.12.0/30)</text>
+
+  <rect class="zone-blue" x="944" y="122" width="280" height="260"/>
+  <text class="zone-lbl" x="960" y="146" fill="#1D4ED8">APP SEGMENT (172.16.121.0/24)</text>
+
+  <rect class="zone-red" x="364" y="444" width="290" height="196"/>
+  <text class="zone-lbl" x="509" y="626" text-anchor="middle" fill="#B91C1C">UNTRUSTED WAN (198.51.100.0/24)</text>
+
+  <!-- Nodes -->
+  <rect class="box b-blue" x="78" y="182" width="232" height="156"/>
+  <text class="node-title" x="194" y="214" text-anchor="middle">NetOps-Oha-Probe</text>
+  <text class="node-meta" x="194" y="238" text-anchor="middle">hatoo/oha v1.17.0 (Rust JSON)</text>
+  <text class="node-ip" x="194" y="264" text-anchor="middle" fill="#1D4ED8">eth0: 10.121.10.10/24</text>
+  <text class="node-meta" x="194" y="290" text-anchor="middle">Baseline p99: 3.85ms (100% 200)</text>
+  <text class="node-meta" x="194" y="314" text-anchor="middle">Netem p99: 99.18ms • 86× 429</text>
+
+  <rect class="box b-green" x="388" y="182" width="236" height="156"/>
+  <text class="node-title" x="506" y="214" text-anchor="middle">R1-Edge (AS 65341)</text>
+  <text class="node-meta" x="506" y="238" text-anchor="middle">FRR eBGP + tc netem + FW</text>
+  <text class="node-ip" x="506" y="262" text-anchor="middle" fill="#047857">eth0: .10.1 | eth1: .12.1/30</text>
+  <text class="node-ip" x="506" y="284" text-anchor="middle" fill="#DC2626">eth2: 198.51.100.1 (WAN)</text>
+  <text class="node-meta" x="506" y="312" text-anchor="middle">T3: netem 45ms ±5ms injected</text>
+
+  <rect class="box b-purple" x="676" y="182" width="214" height="156"/>
+  <text class="node-title" x="783" y="214" text-anchor="middle">R2-Core (AS 65342)</text>
+  <text class="node-meta" x="783" y="238" text-anchor="middle">FRR Core BGP Router</text>
+  <text class="node-ip" x="783" y="264" text-anchor="middle" fill="#6D28D9">eth0: 10.121.12.2/30</text>
+  <text class="node-ip" x="783" y="288" text-anchor="middle" fill="#6D28D9">eth1: 172.16.121.1/24</text>
+  <text class="node-meta" x="783" y="314" text-anchor="middle">PCAP: 3,138 client pkts ✓</text>
+
+  <rect class="box b-amber" x="968" y="182" width="232" height="156"/>
+  <text class="node-title" x="1084" y="214" text-anchor="middle">Prod-API-Target</text>
+  <text class="node-meta" x="1084" y="238" text-anchor="middle">Rate-Limited HTTP API (:8080)</text>
+  <text class="node-ip" x="1084" y="264" text-anchor="middle" fill="#B45309">eth0: 172.16.121.20/24</text>
+  <text class="node-meta" x="1084" y="290" text-anchor="middle">Token Bucket: 35 req/s → 429</text>
+  <text class="node-meta" x="1084" y="314" text-anchor="middle">Zero WAN Flood Packets ✓</text>
+
+  <rect class="box b-red" x="394" y="468" width="230" height="128"/>
+  <text class="node-title" x="509" y="500" text-anchor="middle">WAN-Attacker (Untrusted)</text>
+  <text class="node-meta" x="509" y="524" text-anchor="middle">GET 172.16.121.20:8080</text>
+  <text class="node-ip" x="509" y="548" text-anchor="middle" fill="#DC2626">eth0: 198.51.100.20/24</text>
+  <text class="node-meta" x="509" y="574" text-anchor="middle" fill="#DC2626">BLOCKED AT R1 eth2 (2 DROP)</text>
+
+  <!-- Orthogonal Links -->
+  <line x1="310" y1="260" x2="384" y2="260" stroke="#2563EB" stroke-width="3" marker-end="url(#arr-blue)" marker-start="url(#arr-blue)"/>
+  <line x1="624" y1="260" x2="672" y2="260" stroke="#059669" stroke-width="3" marker-end="url(#arr-green)" marker-start="url(#arr-green)"/>
+  <line x1="890" y1="260" x2="964" y2="260" stroke="#2563EB" stroke-width="3" marker-end="url(#arr-blue)" marker-start="url(#arr-blue)"/>
+
+  <rect class="pill" x="320" y="220" width="58" height="24" stroke="#93C5FD"/>
+  <text class="pill-txt" x="349" y="236" text-anchor="middle" fill="#1D4ED8">HTTP</text>
+
+  <rect class="pill" x="624" y="220" width="52" height="24" stroke="#6EE7B7"/>
+  <text class="pill-txt" x="650" y="236" text-anchor="middle" fill="#047857">eBGP</text>
+
+  <rect class="pill" x="898" y="220" width="60" height="24" stroke="#93C5FD"/>
+  <text class="pill-txt" x="928" y="236" text-anchor="middle" fill="#1D4ED8">:8080</text>
+
+  <line x1="506" y1="468" x2="506" y2="342" stroke="#DC2626" stroke-width="2.8" stroke-dasharray="6 4" marker-end="url(#arr-red)"/>
+  <rect class="pill" x="424" y="396" width="164" height="26" stroke="#FCA5A5"/>
+  <text class="pill-txt" x="506" y="413" text-anchor="middle" fill="#B91C1C">DROP :8080 (iptables)</text>
+
+  <rect class="sum-box" x="692" y="444" width="532" height="196"/>
+  <text class="sum-hdr" x="712" y="472">LIVE GNS3 VERIFICATION RESULTS (6/6 PASS)</text>
+  <text class="sum-item" x="712" y="498" fill="#B91C1C">• T1 WAN Isolation: R1-Edge dropped WAN-Attacker :8080 (drop_pkts=2)</text>
+  <text class="sum-item" x="712" y="522" fill="#047857">• T2 eBGP Baseline SLA: 40× 200 OK, p99 = 3.85 ms across AS 65341↔65342</text>
+  <text class="sum-item" x="712" y="546" fill="#B45309">• T3 45ms netem Breach: Caught p95 = 97.21 ms / p99 = 99.18 ms spike</text>
+  <text class="sum-item" x="712" y="570" fill="#1D4ED8">• T4 95 req/s Burst Test: Caught 104× 200 OK + 86× HTTP 429 rate-limited</text>
+  <text class="sum-item" x="712" y="594" fill="#047857">• T5 SLA Recovery: Restored 40× 200 OK, 0× 429, p99 = 3.03 ms</text>
+  <text class="sum-item" x="712" y="618" fill="#334155">• T6 PCAP Proof: 361.9 KB capture (3,138 client pkts, 0 WAN flood pkts)</text>
+
+  <text class="foot" x="36" y="694">GNS3 2.2.63 • 5× FRR Alpine Nodes • hatoo/oha v1.17.0 + tc netem</text>
+  <text class="foot" x="1244" y="694" text-anchor="end">github.com/hatoo/oha • udemy.com/user/ccai • techtohire.com/about</text>
+</svg>

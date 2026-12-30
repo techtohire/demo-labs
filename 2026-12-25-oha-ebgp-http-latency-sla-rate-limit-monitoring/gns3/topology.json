@@ -1,0 +1,70 @@
+{
+  "project_name": "ag-demo-oha-ebgp-http-latency-sla-rate-limit-monitoring",
+  "nodes": [
+    {
+      "name": "NetOps-Oha-Probe",
+      "template": "FRR-Docker (frrouting/frr:latest)",
+      "zone": "Monitoring LAN",
+      "interfaces": {
+        "eth0": "10.121.10.10/24"
+      }
+    },
+    {
+      "name": "R1-Edge",
+      "template": "FRR-Docker (frrouting/frr:latest)",
+      "zone": "AS 65341 Edge + netem + FW",
+      "interfaces": {
+        "eth0": "10.121.10.1/24",
+        "eth1": "10.121.12.1/30",
+        "eth2": "198.51.100.1/24"
+      }
+    },
+    {
+      "name": "R2-Core",
+      "template": "FRR-Docker (frrouting/frr:latest)",
+      "zone": "AS 65342 Core Router",
+      "interfaces": {
+        "eth0": "10.121.12.2/30",
+        "eth1": "172.16.121.1/24"
+      }
+    },
+    {
+      "name": "Prod-API-Target",
+      "template": "FRR-Docker (frrouting/frr:latest)",
+      "zone": "App Segment",
+      "interfaces": {
+        "eth0": "172.16.121.20/24"
+      }
+    },
+    {
+      "name": "WAN-Attacker",
+      "template": "FRR-Docker (frrouting/frr:latest)",
+      "zone": "Untrusted WAN",
+      "interfaces": {
+        "eth0": "198.51.100.20/24"
+      }
+    }
+  ],
+  "links": [
+    {
+      "a": "NetOps-Oha-Probe:eth0",
+      "b": "R1-Edge:eth0",
+      "subnet": "10.121.10.0/24"
+    },
+    {
+      "a": "R1-Edge:eth1",
+      "b": "R2-Core:eth0",
+      "subnet": "10.121.12.0/30"
+    },
+    {
+      "a": "R2-Core:eth1",
+      "b": "Prod-API-Target:eth0",
+      "subnet": "172.16.121.0/24"
+    },
+    {
+      "a": "R1-Edge:eth2",
+      "b": "WAN-Attacker:eth0",
+      "subnet": "198.51.100.0/24"
+    }
+  ]
+}

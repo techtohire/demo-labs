@@ -1,0 +1,24 @@
+! Arista cEOS 4.37.0F Core Router (AS 65342) Multi-Vendor eBGP Peering
+hostname R2-Arista-Core
+ip routing
+!
+interface Ethernet1
+   description eBGP Transit to R1-Edge AS 65341
+   no switchport
+   ip address 10.121.12.2/30
+   no shutdown
+!
+interface Ethernet2
+   description Prod-API-Target Segment (172.16.121.0/24)
+   no switchport
+   ip address 172.16.121.1/24
+   no shutdown
+!
+router bgp 65342
+   router-id 10.121.12.2
+   neighbor 10.121.12.1 remote-as 65341
+   neighbor 10.121.12.1 maximum-routes 12000
+   network 172.16.121.0/24
+   network 10.121.12.0/30
+!
+end
