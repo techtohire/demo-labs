@@ -1,0 +1,14 @@
+{
+  "project_name": "ag-demo-kubelinter-k8s-manifest-security-gate",
+  "nodes": [
+    {"name": "GitOps-Pusher", "template": "FRR-Docker (frrouting/frr:latest)", "zone": "GitOps Dev Zone", "interfaces": {"eth0": "10.109.10.10/24"}},
+    {"name": "Edge-FRR-FW", "template": "FRR-Docker (frrouting/frr:latest)", "zone": "Firewall Boundary", "interfaces": {"eth0": "10.109.10.1/24", "eth1": "172.16.109.1/24", "eth2": "198.51.100.1/24"}},
+    {"name": "KubeLinter-Gate", "template": "FRR-Docker (frrouting/frr:latest)", "zone": "Air-Gapped Linter DMZ", "interfaces": {"eth0": "172.16.109.10/24"}},
+    {"name": "Prod-K8s-API", "template": "FRR-Docker (frrouting/frr:latest)", "zone": "Production Cluster API", "interfaces": {"eth0": "198.51.100.20/24"}}
+  ],
+  "links": [
+    {"a": "GitOps-Pusher:eth0", "b": "Edge-FRR-FW:eth0", "subnet": "10.109.10.0/24"},
+    {"a": "Edge-FRR-FW:eth1", "b": "KubeLinter-Gate:eth0", "subnet": "172.16.109.0/24"},
+    {"a": "Edge-FRR-FW:eth2", "b": "Prod-K8s-API:eth0", "subnet": "198.51.100.0/24"}
+  ]
+}
