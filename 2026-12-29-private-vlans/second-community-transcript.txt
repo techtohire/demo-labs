@@ -1,0 +1,67 @@
+configure terminal
+PVLAN-SW(config)#
+vlan 103
+PVLAN-SW(config-vlan-103)#
+name COMMUNITY_B
+PVLAN-SW(config-vlan-103)#
+private-vlan community primary vlan 100
+PVLAN-SW(config-vlan-103)#
+exit
+PVLAN-SW(config)#
+interface Ethernet4
+PVLAN-SW(config-if-Et4)#
+switchport access vlan 103
+PVLAN-SW(config-if-Et4)#
+end
+PVLAN-SW#
+show vlan private-vlan
+Primary Secondary Type        Ports
+------- --------- ----------- -------------------------------
+100     102       community   Et3, Et5
+100     101       isolated    Et1, Et2, Et5
+100     103       community   Et4, Et5
+PVLAN-SW#
+clear arp
+
+
+COMM-A>
+ping 10.100.0.14 -c 3
+
+host (10.100.0.14) not reachable
+
+
+COMM-A>
+ping 10.100.0.1 -c 3
+
+84 bytes from 10.100.0.1 icmp_seq=1 ttl=64 time=2.019 ms
+84 bytes from 10.100.0.1 icmp_seq=2 ttl=64 time=2.039 ms
+84 bytes from 10.100.0.1 icmp_seq=3 ttl=64 time=2.200 ms
+
+
+COMM-B>
+configure terminal
+PVLAN-SW(config)#
+interface Ethernet4
+PVLAN-SW(config-if-Et4)#
+switchport access vlan 102
+PVLAN-SW(config-if-Et4)#
+exit
+PVLAN-SW(config)#
+no vlan 103
+PVLAN-SW(config)#
+end
+PVLAN-SW#
+show vlan private-vlan
+Primary Secondary Type        Ports
+------- --------- ----------- -------------------------------
+100     102       community   Et3, Et4, Et5
+100     101       isolated    Et1, Et2, Et5
+PVLAN-SW#
+ping 10.100.0.14 -c 3
+
+84 bytes from 10.100.0.14 icmp_seq=1 ttl=64 time=1.192 ms
+84 bytes from 10.100.0.14 icmp_seq=2 ttl=64 time=2.030 ms
+84 bytes from 10.100.0.14 icmp_seq=3 ttl=64 time=1.715 ms
+
+
+COMM-A>
