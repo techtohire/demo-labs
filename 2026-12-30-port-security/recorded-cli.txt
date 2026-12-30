@@ -1,0 +1,1030 @@
+Recorded live telnet evidence — command order preserved
+
+Scope, real devices, and lab startup
+======================================================================
+
+Verify the router and traffic receiver
+======================================================================
+
+R1
+show version | include Cisco IOS Software|System image file
+Cisco IOS Software, IOSv Software (VIOS-ADVENTERPRISEK9-M), Version 15.9(3)M12, RELEASE SOFTWARE (fc1)
+System image file is "flash0:/vios-adventerprisek9-m"
+R1#
+
+R1
+show ip interface brief
+Interface                  IP-Address      OK? Method Status                Protocol
+GigabitEthernet0/0         10.10.10.1      YES NVRAM  up                    up      
+GigabitEthernet0/1         10.20.20.1      YES NVRAM  up                    up      
+GigabitEthernet0/2         unassigned      YES NVRAM  administratively down down    
+GigabitEthernet0/3         unassigned      YES NVRAM  administratively down down    
+R1#
+
+R1
+show running-config | section ip dhcp
+ip dhcp excluded-address 10.10.10.1 10.10.10.99
+ip dhcp pool CLIENTS
+ network 10.10.10.0 255.255.255.0
+ default-router 10.10.10.1 
+ lease 0 1
+R1#
+
+SERVER
+ip addr show dev eth0
+2: eth0: <BROADCAST,MULTICAST,UP,LOWER_UP> mtu 1500 qdisc pfifo_fast state UP qlen 1000
+    link/ether 0c:0c:c2:3f:00:00 brd ff:ff:ff:ff:ff:ff
+    inet 10.20.20.2/24 scope global eth0
+       valid_lft forever preferred_lft forever
+SERVER:~# 
+
+SERVER
+ps | grep [i]perf3
+ 2078 root      0:00 iperf3 -s -D
+SERVER:~# 
+
+Configure the secured access port
+======================================================================
+
+SW1
+
+[OK] (elapsed time was 3 seconds)
+Failed to generate persistent self-signed certificate.
+    Secure server will use temporary self-signed certificate.
+show version | include Cisco IOS Software|System image file
+Cisco IOS Software, vios_l2 Software (vios_l2-ADVENTERPRISEK9-M), Experimental Version 15.2(20200924:215240) [sweickge-sep24-2020-l2iol-release 135]
+System image file is "flash0:/vios_l2-adventerprisek9-m"
+SW1#
+
+SW1
+configure terminal
+Enter configuration commands, one per line.  End with CNTL/Z.
+SW1(config)#
+
+SW1
+interface GigabitEthernet0/1
+SW1(config-if)#
+
+SW1
+switchport mode access
+SW1(config-if)#
+
+SW1
+switchport access vlan 10
+SW1(config-if)#
+
+SW1
+spanning-tree portfast
+%Warning: portfast should only be enabled on ports connected to a single
+ host. Connecting hubs, concentrators, switches, bridges, etc... to this
+ interface  when portfast is enabled, can cause temporary bridging loops.
+ Use with CAUTION
+
+%Portfast has been configured on GigabitEthernet0/1 but will only
+ have effect when the interface is in a non-trunking mode.
+SW1(config-if)#
+
+SW1
+switchport port-security
+SW1(config-if)#
+
+SW1
+switchport port-security maximum 1
+SW1(config-if)#
+
+SW1
+switchport port-security mac-address sticky
+SW1(config-if)#
+
+SW1
+switchport port-security violation shutdown
+SW1(config-if)#
+
+SW1
+no shutdown
+SW1(config-if)#
+
+SW1
+end
+SW1#
+
+SW1
+show port-security interface GigabitEthernet0/1
+Port Security              : Enabled
+Port Status                : Secure-up
+Violation Mode             : Shutdown
+Aging Time                 : 0 mins
+Aging Type                 : Absolute
+SecureStatic Address Aging : Disabled
+Maximum MAC Addresses      : 1
+Total MAC Addresses        : 0
+Configured MAC Addresses   : 0
+Sticky MAC Addresses       : 0
+Last Source Address:Vlan   : 0000.0000.0000:0
+Security Violation Count   : 0
+
+SW1#
+
+Learn the client and establish real traffic
+======================================================================
+
+CLIENT
+udhcpc -i eth0 -n -q -t 3
+udhcpc: started, v1.37.0
+udhcpc: broadcasting discover
+udhcpc: broadcasting select for 10.10.10.101, server 10.10.10.1
+udhcpc: lease of 10.10.10.101 obtained from 10.10.10.1, lease time 3600
+CLIENT:~# 
+
+CLIENT
+ip addr show dev eth0
+2: eth0: <BROADCAST,MULTICAST,UP,LOWER_UP> mtu 1500 qdisc pfifo_fast state UP qlen 1000
+    link/ether 02:00:00:00:00:11 brd ff:ff:ff:ff:ff:ff
+    inet 10.10.10.101/24 scope global eth0
+       valid_lft forever preferred_lft forever
+CLIENT:~# 
+
+R1
+show ip dhcp binding
+Bindings from all pools not associated with VRF:
+IP address          Client-ID/	 	    Lease expiration        Type
+		    Hardware address/
+		    User name
+10.10.10.100        010c.0103.6700.00       Dec 30 2026 11:20 AM    Automatic
+10.10.10.101        0102.0000.0000.11       Dec 30 2026 11:26 AM    Automatic
+R1#
+
+SW1
+show port-security
+Secure Port  MaxSecureAddr  CurrentAddr  SecurityViolation  Security Action
+                (Count)       (Count)          (Count)
+---------------------------------------------------------------------------
+      Gi0/1              1            1                  0         Shutdown
+---------------------------------------------------------------------------
+Total Addresses in System (excluding one mac per port)     : 0
+Max Addresses limit in System (excluding one mac per port) : 4096
+SW1#
+
+SW1
+show port-security address
+               Secure Mac Address Table
+-----------------------------------------------------------------------------
+Vlan    Mac Address       Type                          Ports   Remaining Age
+                                                                   (mins)    
+----    -----------       ----                          -----   -------------
+  10    0200.0000.0011    SecureSticky                  Gi0/1        -
+-----------------------------------------------------------------------------
+Total Addresses in System (excluding one mac per port)     : 0
+Max Addresses limit in System (excluding one mac per port) : 4096
+SW1#
+
+SW1
+show mac address-table interface GigabitEthernet0/1
+          Mac Address Table
+-------------------------------------------
+
+Vlan    Mac Address       Type        Ports
+----    -----------       --------    -----
+  10    0200.0000.0011    STATIC      Gi0/1 
+Total Mac Addresses for this criterion: 1
+SW1#
+
+SW1
+show running-config interface GigabitEthernet0/1
+Building configuration...
+
+Current configuration : 265 bytes
+!
+interface GigabitEthernet0/1
+ switchport access vlan 10
+ switchport mode access
+ switchport port-security mac-address sticky
+ switchport port-security mac-address sticky 0200.0000.0011
+ switchport port-security
+ negotiation auto
+ spanning-tree portfast edge
+end
+
+SW1#
+
+CLIENT
+ping -c 3 -W 1 10.20.20.2
+PING 10.20.20.2 (10.20.20.2): 56 data bytes
+64 bytes from 10.20.20.2: seq=0 ttl=63 time=8.082 ms
+64 bytes from 10.20.20.2: seq=1 ttl=63 time=2.644 ms
+64 bytes from 10.20.20.2: seq=2 ttl=63 time=2.954 ms
+
+--- 10.20.20.2 ping statistics ---
+3 packets transmitted, 3 packets received, 0% packet loss
+round-trip min/avg/max = 2.644/4.560/8.082 ms
+CLIENT:~# 
+
+CLIENT
+iperf3 -c 10.20.20.2 -u -b 100K -t 4
+Connecting to host 10.20.20.2, port 5201
+[  5] local 10.10.10.101 port 44504 connected to 10.20.20.2 port 5201
+[ ID] Interval           Transfer     Bitrate         Total Datagrams
+[  5]   0.00-1.00   sec  12.7 KBytes   104 Kbits/sec  9  
+[  5]   1.00-2.00   sec  12.7 KBytes   104 Kbits/sec  9  
+[  5]   2.00-3.00   sec  11.3 KBytes  92.7 Kbits/sec  8  
+[  5]   3.00-4.00   sec  12.7 KBytes   104 Kbits/sec  9  
+- - - - - - - - - - - - - - - - - - - - - - - - -
+[ ID] Interval           Transfer     Bitrate         Jitter    Lost/Total Datagrams
+[  5]   0.00-4.00   sec  49.5 KBytes   101 Kbits/sec  0.000 ms  0/35 (0%)  sender
+[  5]   0.00-4.00   sec  49.5 KBytes   101 Kbits/sec  0.264 ms  0/35 (0%)  receiver
+
+iperf Done.
+CLIENT:~# 
+
+Protect: drop the unknown source quietly
+======================================================================
+
+SW1
+configure terminal
+Enter configuration commands, one per line.  End with CNTL/Z.
+SW1(config)#
+
+SW1
+interface GigabitEthernet0/1
+SW1(config-if)#
+
+SW1
+switchport port-security violation protect
+SW1(config-if)#
+
+SW1
+end
+SW1#
+
+SW1
+show port-security interface GigabitEthernet0/1
+Port Security              : Enabled
+Port Status                : Secure-up
+Violation Mode             : Protect
+Aging Time                 : 0 mins
+Aging Type                 : Absolute
+SecureStatic Address Aging : Disabled
+Maximum MAC Addresses      : 1
+Total MAC Addresses        : 1
+Configured MAC Addresses   : 0
+Sticky MAC Addresses       : 1
+Last Source Address:Vlan   : 0200.0000.0011:10
+Security Violation Count   : 0
+
+SW1#
+
+CLIENT
+ip link set eth0 down
+CLIENT:~# 
+
+CLIENT
+ip link set eth0 address 02:00:00:00:00:22
+CLIENT:~# 
+
+CLIENT
+ip link set eth0 up
+CLIENT:~# 
+
+CLIENT
+ip route replace default via 10.10.10.1
+CLIENT:~# 
+
+CLIENT
+ping -c 3 -W 1 10.20.20.2
+PING 10.20.20.2 (10.20.20.2): 56 data bytes
+
+--- 10.20.20.2 ping statistics ---
+3 packets transmitted, 0 packets received, 100% packet loss
+CLIENT:~# 
+
+SW1
+show port-security interface GigabitEthernet0/1
+Port Security              : Enabled
+Port Status                : Secure-up
+Violation Mode             : Protect
+Aging Time                 : 0 mins
+Aging Type                 : Absolute
+SecureStatic Address Aging : Disabled
+Maximum MAC Addresses      : 1
+Total MAC Addresses        : 1
+Configured MAC Addresses   : 0
+Sticky MAC Addresses       : 1
+Last Source Address:Vlan   : 0200.0000.0022:10
+Security Violation Count   : 0
+
+SW1#
+
+CLIENT
+ip link set eth0 down
+CLIENT:~# 
+
+CLIENT
+ip link set eth0 address 02:00:00:00:00:11
+CLIENT:~# 
+
+CLIENT
+ip link set eth0 up
+CLIENT:~# 
+
+CLIENT
+ip route replace default via 10.10.10.1
+CLIENT:~# 
+
+CLIENT
+ping -c 3 -W 1 10.20.20.2
+PING 10.20.20.2 (10.20.20.2): 56 data bytes
+64 bytes from 10.20.20.2: seq=0 ttl=63 time=5.343 ms
+64 bytes from 10.20.20.2: seq=1 ttl=63 time=2.843 ms
+64 bytes from 10.20.20.2: seq=2 ttl=63 time=2.842 ms
+
+--- 10.20.20.2 ping statistics ---
+3 packets transmitted, 3 packets received, 0% packet loss
+round-trip min/avg/max = 2.842/3.676/5.343 ms
+CLIENT:~# 
+
+Restrict: preserve service and expose violations
+======================================================================
+
+SW1
+configure terminal
+Enter configuration commands, one per line.  End with CNTL/Z.
+SW1(config)#
+
+SW1
+interface GigabitEthernet0/1
+SW1(config-if)#
+
+SW1
+switchport port-security violation restrict
+SW1(config-if)#
+
+SW1
+end
+SW1#
+
+SW1
+show port-security interface GigabitEthernet0/1
+Port Security              : Enabled
+Port Status                : Secure-up
+Violation Mode             : Restrict
+Aging Time                 : 0 mins
+Aging Type                 : Absolute
+SecureStatic Address Aging : Disabled
+Maximum MAC Addresses      : 1
+Total MAC Addresses        : 1
+Configured MAC Addresses   : 0
+Sticky MAC Addresses       : 1
+Last Source Address:Vlan   : 0200.0000.0011:10
+Security Violation Count   : 0
+
+SW1#
+
+CLIENT
+ip link set eth0 down
+CLIENT:~# 
+
+CLIENT
+ip link set eth0 address 02:00:00:00:00:22
+CLIENT:~# 
+
+CLIENT
+ip link set eth0 up
+CLIENT:~# 
+
+CLIENT
+ip route replace default via 10.10.10.1
+CLIENT:~# 
+
+CLIENT
+ping -c 3 -W 1 10.20.20.2
+PING 10.20.20.2 (10.20.20.2): 56 data bytes
+
+--- 10.20.20.2 ping statistics ---
+3 packets transmitted, 0 packets received, 100% packet loss
+CLIENT:~# 
+
+SW1
+show port-security interface GigabitEthernet0/1
+Port Security              : Enabled
+Port Status                : Secure-up
+Violation Mode             : Restrict
+Aging Time                 : 0 mins
+Aging Type                 : Absolute
+SecureStatic Address Aging : Disabled
+Maximum MAC Addresses      : 1
+Total MAC Addresses        : 1
+Configured MAC Addresses   : 0
+Sticky MAC Addresses       : 1
+Last Source Address:Vlan   : 0200.0000.0022:10
+Security Violation Count   : 3
+
+SW1#
+
+SW1
+show logging | include PSECURE
+*Dec 30 10:34:46.753: %PORT_SECURITY-2-PSECURE_VIOLATION: Security violation occurred, caused by MAC address 0200.0000.0022 on port GigabitEthernet0/1.
+SW1#
+
+CLIENT
+ip link set eth0 down
+CLIENT:~# 
+
+CLIENT
+ip link set eth0 address 02:00:00:00:00:11
+CLIENT:~# 
+
+CLIENT
+ip link set eth0 up
+CLIENT:~# 
+
+CLIENT
+ip route replace default via 10.10.10.1
+CLIENT:~# 
+
+CLIENT
+ping -c 3 -W 1 10.20.20.2
+PING 10.20.20.2 (10.20.20.2): 56 data bytes
+64 bytes from 10.20.20.2: seq=0 ttl=63 time=5.489 ms
+64 bytes from 10.20.20.2: seq=1 ttl=63 time=2.838 ms
+64 bytes from 10.20.20.2: seq=2 ttl=63 time=2.852 ms
+
+--- 10.20.20.2 ping statistics ---
+3 packets transmitted, 3 packets received, 0% packet loss
+round-trip min/avg/max = 2.838/3.726/5.489 ms
+CLIENT:~# 
+
+Shutdown: diagnose and recover the legitimate user
+======================================================================
+
+SW1
+configure terminal
+Enter configuration commands, one per line.  End with CNTL/Z.
+SW1(config)#
+
+SW1
+interface GigabitEthernet0/1
+SW1(config-if)#
+
+SW1
+switchport port-security violation shutdown
+SW1(config-if)#
+
+SW1
+end
+SW1#
+
+CLIENT
+ip link set eth0 down
+CLIENT:~# 
+
+CLIENT
+ip link set eth0 address 02:00:00:00:00:22
+CLIENT:~# 
+
+CLIENT
+ip link set eth0 up
+CLIENT:~# 
+
+CLIENT
+ip route replace default via 10.10.10.1
+CLIENT:~# 
+
+CLIENT
+ping -c 3 -W 1 10.20.20.2
+PING 10.20.20.2 (10.20.20.2): 56 data bytes
+
+--- 10.20.20.2 ping statistics ---
+3 packets transmitted, 0 packets received, 100% packet loss
+CLIENT:~# 
+
+SW1
+show port-security interface GigabitEthernet0/1
+Port Security              : Enabled
+Port Status                : Secure-shutdown
+Violation Mode             : Shutdown
+Aging Time                 : 0 mins
+Aging Type                 : Absolute
+SecureStatic Address Aging : Disabled
+Maximum MAC Addresses      : 1
+Total MAC Addresses        : 1
+Configured MAC Addresses   : 0
+Sticky MAC Addresses       : 1
+Last Source Address:Vlan   : 0200.0000.0022:10
+Security Violation Count   : 4
+
+SW1#
+
+SW1
+show interfaces status err-disabled
+
+Port      Name               Status       Reason               Err-disabled Vlans
+Gi0/1                        err-disabled psecure-violation
+SW1#
+
+SW1
+show logging | include ERR_DISABLE
+*Dec 30 10:37:47.327: %PM-4-ERR_DISABLE: psecure-violation error detected on Gi0/1, putting Gi0/1 in err-disable state
+SW1#
+
+CLIENT
+ip link set eth0 down
+CLIENT:~# 
+
+CLIENT
+ip link set eth0 address 02:00:00:00:00:11
+CLIENT:~# 
+
+CLIENT
+ip link set eth0 up
+CLIENT:~# 
+
+CLIENT
+ip route replace default via 10.10.10.1
+CLIENT:~# 
+
+CLIENT
+ping -c 3 -W 1 10.20.20.2
+PING 10.20.20.2 (10.20.20.2): 56 data bytes
+
+--- 10.20.20.2 ping statistics ---
+3 packets transmitted, 0 packets received, 100% packet loss
+CLIENT:~# 
+
+SW1
+configure terminal
+Enter configuration commands, one per line.  End with CNTL/Z.
+SW1(config)#
+
+SW1
+interface GigabitEthernet0/1
+SW1(config-if)#
+
+SW1
+shutdown
+SW1(config-if)#
+
+SW1
+no shutdown
+SW1(config-if)#
+
+SW1
+end
+SW1#
+
+CLIENT
+ping -c 3 -W 1 10.20.20.2
+PING 10.20.20.2 (10.20.20.2): 56 data bytes
+64 bytes from 10.20.20.2: seq=0 ttl=63 time=5.345 ms
+64 bytes from 10.20.20.2: seq=1 ttl=63 time=3.094 ms
+64 bytes from 10.20.20.2: seq=2 ttl=63 time=2.745 ms
+
+--- 10.20.20.2 ping statistics ---
+3 packets transmitted, 3 packets received, 0% packet loss
+round-trip min/avg/max = 2.745/3.728/5.345 ms
+CLIENT:~# 
+
+Automatic recovery and its operational boundary
+======================================================================
+
+SW1
+configure terminal
+Enter configuration commands, one per line.  End with CNTL/Z.
+SW1(config)#
+
+SW1
+errdisable recovery cause psecure-violation
+SW1(config)#
+
+SW1
+errdisable recovery interval 30
+SW1(config)#
+
+SW1
+end
+SW1#
+
+CLIENT
+ip link set eth0 down
+CLIENT:~# 
+
+CLIENT
+ip link set eth0 address 02:00:00:00:00:22
+CLIENT:~# 
+
+CLIENT
+ip link set eth0 up
+CLIENT:~# 
+
+CLIENT
+ip route replace default via 10.10.10.1
+CLIENT:~# 
+
+CLIENT
+ping -c 2 -W 1 10.20.20.2
+PING 10.20.20.2 (10.20.20.2): 56 data bytes
+
+--- 10.20.20.2 ping statistics ---
+2 packets transmitted, 0 packets received, 100% packet loss
+CLIENT:~# 
+
+SW1
+show errdisable recovery | begin Timer interval
+Timer interval: 30 seconds
+
+Interfaces that will be enabled at the next timeout:
+
+Interface       Errdisable reason       Time left(sec)
+---------       -----------------       --------------
+Gi0/1          psecure-violation           13
+
+SW1#
+
+CLIENT
+ip link set eth0 down
+CLIENT:~# 
+
+CLIENT
+ip link set eth0 address 02:00:00:00:00:11
+CLIENT:~# 
+
+CLIENT
+ip link set eth0 up
+CLIENT:~# 
+
+CLIENT
+ip route replace default via 10.10.10.1
+CLIENT:~# 
+
+SW1
+show port-security interface GigabitEthernet0/1
+Port Security              : Enabled
+Port Status                : Secure-up
+Violation Mode             : Shutdown
+Aging Time                 : 0 mins
+Aging Type                 : Absolute
+SecureStatic Address Aging : Disabled
+Maximum MAC Addresses      : 1
+Total MAC Addresses        : 1
+Configured MAC Addresses   : 0
+Sticky MAC Addresses       : 1
+Last Source Address:Vlan   : 0000.0000.0000:0
+Security Violation Count   : 6
+
+SW1#
+
+CLIENT
+ping -c 3 -W 1 10.20.20.2
+PING 10.20.20.2 (10.20.20.2): 56 data bytes
+64 bytes from 10.20.20.2: seq=0 ttl=63 time=5.232 ms
+64 bytes from 10.20.20.2: seq=1 ttl=63 time=2.805 ms
+64 bytes from 10.20.20.2: seq=2 ttl=63 time=2.644 ms
+
+--- 10.20.20.2 ping statistics ---
+3 packets transmitted, 3 packets received, 0% packet loss
+round-trip min/avg/max = 2.644/3.560/5.232 ms
+CLIENT:~# 
+
+Aging: sticky, dynamic, and static eligibility
+======================================================================
+
+SW1
+configure terminal
+Enter configuration commands, one per line.  End with CNTL/Z.
+SW1(config)#
+
+SW1
+interface GigabitEthernet0/1
+SW1(config-if)#
+
+SW1
+switchport port-security aging time 1
+SW1(config-if)#
+
+SW1
+switchport port-security aging type inactivity
+SW1(config-if)#
+
+SW1
+switchport port-security aging static
+SW1(config-if)#
+
+SW1
+end
+SW1#
+
+SW1
+show port-security interface GigabitEthernet0/1
+Port Security              : Enabled
+Port Status                : Secure-up
+Violation Mode             : Shutdown
+Aging Time                 : 1 mins
+Aging Type                 : Inactivity
+SecureStatic Address Aging : Enabled
+Maximum MAC Addresses      : 1
+Total MAC Addresses        : 1
+Configured MAC Addresses   : 0
+Sticky MAC Addresses       : 1
+Last Source Address:Vlan   : 0200.0000.0011:10
+Security Violation Count   : 6
+
+SW1#
+
+SW1
+show running-config interface GigabitEthernet0/1
+Building configuration...
+
+Current configuration : 391 bytes
+!
+interface GigabitEthernet0/1
+ switchport access vlan 10
+ switchport mode access
+ switchport port-security mac-address sticky
+ switchport port-security mac-address sticky 0200.0000.0011
+ switchport port-security aging time 1
+ switchport port-security aging type inactivity
+ switchport port-security aging static
+ switchport port-security
+ negotiation auto
+ spanning-tree portfast edge
+end
+
+SW1#
+
+R1
+show ip dhcp binding
+Bindings from all pools not associated with VRF:
+IP address          Client-ID/	 	    Lease expiration        Type
+		    Hardware address/
+		    User name
+10.10.10.100        010c.0103.6700.00       Dec 30 2026 11:20 AM    Automatic
+10.10.10.101        0102.0000.0000.11       Dec 30 2026 11:26 AM    Automatic
+R1#
+
+SW1
+show port-security address
+               Secure Mac Address Table
+-----------------------------------------------------------------------------
+Vlan    Mac Address       Type                          Ports   Remaining Age
+                                                                   (mins)    
+----    -----------       ----                          -----   -------------
+  10    0200.0000.0011    SecureSticky                  Gi0/1        -
+-----------------------------------------------------------------------------
+Total Addresses in System (excluding one mac per port)     : 0
+Max Addresses limit in System (excluding one mac per port) : 4096
+SW1#
+
+SW1
+configure terminal
+Enter configuration commands, one per line.  End with CNTL/Z.
+SW1(config)#
+
+SW1
+interface GigabitEthernet0/1
+SW1(config-if)#
+
+SW1
+no switchport port-security mac-address sticky
+SW1(config-if)#
+
+SW1
+end
+SW1#
+
+CLIENT
+ping -c 3 -W 1 10.20.20.2
+PING 10.20.20.2 (10.20.20.2): 56 data bytes
+64 bytes from 10.20.20.2: seq=0 ttl=63 time=2.705 ms
+64 bytes from 10.20.20.2: seq=1 ttl=63 time=3.048 ms
+64 bytes from 10.20.20.2: seq=2 ttl=63 time=2.707 ms
+
+--- 10.20.20.2 ping statistics ---
+3 packets transmitted, 3 packets received, 0% packet loss
+round-trip min/avg/max = 2.705/2.820/3.048 ms
+CLIENT:~# 
+
+SW1
+show port-security address
+               Secure Mac Address Table
+-----------------------------------------------------------------------------
+Vlan    Mac Address       Type                          Ports   Remaining Age
+                                                                   (mins)    
+----    -----------       ----                          -----   -------------
+  10    0200.0000.0011    SecureDynamic                 Gi0/1      < 1 (I)
+-----------------------------------------------------------------------------
+Total Addresses in System (excluding one mac per port)     : 0
+Max Addresses limit in System (excluding one mac per port) : 4096
+SW1#
+
+SW1
+show running-config interface GigabitEthernet0/1
+Building configuration...
+
+Current configuration : 286 bytes
+!
+interface GigabitEthernet0/1
+ switchport access vlan 10
+ switchport mode access
+ switchport port-security aging time 1
+ switchport port-security aging type inactivity
+ switchport port-security aging static
+ switchport port-security
+ negotiation auto
+ spanning-tree portfast edge
+end
+
+SW1#
+
+R1
+show ip arp
+Protocol  Address          Age (min)  Hardware Addr   Type   Interface
+Internet  10.10.10.1              -   0c19.1219.0000  ARPA   GigabitEthernet0/0
+Internet  10.10.10.100           29   0c01.0367.0000  ARPA   GigabitEthernet0/0
+Internet  10.10.10.101            0   0200.0000.0011  ARPA   GigabitEthernet0/0
+Internet  10.20.20.1              -   0c19.1219.0001  ARPA   GigabitEthernet0/1
+Internet  10.20.20.2              0   0c0c.c23f.0000  ARPA   GigabitEthernet0/1
+R1#
+
+R1
+show ip dhcp binding
+Bindings from all pools not associated with VRF:
+IP address          Client-ID/	 	    Lease expiration        Type
+		    Hardware address/
+		    User name
+10.10.10.100        010c.0103.6700.00       Dec 30 2026 11:20 AM    Automatic
+10.10.10.101        0102.0000.0000.11       Dec 30 2026 11:26 AM    Automatic
+R1#
+
+SW1
+show port-security interface GigabitEthernet0/1
+Port Security              : Enabled
+Port Status                : Secure-up
+Violation Mode             : Shutdown
+Aging Time                 : 1 mins
+Aging Type                 : Inactivity
+SecureStatic Address Aging : Enabled
+Maximum MAC Addresses      : 1
+Total MAC Addresses        : 0
+Configured MAC Addresses   : 0
+Sticky MAC Addresses       : 0
+Last Source Address:Vlan   : 0200.0000.0011:10
+Security Violation Count   : 6
+
+SW1#
+
+SW1
+show interfaces GigabitEthernet0/1 switchport | include Operational Mode|Access Mode VLAN|Voice VLAN
+Operational Mode: static access
+Access Mode VLAN: 10 (DATA)
+Voice VLAN: none
+SW1#
+
+SW1
+show port-security address
+               Secure Mac Address Table
+-----------------------------------------------------------------------------
+Vlan    Mac Address       Type                          Ports   Remaining Age
+                                                                   (mins)    
+----    -----------       ----                          -----   -------------
+-----------------------------------------------------------------------------
+Total Addresses in System (excluding one mac per port)     : 0
+Max Addresses limit in System (excluding one mac per port) : 4096
+SW1#
+
+CLIENT
+ping -c 3 -W 1 10.20.20.2
+PING 10.20.20.2 (10.20.20.2): 56 data bytes
+64 bytes from 10.20.20.2: seq=0 ttl=63 time=2.602 ms
+64 bytes from 10.20.20.2: seq=1 ttl=63 time=3.165 ms
+64 bytes from 10.20.20.2: seq=2 ttl=63 time=2.695 ms
+
+--- 10.20.20.2 ping statistics ---
+3 packets transmitted, 3 packets received, 0% packet loss
+round-trip min/avg/max = 2.602/2.820/3.165 ms
+CLIENT:~# 
+
+SW1
+show port-security address
+               Secure Mac Address Table
+-----------------------------------------------------------------------------
+Vlan    Mac Address       Type                          Ports   Remaining Age
+                                                                   (mins)    
+----    -----------       ----                          -----   -------------
+  10    0200.0000.0011    SecureDynamic                 Gi0/1        1 (I)
+-----------------------------------------------------------------------------
+Total Addresses in System (excluding one mac per port)     : 0
+Max Addresses limit in System (excluding one mac per port) : 4096
+SW1#
+
+Voice-data limits and saving sticky entries
+======================================================================
+
+SW1
+configure terminal
+Enter configuration commands, one per line.  End with CNTL/Z.
+SW1(config)#
+
+SW1
+interface GigabitEthernet0/1
+SW1(config-if)#
+
+SW1
+no switchport port-security aging time
+SW1(config-if)#
+
+SW1
+no switchport port-security aging static
+SW1(config-if)#
+
+SW1
+switchport port-security mac-address sticky
+SW1(config-if)#
+
+SW1
+switchport voice vlan 20
+SW1(config-if)#
+
+SW1
+switchport port-security maximum 2
+SW1(config-if)#
+
+SW1
+switchport port-security maximum 1 vlan access
+                                                  ^
+% Invalid input detected at '^' marker.
+
+SW1(config-if)#
+
+SW1
+switchport port-security maximum 1 vlan voice
+                                                  ^
+% Invalid input detected at '^' marker.
+
+SW1(config-if)#
+
+SW1
+no switchport voice vlan
+SW1(config-if)#
+
+SW1
+switchport port-security maximum 1
+SW1(config-if)#
+
+SW1
+end
+SW1#
+
+SW1
+show running-config interface GigabitEthernet0/1
+Building configuration...
+
+Current configuration : 313 bytes
+!
+interface GigabitEthernet0/1
+ switchport access vlan 10
+ switchport mode access
+ switchport port-security mac-address sticky
+ switchport port-security mac-address sticky 0200.0000.0011
+ switchport port-security aging type inactivity
+ switchport port-security
+ negotiation auto
+ spanning-tree portfast edge
+end
+
+SW1#
+
+SW1
+write memory
+Building configuration...
+Compressed configuration from 3683 bytes to 1985 bytes[OK]
+SW1#
+
+SW1
+show startup-config | include switchport port-security
+ switchport port-security mac-address sticky
+ switchport port-security mac-address sticky 0200.0000.0011
+ switchport port-security aging type inactivity
+ switchport port-security
+SW1#
+
+CLIENT
+iperf3 -c 10.20.20.2 -u -b 100K -t 4
+Connecting to host 10.20.20.2, port 5201
+[  5] local 10.10.10.101 port 38581 connected to 10.20.20.2 port 5201
+[ ID] Interval           Transfer     Bitrate         Total Datagrams
+[  5]   0.00-1.00   sec  12.7 KBytes   104 Kbits/sec  9  
+[  5]   1.00-2.00   sec  12.7 KBytes   104 Kbits/sec  9  
+[  5]   2.00-3.00   sec  11.3 KBytes  92.7 Kbits/sec  8  
+[  5]   3.00-4.00   sec  12.7 KBytes   104 Kbits/sec  9  
+- - - - - - - - - - - - - - - - - - - - - - - - -
+[ ID] Interval           Transfer     Bitrate         Jitter    Lost/Total Datagrams
+[  5]   0.00-4.00   sec  49.5 KBytes   101 Kbits/sec  0.000 ms  0/35 (0%)  sender
+[  5]   0.00-4.00   sec  49.5 KBytes   101 Kbits/sec  0.410 ms  0/35 (0%)  receiver
+
+iperf Done.
+CLIENT:~# 
+
+Knowledge Check
+======================================================================
+
+Close and lab files
+======================================================================

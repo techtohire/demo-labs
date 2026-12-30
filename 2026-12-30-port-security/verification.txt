@@ -1,0 +1,351 @@
+configure terminal
+Enter configuration commands, one per line.  End with CNTL/Z.
+SW1(config)#
+no errdisable recovery cause psecure-violation
+SW1(config)#
+end
+SW1#
+configure terminal
+Enter configuration commands, one per line.  End with CNTL/Z.
+SW1(config)#
+interface GigabitEthernet0/1
+SW1(config-if)#
+switchport port-security violation protect
+SW1(config-if)#
+end
+SW1#
+show port-security interface GigabitEthernet0/1
+Port Security              : Enabled
+Port Status                : Secure-up
+Violation Mode             : Protect
+Aging Time                 : 0 mins
+Aging Type                 : Absolute
+SecureStatic Address Aging : Disabled
+Maximum MAC Addresses      : 1
+Total MAC Addresses        : 1
+Configured MAC Addresses   : 0
+Sticky MAC Addresses       : 1
+Last Source Address:Vlan   : 0200.0000.0011:10
+Security Violation Count   : 2
+
+SW1#
+ip link set eth0 down
+CLIENT:~# 
+ip link set eth0 address 02:00:00:00:00:22
+CLIENT:~# 
+ip link set eth0 up
+CLIENT:~# 
+ip route replace default via 10.10.10.1
+CLIENT:~# 
+ping -c 3 -W 1 10.20.20.2
+PING 10.20.20.2 (10.20.20.2): 56 data bytes
+
+--- 10.20.20.2 ping statistics ---
+3 packets transmitted, 0 packets received, 100% packet loss
+CLIENT:~# 
+show port-security interface GigabitEthernet0/1
+Port Security              : Enabled
+Port Status                : Secure-up
+Violation Mode             : Protect
+Aging Time                 : 0 mins
+Aging Type                 : Absolute
+SecureStatic Address Aging : Disabled
+Maximum MAC Addresses      : 1
+Total MAC Addresses        : 1
+Configured MAC Addresses   : 0
+Sticky MAC Addresses       : 1
+Last Source Address:Vlan   : 0200.0000.0022:10
+Security Violation Count   : 2
+
+SW1#
+show interfaces status err-disabled
+SW1#
+ip link set eth0 down
+CLIENT:~# 
+ip link set eth0 address 02:00:00:00:00:11
+CLIENT:~# 
+ip link set eth0 up
+CLIENT:~# 
+ip route replace default via 10.10.10.1
+CLIENT:~# 
+ping -c 3 -W 1 10.20.20.2
+PING 10.20.20.2 (10.20.20.2): 56 data bytes
+64 bytes from 10.20.20.2: seq=0 ttl=63 time=2580.458 ms
+64 bytes from 10.20.20.2: seq=1 ttl=63 time=1581.992 ms
+64 bytes from 10.20.20.2: seq=2 ttl=63 time=583.057 ms
+
+--- 10.20.20.2 ping statistics ---
+3 packets transmitted, 3 packets received, 0% packet loss
+round-trip min/avg/max = 583.057/1581.835/2580.458 ms
+CLIENT:~# 
+configure terminal
+Enter configuration commands, one per line.  End with CNTL/Z.
+SW1(config)#
+interface GigabitEthernet0/1
+SW1(config-if)#
+switchport port-security violation restrict
+SW1(config-if)#
+end
+SW1#
+show port-security interface GigabitEthernet0/1
+Port Security              : Enabled
+Port Status                : Secure-up
+Violation Mode             : Restrict
+Aging Time                 : 0 mins
+Aging Type                 : Absolute
+SecureStatic Address Aging : Disabled
+Maximum MAC Addresses      : 1
+Total MAC Addresses        : 1
+Configured MAC Addresses   : 0
+Sticky MAC Addresses       : 1
+Last Source Address:Vlan   : 0200.0000.0011:10
+Security Violation Count   : 2
+
+SW1#
+ip link set eth0 down
+CLIENT:~# 
+ip link set eth0 address 02:00:00:00:00:22
+CLIENT:~# 
+ip link set eth0 up
+CLIENT:~# 
+ip route replace default via 10.10.10.1
+CLIENT:~# 
+ping -c 3 -W 1 10.20.20.2
+PING 10.20.20.2 (10.20.20.2): 56 data bytes
+
+--- 10.20.20.2 ping statistics ---
+3 packets transmitted, 0 packets received, 100% packet loss
+CLIENT:~# 
+show port-security interface GigabitEthernet0/1
+Port Security              : Enabled
+Port Status                : Secure-up
+Violation Mode             : Restrict
+Aging Time                 : 0 mins
+Aging Type                 : Absolute
+SecureStatic Address Aging : Disabled
+Maximum MAC Addresses      : 1
+Total MAC Addresses        : 1
+Configured MAC Addresses   : 0
+Sticky MAC Addresses       : 1
+Last Source Address:Vlan   : 0200.0000.0022:10
+Security Violation Count   : 9
+
+SW1#
+show interfaces status err-disabled
+SW1#
+ip link set eth0 down
+CLIENT:~# 
+ip link set eth0 address 02:00:00:00:00:11
+CLIENT:~# 
+ip link set eth0 up
+CLIENT:~# 
+ip route replace default via 10.10.10.1
+CLIENT:~# 
+ping -c 3 -W 1 10.20.20.2
+PING 10.20.20.2 (10.20.20.2): 56 data bytes
+64 bytes from 10.20.20.2: seq=0 ttl=63 time=2591.057 ms
+64 bytes from 10.20.20.2: seq=1 ttl=63 time=1592.236 ms
+64 bytes from 10.20.20.2: seq=2 ttl=63 time=592.954 ms
+
+--- 10.20.20.2 ping statistics ---
+3 packets transmitted, 3 packets received, 0% packet loss
+round-trip min/avg/max = 592.954/1592.082/2591.057 ms
+CLIENT:~# 
+configure terminal
+Enter configuration commands, one per line.  End with CNTL/Z.
+SW1(config)#
+interface GigabitEthernet0/1
+SW1(config-if)#
+switchport port-security violation shutdown
+SW1(config-if)#
+end
+SW1#
+show port-security interface GigabitEthernet0/1
+Port Security              : Enabled
+Port Status                : Secure-up
+Violation Mode             : Shutdown
+Aging Time                 : 0 mins
+Aging Type                 : Absolute
+SecureStatic Address Aging : Disabled
+Maximum MAC Addresses      : 1
+Total MAC Addresses        : 1
+Configured MAC Addresses   : 0
+Sticky MAC Addresses       : 1
+Last Source Address:Vlan   : 0200.0000.0011:10
+Security Violation Count   : 9
+
+SW1#
+ip link set eth0 down
+CLIENT:~# 
+ip link set eth0 address 02:00:00:00:00:22
+CLIENT:~# 
+ip link set eth0 up
+CLIENT:~# 
+ip route replace default via 10.10.10.1
+CLIENT:~# 
+ping -c 3 -W 1 10.20.20.2
+PING 10.20.20.2 (10.20.20.2): 56 data bytes
+
+--- 10.20.20.2 ping statistics ---
+3 packets transmitted, 0 packets received, 100% packet loss
+CLIENT:~# 
+show port-security interface GigabitEthernet0/1
+Port Security              : Enabled
+Port Status                : Secure-shutdown
+Violation Mode             : Shutdown
+Aging Time                 : 0 mins
+Aging Type                 : Absolute
+SecureStatic Address Aging : Disabled
+Maximum MAC Addresses      : 1
+Total MAC Addresses        : 1
+Configured MAC Addresses   : 0
+Sticky MAC Addresses       : 1
+Last Source Address:Vlan   : 0200.0000.0022:10
+Security Violation Count   : 10
+
+SW1#
+show interfaces status err-disabled
+
+Port      Name               Status       Reason               Err-disabled Vlans
+Gi0/1                        err-disabled psecure-violation
+SW1#
+ip link set eth0 down
+CLIENT:~# 
+ip link set eth0 address 02:00:00:00:00:11
+CLIENT:~# 
+ip link set eth0 up
+CLIENT:~# 
+ip route replace default via 10.10.10.1
+CLIENT:~# 
+ping -c 3 -W 1 10.20.20.2
+PING 10.20.20.2 (10.20.20.2): 56 data bytes
+
+--- 10.20.20.2 ping statistics ---
+3 packets transmitted, 0 packets received, 100% packet loss
+CLIENT:~# 
+configure terminal
+Enter configuration commands, one per line.  End with CNTL/Z.
+SW1(config)#
+interface GigabitEthernet0/1
+SW1(config-if)#
+shutdown
+SW1(config-if)#
+no shutdown
+SW1(config-if)#
+end
+SW1#
+ping -c 3 -W 1 10.20.20.2
+PING 10.20.20.2 (10.20.20.2): 56 data bytes
+64 bytes from 10.20.20.2: seq=0 ttl=63 time=1704.999 ms
+64 bytes from 10.20.20.2: seq=1 ttl=63 time=706.224 ms
+64 bytes from 10.20.20.2: seq=2 ttl=63 time=3.238 ms
+
+--- 10.20.20.2 ping statistics ---
+3 packets transmitted, 3 packets received, 0% packet loss
+round-trip min/avg/max = 3.238/804.820/1704.999 ms
+CLIENT:~# 
+show logging | include PSECURE|ERR_DISABLE
+*Dec 30 10:04:14.270: %PM-4-ERR_DISABLE: psecure-violation error detected on Gi0/1, putting Gi0/1 in err-disable state
+*Dec 30 10:04:14.271: %PORT_SECURITY-2-PSECURE_VIOLATION: Security violation occurred, caused by MAC address 0200.0000.0011 on port GigabitEthernet0/1.
+*Dec 30 10:06:15.054: %PM-4-ERR_DISABLE: psecure-violation error detected on Gi0/1, putting Gi0/1 in err-disable state
+*Dec 30 10:06:15.054: %PORT_SECURITY-2-PSECURE_VIOLATION: Security violation occurred, caused by MAC address 0200.0000.0022 on port GigabitEthernet0/1.
+*Dec 30 10:07:39.418: %PORT_SECURITY-2-PSECURE_VIOLATION: Security violation occurred, caused by MAC address 0200.0000.0022 on port GigabitEthernet0/1.
+*Dec 30 10:07:50.491: %PM-4-ERR_DISABLE: psecure-violation error detected on Gi0/1, putting Gi0/1 in err-disable state
+*Dec 30 10:07:50.491: %PORT_SECURITY-2-PSECURE_VIOLATION: Security violation occurred, caused by MAC address 0200.0000.0022 on port GigabitEthernet0/1.
+SW1#
+configure terminal
+Enter configuration commands, one per line.  End with CNTL/Z.
+SW1(config)#
+errdisable recovery cause psecure-violation
+SW1(config)#
+errdisable recovery interval 30
+SW1(config)#
+end
+SW1#
+ip link set eth0 down
+CLIENT:~# 
+ip link set eth0 address 02:00:00:00:00:22
+CLIENT:~# 
+ip link set eth0 up
+CLIENT:~# 
+ip route replace default via 10.10.10.1
+CLIENT:~# 
+ping -c 2 -W 1 10.20.20.2
+PING 10.20.20.2 (10.20.20.2): 56 data bytes
+
+--- 10.20.20.2 ping statistics ---
+2 packets transmitted, 0 packets received, 100% packet loss
+CLIENT:~# 
+show errdisable recovery
+ErrDisable Reason            Timer Status
+-----------------            --------------
+arp-inspection               Disabled
+bpduguard                    Disabled
+channel-misconfig (STP)      Disabled
+dhcp-rate-limit              Disabled
+dtp-flap                     Disabled
+gbic-invalid                 Disabled
+inline-power                 Disabled
+l2ptguard                    Disabled
+link-flap                    Disabled
+mac-limit                    Disabled
+link-monitor-failure         Disabled
+loopback                     Disabled
+oam-remote-failure           Disabled
+pagp-flap                    Disabled
+port-mode-failure            Disabled
+pppoe-ia-rate-limit          Disabled
+psecure-violation            Enabled
+security-violation           Disabled
+sfp-config-mismatch          Disabled
+storm-control                Disabled
+udld                         Disabled
+unicast-flood                Disabled
+vmps                         Disabled
+psp                          Disabled
+dual-active-recovery         Disabled
+evc-lite input mapping fa    Disabled
+Recovery command: "clear     Disabled
+
+Timer interval: 30 seconds
+
+Interfaces that will be enabled at the next timeout:
+
+Interface       Errdisable reason       Time left(sec)
+---------       -----------------       --------------
+Gi0/1          psecure-violation           29
+
+SW1#
+ip link set eth0 down
+CLIENT:~# 
+ip link set eth0 address 02:00:00:00:00:11
+CLIENT:~# 
+ip link set eth0 up
+CLIENT:~# 
+ip route replace default via 10.10.10.1
+CLIENT:~# 
+show port-security interface GigabitEthernet0/1
+Port Security              : Enabled
+Port Status                : Secure-up
+Violation Mode             : Shutdown
+Aging Time                 : 0 mins
+Aging Type                 : Absolute
+SecureStatic Address Aging : Disabled
+Maximum MAC Addresses      : 1
+Total MAC Addresses        : 1
+Configured MAC Addresses   : 0
+Sticky MAC Addresses       : 1
+Last Source Address:Vlan   : 0200.0000.0011:10
+Security Violation Count   : 11
+
+SW1#
+ping -c 3 -W 1 10.20.20.2
+PING 10.20.20.2 (10.20.20.2): 56 data bytes
+64 bytes from 10.20.20.2: seq=0 ttl=63 time=5.312 ms
+64 bytes from 10.20.20.2: seq=1 ttl=63 time=2.724 ms
+64 bytes from 10.20.20.2: seq=2 ttl=63 time=3.039 ms
+
+--- 10.20.20.2 ping statistics ---
+3 packets transmitted, 3 packets received, 0% packet loss
+round-trip min/avg/max = 2.724/3.691/5.312 ms
+CLIENT:~# 

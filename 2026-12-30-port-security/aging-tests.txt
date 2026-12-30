@@ -1,0 +1,102 @@
+sysctl -w net.ipv6.conf.eth0.disable_ipv6=1
+net.ipv6.conf.eth0.disable_ipv6 = 1
+CLIENT:~# 
+configure terminal
+Enter configuration commands, one per line.  End with CNTL/Z.
+SW1(config)#
+interface GigabitEthernet0/1
+SW1(config-if)#
+switchport port-security aging time 1
+SW1(config-if)#
+switchport port-security aging type inactivity
+SW1(config-if)#
+switchport port-security aging static
+SW1(config-if)#
+end
+SW1#
+show port-security interface GigabitEthernet0/1
+Port Security              : Enabled
+Port Status                : Secure-up
+Violation Mode             : Shutdown
+Aging Time                 : 1 mins
+Aging Type                 : Inactivity
+SecureStatic Address Aging : Enabled
+Maximum MAC Addresses      : 1
+Total MAC Addresses        : 1
+Configured MAC Addresses   : 0
+Sticky MAC Addresses       : 1
+Last Source Address:Vlan   : 0200.0000.0011:10
+Security Violation Count   : 11
+
+SW1#
+show port-security address
+               Secure Mac Address Table
+-----------------------------------------------------------------------------
+Vlan    Mac Address       Type                          Ports   Remaining Age
+                                                                   (mins)    
+----    -----------       ----                          -----   -------------
+  10    0200.0000.0011    SecureSticky                  Gi0/1        -
+-----------------------------------------------------------------------------
+Total Addresses in System (excluding one mac per port)     : 0
+Max Addresses limit in System (excluding one mac per port) : 4096
+SW1#
+configure terminal
+Enter configuration commands, one per line.  End with CNTL/Z.
+SW1(config)#
+interface GigabitEthernet0/1
+SW1(config-if)#
+no switchport port-security mac-address sticky
+SW1(config-if)#
+end
+SW1#
+ping -c 2 -W 1 10.20.20.2
+PING 10.20.20.2 (10.20.20.2): 56 data bytes
+64 bytes from 10.20.20.2: seq=0 ttl=63 time=2.632 ms
+64 bytes from 10.20.20.2: seq=1 ttl=63 time=3.233 ms
+
+--- 10.20.20.2 ping statistics ---
+2 packets transmitted, 2 packets received, 0% packet loss
+round-trip min/avg/max = 2.632/2.932/3.233 ms
+CLIENT:~# 
+show port-security address
+               Secure Mac Address Table
+-----------------------------------------------------------------------------
+Vlan    Mac Address       Type                          Ports   Remaining Age
+                                                                   (mins)    
+----    -----------       ----                          -----   -------------
+  10    0200.0000.0011    SecureDynamic                 Gi0/1        1 (I)
+-----------------------------------------------------------------------------
+Total Addresses in System (excluding one mac per port)     : 0
+Max Addresses limit in System (excluding one mac per port) : 4096
+SW1#
+show port-security address
+               Secure Mac Address Table
+-----------------------------------------------------------------------------
+Vlan    Mac Address       Type                          Ports   Remaining Age
+                                                                   (mins)    
+----    -----------       ----                          -----   -------------
+  10    0200.0000.0011    SecureDynamic                 Gi0/1      < 1 (I)
+-----------------------------------------------------------------------------
+Total Addresses in System (excluding one mac per port)     : 0
+Max Addresses limit in System (excluding one mac per port) : 4096
+SW1#
+ping -c 2 -W 1 10.20.20.2
+PING 10.20.20.2 (10.20.20.2): 56 data bytes
+64 bytes from 10.20.20.2: seq=0 ttl=63 time=2.727 ms
+64 bytes from 10.20.20.2: seq=1 ttl=63 time=2.776 ms
+
+--- 10.20.20.2 ping statistics ---
+2 packets transmitted, 2 packets received, 0% packet loss
+round-trip min/avg/max = 2.727/2.751/2.776 ms
+CLIENT:~# 
+show port-security address
+               Secure Mac Address Table
+-----------------------------------------------------------------------------
+Vlan    Mac Address       Type                          Ports   Remaining Age
+                                                                   (mins)    
+----    -----------       ----                          -----   -------------
+  10    0200.0000.0011    SecureDynamic                 Gi0/1        1 (I)
+-----------------------------------------------------------------------------
+Total Addresses in System (excluding one mac per port)     : 0
+Max Addresses limit in System (excluding one mac per port) : 4096
+SW1#
