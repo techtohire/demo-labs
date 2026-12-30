@@ -10,7 +10,7 @@ def conf(node,commands):
 try:
  lab.build()
  for name,ips,route in [('EDGE',['10.0.0.1','10.0.1.1','198.51.100.1'],'ip route 192.0.2.0 255.255.255.0 10.0.0.2'),('CUST',['10.0.0.2','10.0.1.2','192.0.2.1'],'ip route 198.51.100.0 255.255.255.0 10.0.0.1')]:
-  run(name,'enable'); run(name,'terminal length 0'); cmds=['hostname '+name,'no ip domain-lookup','no logging console','ip cef']
+  run(name,'enable'); run(name,'terminal length 0'); cmds=['hostname '+name,'no ip domain-lookup','no logging console','line console 0','exec-timeout 0 0','exit','ip cef']
   for i,ip in enumerate(ips):cmds += [f'interface GigabitEthernet0/{i}',f'ip address {ip} '+('255.255.255.252' if i<2 else '255.255.255.0'),'no shutdown','exit']
   cmds += [route]; conf(name,cmds)
  for name,ip,gw in [('CLIENT','192.0.2.10','192.0.2.1'),('SERVER','198.51.100.10','198.51.100.1')]:

@@ -1,0 +1,97 @@
+{
+  "03-03": {
+    "node": "EDGE",
+    "command": "show ip cef 192.0.2.10",
+    "output": "show ip cef 192.0.2.10\n192.0.2.0/24\n  nexthop 10.0.0.2 GigabitEthernet0/0\nEDGE#\n"
+  },
+  "03-05": {
+    "node": "CLIENT",
+    "command": "ping -c 4 -W 1 198.51.100.10",
+    "output": "ping -c 4 -W 1 198.51.100.10\nPING 198.51.100.10 (198.51.100.10): 56 data bytes\n64 bytes from 198.51.100.10: seq=0 ttl=62 time=4.028 ms\n64 bytes from 198.51.100.10: seq=1 ttl=62 time=1.854 ms\n64 bytes from 198.51.100.10: seq=2 ttl=62 time=1.681 ms\n64 bytes from 198.51.100.10: seq=3 ttl=62 time=1.777 ms\n\n--- 198.51.100.10 ping statistics ---\n4 packets transmitted, 4 packets received, 0% packet loss\nround-trip min/avg/max = 1.681/2.335/4.028 ms\nCLIENT:~# \n"
+  },
+  "04-06": {
+    "node": "EDGE",
+    "command": "show ip interface GigabitEthernet0/0 | begin IP verify",
+    "output": "show ip interface GigabitEthernet0/0 | begin IP verify\n  IP verify source reachable-via RX\n   0 verification drops\n   0 suppressed verification drops\n   0 verification drop-rate\nEDGE#\n"
+  },
+  "05-01": {
+    "node": "CLIENT",
+    "command": "ping -c 4 -W 1 198.51.100.10",
+    "output": "ping -c 4 -W 1 198.51.100.10\nPING 198.51.100.10 (198.51.100.10): 56 data bytes\n64 bytes from 198.51.100.10: seq=0 ttl=62 time=2.607 ms\n64 bytes from 198.51.100.10: seq=1 ttl=62 time=2.039 ms\n64 bytes from 198.51.100.10: seq=2 ttl=62 time=2.002 ms\n64 bytes from 198.51.100.10: seq=3 ttl=62 time=1.859 ms\n\n--- 198.51.100.10 ping statistics ---\n4 packets transmitted, 4 packets received, 0% packet loss\nround-trip min/avg/max = 1.859/2.126/2.607 ms\nCLIENT:~# \n"
+  },
+  "05-03": {
+    "node": "CLIENT",
+    "command": "ping -I 203.0.113.10 -c 4 -W 1 198.51.100.10",
+    "output": "ping -I 203.0.113.10 -c 4 -W 1 198.51.100.10\nPING 198.51.100.10 (198.51.100.10) from 203.0.113.10: 56 data bytes\n\n--- 198.51.100.10 ping statistics ---\n4 packets transmitted, 0 packets received, 100% packet loss\nCLIENT:~# \n"
+  },
+  "05-04": {
+    "node": "EDGE",
+    "command": "show ip interface GigabitEthernet0/0 | begin IP verify",
+    "output": "show ip interface GigabitEthernet0/0 | begin IP verify\n  IP verify source reachable-via RX\n   4 verification drops\n   0 suppressed verification drops\n   0 verification drop-rate\nEDGE#\n"
+  },
+  "06-05": {
+    "node": "EDGE",
+    "command": "show ip cef 192.0.2.10",
+    "output": "show ip cef 192.0.2.10\n192.0.2.0/24\n  nexthop 10.0.1.2 GigabitEthernet0/1\nEDGE#\n"
+  },
+  "06-06": {
+    "node": "CLIENT",
+    "command": "ping -c 4 -W 1 198.51.100.10",
+    "output": "ping -c 4 -W 1 198.51.100.10\nPING 198.51.100.10 (198.51.100.10): 56 data bytes\n\n--- 198.51.100.10 ping statistics ---\n4 packets transmitted, 0 packets received, 100% packet loss\nCLIENT:~# \n"
+  },
+  "06-07": {
+    "node": "EDGE",
+    "command": "show ip interface GigabitEthernet0/0 | begin IP verify",
+    "output": "show ip interface GigabitEthernet0/0 | begin IP verify\n  IP verify source reachable-via RX\n   8 verification drops\n   0 suppressed verification drops\n   0 verification drop-rate\nEDGE#\n"
+  },
+  "07-05": {
+    "node": "CLIENT",
+    "command": "ping -c 4 -W 1 198.51.100.10",
+    "output": "ping -c 4 -W 1 198.51.100.10\nPING 198.51.100.10 (198.51.100.10): 56 data bytes\n64 bytes from 198.51.100.10: seq=0 ttl=62 time=2.862 ms\n64 bytes from 198.51.100.10: seq=1 ttl=62 time=2.006 ms\n64 bytes from 198.51.100.10: seq=2 ttl=62 time=1.939 ms\n64 bytes from 198.51.100.10: seq=3 ttl=62 time=2.547 ms\n\n--- 198.51.100.10 ping statistics ---\n4 packets transmitted, 4 packets received, 0% packet loss\nround-trip min/avg/max = 1.939/2.338/2.862 ms\nCLIENT:~# \n"
+  },
+  "07-06": {
+    "node": "CLIENT",
+    "command": "ping -I 203.0.113.10 -c 4 -W 1 198.51.100.10",
+    "output": "ping -I 203.0.113.10 -c 4 -W 1 198.51.100.10\nPING 198.51.100.10 (198.51.100.10) from 203.0.113.10: 56 data bytes\n\n--- 198.51.100.10 ping statistics ---\n4 packets transmitted, 0 packets received, 100% packet loss\nCLIENT:~# \n"
+  },
+  "08-07": {
+    "node": "CLIENT",
+    "command": "ping -I 203.0.113.10 -c 4 -W 1 198.51.100.10",
+    "output": "ping -I 203.0.113.10 -c 4 -W 1 198.51.100.10\nPING 198.51.100.10 (198.51.100.10) from 203.0.113.10: 56 data bytes\n\n--- 198.51.100.10 ping statistics ---\n4 packets transmitted, 0 packets received, 100% packet loss\nCLIENT:~# \n"
+  },
+  "08-12": {
+    "node": "CLIENT",
+    "command": "ping -I 203.0.113.10 -c 4 -W 1 198.51.100.10",
+    "output": "ping -I 203.0.113.10 -c 4 -W 1 198.51.100.10\nPING 198.51.100.10 (198.51.100.10) from 203.0.113.10: 56 data bytes\n64 bytes from 198.51.100.10: seq=0 ttl=62 time=7.789 ms\n64 bytes from 198.51.100.10: seq=1 ttl=62 time=2.454 ms\n64 bytes from 198.51.100.10: seq=2 ttl=62 time=2.133 ms\n64 bytes from 198.51.100.10: seq=3 ttl=62 time=3.488 ms\n\n--- 198.51.100.10 ping statistics ---\n4 packets transmitted, 4 packets received, 0% packet loss\nround-trip min/avg/max = 2.133/3.966/7.789 ms\nCLIENT:~# \n"
+  },
+  "09-06": {
+    "node": "CLIENT",
+    "command": "ping -I 203.0.113.10 -c 4 -W 1 198.51.100.10",
+    "output": "ping -I 203.0.113.10 -c 4 -W 1 198.51.100.10\nPING 198.51.100.10 (198.51.100.10) from 203.0.113.10: 56 data bytes\n64 bytes from 198.51.100.10: seq=0 ttl=62 time=1.872 ms\n64 bytes from 198.51.100.10: seq=1 ttl=62 time=1.968 ms\n64 bytes from 198.51.100.10: seq=2 ttl=62 time=2.074 ms\n64 bytes from 198.51.100.10: seq=3 ttl=62 time=1.983 ms\n\n--- 198.51.100.10 ping statistics ---\n4 packets transmitted, 4 packets received, 0% packet loss\nround-trip min/avg/max = 1.872/1.974/2.074 ms\nCLIENT:~# \n"
+  },
+  "09-07": {
+    "node": "EDGE",
+    "command": "show ip interface GigabitEthernet0/0 | begin IP verify",
+    "output": "show ip interface GigabitEthernet0/0 | begin IP verify\n  IP verify source reachable-via ANY, ACL 10\n   16 verification drops\n   8 suppressed verification drops\n   0 verification drop-rate\nEDGE#\n"
+  },
+  "09-08": {
+    "node": "EDGE",
+    "command": "show access-lists 10",
+    "output": "show access-lists 10\nStandard IP access list 10\n    10 permit 203.0.113.10 (4 matches)\nEDGE#\n"
+  },
+  "10-10": {
+    "node": "EDGE",
+    "command": "show ip cef 192.0.2.10",
+    "output": "show ip cef 192.0.2.10\n192.0.2.0/24\n  nexthop 10.0.0.2 GigabitEthernet0/0\nEDGE#\n"
+  },
+  "10-11": {
+    "node": "CLIENT",
+    "command": "ping -c 4 -W 1 198.51.100.10",
+    "output": "ping -c 4 -W 1 198.51.100.10\nPING 198.51.100.10 (198.51.100.10): 56 data bytes\n64 bytes from 198.51.100.10: seq=0 ttl=62 time=1.882 ms\n64 bytes from 198.51.100.10: seq=1 ttl=62 time=1.998 ms\n64 bytes from 198.51.100.10: seq=2 ttl=62 time=2.030 ms\n64 bytes from 198.51.100.10: seq=3 ttl=62 time=2.170 ms\n\n--- 198.51.100.10 ping statistics ---\n4 packets transmitted, 4 packets received, 0% packet loss\nround-trip min/avg/max = 1.882/2.020/2.170 ms\nCLIENT:~# \n"
+  },
+  "10-12": {
+    "node": "CLIENT",
+    "command": "ping -I 203.0.113.10 -c 4 -W 1 198.51.100.10",
+    "output": "ping -I 203.0.113.10 -c 4 -W 1 198.51.100.10\nPING 198.51.100.10 (198.51.100.10) from 203.0.113.10: 56 data bytes\n\n--- 198.51.100.10 ping statistics ---\n4 packets transmitted, 0 packets received, 100% packet loss\nCLIENT:~# \n"
+  }
+}

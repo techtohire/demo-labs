@@ -21,7 +21,7 @@ class Console:
    if 'initial configuration dialog' in chunk:self.t.write(b'no\r')
    if 'Press RETURN' in chunk:self.t.write(b'\r')
    if linux and 'login:' in chunk:self.t.write(b'root\r')
-   if linux and 'Password:' in chunk:self.t.write(b'cisco\r')
+   if linux and 'Password:' in chunk:raise RuntimeError('Unexpected password prompt in isolated host template')
    if (linux and re.search(r'(?:^|[\r\n])[^\r\n]*[#$]\s*$',result)) or (not linux and re.search(r'(?:^|[\r\n])(?:Router|EDGE|CUST)[>#]\s*$',result)):return result
    if time.time()-last_enter>30:
     self.t.write(b'\r');last_enter=time.time()

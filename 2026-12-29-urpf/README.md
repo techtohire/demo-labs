@@ -73,8 +73,12 @@ Every traffic batch uses four echo requests, one second apart.
 | Loose `any`, default and reply host route installed | Not needed | 0/4 |
 | Loose `any allow-default`, same routes | Not needed | 4/4 |
 | Loose `any 10`, ACL 10 permits only the secondary host | Not needed | 4/4; four ACL matches |
+| Restored symmetric strict `rx` | 4/4 replies | 0/4 |
 
 `test-results.json` contains the actual verification command responses.
+`recording-results.json` independently confirms the recorded traffic, FIB and
+counter results, including the final restoration. Console idle timeout is
+disabled in the baseline for long demonstrations.
 `show cef interface` confirmed the installed input feature. Interface
 verification counters and `show ip traffic` supplied debug-free evidence.
 Counters are cumulative: compare deltas around each batch. Suppressed
