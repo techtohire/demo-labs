@@ -1,0 +1,35 @@
+! Cisco IOSvL2 2020 (CML) — replace both private values before applying.
+hostname SW1
+ip domain-name tacacs.lab
+username breakglass privilege 15 secret REPLACE_WITH_PRIVATE_EMERGENCY_PASSWORD
+vlan 10
+ name MGMT
+exit
+interface range GigabitEthernet0/0 - 2
+ switchport mode access
+ switchport access vlan 10
+ no shutdown
+exit
+interface Vlan10
+ ip address 10.49.0.2 255.255.255.0
+ no shutdown
+exit
+aaa new-model
+tacacs server TAC1
+ address ipv4 10.49.0.10
+ key REPLACE_WITH_PRIVATE_SHARED_KEY
+exit
+aaa group server tacacs+ TAC-GROUP
+ server name TAC1
+exit
+aaa authentication login default group TAC-GROUP local
+aaa authorization exec default group TAC-GROUP local
+aaa authorization commands 15 default group TAC-GROUP local
+aaa accounting exec default start-stop group TAC-GROUP
+aaa accounting commands 15 default start-stop group TAC-GROUP
+crypto key generate rsa general-keys modulus 2048
+ip ssh version 2
+line vty 0 4
+ transport input ssh
+ login authentication default
+exit
