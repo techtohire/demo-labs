@@ -40,7 +40,7 @@ The default server is `http://127.0.0.1:3080`. `--server` and `--console-host` c
 
 The runner saves the template inventory and project/Docker baselines before creating anything. It creates a uniquely named project, adds nodes from existing templates, links them, starts them, configures the native EOS CLI over GNS3's auxiliary telnet console, and checks the traffic matrix. The main cEOS telnet console carries system startup logs; its auxiliary console launches `Cli`, the actual EOS CLI. Linux is not used to implement replacement switching.
 
-Cleanup runs in a `finally` block: stop the known owned cEOS container with a bounded timeout, stop all project nodes through GNS3, close and delete this newly created project, then remove only a residual container ID known to have been created by this run. The bounded container stop handles an observed stall in this installed cEOS/GNS3 combination. No shared templates or pre-existing projects are changed. The transcript and cleanup log are written beside the script. The runner was assembled from the API calls and native configuration used in the recorded lab; template startup times may vary.
+Cleanup runs in a `finally` block: stop the known owned cEOS container with a bounded timeout, stop all project nodes through GNS3, close and delete this newly created project, then remove only a residual container ID known to have been created by this run. The bounded container stop handles an observed stall in this installed cEOS/GNS3 combination. No shared templates or pre-existing projects are changed. The transcript and cleanup log are written beside the script. The runner was end-to-end tested on this host: all ten required traffic assertions passed, and cleanup restored its Docker and network baseline. Template startup times may vary.
 
 ## Expected matrix
 
@@ -91,6 +91,7 @@ IOL L2 XE 17.18.02 failed during container startup. The Catalyst 9000V Q200 temp
 - `endpoints.txt`: endpoint commands and inspection commands.
 - `run_lab.py`, `telnet_console.py`: GNS3 build, verification, and cleanup.
 - Traffic and fault transcripts: actual telnet output from preflight.
+- `runner-validation.txt`: successful end-to-end build, ten traffic assertions, and cleanup proof.
 - [Arista EOS VLAN configuration reference](https://www.arista.com/en/um-eos/eos-virtual-lans-vlans).
 
 Lab publication: https://github.com/techtohire/demo-labs/tree/main/2026-12-29-private-vlans

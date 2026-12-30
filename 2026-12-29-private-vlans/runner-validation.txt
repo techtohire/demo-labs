@@ -1,0 +1,271 @@
+Created own project live-demo-private-vlans-43010d 71d5d775-c4e9-45d9-b990-f29b034a4cb9
+Nodes started. Waiting for vendor EOS initialization. No external network is attached.
+Cli
+SW>
+enable
+SW#
+terminal length 0
+Pagination disabled.
+SW#
+terminal width 132
+Width set to 132 columns.
+SW#
+show version
+Arista cEOSLab
+Hardware version:
+Serial number: 7D53B2DEAFC146FD95CA462280F1FB5A
+Hardware MAC address: 0242.7799.6367
+System MAC address: 0242.7799.6367
+
+Software image version: 4.37.0F-51574443.4370F.1 (engineering build)
+Architecture: i686
+Internal build version: 4.37.0F-51574443.4370F.1
+Internal build ID: 47b59747-fb21-4c8f-9d84-cdf172f68c1d
+Image format version: 1.0
+Image optimization: None
+
+Kernel version: 7.0.0-48-generic
+
+Uptime: 1 minute
+Total memory: 259268320 kB
+Free memory: 77301484 kB
+
+SW#
+configure terminal
+SW(config)#
+hostname PVLAN-SW
+PVLAN-SW(config)#
+vlan 100
+PVLAN-SW(config-vlan-100)#
+name PRIMARY
+PVLAN-SW(config-vlan-100)#
+exit
+PVLAN-SW(config)#
+vlan 101
+PVLAN-SW(config-vlan-101)#
+name ISOLATED
+PVLAN-SW(config-vlan-101)#
+private-vlan isolated primary vlan 100
+PVLAN-SW(config-vlan-101)#
+exit
+PVLAN-SW(config)#
+vlan 102
+PVLAN-SW(config-vlan-102)#
+name COMMUNITY
+PVLAN-SW(config-vlan-102)#
+private-vlan community primary vlan 100
+PVLAN-SW(config-vlan-102)#
+exit
+PVLAN-SW(config)#
+interface Ethernet1
+PVLAN-SW(config-if-Et1)#
+description ISO-A
+PVLAN-SW(config-if-Et1)#
+switchport mode access
+PVLAN-SW(config-if-Et1)#
+switchport access vlan 101
+PVLAN-SW(config-if-Et1)#
+spanning-tree portfast
+! portfast should only be enabled on ports connected to a single host. Connecting hubs, concentrators, switches, bridges, etc. to this interface when portfast is enabled can cause temporary bridging loops. Use with CAUTION.
+PVLAN-SW(config-if-Et1)#
+exit
+PVLAN-SW(config)#
+interface Ethernet2
+PVLAN-SW(config-if-Et2)#
+description ISO-B
+PVLAN-SW(config-if-Et2)#
+switchport mode access
+PVLAN-SW(config-if-Et2)#
+switchport access vlan 101
+PVLAN-SW(config-if-Et2)#
+spanning-tree portfast
+! portfast should only be enabled on ports connected to a single host. Connecting hubs, concentrators, switches, bridges, etc. to this interface when portfast is enabled can cause temporary bridging loops. Use with CAUTION.
+PVLAN-SW(config-if-Et2)#
+exit
+PVLAN-SW(config)#
+interface Ethernet3
+PVLAN-SW(config-if-Et3)#
+description COMM-A
+PVLAN-SW(config-if-Et3)#
+switchport mode access
+PVLAN-SW(config-if-Et3)#
+switchport access vlan 102
+PVLAN-SW(config-if-Et3)#
+spanning-tree portfast
+! portfast should only be enabled on ports connected to a single host. Connecting hubs, concentrators, switches, bridges, etc. to this interface when portfast is enabled can cause temporary bridging loops. Use with CAUTION.
+PVLAN-SW(config-if-Et3)#
+exit
+PVLAN-SW(config)#
+interface Ethernet4
+PVLAN-SW(config-if-Et4)#
+description COMM-B
+PVLAN-SW(config-if-Et4)#
+switchport mode access
+PVLAN-SW(config-if-Et4)#
+switchport access vlan 102
+PVLAN-SW(config-if-Et4)#
+spanning-tree portfast
+! portfast should only be enabled on ports connected to a single host. Connecting hubs, concentrators, switches, bridges, etc. to this interface when portfast is enabled can cause temporary bridging loops. Use with CAUTION.
+PVLAN-SW(config-if-Et4)#
+exit
+PVLAN-SW(config)#
+interface Ethernet5
+PVLAN-SW(config-if-Et5)#
+description PROM-SERVER
+PVLAN-SW(config-if-Et5)#
+switchport mode access
+PVLAN-SW(config-if-Et5)#
+switchport access vlan 100
+PVLAN-SW(config-if-Et5)#
+spanning-tree portfast
+! portfast should only be enabled on ports connected to a single host. Connecting hubs, concentrators, switches, bridges, etc. to this interface when portfast is enabled can cause temporary bridging loops. Use with CAUTION.
+PVLAN-SW(config-if-Et5)#
+end
+PVLAN-SW#
+show vlan private-vlan
+Primary Secondary Type        Ports
+------- --------- ----------- -------------------------------
+100     102       community   Et3, Et4, Et5
+100     101       isolated    Et1, Et2, Et5
+PVLAN-SW#
+ip 10.100.0.11/24 10.100.0.1
+Checking for duplicate address...
+ISO-A : 10.100.0.11 255.255.255.0 gateway 10.100.0.1
+
+
+ISO-A>
+ip 10.100.0.12/24 10.100.0.1
+Checking for duplicate address...
+ISO-B : 10.100.0.12 255.255.255.0 gateway 10.100.0.1
+
+
+ISO-B>
+ip 10.100.0.13/24 10.100.0.1
+Checking for duplicate address...
+COMM-A : 10.100.0.13 255.255.255.0 gateway 10.100.0.1
+
+
+COMM-A>
+ip 10.100.0.14/24 10.100.0.1
+Checking for duplicate address...
+COMM-B : 10.100.0.14 255.255.255.0 gateway 10.100.0.1
+
+
+COMM-B>
+
+
+Welcome to Alpine Linux 3.23
+
+Kernel 6.18.7-0-virt on x86_64 (/dev/ttyS0)
+
+
+
+localhost login:
+root
+Welcome to Alpine!
+
+The Alpine Wiki contains a large amount of how-to guides and general
+information about administrating Alpine systems.
+See <https://wiki.alpinelinux.org/>.
+
+You can setup the system with the command: setup-alpine
+
+You may change this message by editing /etc/motd.
+
+localhost:~#
+hostname PROM-SERVER
+PROM-SERVER:~#
+ip link set eth0 up
+PROM-SERVER:~#
+ip address add 10.100.0.1/24 dev eth0
+PROM-SERVER:~#
+ping 10.100.0.12 -c 3
+
+host (10.100.0.12) not reachable
+
+
+ISO-A>
+ISO-A -> 10.100.0.12: expected DENY, replies=0, PASS
+ping 10.100.0.11 -c 3
+
+host (10.100.0.11) not reachable
+
+
+ISO-B>
+ISO-B -> 10.100.0.11: expected DENY, replies=0, PASS
+ping 10.100.0.14 -c 3
+
+84 bytes from 10.100.0.14 icmp_seq=1 ttl=64 time=1.203 ms
+84 bytes from 10.100.0.14 icmp_seq=2 ttl=64 time=2.005 ms
+84 bytes from 10.100.0.14 icmp_seq=3 ttl=64 time=2.288 ms
+
+
+COMM-A>
+COMM-A -> 10.100.0.14: expected ALLOW, replies=3, PASS
+ping 10.100.0.13 -c 3
+
+84 bytes from 10.100.0.13 icmp_seq=1 ttl=64 time=1.966 ms
+84 bytes from 10.100.0.13 icmp_seq=2 ttl=64 time=2.157 ms
+84 bytes from 10.100.0.13 icmp_seq=3 ttl=64 time=1.800 ms
+
+
+COMM-B>
+COMM-B -> 10.100.0.13: expected ALLOW, replies=3, PASS
+ping 10.100.0.11 -c 3
+
+host (10.100.0.11) not reachable
+
+
+COMM-A>
+COMM-A -> 10.100.0.11: expected DENY, replies=0, PASS
+ping 10.100.0.13 -c 3
+
+host (10.100.0.13) not reachable
+
+
+ISO-A>
+ISO-A -> 10.100.0.13: expected DENY, replies=0, PASS
+ping 10.100.0.1 -c 3
+
+84 bytes from 10.100.0.1 icmp_seq=1 ttl=64 time=1.620 ms
+84 bytes from 10.100.0.1 icmp_seq=2 ttl=64 time=2.022 ms
+84 bytes from 10.100.0.1 icmp_seq=3 ttl=64 time=2.220 ms
+
+
+ISO-A>
+ISO-A -> 10.100.0.1: expected ALLOW, replies=3, PASS
+ping 10.100.0.1 -c 3
+
+84 bytes from 10.100.0.1 icmp_seq=1 ttl=64 time=1.281 ms
+84 bytes from 10.100.0.1 icmp_seq=2 ttl=64 time=2.251 ms
+84 bytes from 10.100.0.1 icmp_seq=3 ttl=64 time=1.969 ms
+
+
+ISO-B>
+ISO-B -> 10.100.0.1: expected ALLOW, replies=3, PASS
+ping 10.100.0.1 -c 3
+
+84 bytes from 10.100.0.1 icmp_seq=1 ttl=64 time=1.149 ms
+84 bytes from 10.100.0.1 icmp_seq=2 ttl=64 time=2.217 ms
+84 bytes from 10.100.0.1 icmp_seq=3 ttl=64 time=1.914 ms
+
+
+COMM-A>
+COMM-A -> 10.100.0.1: expected ALLOW, replies=3, PASS
+ping 10.100.0.1 -c 3
+
+84 bytes from 10.100.0.1 icmp_seq=1 ttl=64 time=1.248 ms
+84 bytes from 10.100.0.1 icmp_seq=2 ttl=64 time=2.079 ms
+84 bytes from 10.100.0.1 icmp_seq=3 ttl=64 time=1.937 ms
+
+
+COMM-B>
+COMM-B -> 10.100.0.1: expected ALLOW, replies=3, PASS
+Required traffic matrix passed on the real EOS node.
+Stopped owned container cc4354e77d056f2c086c9ce2cb23f9f16b1ea65ec576d0ea9f0be78e1d258317 rc=0
+POST /projects/71d5d775-c4e9-45d9-b990-f29b034a4cb9/nodes/stop OK
+POST /projects/71d5d775-c4e9-45d9-b990-f29b034a4cb9/close OK
+DELETE /projects/71d5d775-c4e9-45d9-b990-f29b034a4cb9 OK
+docker-after.txt IDs match baseline: True
+networks-after.txt IDs match baseline: True
+Own project absent: True
