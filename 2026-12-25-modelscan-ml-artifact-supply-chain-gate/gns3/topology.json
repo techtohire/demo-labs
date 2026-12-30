@@ -1,0 +1,14 @@
+{
+  "project_name": "ag-demo-modelscan-ml-artifact-supply-chain-gate",
+  "nodes": [
+    {"name": "ML-DataScientist", "template": "FRR-Docker (frrouting/frr:latest)", "zone": "ML Dev Zone", "interfaces": {"eth0": "10.106.10.10/24"}},
+    {"name": "Edge-FRR-FW", "template": "FRR-Docker (frrouting/frr:latest)", "zone": "Firewall Boundary", "interfaces": {"eth0": "10.106.10.1/24", "eth1": "172.16.106.1/24", "eth2": "198.51.100.1/24"}},
+    {"name": "ModelScan-Gate", "template": "FRR-Docker (frrouting/frr:latest)", "zone": "Air-Gapped AI Security DMZ", "interfaces": {"eth0": "172.16.106.10/24"}},
+    {"name": "Prod-ML-Registry", "template": "FRR-Docker (frrouting/frr:latest)", "zone": "Production MLOps Registry", "interfaces": {"eth0": "198.51.100.20/24"}}
+  ],
+  "links": [
+    {"a": "ML-DataScientist:eth0", "b": "Edge-FRR-FW:eth0", "subnet": "10.106.10.0/24"},
+    {"a": "Edge-FRR-FW:eth1", "b": "ModelScan-Gate:eth0", "subnet": "172.16.106.0/24"},
+    {"a": "Edge-FRR-FW:eth2", "b": "Prod-ML-Registry:eth0", "subnet": "198.51.100.0/24"}
+  ]
+}
