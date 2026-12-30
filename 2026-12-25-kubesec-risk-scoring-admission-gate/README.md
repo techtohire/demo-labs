@@ -1,33 +1,37 @@
-# ControlPlane Kubesec v2.15.0 Quantitative Risk-Scoring K8s Admission Gate (GNS3 Lab)
+# ControlPlane Kubesec Quantitative Risk-Scoring K8s Admission Gate
 
-- **Upstream Repository:** https://github.com/controlplaneio/kubesec (`1,493★`, `v2.15.0`)
-- **Category:** SecOps
-- **Topology Diagram:** `gns3/topology.png`
+Watch the demo: https://www.youtube.com/watch?v=nWS_sP_HQ04
 
-## Architecture Overview
-A 4-node, 3-zone GNS3 network lab enforcing **quantitative Kubernetes risk scoring** (`score >= +5` and zero critical findings) with **`controlplaneio/kubesec v2.15.0`** air-gapped before any Pod manifest reaches `Prod-K8s-API`:
+## Overview
 
-| Node | Zone | Interface / IP | Role |
-|---|---|---|---|
-| `DevSecOps-Client` | DevSecOps Zone | `eth0`: `10.111.10.10/24` | Submits Pod YAML manifests |
-| `Edge-FRR-FW` | Firewall Boundary | `eth0`: `10.111.10.1`, `eth1`: `172.16.111.1`, `eth2`: `198.51.100.1` | Drops direct `10.111.10.0/24 -> 198.51.100.0/24` API bypasses |
-| `Kubesec-Risk-Gate` | Air-Gapped Risk DMZ | `eth0`: `172.16.111.10/24` (`:8080`) | Runs `kubesec scan <file>` offline enforcing `score >= +5` & zero critical rules |
-| `Prod-K8s-API` | Production API | `eth0`: `198.51.100.20/24` (`:8080`) | Accepts ONLY high-score hardened pods + records `tcpdump` proof |
+GNS3 Live Masterclass #198 — Kubesec Risk-Scoring K8s Gate
 
-## Two Replication Paths
-- **Option A (Portable GNS3 Archive):** In GNS3, click **File -> Import portable project** and select `gns3/kubesec-risk-scoring-admission-gate.gns3project`.
-- **Option B (From Scratch via REST API):**
-  ```bash
-  export GNS3_SERVER=http://127.0.0.1:3080
-  python3 scripts/build_gns3_lab.py
-  python3 scripts/setup_lab.py
-  python3 scripts/verify.py
-  ```
+Hands-on GNS3 live lab walkthrough covering SecOps with full automated verification and wire packet capture proof.
 
-## Verification (`scripts/verify.py`)
-1. `T1_FW_BLOCKS_DIRECT_API_BYPASS`: Direct `POST` to `198.51.100.20:8080` is dropped at `Edge-FRR-FW`.
-2. `T2_HIGH_SCORE_HARDENED_POD_APPROVED_200`: Hardened Pod scoring `>= +5` passes (`HTTP 200`).
-3. `T3_KUBESEC_BLOCKS_NEGATIVE_SCORE_CRITICAL_POD_403`: Blocks privileged/`SYS_ADMIN`/`hostNetwork`/`hostPID` Pod with negative risk score (`HTTP 403`).
-4. `T4_KUBESEC_BLOCKS_UNDERHARDENED_LOW_SCORE_403`: Blocks bare unhardened Pod scoring below `+5` (`HTTP 403`).
-5. `T5_STATS_AND_API_LEDGER_HIGH_SCORE_ONLY`: Confirms 1 high-score pod applied and 0 risky/low-score pods stored.
-6. `T6_WIRE_PCAP_HARDENED_HIGH_SCORE_ONLY`: WAN packet capture proves zero direct bypass traffic and zero rejected YAML bytes on the cluster wire.
+Upstream GitHub Repository: https://github.com/controlplaneio/kubesec
+
+Chapters:
+00:00 Intro: ControlPlane Kubesec v2.15.0 Quantitative Risk-Scoring Kubernetes Admission Gate
+02:37 Core Concepts & Jargon Demystified: Kubesec Risk Scoring, Critical Penalties (-78), Hardening Floor (+5) & Offline Schemas
+05:11 4-Node Segmented Air-Gapped Kubesec Quantitative Risk-Scoring Gate Topology
+06:32 Hop-by-Hop Walk #1: Direct API Drop & Score +10 Hardened Pod Applied (HTTP 200)
+07:49 Hop-by-Hop Walk #2: Score -78 Critical & Score 0 Bare Default Blocked (HTTP 403) — Clean Audit
+09:02 Config Files & Syntax Walkthrough: edge-fw-iptables.sh & kubesec_gate.py
+10:54 Live GNS3 CLI #1: Forced Hairpin Firewall Rules & Live Prometheus + Grafana OSS Install
+12:36 Live GNS3 CLI #2: Direct K8s Bypass Timeout & Score +10 Hardened Pod Applied (HTTP 200)
+13:26 Live GNS3 CLI #3: Score -78 & Score 0 Blocked (403) + Gate Stats & Production Ledger Audit
+14:53 Live Light-Theme Web GUIs: Prometheus Scrape Targets & Grafana OSS Kubesec Risk-Scoring Dashboard
+16:26 Knowledge Check Quiz: Test Your ControlPlane Kubesec Risk-Scoring Gate Mastery
+18:47 Enterprise Kubesec Risk-Scoring Blueprint, Key Takeaways & Next Steps
+
+## Contents
+
+- `README.md` — this file
+- `demo-walkthrough.md` — step-by-step walkthrough of the demo
+- `kubesec-risk-scoring-admission-gate-chapters.txt` — video chapter timestamps
+- `kubesec-risk-scoring-admission-gate-youtube-description.txt` — the video description text
+- `scripts/` — build_gns3_lab.py, setup_lab.py, verify.py
+- `configs/` — edge-fw-iptables.sh, kubesec_gate.py, prod_k8s_receiver.py
+- `gns3/` — kubesec-risk-scoring-admission-gate.gns3, topology.json
+
+These files accompany the video on the Network Technician channel.
