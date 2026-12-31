@@ -1,0 +1,63 @@
+name: ag-evpn-vxlan-clos
+
+mgmt:
+  network: clab-evpn-clos
+  ipv4-subnet: 172.29.60.0/24
+
+topology:
+  nodes:
+    spine-1:
+      kind: linux
+      image: frrouting/frr:latest
+      mgmt-ipv4: 172.29.60.11
+      binds:
+        - daemons:/etc/frr/daemons
+        - spine-1.conf:/etc/frr/frr.conf
+
+    spine-2:
+      kind: linux
+      image: frrouting/frr:latest
+      mgmt-ipv4: 172.29.60.12
+      binds:
+        - daemons:/etc/frr/daemons
+        - spine-2.conf:/etc/frr/frr.conf
+
+    leaf-1:
+      kind: linux
+      image: frrouting/frr:latest
+      mgmt-ipv4: 172.29.60.21
+      binds:
+        - daemons:/etc/frr/daemons
+        - leaf-1.conf:/etc/frr/frr.conf
+
+    leaf-2:
+      kind: linux
+      image: frrouting/frr:latest
+      mgmt-ipv4: 172.29.60.22
+      binds:
+        - daemons:/etc/frr/daemons
+        - leaf-2.conf:/etc/frr/frr.conf
+
+    tenant-host-a:
+      kind: linux
+      image: frrouting/frr:latest
+      mgmt-ipv4: 172.29.60.31
+      exec:
+        - ip addr add 10.100.10.11/24 dev eth1
+        - ip link set eth1 up
+
+    tenant-host-b:
+      kind: linux
+      image: frrouting/frr:latest
+      mgmt-ipv4: 172.29.60.32
+      exec:
+        - ip addr add 10.100.10.12/24 dev eth1
+        - ip link set eth1 up
+
+  links:
+    - endpoints: ["leaf-1:eth1", "spine-1:eth1"]
+    - endpoints: ["leaf-1:eth2", "spine-2:eth1"]
+    - endpoints: ["leaf-2:eth1", "spine-1:eth2"]
+    - endpoints: ["leaf-2:eth2", "spine-2:eth2"]
+    - endpoints: ["tenant-host-a:eth1", "leaf-1:eth3"]
+    - endpoints: ["tenant-host-b:eth1", "leaf-2:eth3"]
