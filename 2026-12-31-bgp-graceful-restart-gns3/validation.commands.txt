@@ -1,0 +1,22 @@
+# Run these on R1's VyOS operational CLI.
+show bgp summary
+show bgp ipv4 unicast
+show ip route bgp
+show bgp neighbors 10.77.0.2 | match Restart
+show bgp neighbors 10.77.0.2 | match IPv4
+
+# Administrative shutdown contrast, run in R2's VyOS configuration CLI.
+configure
+set protocols bgp neighbor 10.77.0.1 shutdown
+commit
+delete protocols bgp neighbor 10.77.0.1 shutdown
+commit
+exit
+
+# Explicit capability disable and restore, run in R2's configuration CLI.
+configure
+set protocols bgp neighbor 10.77.0.1 graceful-restart disable
+commit
+set protocols bgp neighbor 10.77.0.1 graceful-restart enable
+commit
+exit

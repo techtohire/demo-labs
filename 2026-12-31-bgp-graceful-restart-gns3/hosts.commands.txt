@@ -1,0 +1,8 @@
+# H1, CML Alpine 3.23.3 Host
+ip addr add 10.1.0.10/24 dev eth0
+ip route add default via 10.1.0.1
+ping -c 3 10.2.0.10
+
+# H2, CML Alpine 3.23.3 Host
+ip addr add 10.2.0.10/24 dev eth0
+ip route add default via 10.2.0.1

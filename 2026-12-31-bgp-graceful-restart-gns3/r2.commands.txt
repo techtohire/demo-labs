@@ -1,0 +1,18 @@
+configure
+set system host-name r2
+set interfaces ethernet eth2 address 10.77.0.2/30
+set interfaces ethernet eth3 address 10.2.0.1/24
+set interfaces loopback lo address 10.2.2.2/32
+set protocols bgp system-as 65002
+set protocols bgp parameters router-id 10.2.2.2
+set protocols bgp neighbor 10.77.0.1 remote-as 65001
+set protocols bgp neighbor 10.77.0.1 address-family ipv4-unicast
+set protocols bgp neighbor 10.77.0.1 graceful-restart enable
+set protocols bgp address-family ipv4-unicast network 10.2.0.0/24
+set protocols bgp address-family ipv4-unicast network 10.2.2.2/32
+set protocols bgp parameters graceful-restart stalepath-time 360
+set protocols bgp timers holdtime 15
+set protocols bgp timers keepalive 5
+commit
+save
+exit
