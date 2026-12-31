@@ -1,0 +1,93 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1320 660" width="1320" height="660" style="font-family:'DejaVu Sans',Arial,sans-serif; background:#F8FAFC;">
+  <defs>
+    <marker id="arr-blue" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="8" markerHeight="8" orient="auto-start-reverse"><path d="M0,1 L9,5 L0,9 Z" fill="#2563EB"/></marker>
+    <marker id="arr-green" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="8" markerHeight="8" orient="auto-start-reverse"><path d="M0,1 L9,5 L0,9 Z" fill="#059669"/></marker>
+    <marker id="arr-amber" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="8" markerHeight="8" orient="auto-start-reverse"><path d="M0,1 L9,5 L0,9 Z" fill="#D97706"/></marker>
+    <marker id="arr-red" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="8" markerHeight="8" orient="auto-start-reverse"><path d="M0,1 L9,5 L0,9 Z" fill="#DC2626"/></marker>
+  </defs>
+
+  <rect x="24" y="18" width="1272" height="64" rx="12" fill="#FFFFFF" stroke="#CBD5E1" stroke-width="2"/>
+  <text x="48" y="47" font-size="22" font-weight="900" fill="#0F172A">Plow (v1.4.0) Multi-AS FRR eBGP HTTP Latency &amp; Rate-Limit Monitoring — GNS3 Lab</text>
+  <text x="48" y="70" font-size="13.5" font-weight="700" fill="#475569">Plow Monitor (.10.10) → AS 65421 Edge FW ↔ AS 65422 Core (45ms netem) → Token-Bucket API Origin (.20.10:8080)</text>
+
+  <rect x="24" y="102" width="276" height="444" rx="14" fill="#EFF6FF" stroke="#93C5FD" stroke-width="2"/>
+  <text x="162" y="130" text-anchor="middle" font-size="14" font-weight="900" fill="#1D4ED8">MONITOR LAN (.10.0/24)</text>
+
+  <rect x="328" y="102" width="644" height="444" rx="14" fill="#FFFBEB" stroke="#FCD34D" stroke-width="2"/>
+  <text x="650" y="130" text-anchor="middle" font-size="14" font-weight="900" fill="#B45309">MULTI-AS FRR eBGP TRANSIT (172.16.142.0/30) &amp; WAN</text>
+
+  <rect x="1000" y="102" width="296" height="444" rx="14" fill="#ECFDF5" stroke="#6EE7B7" stroke-width="2"/>
+  <text x="1148" y="130" text-anchor="middle" font-size="14" font-weight="900" fill="#047857">API ORIGIN ZONE (.20.0/24)</text>
+
+  <!-- Plow-Monitor -->
+  <rect x="44" y="170" width="236" height="222" rx="12" fill="#FFFFFF" stroke="#2563EB" stroke-width="3"/>
+  <text x="162" y="202" text-anchor="middle" font-size="18" font-weight="900" fill="#0F172A">Plow-Monitor</text>
+  <text x="162" y="226" text-anchor="middle" font-size="13" font-weight="800" fill="#2563EB">eth0: 10.142.10.10/24</text>
+  <text x="162" y="248" text-anchor="middle" font-size="12" font-weight="700" fill="#334155">six-ddc/plow v1.4.0 (Go)</text>
+  <rect x="60" y="262" width="204" height="30" rx="6" fill="#ECFDF5" stroke="#6EE7B7"/>
+  <text x="162" y="282" text-anchor="middle" font-size="12" font-weight="800" fill="#047857">Baseline p95 &lt; 25ms OK</text>
+  <rect x="60" y="302" width="204" height="30" rx="6" fill="#FFFBEB" stroke="#FCD34D"/>
+  <text x="162" y="322" text-anchor="middle" font-size="12" font-weight="800" fill="#B45309">45ms Fault → SLO Breach</text>
+  <rect x="60" y="342" width="204" height="30" rx="6" fill="#FEF2F2" stroke="#FCA5A5"/>
+  <text x="162" y="362" text-anchor="middle" font-size="12" font-weight="800" fill="#B91C1C">Burst → Counts HTTP 429</text>
+
+  <!-- Edge-FRR-AS65421 -->
+  <rect x="352" y="164" width="268" height="196" rx="12" fill="#FFFFFF" stroke="#0F172A" stroke-width="3"/>
+  <text x="486" y="196" text-anchor="middle" font-size="17" font-weight="900" fill="#0F172A">Edge-FRR-AS65421</text>
+  <text x="486" y="219" text-anchor="middle" font-size="12" font-weight="800" fill="#B45309">eth0:.10.1 | eth1:.142.1</text>
+  <rect x="368" y="234" width="236" height="30" rx="6" fill="#EFF6FF" stroke="#93C5FD"/>
+  <text x="486" y="254" text-anchor="middle" font-size="11.5" font-weight="800" fill="#1D4ED8">eBGP AS 65421 (adv .10.0/24)</text>
+  <rect x="368" y="274" width="236" height="30" rx="6" fill="#FEF2F2" stroke="#FCA5A5"/>
+  <text x="486" y="294" text-anchor="middle" font-size="11.5" font-weight="800" fill="#B91C1C">iptables-nft: DROP eth2 WAN</text>
+  <text x="486" y="336" text-anchor="middle" font-size="11.5" font-weight="700" fill="#475569">Permits .10.10 → .20.10:8080</text>
+
+  <!-- Core-FRR-AS65422 -->
+  <rect x="688" y="164" width="260" height="196" rx="12" fill="#FFFFFF" stroke="#D97706" stroke-width="3"/>
+  <text x="818" y="196" text-anchor="middle" font-size="17" font-weight="900" fill="#0F172A">Core-FRR-AS65422</text>
+  <text x="818" y="219" text-anchor="middle" font-size="12" font-weight="800" fill="#B45309">eth0:.142.2 | eth1:.20.1</text>
+  <rect x="704" y="234" width="228" height="30" rx="6" fill="#EFF6FF" stroke="#93C5FD"/>
+  <text x="818" y="254" text-anchor="middle" font-size="11.5" font-weight="800" fill="#1D4ED8">eBGP AS 65422 (adv .20.0/24)</text>
+  <rect x="704" y="274" width="228" height="30" rx="6" fill="#FFFBEB" stroke="#FCD34D"/>
+  <text x="818" y="294" text-anchor="middle" font-size="11.5" font-weight="800" fill="#B45309">tc netem: 45ms Delay Test</text>
+  <text x="818" y="336" text-anchor="middle" font-size="11.5" font-weight="700" fill="#475569">PCAP Captured on Transit</text>
+
+  <!-- WAN-Attacker -->
+  <rect x="352" y="420" width="268" height="106" rx="12" fill="#FFFFFF" stroke="#DC2626" stroke-width="3"/>
+  <text x="486" y="450" text-anchor="middle" font-size="17" font-weight="900" fill="#0F172A">WAN-Attacker</text>
+  <text x="486" y="472" text-anchor="middle" font-size="12.5" font-weight="700" fill="#334155">eth0: 198.51.100.20/24</text>
+  <rect x="372" y="484" width="228" height="28" rx="6" fill="#FEF2F2" stroke="#FCA5A5"/>
+  <text x="486" y="502" text-anchor="middle" font-size="12" font-weight="800" fill="#B91C1C">DROPPED COLD (0 Transit Pkts)</text>
+
+  <!-- API-Origin -->
+  <rect x="1020" y="170" width="256" height="222" rx="12" fill="#FFFFFF" stroke="#059669" stroke-width="3"/>
+  <text x="1148" y="202" text-anchor="middle" font-size="18" font-weight="900" fill="#0F172A">API-Origin</text>
+  <text x="1148" y="226" text-anchor="middle" font-size="13" font-weight="800" fill="#047857">eth0: 10.142.20.10:8080</text>
+  <rect x="1036" y="248" width="224" height="30" rx="6" fill="#ECFDF5" stroke="#6EE7B7"/>
+  <text x="1148" y="268" text-anchor="middle" font-size="12" font-weight="800" fill="#047857">/api/v1/health → 200 OK</text>
+  <rect x="1036" y="288" width="224" height="30" rx="6" fill="#FEF2F2" stroke="#FCA5A5"/>
+  <text x="1148" y="308" text-anchor="middle" font-size="12" font-weight="800" fill="#B91C1C">/api/v1/orders → 20 rps / 429</text>
+  <rect x="1036" y="328" width="224" height="30" rx="6" fill="#EFF6FF" stroke="#93C5FD"/>
+  <text x="1148" y="348" text-anchor="middle" font-size="12" font-weight="800" fill="#1D4ED8">Verified via eBGP Transit</text>
+
+  <!-- Links -->
+  <path d="M 280 262 L 346 262" fill="none" stroke="#2563EB" stroke-width="4" marker-end="url(#arr-blue)"/>
+  <path d="M 620 262 L 682 262" fill="none" stroke="#D97706" stroke-width="4" marker-end="url(#arr-amber)"/>
+  <path d="M 948 262 L 1014 262" fill="none" stroke="#059669" stroke-width="4" marker-end="url(#arr-green)"/>
+  <path d="M 486 420 L 486 366" fill="none" stroke="#DC2626" stroke-width="4" stroke-dasharray="7,4" marker-end="url(#arr-red)"/>
+
+  <!-- PCAP Callout -->
+  <rect x="692" y="424" width="252" height="58" rx="10" fill="#FFFFFF" stroke="#D97706" stroke-width="2"/>
+  <text x="818" y="448" text-anchor="middle" font-size="12.5" font-weight="900" fill="#B45309">Live eBGP Transit PCAP</text>
+  <text x="818" y="468" text-anchor="middle" font-size="11.5" font-weight="700" fill="#334155">172.16.142.1 ↔ .2 (0 WAN)</text>
+
+  <!-- Legend -->
+  <rect x="24" y="566" width="1272" height="70" rx="12" fill="#FFFFFF" stroke="#CBD5E1" stroke-width="2"/>
+  <line x1="60" y1="601" x2="112" y2="601" stroke="#2563EB" stroke-width="4" marker-end="url(#arr-blue)"/>
+  <text x="124" y="606" font-size="13.5" font-weight="800" fill="#0F172A">Plow HTTP Probes (:8080)</text>
+  <line x1="410" y1="601" x2="462" y2="601" stroke="#D97706" stroke-width="4" marker-end="url(#arr-amber)"/>
+  <text x="474" y="606" font-size="13.5" font-weight="800" fill="#0F172A">eBGP Transit + 45ms netem</text>
+  <line x1="770" y1="601" x2="822" y2="601" stroke="#059669" stroke-width="4" marker-end="url(#arr-green)"/>
+  <text x="834" y="606" font-size="13.5" font-weight="800" fill="#0F172A">API-Origin (200 / 429)</text>
+  <line x1="1064" y1="601" x2="1116" y2="601" stroke="#DC2626" stroke-width="4" stroke-dasharray="7,4" marker-end="url(#arr-red)"/>
+  <text x="1128" y="606" font-size="13.5" font-weight="800" fill="#0F172A">Blocked WAN</text>
+</svg>

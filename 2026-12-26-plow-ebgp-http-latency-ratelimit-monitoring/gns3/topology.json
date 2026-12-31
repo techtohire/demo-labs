@@ -1,0 +1,17 @@
+{
+  "project_name": "ag-demo-plow-ebgp-http-latency-ratelimit-monitoring",
+  "slug": "plow-ebgp-http-latency-ratelimit-monitoring",
+  "nodes": [
+    {"name": "Plow-Monitor", "template": "FRR - LabForge", "zone": "Monitor LAN", "interfaces": [{"name": "eth0", "ip": "10.142.10.10/24", "gateway": "10.142.10.1"}], "role": "Runs six-ddc/plow v1.4.0 JSON HTTP latency percentile & rate-limit probes"},
+    {"name": "Edge-FRR-AS65421", "template": "FRR - LabForge", "zone": "AS 65421 Edge + FW", "asn": 65421, "interfaces": [{"name": "eth0", "ip": "10.142.10.1/24"}, {"name": "eth1", "ip": "172.16.142.1/30"}, {"name": "eth2", "ip": "198.51.100.1/24"}], "role": "FRR eBGP AS 65421 + iptables-nft WAN drop firewall"},
+    {"name": "Core-FRR-AS65422", "template": "Cisco IOSv 15.9.3-M12 (CML)", "zone": "AS 65422 Core", "asn": 65422, "interfaces": [{"name": "GigabitEthernet0/0", "ip": "172.16.142.2/30"}, {"name": "GigabitEthernet0/1", "ip": "10.142.20.1/24"}], "role": "Real Cisco IOSv 15.9.3-M12 core eBGP AS 65422 router"},
+    {"name": "API-Origin", "template": "FRR - LabForge", "zone": "API Origin Zone", "interfaces": [{"name": "eth0", "ip": "10.142.20.10/24", "gateway": "10.142.20.1"}], "services": ["HTTP/1.1 Token-Bucket API on :8080"], "role": "Serves /api/v1/health (200) and /api/v1/orders (20 rps token-bucket -> 429)"},
+    {"name": "WAN-Attacker", "template": "FRR - LabForge", "zone": "Untrusted WAN", "interfaces": [{"name": "eth0", "ip": "198.51.100.20/24", "gateway": "198.51.100.1"}], "role": "External probe source blocked cold at Edge-FRR-AS65421 eth2"}
+  ],
+  "links": [
+    {"a": "Plow-Monitor:eth0", "b": "Edge-FRR-AS65421:eth0", "subnet": "10.142.10.0/24"},
+    {"a": "Edge-FRR-AS65421:eth1", "b": "Core-FRR-AS65422:eth0", "subnet": "172.16.142.0/30", "pcap_capture": "captures/plow-ebgp-transit.pcap"},
+    {"a": "Core-FRR-AS65422:eth1", "b": "API-Origin:eth0", "subnet": "10.142.20.0/24"},
+    {"a": "Edge-FRR-AS65421:eth2", "b": "WAN-Attacker:eth0", "subnet": "198.51.100.0/24"}
+  ]
+}
