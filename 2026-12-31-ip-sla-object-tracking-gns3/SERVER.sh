@@ -12,3 +12,4 @@ ip addr show eth0
 ip addr show eth1
 ip addr show lo
 command -v iperf3
+iperf3 -s -D -B 10.10.100.10
