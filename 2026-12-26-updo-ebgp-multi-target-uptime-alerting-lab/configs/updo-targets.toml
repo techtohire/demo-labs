@@ -1,0 +1,25 @@
+# Multi-target TOML monitoring config for Owloops/updo v0.6.3
+[global]
+refresh_interval = 1
+timeout = 2
+receive_alert = true
+webhook_url = "http://10.158.30.10:9090/webhook"
+webhook_headers = ["X-Webhook-Secret: lab-updo-alert-2026"]
+
+[[targets]]
+name = "api-health"
+url = "http://10.158.20.10:8080/health"
+assert_text = "STATUS:HEALTHY"
+headers = ["X-Probe-Source: noc-updo"]
+
+[[targets]]
+name = "payments-checkout"
+url = "http://10.158.20.10:8080/checkout"
+assert_text = "CHECKOUT_READY"
+headers = ["X-Probe-Source: noc-updo"]
+
+[[targets]]
+name = "customer-portal"
+url = "http://10.158.20.10:8080/portal"
+assert_text = "PORTAL_ONLINE"
+headers = ["X-Probe-Source: noc-updo"]

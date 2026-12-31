@@ -1,0 +1,47 @@
+! Edge-Arista-AS65581 (Arista cEOS 4.37.0F) — Multi-Vendor eBGP with Cisco IOSv AS 65582 + WAN ACL
+hostname Edge-Arista-AS65581
+ip routing
+!
+ip access-list WAN-DMZ-DENY
+   10 deny ip 198.51.100.0/24 10.158.20.0/24
+   20 deny ip 198.51.100.0/24 10.158.30.0/24
+   30 permit ip any any
+!
+interface Ethernet1
+   description NOC-Updo-Monitor LAN (10.158.10.0/24)
+   no switchport
+   ip address 10.158.10.1/24
+   no shutdown
+!
+interface Ethernet2
+   description eBGP Transit to Cisco-Core-AS65582 (10.158.12.0/30)
+   no switchport
+   ip address 10.158.12.1/30
+   no shutdown
+!
+interface Ethernet3
+   description Webhook-Alert-Sink SOC Zone (10.158.30.0/24)
+   no switchport
+   ip address 10.158.30.1/24
+   no shutdown
+!
+interface Ethernet4
+   description Untrusted WAN-Attacker Segment (198.51.100.0/24)
+   no switchport
+   ip address 198.51.100.1/24
+   ip access-group WAN-DMZ-DENY in
+   no shutdown
+!
+router bgp 65581
+   router-id 10.158.12.1
+   no bgp default ipv4-unicast
+   neighbor 10.158.12.2 remote-as 65582
+   neighbor 10.158.12.2 description Cisco-Core-AS65582
+   neighbor 10.158.12.2 timers 3 9
+   !
+   address-family ipv4
+      neighbor 10.158.12.2 activate
+      network 10.158.10.0/24
+      network 10.158.30.0/24
+!
+end

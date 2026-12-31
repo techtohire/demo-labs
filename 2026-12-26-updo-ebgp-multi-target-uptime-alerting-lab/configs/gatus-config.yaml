@@ -1,0 +1,40 @@
+# Gatus v5.38.0 Light-Theme Native Status Page UI (NOC-Updo-Monitor :8085)
+web:
+  port: 8085
+ui:
+  title: "NetOps Multi-Vendor eBGP Status Page (Arista ↔ Cisco IOSv)"
+  header: "Gatus Live Endpoint Assertions — App-Cluster-DMZ"
+  default-sort-by: name
+  dark-mode: false
+
+endpoints:
+  - name: api-health
+    group: dmz-production
+    url: "http://10.158.20.10:8080/health"
+    interval: 2s
+    conditions:
+      - "[STATUS] == 200"
+      - "[BODY] == pat(*STATUS:HEALTHY*)"
+
+  - name: payments-checkout
+    group: dmz-production
+    url: "http://10.158.20.10:8080/checkout"
+    interval: 2s
+    conditions:
+      - "[STATUS] == 200"
+      - "[BODY] == pat(*CHECKOUT_READY*)"
+
+  - name: customer-portal
+    group: dmz-production
+    url: "http://10.158.20.10:8080/portal"
+    interval: 2s
+    conditions:
+      - "[STATUS] == 200"
+      - "[BODY] == pat(*PORTAL_ONLINE*)"
+
+  - name: webhook-alert-sink
+    group: soc-alerting
+    url: "http://10.158.30.10:9090/alerts"
+    interval: 3s
+    conditions:
+      - "[STATUS] == 200"

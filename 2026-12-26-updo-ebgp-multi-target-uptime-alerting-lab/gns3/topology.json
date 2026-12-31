@@ -1,0 +1,20 @@
+{
+  "project_name": "ag-demo-updo-ebgp-multi-target-uptime-alerting-lab",
+  "featured_repo": "https://github.com/Owloops/updo",
+  "version": "v0.6.3",
+  "nodes": [
+    {"name": "NOC-Updo-Monitor", "template": "FRR - LabForge", "interfaces": {"eth0": "10.158.10.10/24"}, "role": "Runs Owloops/updo v0.6.3 multi-target TOML probes, JSON logging, and webhook alerts"},
+    {"name": "Edge-FRR-AS65581", "template": "FRR - LabForge", "asn": 65581, "interfaces": {"eth0": "10.158.10.1/24", "eth1": "10.158.12.1/30", "eth2": "10.158.30.1/24", "eth3": "198.51.100.1/24"}, "role": "FRR eBGP AS 65581 router + iptables-nft firewall"},
+    {"name": "Core-FRR-AS65582", "hostname": "Cisco-Core-AS65582", "template": "Cisco IOSv 15.9.3-M12 (CML)", "asn": 65582, "interfaces": {"Gi0/0": "10.158.12.2/30", "Gi0/1": "10.158.20.1/24"}, "role": "Cisco IOSv 15.9.3-M12 eBGP AS 65582 core router advertising 10.158.20.0/24 App DMZ"},
+    {"name": "App-Cluster-DMZ", "template": "FRR - LabForge", "interfaces": {"eth0": "10.158.20.10/24"}, "role": "Multi-endpoint HTTP App Cluster (:8080 /health, /checkout, /portal + /admin/fault)"},
+    {"name": "Webhook-Alert-Sink", "template": "FRR - LabForge", "interfaces": {"eth0": "10.158.30.10/24"}, "role": "Authenticated JSON Alert Webhook Receiver (:9090/webhook, /alerts)"},
+    {"name": "WAN-Attacker", "template": "FRR - LabForge", "interfaces": {"eth0": "198.51.100.20/24"}, "role": "External WAN host blocked cold at Edge-FRR-AS65581 eth3"}
+  ],
+  "links": [
+    ["NOC-Updo-Monitor:eth0", "Edge-FRR-AS65581:eth0", "10.158.10.0/24 NOC LAN"],
+    ["Edge-FRR-AS65581:eth1", "Core-FRR-AS65582:eth0", "10.158.12.0/30 eBGP AS65581<->AS65582"],
+    ["Core-FRR-AS65582:eth1", "App-Cluster-DMZ:eth0", "10.158.20.0/24 App DMZ"],
+    ["Edge-FRR-AS65581:eth2", "Webhook-Alert-Sink:eth0", "10.158.30.0/24 Alerting VLAN"],
+    ["Edge-FRR-AS65581:eth3", "WAN-Attacker:eth0", "198.51.100.0/24 Untrusted WAN"]
+  ]
+}
