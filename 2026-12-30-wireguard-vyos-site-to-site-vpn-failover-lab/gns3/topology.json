@@ -1,0 +1,72 @@
+{
+  "project_name": "ag-demo-wireguard-vyos-site-to-site-vpn-failover-lab",
+  "title": "WireGuard Dual-WAN Site-to-Site VPN Failover on VyOS 1.5 with OSPF & BFD",
+  "nodes": [
+    {
+      "name": "HQ-Host",
+      "template": "Docker (Linux workload host)",
+      "role": "Headquarters LAN endpoint verifying encrypted site-to-site reachability",
+      "interfaces": [
+        {"name": "eth0", "ip": "10.70.10.10/24", "peer": "VyOS-HQ:eth2"}
+      ]
+    },
+    {
+      "name": "VyOS-HQ",
+      "template": "VyOS 1.5-rolling (golden) — VyOS 2026.11.17-0016-rolling",
+      "role": "HQ Dual-WAN WireGuard + OSPF + BFD router (wg0 cost 10 primary, wg1 cost 100 backup)",
+      "interfaces": [
+        {"name": "eth2", "ip": "10.70.10.1/24", "peer": "HQ-Host:eth0"},
+        {"name": "eth3", "ip": "198.51.100.2/30", "peer": "ISP-Primary:GigabitEthernet0/0"},
+        {"name": "eth4", "ip": "203.0.113.2/30", "peer": "ISP-Backup:Ethernet1"},
+        {"name": "wg0", "ip": "172.31.1.1/30", "udp_port": 51820, "ospf_cost": 10},
+        {"name": "wg1", "ip": "172.31.2.1/30", "udp_port": 51821, "ospf_cost": 100}
+      ]
+    },
+    {
+      "name": "ISP-Primary",
+      "template": "Cisco IOSv 15.9.3-M12 (CML)",
+      "role": "Primary ISP transit router (Gi0/0 shutdown simulates silent primary WAN outage)",
+      "interfaces": [
+        {"name": "GigabitEthernet0/0", "ip": "198.51.100.1/30", "peer": "VyOS-HQ:eth3"},
+        {"name": "GigabitEthernet0/1", "ip": "198.51.100.5/30", "peer": "VyOS-Branch:eth3"}
+      ]
+    },
+    {
+      "name": "ISP-Backup",
+      "template": "Arista cEOS-lab - LabForge (4.37.0F)",
+      "role": "Backup ISP transit router carrying standby encrypted WireGuard UDP :51821 tunnel",
+      "interfaces": [
+        {"name": "Ethernet1", "ip": "203.0.113.1/30", "peer": "VyOS-HQ:eth4"},
+        {"name": "Ethernet2", "ip": "203.0.113.5/30", "peer": "VyOS-Branch:eth4"}
+      ]
+    },
+    {
+      "name": "VyOS-Branch",
+      "template": "VyOS 1.5-rolling (golden) — VyOS 2026.11.17-0016-rolling",
+      "role": "Branch Dual-WAN WireGuard + OSPF + BFD router",
+      "interfaces": [
+        {"name": "eth2", "ip": "10.70.20.1/24", "peer": "Branch-Host:eth0"},
+        {"name": "eth3", "ip": "198.51.100.6/30", "peer": "ISP-Primary:GigabitEthernet0/1"},
+        {"name": "eth4", "ip": "203.0.113.6/30", "peer": "ISP-Backup:Ethernet2"},
+        {"name": "wg0", "ip": "172.31.1.2/30", "udp_port": 51820, "ospf_cost": 10},
+        {"name": "wg1", "ip": "172.31.2.2/30", "udp_port": 51821, "ospf_cost": 100}
+      ]
+    },
+    {
+      "name": "Branch-Host",
+      "template": "Docker (Linux workload host)",
+      "role": "Branch LAN endpoint running continuous 5 Hz failover & failback probes",
+      "interfaces": [
+        {"name": "eth0", "ip": "10.70.20.10/24", "peer": "VyOS-Branch:eth2"}
+      ]
+    }
+  ],
+  "links": [
+    {"a": "HQ-Host:eth0", "b": "VyOS-HQ:eth2", "subnet": "10.70.10.0/24"},
+    {"a": "VyOS-HQ:eth3", "b": "ISP-Primary:GigabitEthernet0/0", "subnet": "198.51.100.0/30"},
+    {"a": "ISP-Primary:GigabitEthernet0/1", "b": "VyOS-Branch:eth3", "subnet": "198.51.100.4/30"},
+    {"a": "VyOS-HQ:eth4", "b": "ISP-Backup:Ethernet1", "subnet": "203.0.113.0/30"},
+    {"a": "ISP-Backup:Ethernet2", "b": "VyOS-Branch:eth4", "subnet": "203.0.113.4/30"},
+    {"a": "VyOS-Branch:eth2", "b": "Branch-Host:eth0", "subnet": "10.70.20.0/24"}
+  ]
+}

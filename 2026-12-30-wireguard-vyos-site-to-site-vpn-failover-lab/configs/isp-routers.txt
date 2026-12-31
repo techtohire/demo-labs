@@ -1,0 +1,35 @@
+! =====================================================================
+! ISP-Primary — Cisco IOSv 15.9.3-M12 (Primary WAN Transit Router)
+! =====================================================================
+hostname ISP-Primary
+no ip domain lookup
+interface GigabitEthernet0/0
+ description To VyOS-HQ eth1
+ ip address 198.51.100.1 255.255.255.252
+ no shutdown
+!
+interface GigabitEthernet0/1
+ description To VyOS-Branch eth1
+ ip address 198.51.100.5 255.255.255.252
+ no shutdown
+!
+end
+
+! =====================================================================
+! ISP-Backup — Arista cEOS 4.37.0F (Secondary WAN Transit Router)
+! =====================================================================
+hostname ISP-Backup
+ip routing
+interface Ethernet1
+ description To VyOS-HQ eth2
+ no switchport
+ ip address 203.0.113.1/30
+ no shutdown
+!
+interface Ethernet2
+ description To VyOS-Branch eth2
+ no switchport
+ ip address 203.0.113.5/30
+ no shutdown
+!
+end

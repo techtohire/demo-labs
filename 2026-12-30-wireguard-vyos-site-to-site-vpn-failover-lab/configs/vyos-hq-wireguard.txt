@@ -1,0 +1,54 @@
+# VyOS 1.5-rolling Configuration — VyOS-HQ (Site A)
+# Interfaces: eth2 (LAN), eth3 (ISP-Primary), eth4 (ISP-Backup)
+set system host-name 'VyOS-HQ'
+delete interfaces ethernet eth0
+delete interfaces ethernet eth1
+set interfaces ethernet eth2 address '10.70.10.1/24'
+set interfaces ethernet eth3 address '198.51.100.2/30'
+set interfaces ethernet eth4 address '203.0.113.2/30'
+
+# Pinned /32 underlay static routes prevent WireGuard outer UDP recursion!
+set protocols static route 198.51.100.6/32 next-hop 198.51.100.1
+set protocols static route 203.0.113.6/32 next-hop 203.0.113.1
+
+# Primary WireGuard Tunnel (wg0 -> UDP 51820 over ISP-Primary)
+set interfaces wireguard wg0 address '172.31.1.1/30'
+set interfaces wireguard wg0 port '51820'
+set interfaces wireguard wg0 private-key '<HQ_WG0_PRIVATE_KEY>'
+set interfaces wireguard wg0 peer BRANCH-PRI address '198.51.100.6'
+set interfaces wireguard wg0 peer BRANCH-PRI port '51820'
+set interfaces wireguard wg0 peer BRANCH-PRI public-key '<BRANCH_WG0_PUBLIC_KEY>'
+set interfaces wireguard wg0 peer BRANCH-PRI allowed-ips '0.0.0.0/0'
+set interfaces wireguard wg0 peer BRANCH-PRI persistent-keepalive '15'
+
+# Backup WireGuard Tunnel (wg1 -> UDP 51821 over ISP-Backup)
+set interfaces wireguard wg1 address '172.31.2.1/30'
+set interfaces wireguard wg1 port '51821'
+set interfaces wireguard wg1 private-key '<HQ_WG1_PRIVATE_KEY>'
+set interfaces wireguard wg1 peer BRANCH-BAK address '203.0.113.6'
+set interfaces wireguard wg1 peer BRANCH-BAK port '51821'
+set interfaces wireguard wg1 peer BRANCH-BAK public-key '<BRANCH_WG1_PUBLIC_KEY>'
+set interfaces wireguard wg1 peer BRANCH-BAK allowed-ips '0.0.0.0/0'
+set interfaces wireguard wg1 peer BRANCH-BAK persistent-keepalive '15'
+
+# Dynamic OSPF + BFD Inside Both Encrypted WireGuard Tunnels
+set protocols ospf parameters router-id '10.70.10.1'
+set protocols ospf area 0 network '10.70.10.0/24'
+set protocols ospf area 0 network '172.31.1.0/30'
+set protocols ospf area 0 network '172.31.2.0/30'
+set protocols ospf interface eth2 passive
+set protocols ospf interface wg0 network 'point-to-point'
+set protocols ospf interface wg0 cost '10'
+set protocols ospf interface wg0 bfd
+set protocols ospf interface wg1 network 'point-to-point'
+set protocols ospf interface wg1 cost '100'
+set protocols ospf interface wg1 bfd
+
+set protocols bfd peer 172.31.1.2 interval multiplier '3'
+set protocols bfd peer 172.31.1.2 interval receive '300'
+set protocols bfd peer 172.31.1.2 interval transmit '300'
+set protocols bfd peer 172.31.2.2 interval multiplier '3'
+set protocols bfd peer 172.31.2.2 interval receive '300'
+set protocols bfd peer 172.31.2.2 interval transmit '300'
+commit
+save
