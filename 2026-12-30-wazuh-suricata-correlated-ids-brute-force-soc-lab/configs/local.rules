@@ -1,0 +1,15 @@
+# Local Suricata IDS Rules for DMZ-App-Server (10.188.20.10/24)
+# Tuned for external WAN reconnaissance and SSH credential brute-forcing
+# with zero false positives on legitimate internal Corp-Client HTTP traffic.
+
+# SID 1000101: External TCP SYN Reconnaissance Scan (MITRE T1046)
+alert tcp $EXTERNAL_NET any -> $HOME_NET any (msg:"ET SCAN External TCP SYN Port Scan Against DMZ Host"; flags:S,12; threshold: type both, track by_src, count 4, seconds 15; classtype:attempted-recon; metadata:mitre_tactic_id TA0043, mitre_technique_id T1046; sid:1000101; rev:1;)
+
+# SID 1000102: External SSH Connection Sweep / Service Probe (MITRE T1046)
+alert tcp $EXTERNAL_NET any -> $SSH_SERVERS $SSH_PORTS (msg:"ET SCAN External SSH Port 22 Probe Against DMZ Server"; flags:S,12; flow:stateless; threshold: type limit, track by_src, count 1, seconds 10; classtype:attempted-recon; metadata:mitre_tactic_id TA0043, mitre_technique_id T1046; sid:1000102; rev:1;)
+
+# SID 1000103: External SSH Brute-Force Burst (MITRE T1110)
+alert tcp $EXTERNAL_NET any -> $SSH_SERVERS $SSH_PORTS (msg:"ET SCAN Potential SSH Brute Force Attack Inbound"; flags:S,12; threshold: type both, track by_src, count 6, seconds 60; classtype:attempted-admin; metadata:mitre_tactic_id TA0006, mitre_technique_id T1110; sid:1000103; rev:1;)
+
+# SID 1000104: External Nmap Service Version Probe on Non-Standard DMZ Port
+alert tcp $EXTERNAL_NET any -> $HOME_NET [80,443,3306] (msg:"ET SCAN External Probe to Closed DMZ Service Ports"; flags:S,12; threshold: type limit, track by_src, count 1, seconds 15; classtype:attempted-recon; metadata:mitre_tactic_id TA0043, mitre_technique_id T1046; sid:1000104; rev:1;)

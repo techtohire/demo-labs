@@ -1,0 +1,66 @@
+{
+  "project_name": "ag-demo-wazuh-suricata-correlated-ids-brute-force-soc-lab",
+  "sensor_placement": "Host-based Suricata 7 on DMZ-App-Server eth0 -> /var/log/suricata/eve.json ingested locally by wazuh-agent 4.10.6 alongside /var/log/auth.log",
+  "nodes": [
+    {
+      "name": "Cisco-DMZ-FW",
+      "template": "Cisco IOSv 15.9.3-M12 (CML)",
+      "role": "Perimeter Router / Containment Firewall",
+      "interfaces": {
+        "GigabitEthernet0/0": "10.188.10.1/24 (SOC VLAN 10 -> SOC-Wazuh)",
+        "GigabitEthernet0/1": "10.188.20.1/24 (DMZ VLAN 20 -> Cisco-DMZ-SW)",
+        "GigabitEthernet0/2": "198.51.100.1/24 (External WAN -> WAN-Attacker)"
+      }
+    },
+    {
+      "name": "Cisco-DMZ-SW",
+      "template": "Cisco IOSvL2 2020 (CML)",
+      "role": "DMZ Layer-2 Access Switch (VLAN 20 DMZ_APPS)",
+      "interfaces": {
+        "GigabitEthernet0/0": "VLAN 20 uplink -> Cisco-DMZ-FW Gi0/1",
+        "GigabitEthernet0/1": "VLAN 20 access -> DMZ-App-Server eth0",
+        "GigabitEthernet0/2": "VLAN 20 access -> Corp-Client eth0"
+      }
+    },
+    {
+      "name": "DMZ-App-Server",
+      "template": "Docker (ag-dmz-suricata-wazuh:4.10.6)",
+      "role": "DMZ Web/SSH Server + Host-Based Suricata 7 IDS + Wazuh Agent 4.10.6",
+      "interfaces": {
+        "eth0": "10.188.20.10/24 (gw 10.188.20.1)"
+      },
+      "services": ["OpenSSH :22", "HTTP :8080", "Suricata 7 AF_PACKET eth0", "wazuh-agent 4.10.6"]
+    },
+    {
+      "name": "Corp-Client",
+      "template": "Docker (ag-wan-attacker:latest)",
+      "role": "Legitimate Internal Client (Collateral-Damage Control)",
+      "interfaces": {
+        "eth0": "10.188.20.20/24 (gw 10.188.20.1)"
+      }
+    },
+    {
+      "name": "WAN-Attacker",
+      "template": "Docker (ag-wan-attacker:latest)",
+      "role": "External WAN Adversary (Nmap + SSH Brute-Force)",
+      "interfaces": {
+        "eth0": "198.51.100.50/24 (gw 198.51.100.1)"
+      }
+    },
+    {
+      "name": "SOC-Wazuh",
+      "template": "Docker Compose (Wazuh 4.10.6 Manager + Indexer + Dashboard via br-soc-m05)",
+      "role": "SOC SIEM & Light-Theme Dashboard (TCP :1514/:1515, HTTPS :5601)",
+      "interfaces": {
+        "br-soc-m05": "10.188.10.10/24 (return route 10.188.20.0/24 via 10.188.10.1)"
+      }
+    }
+  ],
+  "links": [
+    {"from": "Cisco-DMZ-FW:Gi0/0", "to": "SOC-Wazuh-Net:br-soc-m05", "subnet": "10.188.10.0/24"},
+    {"from": "Cisco-DMZ-FW:Gi0/1", "to": "Cisco-DMZ-SW:Gi0/0", "subnet": "10.188.20.0/24"},
+    {"from": "Cisco-DMZ-FW:Gi0/2", "to": "WAN-Attacker:eth0", "subnet": "198.51.100.0/24"},
+    {"from": "Cisco-DMZ-SW:Gi0/1", "to": "DMZ-App-Server:eth0", "vlan": 20},
+    {"from": "Cisco-DMZ-SW:Gi0/2", "to": "Corp-Client:eth0", "vlan": 20}
+  ]
+}

@@ -1,0 +1,60 @@
+%YAML 1.1
+---
+# Host-Based Suricata IDS Configuration for DMZ-App-Server (10.188.20.10/24)
+# Inspects eth0 directly and emits structured JSON alerts to /var/log/suricata/eve.json
+# for local ingestion by wazuh-agent (zero SPAN ambiguity).
+
+vars:
+  address-groups:
+    HOME_NET: "[10.188.20.0/24]"
+    EXTERNAL_NET: "!$HOME_NET"
+    SSH_SERVERS: "$HOME_NET"
+    HTTP_SERVERS: "$HOME_NET"
+  port-groups:
+    SSH_PORTS: "22"
+    HTTP_PORTS: "[80,8080]"
+
+default-log-dir: /var/log/suricata/
+
+af-packet:
+  - interface: eth0
+    cluster-id: 99
+    cluster-type: cluster_flow
+    defrag: yes
+    use-mmap: yes
+    checksum-checks: no
+
+outputs:
+  - eve-log:
+      enabled: yes
+      filetype: regular
+      filename: eve.json
+      types:
+        - alert:
+            payload: no
+            metadata: yes
+            tagged-packets: yes
+        - ssh
+        - http
+        - flow
+
+app-layer:
+  protocols:
+    ssh:
+      enabled: yes
+    http:
+      enabled: yes
+
+default-rule-path: /etc/suricata/rules
+rule-files:
+  - local.rules
+
+logging:
+  default-log-level: notice
+  outputs:
+    - console:
+        enabled: no
+    - file:
+        enabled: yes
+        level: info
+        filename: /var/log/suricata/suricata.log

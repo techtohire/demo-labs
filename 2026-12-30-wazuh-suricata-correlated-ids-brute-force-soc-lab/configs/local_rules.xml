@@ -1,0 +1,27 @@
+<!-- Custom Wazuh Manager Correlation Rules (/var/ossec/etc/rules/local_rules.xml) -->
+<group name="local,suricata,sshd,correlation,">
+
+  <!-- Elevate Suricata IDS alerts from external WAN reconnaissance/brute-force -->
+  <rule id="100201" level="10">
+    <if_sid>86601</if_sid>
+    <field name="alert.signature_id">^1000101$|^1000102$|^1000103$|^1000104$</field>
+    <description>Suricata DMZ IDS: $(alert.signature) from $(src_ip) -> $(dest_ip):$(dest_port) [SID $(alert.signature_id)]</description>
+    <mitre>
+      <id>T1046</id>
+      <id>T1110</id>
+    </mitre>
+    <group>ids,suricata,dmz_attack,</group>
+  </rule>
+
+  <!-- Correlate repeated host-level SSH failures into high-severity brute-force incident -->
+  <rule id="100202" level="12" frequency="6" timeframe="90">
+    <if_matched_sid>5710</if_matched_sid>
+    <same_source_ip />
+    <description>SOC Correlated SSH Brute-Force Campaign from $(srcip) against DMZ-App-Server</description>
+    <mitre>
+      <id>T1110.001</id>
+    </mitre>
+    <group>authentication_failures,brute_force,dmz_attack,</group>
+  </rule>
+
+</group>
