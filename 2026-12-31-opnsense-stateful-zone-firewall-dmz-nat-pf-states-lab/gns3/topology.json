@@ -1,0 +1,51 @@
+{
+  "project_name": "ag-demo-opnsense-stateful-zone-firewall-dmz-nat-pf-states-lab",
+  "category": "network-security",
+  "topology_shape": "3-Zone Perimeter Firewall (WAN <-> OPNsense-FW <-> DMZ + LAN)",
+  "locked_wan_path": "WAN-Attacker (198.51.100.10/24) directly connected to OPNsense-FW em1 (WAN 198.51.100.2/24)",
+  "nodes": [
+    {
+      "name": "OPNsense-FW",
+      "template": "OPNsense (OpenNGFW build)",
+      "os": "OPNsense 26.7 (FreeBSD pf)",
+      "role": "3-Zone Stateful Perimeter Firewall",
+      "interfaces": [
+        {"name": "em0", "adapter": 0, "zone": "LAN", "ip": "10.90.10.1/24"},
+        {"name": "em1", "adapter": 1, "zone": "WAN", "ip": "198.51.100.2/24"},
+        {"name": "em2", "adapter": 2, "zone": "DMZ (opt1)", "ip": "10.90.50.1/24"}
+      ]
+    },
+    {
+      "name": "WAN-Attacker",
+      "template": "Docker Linux Host",
+      "role": "External WAN Client & Simulated C2 Listener (:4444)",
+      "interfaces": [
+        {"name": "eth0", "adapter": 0, "zone": "WAN", "ip": "198.51.100.10/24", "gateway": "198.51.100.2"}
+      ],
+      "services": ["TCP/4444 simulated C2 listener"]
+    },
+    {
+      "name": "DMZ-WebApp",
+      "template": "Docker Linux Host",
+      "role": "Public Web Server (:80) + Internal SSH (:22) + Simulated Compromise",
+      "interfaces": [
+        {"name": "eth0", "adapter": 0, "zone": "DMZ", "ip": "10.90.50.10/24", "gateway": "10.90.50.1"}
+      ],
+      "services": ["HTTP TCP/80", "SSH banner TCP/22"]
+    },
+    {
+      "name": "LAN-Admin-PC",
+      "template": "Docker Linux Host",
+      "role": "Trusted Internal Admin Workstation & Jump Host (:22)",
+      "interfaces": [
+        {"name": "eth0", "adapter": 0, "zone": "LAN", "ip": "10.90.10.10/24", "gateway": "10.90.10.1"}
+      ],
+      "services": ["SSH banner TCP/22"]
+    }
+  ],
+  "links": [
+    {"from": "OPNsense-FW:em0 (adapter 0)", "to": "LAN-Admin-PC:eth0", "subnet": "10.90.10.0/24", "zone": "LAN"},
+    {"from": "OPNsense-FW:em1 (adapter 1)", "to": "WAN-Attacker:eth0", "subnet": "198.51.100.0/24", "zone": "WAN"},
+    {"from": "OPNsense-FW:em2 (adapter 2)", "to": "DMZ-WebApp:eth0", "subnet": "10.90.50.0/24", "zone": "DMZ"}
+  ]
+}

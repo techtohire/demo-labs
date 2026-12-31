@@ -1,0 +1,54 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1100 580" width="1100" height="580" font-family="Inter, Segoe UI, Arial, sans-serif">
+  <rect width="1100" height="580" fill="#F8FAFC"/>
+  <text x="550" y="42" text-anchor="middle" font-size="22" font-weight="700" fill="#0F172A">OPNsense 26.7 Three-Zone Stateful Firewall Topology (WAN / DMZ / LAN)</text>
+  <text x="550" y="66" text-anchor="middle" font-size="13" fill="#475569">Locked Single Attacker WAN Path • FreeBSD pf DNAT (:80) + Strict DMZ Egress &amp; Lateral-Pivot Containment</text>
+
+  <!-- Zone Cards -->
+  <rect x="330" y="88" width="440" height="122" rx="12" fill="#FEF2F2" stroke="#DC2626" stroke-width="2" stroke-dasharray="6,4"/>
+  <text x="350" y="110" font-size="12" font-weight="700" fill="#B91C1C">WAN ZONE — 198.51.100.0/24 (UNTRUSTED)</text>
+
+  <rect x="40" y="395" width="370" height="150" rx="12" fill="#EFF6FF" stroke="#2563EB" stroke-width="2" stroke-dasharray="6,4"/>
+  <text x="60" y="418" font-size="12" font-weight="700" fill="#1D4ED8">LAN ZONE — 10.90.10.0/24 (TRUSTED ADMIN)</text>
+
+  <rect x="690" y="395" width="370" height="150" rx="12" fill="#FFFBEB" stroke="#D97706" stroke-width="2" stroke-dasharray="6,4"/>
+  <text x="710" y="418" font-size="12" font-weight="700" fill="#B45309">DMZ ZONE — 10.90.50.0/24 (EXPOSED WEB TIER)</text>
+
+  <!-- Orthogonal Links -->
+  <line x1="550" y1="196" x2="550" y2="255" stroke="#DC2626" stroke-width="3"/>
+  <polyline points="420,315 225,315 225,435" fill="none" stroke="#2563EB" stroke-width="3"/>
+  <polyline points="680,315 875,315 875,435" fill="none" stroke="#D97706" stroke-width="3"/>
+
+  <!-- Nodes -->
+  <rect x="405" y="122" width="290" height="74" rx="10" fill="#FFFFFF" stroke="#DC2626" stroke-width="2.5"/>
+  <text x="550" y="148" text-anchor="middle" font-size="16" font-weight="700" fill="#0F172A">WAN-Attacker</text>
+  <text x="550" y="168" text-anchor="middle" font-size="12" fill="#334155">eth0: 198.51.100.10/24 (gw .2)</text>
+  <text x="550" y="185" text-anchor="middle" font-size="11" fill="#B91C1C">External Client + C2 Listener TCP/4444</text>
+
+  <rect x="420" y="255" width="260" height="120" rx="12" fill="#FFFFFF" stroke="#0F172A" stroke-width="3"/>
+  <text x="550" y="284" text-anchor="middle" font-size="18" font-weight="700" fill="#0F172A">OPNsense-FW</text>
+  <text x="550" y="304" text-anchor="middle" font-size="12" font-weight="600" fill="#0369A1">OPNsense 26.7 • FreeBSD pf</text>
+  <text x="550" y="324" text-anchor="middle" font-size="11" fill="#334155">em1 (WAN): 198.51.100.2/24</text>
+  <text x="550" y="341" text-anchor="middle" font-size="11" fill="#334155">em0 (LAN): 10.90.10.1/24</text>
+  <text x="550" y="358" text-anchor="middle" font-size="11" fill="#334155">em2 (DMZ): 10.90.50.1/24</text>
+
+  <rect x="80" y="435" width="290" height="84" rx="10" fill="#FFFFFF" stroke="#2563EB" stroke-width="2.5"/>
+  <text x="225" y="463" text-anchor="middle" font-size="16" font-weight="700" fill="#0F172A">LAN-Admin-PC</text>
+  <text x="225" y="483" text-anchor="middle" font-size="12" fill="#334155">eth0: 10.90.10.10/24 (gw .1)</text>
+  <text x="225" y="502" text-anchor="middle" font-size="11" fill="#1D4ED8">Trusted Admin + Internal SSH TCP/22</text>
+
+  <rect x="730" y="435" width="290" height="84" rx="10" fill="#FFFFFF" stroke="#D97706" stroke-width="2.5"/>
+  <text x="875" y="463" text-anchor="middle" font-size="16" font-weight="700" fill="#0F172A">DMZ-WebApp</text>
+  <text x="875" y="483" text-anchor="middle" font-size="12" fill="#334155">eth0: 10.90.50.10/24 (gw .1)</text>
+  <text x="875" y="502" text-anchor="middle" font-size="11" fill="#B45309">Public HTTP :80 • Internal SSH :22</text>
+
+  <!-- Policy Summary Badges -->
+  <rect x="570" y="210" width="248" height="28" rx="6" fill="#DCFCE7" stroke="#16A34A"/>
+  <text x="694" y="229" text-anchor="middle" font-size="11" font-weight="700" fill="#15803D">DNAT PASS: WAN :80 → DMZ :80</text>
+
+  <rect x="690" y="330" width="330" height="44" rx="6" fill="#FEE2E2" stroke="#DC2626"/>
+  <text x="855" y="348" text-anchor="middle" font-size="11" font-weight="700" fill="#B91C1C">BLOCK &amp; LOG ON em2 (DMZ):</text>
+  <text x="855" y="364" text-anchor="middle" font-size="11" fill="#991B1B">DMZ→LAN (:22) &amp; DMZ→WAN Reverse Shell (:4444)</text>
+
+  <rect x="76" y="330" width="305" height="32" rx="6" fill="#DBEAFE" stroke="#2563EB"/>
+  <text x="228" y="350" text-anchor="middle" font-size="11" font-weight="700" fill="#1E40AF">PASS ON em0: LAN Admin → DMZ :80 &amp; :22</text>
+</svg>

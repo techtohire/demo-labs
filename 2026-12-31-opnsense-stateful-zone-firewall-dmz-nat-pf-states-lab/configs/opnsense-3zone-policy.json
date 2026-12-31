@@ -1,0 +1,79 @@
+{
+  "firewall": "OPNsense 26.7 (FreeBSD pf)",
+  "topology_lock": "WAN-Attacker (198.51.100.10/24) directly attached to OPNsense-FW em1 (WAN 198.51.100.2/24)",
+  "zones": {
+    "lan": {
+      "interface": "em0",
+      "cidr": "10.90.10.1/24",
+      "host": "LAN-Admin-PC (10.90.10.10/24)"
+    },
+    "wan": {
+      "interface": "em1",
+      "cidr": "198.51.100.2/24",
+      "host": "WAN-Attacker (198.51.100.10/24)",
+      "blockpriv": false,
+      "blockbogons": false
+    },
+    "opt1": {
+      "name": "DMZ",
+      "interface": "em2",
+      "cidr": "10.90.50.1/24",
+      "host": "DMZ-WebApp (10.90.50.10/24)"
+    }
+  },
+  "dnat_rules": [
+    {
+      "interface": "wan",
+      "ipprotocol": "inet",
+      "protocol": "tcp",
+      "destination_network": "wanip",
+      "destination_port": "80",
+      "target": "10.90.50.10",
+      "local_port": "80",
+      "log": "1",
+      "descr": "DNAT WAN HTTP 80 -> DMZ-WebApp (10.90.50.10:80)"
+    }
+  ],
+  "filter_rules": [
+    {
+      "sequence": "10",
+      "interface": "wan",
+      "direction": "in",
+      "action": "pass",
+      "quick": "1",
+      "ipprotocol": "inet",
+      "protocol": "tcp",
+      "source_net": "any",
+      "destination_net": "10.90.50.10/32",
+      "destination_port": "80",
+      "log": "1",
+      "description": "ALLOW WAN HTTP 80 to DMZ-WebApp (Stateful Return)"
+    },
+    {
+      "sequence": "20",
+      "interface": "opt1",
+      "direction": "in",
+      "action": "block",
+      "quick": "1",
+      "ipprotocol": "inet",
+      "protocol": "any",
+      "source_net": "10.90.50.0/24",
+      "destination_net": "10.90.10.0/24",
+      "log": "1",
+      "description": "BLOCK DMZ Lateral Pivot to LAN"
+    },
+    {
+      "sequence": "30",
+      "interface": "opt1",
+      "direction": "in",
+      "action": "block",
+      "quick": "1",
+      "ipprotocol": "inet",
+      "protocol": "any",
+      "source_net": "10.90.50.0/24",
+      "destination_net": "any",
+      "log": "1",
+      "description": "BLOCK DMZ Egress / Reverse-Shell Containment"
+    }
+  ]
+}

@@ -1,0 +1,25 @@
+<!-- OPNsense 26.7 Three-Zone Interface Assignment (/conf/config.xml excerpt) -->
+<interfaces>
+  <lan>
+    <enable>1</enable>
+    <if>em0</if>
+    <descr>LAN</descr>
+    <ipaddr>10.90.10.1</ipaddr>
+    <subnet>24</subnet>
+  </lan>
+  <wan>
+    <enable>1</enable>
+    <if>em1</if>
+    <descr>WAN</descr>
+    <ipaddr>198.51.100.2</ipaddr>
+    <subnet>24</subnet>
+    <!-- blockpriv & blockbogons cleared so RFC 5737 TEST-NET-2 WAN traffic routes in lab -->
+  </wan>
+  <opt1>
+    <enable>1</enable>
+    <if>em2</if>
+    <descr>DMZ</descr>
+    <ipaddr>10.90.50.1</ipaddr>
+    <subnet>24</subnet>
+  </opt1>
+</interfaces>
