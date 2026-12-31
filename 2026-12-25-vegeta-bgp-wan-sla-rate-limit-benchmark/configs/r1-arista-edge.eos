@@ -1,0 +1,38 @@
+! R1-Arista-Edge (Arista cEOS 4.37.0F — AS 65301) — eBGP + WAN Flood ACL
+hostname R1-Arista-Edge
+ip routing
+!
+ip access-list WAN-FLOOD-BLOCK
+   10 deny ip 198.51.100.0/24 172.16.108.0/24
+   20 permit ip any any
+!
+interface Ethernet1
+   description SLA-Probe LAN (10.108.10.0/24)
+   no switchport
+   ip address 10.108.10.1/24
+   no shutdown
+!
+interface Ethernet2
+   description eBGP Transit to R2-BIRD-Core AS 65302 (10.108.12.0/30)
+   no switchport
+   ip address 10.108.12.1/30
+   no shutdown
+!
+interface Ethernet3
+   description WAN-Attacker Untrusted Segment (198.51.100.0/24)
+   no switchport
+   ip address 198.51.100.1/24
+   ip access-group WAN-FLOOD-BLOCK in
+   no shutdown
+!
+router bgp 65301
+   router-id 10.255.108.1
+   no bgp default ipv4-unicast
+   neighbor 10.108.12.2 remote-as 65302
+   neighbor 10.108.12.2 description R2-BIRD-Core-AS65302
+   !
+   address-family ipv4
+      neighbor 10.108.12.2 activate
+      network 10.108.10.0/24
+!
+end

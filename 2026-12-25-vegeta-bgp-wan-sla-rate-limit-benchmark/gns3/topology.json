@@ -1,0 +1,16 @@
+{
+  "project_name": "ag-demo-vegeta-bgp-wan-sla-rate-limit-benchmark",
+  "nodes": [
+    {"name": "SLA-Probe", "template": "FRR-Docker (frrouting/frr:latest)", "zone": "Benchmark LAN", "interfaces": {"eth0": "10.108.10.10/24"}},
+    {"name": "R1-Edge", "template": "FRR-Docker (frrouting/frr:latest)", "zone": "AS 65301 Edge + Netem + FW", "interfaces": {"eth0": "10.108.10.1/24", "eth1": "10.108.12.1/30", "eth2": "198.51.100.1/24"}},
+    {"name": "R2-Core", "template": "FRR-Docker (frrouting/frr:latest)", "zone": "AS 65302 Core Router", "interfaces": {"eth0": "10.108.12.2/30", "eth1": "172.16.108.1/24"}},
+    {"name": "Prod-API", "template": "FRR-Docker (frrouting/frr:latest)", "zone": "App Segment", "interfaces": {"eth0": "172.16.108.20/24"}},
+    {"name": "WAN-Attacker", "template": "FRR-Docker (frrouting/frr:latest)", "zone": "Untrusted WAN", "interfaces": {"eth0": "198.51.100.20/24"}}
+  ],
+  "links": [
+    {"a": "SLA-Probe:eth0", "b": "R1-Edge:eth0", "subnet": "10.108.10.0/24"},
+    {"a": "R1-Edge:eth1", "b": "R2-Core:eth0", "subnet": "10.108.12.0/30"},
+    {"a": "R2-Core:eth1", "b": "Prod-API:eth0", "subnet": "172.16.108.0/24"},
+    {"a": "R1-Edge:eth2", "b": "WAN-Attacker:eth0", "subnet": "198.51.100.0/24"}
+  ]
+}
