@@ -1,0 +1,31 @@
+name: ag-netbox-napalm
+
+topology:
+  nodes:
+    arista-edge-1:
+      kind: ceos
+      image: ceos:4.37.0F
+      startup-config: arista-edge-1.cfg
+    arista-edge-2:
+      kind: ceos
+      image: ceos:4.37.0F
+      startup-config: arista-edge-2.cfg
+    host-1:
+      kind: linux
+      image: frrouting/frr:latest
+      exec:
+        - ip addr add 10.60.10.10/24 dev eth1
+        - ip link set eth1 up
+        - ip route replace 10.60.0.0/16 via 10.60.10.1
+    host-2:
+      kind: linux
+      image: frrouting/frr:latest
+      exec:
+        - ip addr add 10.60.20.10/24 dev eth1
+        - ip link set eth1 up
+        - ip route replace 10.60.0.0/16 via 10.60.20.1
+
+  links:
+    - endpoints: ["arista-edge-1:eth1", "arista-edge-2:eth1"]
+    - endpoints: ["arista-edge-1:eth2", "host-1:eth1"]
+    - endpoints: ["arista-edge-2:eth2", "host-2:eth1"]

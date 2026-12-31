@@ -1,0 +1,24 @@
+! Rendered strictly from NetBox Source of Truth for {{ device_name }}
+{% for intf in interfaces %}
+interface {{ intf.name }}
+   description {{ intf.description }}
+{% if not intf.name.startswith('Loopback') %}
+   no switchport
+{% endif %}
+{% if intf.ip_address %}
+   ip address {{ intf.ip_address }}
+{% endif %}
+{% if intf.enabled %}
+   no shutdown
+{% else %}
+   shutdown
+{% endif %}
+!
+{% endfor %}
+router bgp {{ bgp_asn }}
+   router-id {{ router_id }}
+   neighbor {{ peer_ip }} remote-as {{ peer_asn }}
+{% for net in bgp_networks %}
+   network {{ net }}
+{% endfor %}
+!
