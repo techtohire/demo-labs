@@ -8,8 +8,9 @@ ip route add 10.10.1.0/30 via 10.10.3.1
 sysctl -w net.ipv4.conf.all.rp_filter=0
 sysctl -w net.ipv4.conf.eth0.rp_filter=0
 sysctl -w net.ipv4.conf.eth1.rp_filter=0
+iperf3 -s -B 10.10.100.10 -D
 ip addr show eth0
 ip addr show eth1
 ip addr show lo
+ip route
 command -v iperf3
-iperf3 -s -D -B 10.10.100.10
