@@ -1,0 +1,72 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1920" height="1080" viewBox="0 0 1920 1080">
+  <defs>
+    <marker id="arrow" markerUnits="userSpaceOnUse" markerWidth="20" markerHeight="20" refX="17" refY="10" orient="auto"><path d="M 0 0 L 20 10 L 0 20 z" fill="#0284C7"/></marker>
+    <style>
+      text { font-family: DejaVu Sans, Arial, sans-serif; fill: #0F172A; }
+      .title { font-size: 48px; font-weight: 700; }
+      .subtitle { font-size: 25px; fill: #475569; }
+      .name { font-size: 32px; font-weight: 700; }
+      .role { font-size: 22px; fill: #0369A1; font-weight: 700; }
+      .detail { font-size: 20px; }
+      .link { font-size: 20px; font-weight: 700; }
+      .small { font-size: 19px; fill: #475569; }
+    </style>
+  </defs>
+  <rect width="1920" height="1080" fill="#F8FAFC"/>
+  <text x="100" y="105" class="title">TWAMP live lab: control and test path</text>
+  <text x="100" y="145" class="subtitle">Real GNS3 nodes · routed sender subnet · transparent WAN impairment · no VLAN tagging</text>
+  <path d="M 580 450 L 810 450" stroke="#0284C7" stroke-width="8" marker-end="url(#arrow)"/>
+  <path d="M 1110 450 L 1340 450" stroke="#0284C7" stroke-width="8" marker-end="url(#arrow)"/>
+  <path d="M 420 710 L 420 570" stroke="#0284C7" stroke-width="8" marker-end="url(#arrow)"/>
+  <text x="610" y="415" class="link">Gi0/0 · Ethernet0</text>
+  <text x="1130" y="415" class="link">Ethernet1 · Gi1</text>
+  <text x="447" y="635" class="link">Gi0/1 · eth0</text>
+  <text x="638" y="493" class="small">10.10.10.0/24</text>
+  <text x="1150" y="493" class="small">10.10.10.0/24</text>
+  <text x="448" y="681" class="small">10.10.20.0/24</text>
+  <g>
+    <rect x="230" y="290" width="350" height="280" rx="24" fill="#FFFFFF" stroke="#94A3B8" stroke-width="3"/>
+    <rect x="230" y="290" width="350" height="12" rx="6" fill="#0EA5E9"/>
+    <text x="260" y="350" class="name">NEAR</text>
+    <text x="260" y="386" class="role">Routed transit</text>
+    <text x="260" y="430" class="detail">Cisco IOSv 15.9.3-M12</text>
+    <text x="260" y="461" class="detail">(CML)</text>
+    <text x="260" y="506" class="detail">Gi0/0  10.10.10.1/24</text>
+    <text x="260" y="537" class="detail">Gi0/1  10.10.20.1/24</text>
+  </g>
+  <g>
+    <rect x="810" y="290" width="300" height="280" rx="24" fill="#FFFFFF" stroke="#94A3B8" stroke-width="3"/>
+    <rect x="810" y="290" width="300" height="12" rx="6" fill="#F59E0B"/>
+    <text x="840" y="350" class="name">WANEM</text>
+    <text x="840" y="386" class="role">Delay and loss</text>
+    <text x="840" y="430" class="detail">CML Alpine WANEM</text>
+    <text x="840" y="461" class="detail">3.23.3</text>
+    <text x="840" y="506" class="detail">Ethernet0 ↔ Ethernet1</text>
+    <text x="840" y="537" class="detail">Transparent bridge</text>
+  </g>
+  <g>
+    <rect x="1340" y="290" width="350" height="280" rx="24" fill="#FFFFFF" stroke="#94A3B8" stroke-width="3"/>
+    <rect x="1340" y="290" width="350" height="12" rx="6" fill="#10B981"/>
+    <text x="1370" y="350" class="name">FAR-CSR</text>
+    <text x="1370" y="386" class="role">TWAMP responder</text>
+    <text x="1370" y="430" class="detail">Cisco CSR1000v</text>
+    <text x="1370" y="461" class="detail">17.03.08a (CML)</text>
+    <text x="1370" y="506" class="detail">Gi1  10.10.10.2/24</text>
+    <text x="1370" y="537" class="detail">TCP 862 · UDP 20001</text>
+  </g>
+  <g>
+    <rect x="230" y="710" width="350" height="235" rx="24" fill="#FFFFFF" stroke="#94A3B8" stroke-width="3"/>
+    <rect x="230" y="710" width="350" height="12" rx="6" fill="#8B5CF6"/>
+    <text x="260" y="770" class="name">SENDER-HOST</text>
+    <text x="260" y="806" class="role">TWAMP control + sender</text>
+    <text x="260" y="850" class="detail">CML Alpine 3.23.3 Host</text>
+    <text x="260" y="890" class="detail">eth0  10.10.20.2/24</text>
+    <text x="260" y="925" class="detail">twampy · UDP 20000</text>
+  </g>
+  <rect x="700" y="720" width="990" height="225" rx="24" fill="#E0F2FE"/>
+  <text x="740" y="778" class="name">What crosses the path</text>
+  <text x="740" y="825" class="detail">TCP 862 sets up and starts the TWAMP session.</text>
+  <text x="740" y="862" class="detail">Low-rate UDP tests traverse WANEM and are reflected by FAR-CSR.</text>
+  <text x="740" y="899" class="detail">Round-trip delay, jitter, and loss change with netem and ACL faults.</text>
+  <text x="100" y="1023" class="small">Lab: github.com/techtohire/demo-labs/tree/main/2026-12-31-twamp-gns3</text>
+</svg>
