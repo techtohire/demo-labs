@@ -1,0 +1,15 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1920" height="1080" viewBox="0 0 1920 1080">
+<rect width="1920" height="1080" fill="#f8fafc"/>
+<text x="100" y="92" font-family="DejaVu Sans" font-size="52" font-weight="700" fill="#0f172a">IGMP snooping: one VLAN, one member</text>
+<text x="100" y="136" font-family="DejaVu Sans" font-size="26" fill="#475569">GNS3 on mydell1 · VLAN 10 · 10.10.10.0/24 · group 239.10.10.10</text>
+<g stroke="#64748b" stroke-width="9" fill="none"><path d="M555 328 L900 500"/><path d="M555 752 L900 550"/><path d="M1020 500 L1370 328"/><path d="M1020 550 L1370 752"/></g>
+<g font-family="DejaVu Sans" font-size="24" font-weight="700" fill="#334155"><text x="590" y="350">Gi0/0 → Gi0/0</text><text x="570" y="690">eth0 → Gi0/1</text><text x="1110" y="350">Gi0/2 → eth0</text><text x="1090" y="690">Gi0/3 → eth0</text></g>
+<g font-family="DejaVu Sans" fill="#0f172a">
+<rect x="115" y="240" width="440" height="190" rx="24" fill="#dbeafe" stroke="#3b82f6" stroke-width="5"/><text x="150" y="292" font-size="36" font-weight="700">R1 · IGMP querier</text><text x="150" y="338" font-size="23">Cisco IOSv 15.9.3-M12 (CML)</text><text x="150" y="378" font-size="24">Gi0/0 · 10.10.10.1</text>
+<rect x="115" y="665" width="440" height="190" rx="24" fill="#dcfce7" stroke="#22c55e" stroke-width="5"/><text x="150" y="717" font-size="36" font-weight="700">SRC · UDP source</text><text x="150" y="763" font-size="23">CML Alpine 3.23.3 Host</text><text x="150" y="803" font-size="24">eth0 · 10.10.10.10</text>
+<rect x="760" y="430" width="400" height="190" rx="24" fill="#fef3c7" stroke="#f59e0b" stroke-width="5"/><text x="802" y="482" font-size="36" font-weight="700">SW1 · snooping</text><text x="802" y="528" font-size="23">Cisco IOSvL2 2020 (CML)</text><text x="802" y="568" font-size="24">VLAN 10 · Gi0/0–Gi0/3</text>
+<rect x="1370" y="240" width="440" height="190" rx="24" fill="#ede9fe" stroke="#8b5cf6" stroke-width="5"/><text x="1405" y="292" font-size="34" font-weight="700">RX-JOIN · member</text><text x="1405" y="338" font-size="23">CML Alpine 3.23.3 Host</text><text x="1405" y="378" font-size="24">eth0 · 10.10.10.20</text>
+<rect x="1370" y="665" width="440" height="190" rx="24" fill="#fee2e2" stroke="#ef4444" stroke-width="5"/><text x="1405" y="717" font-size="34" font-weight="700">RX-NOJOIN · nonmember</text><text x="1405" y="763" font-size="23">CML Alpine 3.23.3 Host</text><text x="1405" y="803" font-size="24">eth0 · 10.10.10.30</text>
+</g>
+<text x="100" y="996" font-family="DejaVu Sans" font-size="26" fill="#334155">Expected path: SRC → SW1 → RX-JOIN and mrouter port · RX-NOJOIN sees traffic only when snooping is disabled</text>
+</svg>
