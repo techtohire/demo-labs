@@ -1,0 +1,98 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1280 720" width="1280" height="720" font-family="Inter,DejaVu Sans,Arial,sans-serif">
+  <defs>
+    <marker id="arrBlue" markerWidth="10" markerHeight="7" refX="9" refY="3.5" orient="auto"><polygon points="0 0, 10 3.5, 0 7" fill="#2563EB"/></marker>
+    <marker id="arrGreen" markerWidth="10" markerHeight="7" refX="9" refY="3.5" orient="auto"><polygon points="0 0, 10 3.5, 0 7" fill="#059669"/></marker>
+    <marker id="arrOrange" markerWidth="10" markerHeight="7" refX="9" refY="3.5" orient="auto"><polygon points="0 0, 10 3.5, 0 7" fill="#D97706"/></marker>
+    <marker id="arrRed" markerWidth="10" markerHeight="7" refX="9" refY="3.5" orient="auto"><polygon points="0 0, 10 3.5, 0 7" fill="#DC2626"/></marker>
+  </defs>
+  <rect width="1280" height="720" fill="#F8FAFC"/>
+  <rect x="24" y="18" width="1232" height="64" rx="12" fill="#FFFFFF" stroke="#CBD5E1" stroke-width="1.5"/>
+  <text x="44" y="46" font-size="22" font-weight="800" fill="#0F172A">cloudflare/gortr (v0.15.0) RPKI-to-Router &amp; FRR BGP Hijack Defense — GNS3 Lab</text>
+  <text x="44" y="68" font-size="13" font-weight="600" fill="#475569">Live RFC 8210 RTR (:8282) &#x2022; FRR bgpd -M rpki ROV &#x2022; Drops Origin-AS &amp; /25 Sub-Prefix Hijacks &#x2022; Dynamic ROA Push</text>
+
+  <!-- Zone 1: Corp & RPKI Control Plane -->
+  <rect x="24" y="98" width="316" height="534" rx="14" fill="#EFF6FF" stroke="#93C5FD" stroke-width="1.5"/>
+  <text x="182" y="122" text-anchor="middle" font-size="13" font-weight="800" fill="#1D4ED8">RPKI CACHE &amp; CORP CLIENT</text>
+
+  <rect x="42" y="146" width="280" height="224" rx="12" fill="#FFFFFF" stroke="#D97706" stroke-width="2"/>
+  <text x="182" y="176" text-anchor="middle" font-size="16" font-weight="800" fill="#0F172A">GoRTR-RPKI-Cache</text>
+  <text x="182" y="198" text-anchor="middle" font-size="12" font-weight="700" fill="#B45309">eth0: 10.163.30.10/24 (:8282)</text>
+  <text x="182" y="218" text-anchor="middle" font-size="11.5" font-weight="600" fill="#334155">cloudflare/gortr v0.15.0 (RTR)</text>
+  <rect x="58" y="236" width="248" height="40" rx="7" fill="#DCFCE7" stroke="#86EFAC"/>
+  <text x="182" y="254" text-anchor="middle" font-size="11" font-weight="700" fill="#065F46">ROA v1: 198.51.100.0/24 &#x2192; AS65602</text>
+  <text x="182" y="269" text-anchor="middle" font-size="10.5" font-weight="600" fill="#047857">maxLength: 24 (blocks /25 hijack!)</text>
+  <rect x="58" y="286" width="248" height="40" rx="7" fill="#DBEAFE" stroke="#93C5FD"/>
+  <text x="182" y="304" text-anchor="middle" font-size="11" font-weight="700" fill="#1E40AF">ROA v2: +203.0.113.0/24 &#x2192; AS65602</text>
+  <text x="182" y="319" text-anchor="middle" font-size="10.5" font-weight="600" fill="#1D4ED8">Live Serial Notify + :8080 /metrics</text>
+
+  <rect x="42" y="408" width="280" height="202" rx="12" fill="#FFFFFF" stroke="#2563EB" stroke-width="2"/>
+  <text x="182" y="438" text-anchor="middle" font-size="16" font-weight="800" fill="#0F172A">Corp-Client</text>
+  <text x="182" y="460" text-anchor="middle" font-size="12" font-weight="700" fill="#2563EB">eth0: 10.163.10.10/24</text>
+  <rect x="58" y="480" width="248" height="36" rx="7" fill="#DCFCE7" stroke="#86EFAC"/>
+  <text x="182" y="502" text-anchor="middle" font-size="11" font-weight="700" fill="#065F46">Ping 198.51.100.1 &#x2192; AS65602 Only</text>
+  <rect x="58" y="528" width="248" height="36" rx="7" fill="#FEF3C7" stroke="#FCD34D"/>
+  <text x="182" y="550" text-anchor="middle" font-size="11" font-weight="700" fill="#92400E">PCAP: RTR :8282 + eBGP :179</text>
+  <text x="182" y="592" text-anchor="middle" font-size="10.5" font-weight="600" fill="#64748B">Zero Traffic Diverted to AS 65666</text>
+
+  <!-- Zone 2: Border Router AS 65601 -->
+  <rect x="358" y="98" width="464" height="534" rx="14" fill="#FFFBEB" stroke="#FCD34D" stroke-width="1.5"/>
+  <text x="590" y="122" text-anchor="middle" font-size="13" font-weight="800" fill="#B45309">ENTERPRISE BORDER ROUTER (FRR bgpd -M rpki)</text>
+
+  <rect x="386" y="156" width="408" height="320" rx="12" fill="#FFFFFF" stroke="#0F172A" stroke-width="2.5"/>
+  <text x="590" y="188" text-anchor="middle" font-size="18" font-weight="800" fill="#0F172A">Edge-FRR-AS65601</text>
+  <text x="590" y="210" text-anchor="middle" font-size="11.5" font-weight="700" fill="#B45309">eth0:.30.1 | eth1:.12.1 | eth2:.13.1 | eth3:.10.1</text>
+  <rect x="408" y="228" width="364" height="38" rx="7" fill="#FEF3C7" stroke="#FCD34D"/>
+  <text x="590" y="251" text-anchor="middle" font-size="11.5" font-weight="700" fill="#92400E">rpki cache 10.163.30.10 8282 preference 1</text>
+  <rect x="408" y="278" width="364" height="38" rx="7" fill="#FEE2E2" stroke="#FCA5A5"/>
+  <text x="590" y="301" text-anchor="middle" font-size="11.5" font-weight="700" fill="#991B1B">route-map RPKI-IN deny 10 &#x2192; match rpki invalid</text>
+  <rect x="408" y="328" width="364" height="38" rx="7" fill="#DCFCE7" stroke="#86EFAC"/>
+  <text x="590" y="351" text-anchor="middle" font-size="11.5" font-weight="700" fill="#065F46">permit 20 &#x2192; match rpki valid (LP 200)</text>
+  <rect x="408" y="378" width="364" height="38" rx="7" fill="#DBEAFE" stroke="#93C5FD"/>
+  <text x="590" y="401" text-anchor="middle" font-size="11.5" font-weight="700" fill="#1E40AF">permit 30 &#x2192; match rpki notfound (LP 100)</text>
+  <text x="590" y="452" text-anchor="middle" font-size="11.5" font-weight="700" fill="#475569">iptables-nft blocks Hijacker &#x2192; GoRTR :8282</text>
+
+  <rect x="386" y="498" width="408" height="112" rx="12" fill="#FFFFFF" stroke="#059669" stroke-width="1.5"/>
+  <text x="590" y="528" text-anchor="middle" font-size="14" font-weight="800" fill="#065F46">Live FRR RIB Verification Proof</text>
+  <text x="590" y="556" text-anchor="middle" font-size="12" font-weight="700" fill="#0F172A">198.51.100.0/24 &#x2192; AS 65602 ONLY (LP 200)</text>
+  <text x="590" y="582" text-anchor="middle" font-size="12" font-weight="700" fill="#DC2626">198.51.100.0/25 &amp; AS 65666 &#x2192; 0 Routes Installed!</text>
+
+  <!-- Zone 3: External eBGP Peers -->
+  <rect x="840" y="98" width="416" height="534" rx="14" fill="#ECFDF5" stroke="#6EE7B7" stroke-width="1.5"/>
+  <text x="1048" y="122" text-anchor="middle" font-size="13" font-weight="800" fill="#047857">EXTERNAL eBGP PEERS (LEGIT vs HIJACKER)</text>
+
+  <rect x="862" y="146" width="372" height="208" rx="12" fill="#FFFFFF" stroke="#059669" stroke-width="2.5"/>
+  <text x="1048" y="176" text-anchor="middle" font-size="16" font-weight="800" fill="#0F172A">Legit-Peer-AS65602</text>
+  <text x="1048" y="198" text-anchor="middle" font-size="12" font-weight="700" fill="#059669">eth0: 10.163.12.2/30 (AS 65602)</text>
+  <rect x="880" y="216" width="336" height="38" rx="7" fill="#DCFCE7" stroke="#86EFAC"/>
+  <text x="1048" y="239" text-anchor="middle" font-size="11.5" font-weight="700" fill="#065F46">198.51.100.0/24 &#x2192; RPKI VALID (LP 200)</text>
+  <rect x="880" y="266" width="336" height="38" rx="7" fill="#DBEAFE" stroke="#93C5FD"/>
+  <text x="1048" y="289" text-anchor="middle" font-size="11.5" font-weight="700" fill="#1E40AF">203.0.113.0/24 &#x2192; NotFound &#x2192; VALID (v2)</text>
+  <text x="1048" y="336" text-anchor="middle" font-size="11" font-weight="600" fill="#334155">Authorized Customer Prefix Origin</text>
+
+  <rect x="862" y="388" width="372" height="222" rx="12" fill="#FFFFFF" stroke="#DC2626" stroke-width="2.5"/>
+  <text x="1048" y="418" text-anchor="middle" font-size="16" font-weight="800" fill="#0F172A">Hijacker-AS65666</text>
+  <text x="1048" y="440" text-anchor="middle" font-size="12" font-weight="700" fill="#DC2626">eth0: 10.163.13.2/30 (Rogue AS 65666)</text>
+  <rect x="880" y="458" width="336" height="36" rx="7" fill="#FEE2E2" stroke="#FCA5A5"/>
+  <text x="1048" y="480" text-anchor="middle" font-size="11" font-weight="700" fill="#991B1B">Origin Hijack: 198.51.100.0/24 &#x2192; DROPPED</text>
+  <rect x="880" y="504" width="336" height="36" rx="7" fill="#FEE2E2" stroke="#FCA5A5"/>
+  <text x="1048" y="526" text-anchor="middle" font-size="11" font-weight="700" fill="#991B1B">/25 Hijack: 198.51.100.0/25 &#x2192; DROPPED</text>
+  <rect x="880" y="550" width="336" height="36" rx="7" fill="#FEF3C7" stroke="#FCD34D"/>
+  <text x="1048" y="572" text-anchor="middle" font-size="11" font-weight="700" fill="#92400E">203.0.113.0/24 &#x2192; DROPPED LIVE ON ROA v2!</text>
+
+  <!-- Orthogonal Connectors -->
+  <path d="M 322 256 L 386 256" fill="none" stroke="#D97706" stroke-width="3.5" marker-end="url(#arrOrange)"/>
+  <path d="M 322 476 L 354 476 L 354 420 L 386 420" fill="none" stroke="#2563EB" stroke-width="3.5" marker-end="url(#arrBlue)"/>
+  <path d="M 862 250 L 794 250" fill="none" stroke="#059669" stroke-width="3.5" marker-end="url(#arrGreen)"/>
+  <path d="M 862 496 L 828 496 L 828 360 L 794 360" fill="none" stroke="#DC2626" stroke-width="3.5" stroke-dasharray="8 6" marker-end="url(#arrRed)"/>
+
+  <!-- Footer Legend -->
+  <rect x="24" y="646" width="1232" height="52" rx="10" fill="#FFFFFF" stroke="#CBD5E1" stroke-width="1.5"/>
+  <line x1="60" y1="672" x2="110" y2="672" stroke="#D97706" stroke-width="3.5" marker-end="url(#arrOrange)"/>
+  <text x="122" y="677" font-size="12.5" font-weight="700" fill="#0F172A">RFC 8210 RTR ROAs (:8282)</text>
+  <line x1="390" y1="672" x2="440" y2="672" stroke="#059669" stroke-width="3.5" marker-end="url(#arrGreen)"/>
+  <text x="452" y="677" font-size="12.5" font-weight="700" fill="#0F172A">RPKI VALID eBGP (LP 200)</text>
+  <line x1="710" y1="672" x2="760" y2="672" stroke="#DC2626" stroke-width="3.5" stroke-dasharray="8 6" marker-end="url(#arrRed)"/>
+  <text x="772" y="677" font-size="12.5" font-weight="700" fill="#0F172A">RPKI INVALID Hijacks (Dropped)</text>
+  <line x1="1040" y1="672" x2="1090" y2="672" stroke="#2563EB" stroke-width="3.5" marker-end="url(#arrBlue)"/>
+  <text x="1102" y="677" font-size="12.5" font-weight="700" fill="#0F172A">Protected Corp LAN</text>
+</svg>

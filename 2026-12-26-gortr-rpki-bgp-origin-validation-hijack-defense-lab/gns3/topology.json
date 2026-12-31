@@ -1,0 +1,18 @@
+{
+  "project_name": "ag-demo-gortr-rpki-bgp-origin-validation-hijack-defense-lab",
+  "featured_repo": "https://github.com/cloudflare/gortr",
+  "version": "v0.15.0",
+  "nodes": [
+    {"name": "Corp-Client", "template": "FRR - LabForge", "interfaces": {"eth0": "10.163.10.10/24"}, "role": "Enterprise host verifying traffic routes strictly to legitimate AS 65602"},
+    {"name": "Edge-FRR-AS65601", "template": "FRR - LabForge", "asn": 65601, "interfaces": {"eth0": "10.163.30.1/24", "eth1": "10.163.12.1/30", "eth2": "10.163.13.1/30", "eth3": "10.163.10.1/24"}, "role": "FRR bgpd -M rpki border router enforcing route-map RPKI-IN ROV"},
+    {"name": "GoRTR-RPKI-Cache", "template": "BIRD - LabForge", "interfaces": {"eth0": "10.163.30.10/24"}, "role": "Runs cloudflare/gortr v0.15.0 RFC 8210 RTR server (:8282) + Prometheus :8080"},
+    {"name": "Legit-Peer-AS65602", "template": "FRR - LabForge", "asn": 65602, "interfaces": {"eth0": "10.163.12.2/30", "lo": "198.51.100.1/24, 203.0.113.1/24"}, "role": "Authorized origin AS 65602 advertising valid ROA prefixes"},
+    {"name": "Hijacker-AS65666", "template": "FRR - LabForge", "asn": 65666, "interfaces": {"eth0": "10.163.13.2/30", "lo": "198.51.100.1/24, 198.51.100.1/25, 203.0.113.1/24"}, "role": "Rogue BGP hijacker attempting Origin-AS & /25 maxLength hijacks"}
+  ],
+  "links": [
+    ["Edge-FRR-AS65601:eth0", "GoRTR-RPKI-Cache:eth0", "10.163.30.0/24 RPKI RTR Mgmt LAN"],
+    ["Edge-FRR-AS65601:eth1", "Legit-Peer-AS65602:eth0", "10.163.12.0/30 eBGP AS65601<->AS65602"],
+    ["Edge-FRR-AS65601:eth2", "Hijacker-AS65666:eth0", "10.163.13.0/30 eBGP AS65601<->AS65666"],
+    ["Edge-FRR-AS65601:eth3", "Corp-Client:eth0", "10.163.10.0/24 Corp Client LAN"]
+  ]
+}
