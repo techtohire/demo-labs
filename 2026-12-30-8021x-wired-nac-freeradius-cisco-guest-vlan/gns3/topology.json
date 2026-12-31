@@ -1,0 +1,1210 @@
+{
+  "project": "ag-demo-8021x-wired-nac-freeradius-cisco-guest-vlan",
+  "nodes": [
+    {
+      "command_line": "/usr/bin/qemu-system-x86_64 -name Cisco-Access-SW -m 768M -smp cpus=1,sockets=1 -enable-kvm -machine smm=off -boot order=c -drive file=/home/superuser/GNS3/projects/57755c8b-86fe-4f1a-916a-b9701a265b1f/project-files/qemu/73f108f2-b4f0-4c7d-8fed-400293420e4f/hda_disk.qcow2,if=ide,index=0,media=disk,id=drive0 -uuid 73f108f2-b4f0-4c7d-8fed-400293420e4f -serial telnet:127.0.0.1:5081,server,nowait -monitor tcp:127.0.0.1:34369,server,nowait -net none -device e1000,mac=0c:f1:08:f2:00:00,netdev=gns3-0 -netdev socket,id=gns3-0,udp=127.0.0.1:10403,localaddr=127.0.0.1:10402 -device e1000,mac=0c:f1:08:f2:00:01,netdev=gns3-1 -netdev socket,id=gns3-1,udp=127.0.0.1:10405,localaddr=127.0.0.1:10404 -device e1000,mac=0c:f1:08:f2:00:02,netdev=gns3-2 -netdev socket,id=gns3-2,udp=127.0.0.1:10407,localaddr=127.0.0.1:10406 -device e1000,mac=0c:f1:08:f2:00:03,netdev=gns3-3 -netdev socket,id=gns3-3,udp=127.0.0.1:10409,localaddr=127.0.0.1:10408 -device e1000,mac=0c:f1:08:f2:00:04,netdev=gns3-4 -netdev socket,id=gns3-4,udp=127.0.0.1:10411,localaddr=127.0.0.1:10410 -device e1000,mac=0c:f1:08:f2:00:05,netdev=gns3-5 -netdev socket,id=gns3-5,udp=127.0.0.1:10413,localaddr=127.0.0.1:10412 -device e1000,mac=0c:f1:08:f2:00:06,netdev=gns3-6 -netdev socket,id=gns3-6,udp=127.0.0.1:10415,localaddr=127.0.0.1:10414 -device e1000,mac=0c:f1:08:f2:00:07,netdev=gns3-7 -netdev socket,id=gns3-7,udp=127.0.0.1:10417,localaddr=127.0.0.1:10416 -device e1000,mac=0c:f1:08:f2:00:08,netdev=gns3-8 -netdev socket,id=gns3-8,udp=127.0.0.1:10419,localaddr=127.0.0.1:10418 -device e1000,mac=0c:f1:08:f2:00:09,netdev=gns3-9 -netdev socket,id=gns3-9,udp=127.0.0.1:10421,localaddr=127.0.0.1:10420 -device e1000,mac=0c:f1:08:f2:00:0a,netdev=gns3-10 -netdev socket,id=gns3-10,udp=127.0.0.1:10423,localaddr=127.0.0.1:10422 -device e1000,mac=0c:f1:08:f2:00:0b,netdev=gns3-11 -netdev socket,id=gns3-11,udp=127.0.0.1:10425,localaddr=127.0.0.1:10424 -device e1000,mac=0c:f1:08:f2:00:0c,netdev=gns3-12 -netdev socket,id=gns3-12,udp=127.0.0.1:10427,localaddr=127.0.0.1:10426 -device e1000,mac=0c:f1:08:f2:00:0d,netdev=gns3-13 -netdev socket,id=gns3-13,udp=127.0.0.1:10429,localaddr=127.0.0.1:10428 -device e1000,mac=0c:f1:08:f2:00:0e,netdev=gns3-14 -netdev socket,id=gns3-14,udp=127.0.0.1:10431,localaddr=127.0.0.1:10430 -device e1000,mac=0c:f1:08:f2:00:0f,netdev=gns3-15 -netdev socket,id=gns3-15,udp=127.0.0.1:10433,localaddr=127.0.0.1:10432 -display none",
+      "compute_id": "local",
+      "console": 5080,
+      "console_auto_start": false,
+      "console_host": "0.0.0.0",
+      "console_type": "telnet",
+      "custom_adapters": [],
+      "first_port_name": "",
+      "height": 48,
+      "label": {
+        "rotation": 0,
+        "style": null,
+        "text": "Cisco-Access-SW",
+        "x": null,
+        "y": -34
+      },
+      "locked": false,
+      "name": "Cisco-Access-SW",
+      "node_directory": "/home/superuser/GNS3/projects/57755c8b-86fe-4f1a-916a-b9701a265b1f/project-files/qemu/73f108f2-b4f0-4c7d-8fed-400293420e4f",
+      "node_id": "73f108f2-b4f0-4c7d-8fed-400293420e4f",
+      "node_type": "qemu",
+      "port_name_format": "Ethernet{0}",
+      "port_segment_size": 0,
+      "ports": [
+        {
+          "adapter_number": 0,
+          "adapter_type": "e1000",
+          "data_link_types": {
+            "Ethernet": "DLT_EN10MB"
+          },
+          "link_type": "ethernet",
+          "mac_address": "0c:f1:08:f2:00:00",
+          "name": "Ethernet0",
+          "port_number": 0,
+          "short_name": "e0"
+        },
+        {
+          "adapter_number": 1,
+          "adapter_type": "e1000",
+          "data_link_types": {
+            "Ethernet": "DLT_EN10MB"
+          },
+          "link_type": "ethernet",
+          "mac_address": "0c:f1:08:f2:00:01",
+          "name": "Ethernet1",
+          "port_number": 0,
+          "short_name": "e1"
+        },
+        {
+          "adapter_number": 2,
+          "adapter_type": "e1000",
+          "data_link_types": {
+            "Ethernet": "DLT_EN10MB"
+          },
+          "link_type": "ethernet",
+          "mac_address": "0c:f1:08:f2:00:02",
+          "name": "Ethernet2",
+          "port_number": 0,
+          "short_name": "e2"
+        },
+        {
+          "adapter_number": 3,
+          "adapter_type": "e1000",
+          "data_link_types": {
+            "Ethernet": "DLT_EN10MB"
+          },
+          "link_type": "ethernet",
+          "mac_address": "0c:f1:08:f2:00:03",
+          "name": "Ethernet3",
+          "port_number": 0,
+          "short_name": "e3"
+        },
+        {
+          "adapter_number": 4,
+          "adapter_type": "e1000",
+          "data_link_types": {
+            "Ethernet": "DLT_EN10MB"
+          },
+          "link_type": "ethernet",
+          "mac_address": "0c:f1:08:f2:00:04",
+          "name": "Ethernet4",
+          "port_number": 0,
+          "short_name": "e4"
+        },
+        {
+          "adapter_number": 5,
+          "adapter_type": "e1000",
+          "data_link_types": {
+            "Ethernet": "DLT_EN10MB"
+          },
+          "link_type": "ethernet",
+          "mac_address": "0c:f1:08:f2:00:05",
+          "name": "Ethernet5",
+          "port_number": 0,
+          "short_name": "e5"
+        },
+        {
+          "adapter_number": 6,
+          "adapter_type": "e1000",
+          "data_link_types": {
+            "Ethernet": "DLT_EN10MB"
+          },
+          "link_type": "ethernet",
+          "mac_address": "0c:f1:08:f2:00:06",
+          "name": "Ethernet6",
+          "port_number": 0,
+          "short_name": "e6"
+        },
+        {
+          "adapter_number": 7,
+          "adapter_type": "e1000",
+          "data_link_types": {
+            "Ethernet": "DLT_EN10MB"
+          },
+          "link_type": "ethernet",
+          "mac_address": "0c:f1:08:f2:00:07",
+          "name": "Ethernet7",
+          "port_number": 0,
+          "short_name": "e7"
+        },
+        {
+          "adapter_number": 8,
+          "adapter_type": "e1000",
+          "data_link_types": {
+            "Ethernet": "DLT_EN10MB"
+          },
+          "link_type": "ethernet",
+          "mac_address": "0c:f1:08:f2:00:08",
+          "name": "Ethernet8",
+          "port_number": 0,
+          "short_name": "e8"
+        },
+        {
+          "adapter_number": 9,
+          "adapter_type": "e1000",
+          "data_link_types": {
+            "Ethernet": "DLT_EN10MB"
+          },
+          "link_type": "ethernet",
+          "mac_address": "0c:f1:08:f2:00:09",
+          "name": "Ethernet9",
+          "port_number": 0,
+          "short_name": "e9"
+        },
+        {
+          "adapter_number": 10,
+          "adapter_type": "e1000",
+          "data_link_types": {
+            "Ethernet": "DLT_EN10MB"
+          },
+          "link_type": "ethernet",
+          "mac_address": "0c:f1:08:f2:00:0a",
+          "name": "Ethernet10",
+          "port_number": 0,
+          "short_name": "e10"
+        },
+        {
+          "adapter_number": 11,
+          "adapter_type": "e1000",
+          "data_link_types": {
+            "Ethernet": "DLT_EN10MB"
+          },
+          "link_type": "ethernet",
+          "mac_address": "0c:f1:08:f2:00:0b",
+          "name": "Ethernet11",
+          "port_number": 0,
+          "short_name": "e11"
+        },
+        {
+          "adapter_number": 12,
+          "adapter_type": "e1000",
+          "data_link_types": {
+            "Ethernet": "DLT_EN10MB"
+          },
+          "link_type": "ethernet",
+          "mac_address": "0c:f1:08:f2:00:0c",
+          "name": "Ethernet12",
+          "port_number": 0,
+          "short_name": "e12"
+        },
+        {
+          "adapter_number": 13,
+          "adapter_type": "e1000",
+          "data_link_types": {
+            "Ethernet": "DLT_EN10MB"
+          },
+          "link_type": "ethernet",
+          "mac_address": "0c:f1:08:f2:00:0d",
+          "name": "Ethernet13",
+          "port_number": 0,
+          "short_name": "e13"
+        },
+        {
+          "adapter_number": 14,
+          "adapter_type": "e1000",
+          "data_link_types": {
+            "Ethernet": "DLT_EN10MB"
+          },
+          "link_type": "ethernet",
+          "mac_address": "0c:f1:08:f2:00:0e",
+          "name": "Ethernet14",
+          "port_number": 0,
+          "short_name": "e14"
+        },
+        {
+          "adapter_number": 15,
+          "adapter_type": "e1000",
+          "data_link_types": {
+            "Ethernet": "DLT_EN10MB"
+          },
+          "link_type": "ethernet",
+          "mac_address": "0c:f1:08:f2:00:0f",
+          "name": "Ethernet15",
+          "port_number": 0,
+          "short_name": "e15"
+        }
+      ],
+      "project_id": "57755c8b-86fe-4f1a-916a-b9701a265b1f",
+      "properties": {
+        "adapter_type": "e1000",
+        "adapters": 16,
+        "bios_image": "",
+        "bios_image_md5sum": null,
+        "boot_priority": "c",
+        "cdrom_image": "",
+        "cdrom_image_md5sum": null,
+        "cpu_throttling": 0,
+        "cpus": 1,
+        "create_config_disk": false,
+        "hda_disk_image": "cisco-iosvl2/cisco-iosvl2-2020.qcow2",
+        "hda_disk_image_md5sum": "99ecab32de12410c533e6abd4e9710aa",
+        "hda_disk_interface": "ide",
+        "hdb_disk_image": "",
+        "hdb_disk_image_md5sum": null,
+        "hdb_disk_interface": "none",
+        "hdc_disk_image": "",
+        "hdc_disk_image_md5sum": null,
+        "hdc_disk_interface": "none",
+        "hdd_disk_image": "",
+        "hdd_disk_image_md5sum": null,
+        "hdd_disk_interface": "none",
+        "initrd": "",
+        "initrd_md5sum": null,
+        "kernel_command_line": "",
+        "kernel_image": "",
+        "kernel_image_md5sum": null,
+        "legacy_networking": false,
+        "linked_clone": true,
+        "mac_address": "0c:f1:08:f2:00:00",
+        "on_close": "power_off",
+        "options": "",
+        "platform": "x86_64",
+        "process_priority": "normal",
+        "qemu_path": "/usr/bin/qemu-system-x86_64",
+        "ram": 768,
+        "replicate_network_connection_state": true,
+        "tpm": false,
+        "uefi": false,
+        "usage": ""
+      },
+      "status": "started",
+      "symbol": ":/symbols/multilayer_switch.svg",
+      "template_id": "9a1f9f6b-57d3-438d-a973-a900df2214a4",
+      "width": 51,
+      "x": 0,
+      "y": 0,
+      "z": 1
+    },
+    {
+      "command_line": "/usr/bin/qemu-system-x86_64 -name Cisco-Core-GW -m 512M -smp cpus=1,sockets=1 -enable-kvm -machine smm=off -boot order=c -drive file=/home/superuser/GNS3/projects/57755c8b-86fe-4f1a-916a-b9701a265b1f/project-files/qemu/76f72b00-bd4c-4186-85e9-20dd4be37f34/hda_disk.qcow2,if=ide,index=0,media=disk,id=drive0 -uuid 76f72b00-bd4c-4186-85e9-20dd4be37f34 -serial telnet:127.0.0.1:5082,server,nowait -monitor tcp:127.0.0.1:45471,server,nowait -net none -device e1000,mac=0c:f7:2b:00:00:00,netdev=gns3-0 -netdev socket,id=gns3-0,udp=127.0.0.1:10395,localaddr=127.0.0.1:10394 -device e1000,mac=0c:f7:2b:00:00:01,netdev=gns3-1 -netdev socket,id=gns3-1,udp=127.0.0.1:10397,localaddr=127.0.0.1:10396 -device e1000,mac=0c:f7:2b:00:00:02,netdev=gns3-2 -netdev socket,id=gns3-2,udp=127.0.0.1:10399,localaddr=127.0.0.1:10398 -device e1000,mac=0c:f7:2b:00:00:03,netdev=gns3-3 -netdev socket,id=gns3-3,udp=127.0.0.1:10401,localaddr=127.0.0.1:10400 -display none",
+      "compute_id": "local",
+      "console": 5087,
+      "console_auto_start": false,
+      "console_host": "0.0.0.0",
+      "console_type": "telnet",
+      "custom_adapters": [],
+      "first_port_name": "",
+      "height": 45,
+      "label": {
+        "rotation": 0,
+        "style": null,
+        "text": "Cisco-Core-GW",
+        "x": null,
+        "y": -32
+      },
+      "locked": false,
+      "name": "Cisco-Core-GW",
+      "node_directory": "/home/superuser/GNS3/projects/57755c8b-86fe-4f1a-916a-b9701a265b1f/project-files/qemu/76f72b00-bd4c-4186-85e9-20dd4be37f34",
+      "node_id": "76f72b00-bd4c-4186-85e9-20dd4be37f34",
+      "node_type": "qemu",
+      "port_name_format": "Ethernet{0}",
+      "port_segment_size": 0,
+      "ports": [
+        {
+          "adapter_number": 0,
+          "adapter_type": "e1000",
+          "data_link_types": {
+            "Ethernet": "DLT_EN10MB"
+          },
+          "link_type": "ethernet",
+          "mac_address": "0c:f7:2b:00:00:00",
+          "name": "Ethernet0",
+          "port_number": 0,
+          "short_name": "e0"
+        },
+        {
+          "adapter_number": 1,
+          "adapter_type": "e1000",
+          "data_link_types": {
+            "Ethernet": "DLT_EN10MB"
+          },
+          "link_type": "ethernet",
+          "mac_address": "0c:f7:2b:00:00:01",
+          "name": "Ethernet1",
+          "port_number": 0,
+          "short_name": "e1"
+        },
+        {
+          "adapter_number": 2,
+          "adapter_type": "e1000",
+          "data_link_types": {
+            "Ethernet": "DLT_EN10MB"
+          },
+          "link_type": "ethernet",
+          "mac_address": "0c:f7:2b:00:00:02",
+          "name": "Ethernet2",
+          "port_number": 0,
+          "short_name": "e2"
+        },
+        {
+          "adapter_number": 3,
+          "adapter_type": "e1000",
+          "data_link_types": {
+            "Ethernet": "DLT_EN10MB"
+          },
+          "link_type": "ethernet",
+          "mac_address": "0c:f7:2b:00:00:03",
+          "name": "Ethernet3",
+          "port_number": 0,
+          "short_name": "e3"
+        }
+      ],
+      "project_id": "57755c8b-86fe-4f1a-916a-b9701a265b1f",
+      "properties": {
+        "adapter_type": "e1000",
+        "adapters": 4,
+        "bios_image": "",
+        "bios_image_md5sum": null,
+        "boot_priority": "c",
+        "cdrom_image": "",
+        "cdrom_image_md5sum": null,
+        "cpu_throttling": 0,
+        "cpus": 1,
+        "create_config_disk": false,
+        "hda_disk_image": "cisco-iosv/cisco-iosv-15-9-3-m12.qcow2",
+        "hda_disk_image_md5sum": "61d2d7cf16c8a3efa01db6545dcecdfd",
+        "hda_disk_interface": "ide",
+        "hdb_disk_image": "",
+        "hdb_disk_image_md5sum": null,
+        "hdb_disk_interface": "none",
+        "hdc_disk_image": "",
+        "hdc_disk_image_md5sum": null,
+        "hdc_disk_interface": "none",
+        "hdd_disk_image": "",
+        "hdd_disk_image_md5sum": null,
+        "hdd_disk_interface": "none",
+        "initrd": "",
+        "initrd_md5sum": null,
+        "kernel_command_line": "",
+        "kernel_image": "",
+        "kernel_image_md5sum": null,
+        "legacy_networking": false,
+        "linked_clone": true,
+        "mac_address": "0c:f7:2b:00:00:00",
+        "on_close": "power_off",
+        "options": "",
+        "platform": "x86_64",
+        "process_priority": "normal",
+        "qemu_path": "/usr/bin/qemu-system-x86_64",
+        "ram": 512,
+        "replicate_network_connection_state": true,
+        "tpm": false,
+        "uefi": false,
+        "usage": ""
+      },
+      "status": "started",
+      "symbol": ":/symbols/router.svg",
+      "template_id": "a2e8ced1-5c8c-4250-be8e-322dacb0525b",
+      "width": 66,
+      "x": 0,
+      "y": -200,
+      "z": 1
+    },
+    {
+      "command_line": null,
+      "compute_id": "local",
+      "console": 5091,
+      "console_auto_start": false,
+      "console_host": "0.0.0.0",
+      "console_type": "telnet",
+      "custom_adapters": [],
+      "first_port_name": null,
+      "height": 45,
+      "label": {
+        "rotation": 0,
+        "style": null,
+        "text": "FreeRADIUS-Auth",
+        "x": null,
+        "y": -32
+      },
+      "locked": false,
+      "name": "FreeRADIUS-Auth",
+      "node_directory": "/home/superuser/GNS3/projects/57755c8b-86fe-4f1a-916a-b9701a265b1f/project-files/docker/9f2f6f9f-e49f-4d79-9140-3134638d703e",
+      "node_id": "9f2f6f9f-e49f-4d79-9140-3134638d703e",
+      "node_type": "docker",
+      "port_name_format": "Ethernet{0}",
+      "port_segment_size": 0,
+      "ports": [
+        {
+          "adapter_number": 0,
+          "data_link_types": {
+            "Ethernet": "DLT_EN10MB"
+          },
+          "link_type": "ethernet",
+          "mac_address": "02:42:2f:6f:9f:00",
+          "name": "eth0",
+          "port_number": 0,
+          "short_name": "eth0"
+        },
+        {
+          "adapter_number": 1,
+          "data_link_types": {
+            "Ethernet": "DLT_EN10MB"
+          },
+          "link_type": "ethernet",
+          "mac_address": "02:42:2f:6f:9f:01",
+          "name": "eth1",
+          "port_number": 0,
+          "short_name": "eth1"
+        },
+        {
+          "adapter_number": 2,
+          "data_link_types": {
+            "Ethernet": "DLT_EN10MB"
+          },
+          "link_type": "ethernet",
+          "mac_address": "02:42:2f:6f:9f:02",
+          "name": "eth2",
+          "port_number": 0,
+          "short_name": "eth2"
+        },
+        {
+          "adapter_number": 3,
+          "data_link_types": {
+            "Ethernet": "DLT_EN10MB"
+          },
+          "link_type": "ethernet",
+          "mac_address": "02:42:2f:6f:9f:03",
+          "name": "eth3",
+          "port_number": 0,
+          "short_name": "eth3"
+        },
+        {
+          "adapter_number": 4,
+          "data_link_types": {
+            "Ethernet": "DLT_EN10MB"
+          },
+          "link_type": "ethernet",
+          "mac_address": "02:42:2f:6f:9f:04",
+          "name": "eth4",
+          "port_number": 0,
+          "short_name": "eth4"
+        },
+        {
+          "adapter_number": 5,
+          "data_link_types": {
+            "Ethernet": "DLT_EN10MB"
+          },
+          "link_type": "ethernet",
+          "mac_address": "02:42:2f:6f:9f:05",
+          "name": "eth5",
+          "port_number": 0,
+          "short_name": "eth5"
+        },
+        {
+          "adapter_number": 6,
+          "data_link_types": {
+            "Ethernet": "DLT_EN10MB"
+          },
+          "link_type": "ethernet",
+          "mac_address": "02:42:2f:6f:9f:06",
+          "name": "eth6",
+          "port_number": 0,
+          "short_name": "eth6"
+        },
+        {
+          "adapter_number": 7,
+          "data_link_types": {
+            "Ethernet": "DLT_EN10MB"
+          },
+          "link_type": "ethernet",
+          "mac_address": "02:42:2f:6f:9f:07",
+          "name": "eth7",
+          "port_number": 0,
+          "short_name": "eth7"
+        }
+      ],
+      "project_id": "57755c8b-86fe-4f1a-916a-b9701a265b1f",
+      "properties": {
+        "adapters": 8,
+        "aux": 5092,
+        "console_http_path": "/",
+        "console_http_port": 80,
+        "console_resolution": "1024x768",
+        "container_id": "e17af6f9b4f6d0d1332a4a0e6b7a9ded0cc7ecd196dc6a57e2784fcb123f5860",
+        "environment": "TERM=xterm",
+        "extra_hosts": null,
+        "extra_volumes": [
+          "/etc/frr"
+        ],
+        "image": "frrouting/frr:latest",
+        "mac_address": "02:42:2f:6f:9f:00",
+        "start_command": "/usr/lib/frr/docker-start",
+        "usage": "FRRouting container from the LabForge guest (upstream frrouting/frr image). Complements the older VM-based frr / frr-ebgp QEMU templates. /etc/frr is a per-project volume so 'write memory' persists. Run vtysh on the node for the routing CLI."
+      },
+      "status": "started",
+      "symbol": ":/symbols/router.svg",
+      "template_id": "b1afcb76-3b4a-4115-a54d-88a881ea15cb",
+      "width": 66,
+      "x": 260,
+      "y": -100,
+      "z": 1
+    },
+    {
+      "command_line": null,
+      "compute_id": "local",
+      "console": 5093,
+      "console_auto_start": false,
+      "console_host": "0.0.0.0",
+      "console_type": "telnet",
+      "custom_adapters": [],
+      "first_port_name": null,
+      "height": 45,
+      "label": {
+        "rotation": 0,
+        "style": null,
+        "text": "Corp-Laptop",
+        "x": null,
+        "y": -32
+      },
+      "locked": false,
+      "name": "Corp-Laptop",
+      "node_directory": "/home/superuser/GNS3/projects/57755c8b-86fe-4f1a-916a-b9701a265b1f/project-files/docker/4b2c16a8-14b6-4739-a44b-a7afe482a5b0",
+      "node_id": "4b2c16a8-14b6-4739-a44b-a7afe482a5b0",
+      "node_type": "docker",
+      "port_name_format": "Ethernet{0}",
+      "port_segment_size": 0,
+      "ports": [
+        {
+          "adapter_number": 0,
+          "data_link_types": {
+            "Ethernet": "DLT_EN10MB"
+          },
+          "link_type": "ethernet",
+          "mac_address": "02:42:2c:16:a8:00",
+          "name": "eth0",
+          "port_number": 0,
+          "short_name": "eth0"
+        },
+        {
+          "adapter_number": 1,
+          "data_link_types": {
+            "Ethernet": "DLT_EN10MB"
+          },
+          "link_type": "ethernet",
+          "mac_address": "02:42:2c:16:a8:01",
+          "name": "eth1",
+          "port_number": 0,
+          "short_name": "eth1"
+        },
+        {
+          "adapter_number": 2,
+          "data_link_types": {
+            "Ethernet": "DLT_EN10MB"
+          },
+          "link_type": "ethernet",
+          "mac_address": "02:42:2c:16:a8:02",
+          "name": "eth2",
+          "port_number": 0,
+          "short_name": "eth2"
+        },
+        {
+          "adapter_number": 3,
+          "data_link_types": {
+            "Ethernet": "DLT_EN10MB"
+          },
+          "link_type": "ethernet",
+          "mac_address": "02:42:2c:16:a8:03",
+          "name": "eth3",
+          "port_number": 0,
+          "short_name": "eth3"
+        },
+        {
+          "adapter_number": 4,
+          "data_link_types": {
+            "Ethernet": "DLT_EN10MB"
+          },
+          "link_type": "ethernet",
+          "mac_address": "02:42:2c:16:a8:04",
+          "name": "eth4",
+          "port_number": 0,
+          "short_name": "eth4"
+        },
+        {
+          "adapter_number": 5,
+          "data_link_types": {
+            "Ethernet": "DLT_EN10MB"
+          },
+          "link_type": "ethernet",
+          "mac_address": "02:42:2c:16:a8:05",
+          "name": "eth5",
+          "port_number": 0,
+          "short_name": "eth5"
+        },
+        {
+          "adapter_number": 6,
+          "data_link_types": {
+            "Ethernet": "DLT_EN10MB"
+          },
+          "link_type": "ethernet",
+          "mac_address": "02:42:2c:16:a8:06",
+          "name": "eth6",
+          "port_number": 0,
+          "short_name": "eth6"
+        },
+        {
+          "adapter_number": 7,
+          "data_link_types": {
+            "Ethernet": "DLT_EN10MB"
+          },
+          "link_type": "ethernet",
+          "mac_address": "02:42:2c:16:a8:07",
+          "name": "eth7",
+          "port_number": 0,
+          "short_name": "eth7"
+        }
+      ],
+      "project_id": "57755c8b-86fe-4f1a-916a-b9701a265b1f",
+      "properties": {
+        "adapters": 8,
+        "aux": 5094,
+        "console_http_path": "/",
+        "console_http_port": 80,
+        "console_resolution": "1024x768",
+        "container_id": "3e35510bcbab9daff523e9a6823d1084eb0ac0339609a05856c88bea58f15350",
+        "environment": "TERM=xterm",
+        "extra_hosts": null,
+        "extra_volumes": [
+          "/etc/frr"
+        ],
+        "image": "frrouting/frr:latest",
+        "mac_address": "02:42:2c:16:a8:00",
+        "start_command": "/usr/lib/frr/docker-start",
+        "usage": "FRRouting container from the LabForge guest (upstream frrouting/frr image). Complements the older VM-based frr / frr-ebgp QEMU templates. /etc/frr is a per-project volume so 'write memory' persists. Run vtysh on the node for the routing CLI."
+      },
+      "status": "started",
+      "symbol": ":/symbols/router.svg",
+      "template_id": "b1afcb76-3b4a-4115-a54d-88a881ea15cb",
+      "width": 66,
+      "x": -220,
+      "y": 180,
+      "z": 1
+    },
+    {
+      "command_line": null,
+      "compute_id": "local",
+      "console": 5095,
+      "console_auto_start": false,
+      "console_host": "0.0.0.0",
+      "console_type": "telnet",
+      "custom_adapters": [],
+      "first_port_name": null,
+      "height": 45,
+      "label": {
+        "rotation": 0,
+        "style": null,
+        "text": "Unknown-Guest-PC",
+        "x": null,
+        "y": -32
+      },
+      "locked": false,
+      "name": "Unknown-Guest-PC",
+      "node_directory": "/home/superuser/GNS3/projects/57755c8b-86fe-4f1a-916a-b9701a265b1f/project-files/docker/30b02bb6-2e6c-4183-be84-c856185f3d2a",
+      "node_id": "30b02bb6-2e6c-4183-be84-c856185f3d2a",
+      "node_type": "docker",
+      "port_name_format": "Ethernet{0}",
+      "port_segment_size": 0,
+      "ports": [
+        {
+          "adapter_number": 0,
+          "data_link_types": {
+            "Ethernet": "DLT_EN10MB"
+          },
+          "link_type": "ethernet",
+          "mac_address": "02:42:b0:2b:b6:00",
+          "name": "eth0",
+          "port_number": 0,
+          "short_name": "eth0"
+        },
+        {
+          "adapter_number": 1,
+          "data_link_types": {
+            "Ethernet": "DLT_EN10MB"
+          },
+          "link_type": "ethernet",
+          "mac_address": "02:42:b0:2b:b6:01",
+          "name": "eth1",
+          "port_number": 0,
+          "short_name": "eth1"
+        },
+        {
+          "adapter_number": 2,
+          "data_link_types": {
+            "Ethernet": "DLT_EN10MB"
+          },
+          "link_type": "ethernet",
+          "mac_address": "02:42:b0:2b:b6:02",
+          "name": "eth2",
+          "port_number": 0,
+          "short_name": "eth2"
+        },
+        {
+          "adapter_number": 3,
+          "data_link_types": {
+            "Ethernet": "DLT_EN10MB"
+          },
+          "link_type": "ethernet",
+          "mac_address": "02:42:b0:2b:b6:03",
+          "name": "eth3",
+          "port_number": 0,
+          "short_name": "eth3"
+        },
+        {
+          "adapter_number": 4,
+          "data_link_types": {
+            "Ethernet": "DLT_EN10MB"
+          },
+          "link_type": "ethernet",
+          "mac_address": "02:42:b0:2b:b6:04",
+          "name": "eth4",
+          "port_number": 0,
+          "short_name": "eth4"
+        },
+        {
+          "adapter_number": 5,
+          "data_link_types": {
+            "Ethernet": "DLT_EN10MB"
+          },
+          "link_type": "ethernet",
+          "mac_address": "02:42:b0:2b:b6:05",
+          "name": "eth5",
+          "port_number": 0,
+          "short_name": "eth5"
+        },
+        {
+          "adapter_number": 6,
+          "data_link_types": {
+            "Ethernet": "DLT_EN10MB"
+          },
+          "link_type": "ethernet",
+          "mac_address": "02:42:b0:2b:b6:06",
+          "name": "eth6",
+          "port_number": 0,
+          "short_name": "eth6"
+        },
+        {
+          "adapter_number": 7,
+          "data_link_types": {
+            "Ethernet": "DLT_EN10MB"
+          },
+          "link_type": "ethernet",
+          "mac_address": "02:42:b0:2b:b6:07",
+          "name": "eth7",
+          "port_number": 0,
+          "short_name": "eth7"
+        }
+      ],
+      "project_id": "57755c8b-86fe-4f1a-916a-b9701a265b1f",
+      "properties": {
+        "adapters": 8,
+        "aux": 5096,
+        "console_http_path": "/",
+        "console_http_port": 80,
+        "console_resolution": "1024x768",
+        "container_id": "983a4a3c712b7d864336c88ff8a4090bebf2b6669911e9be129f03810e4e19a4",
+        "environment": "TERM=xterm",
+        "extra_hosts": null,
+        "extra_volumes": [
+          "/etc/frr"
+        ],
+        "image": "frrouting/frr:latest",
+        "mac_address": "02:42:b0:2b:b6:00",
+        "start_command": "/usr/lib/frr/docker-start",
+        "usage": "FRRouting container from the LabForge guest (upstream frrouting/frr image). Complements the older VM-based frr / frr-ebgp QEMU templates. /etc/frr is a per-project volume so 'write memory' persists. Run vtysh on the node for the routing CLI."
+      },
+      "status": "started",
+      "symbol": ":/symbols/router.svg",
+      "template_id": "b1afcb76-3b4a-4115-a54d-88a881ea15cb",
+      "width": 66,
+      "x": 220,
+      "y": 180,
+      "z": 1
+    },
+    {
+      "command_line": null,
+      "compute_id": "local",
+      "console": null,
+      "console_auto_start": false,
+      "console_host": "0.0.0.0",
+      "console_type": "none",
+      "custom_adapters": [],
+      "first_port_name": null,
+      "height": 59,
+      "label": {
+        "rotation": 0,
+        "style": null,
+        "text": "OOB-NAT-RAD",
+        "x": null,
+        "y": -40
+      },
+      "locked": false,
+      "name": "OOB-NAT-RAD",
+      "node_directory": null,
+      "node_id": "36d45bf0-cf8d-40ea-ad8b-481454ee3911",
+      "node_type": "nat",
+      "port_name_format": "Ethernet{0}",
+      "port_segment_size": 0,
+      "ports": [
+        {
+          "adapter_number": 0,
+          "data_link_types": {
+            "Ethernet": "DLT_EN10MB"
+          },
+          "link_type": "ethernet",
+          "name": "nat0",
+          "port_number": 0,
+          "short_name": "nat0"
+        }
+      ],
+      "project_id": "57755c8b-86fe-4f1a-916a-b9701a265b1f",
+      "properties": {
+        "ports_mapping": [
+          {
+            "interface": "virbr0",
+            "name": "nat0",
+            "port_number": 0,
+            "type": "ethernet"
+          }
+        ]
+      },
+      "status": "started",
+      "symbol": ":/symbols/computer.svg",
+      "template_id": null,
+      "width": 65,
+      "x": 450,
+      "y": -100,
+      "z": 1
+    },
+    {
+      "command_line": null,
+      "compute_id": "local",
+      "console": null,
+      "console_auto_start": false,
+      "console_host": "0.0.0.0",
+      "console_type": "none",
+      "custom_adapters": [],
+      "first_port_name": null,
+      "height": 59,
+      "label": {
+        "rotation": 0,
+        "style": null,
+        "text": "OOB-NAT-CORP",
+        "x": null,
+        "y": -40
+      },
+      "locked": false,
+      "name": "OOB-NAT-CORP",
+      "node_directory": null,
+      "node_id": "c6ec29ba-671e-4f29-b69f-f2c1ece103e2",
+      "node_type": "nat",
+      "port_name_format": "Ethernet{0}",
+      "port_segment_size": 0,
+      "ports": [
+        {
+          "adapter_number": 0,
+          "data_link_types": {
+            "Ethernet": "DLT_EN10MB"
+          },
+          "link_type": "ethernet",
+          "name": "nat0",
+          "port_number": 0,
+          "short_name": "nat0"
+        }
+      ],
+      "project_id": "57755c8b-86fe-4f1a-916a-b9701a265b1f",
+      "properties": {
+        "ports_mapping": [
+          {
+            "interface": "virbr0",
+            "name": "nat0",
+            "port_number": 0,
+            "type": "ethernet"
+          }
+        ]
+      },
+      "status": "started",
+      "symbol": ":/symbols/computer.svg",
+      "template_id": null,
+      "width": 65,
+      "x": -450,
+      "y": 180,
+      "z": 1
+    },
+    {
+      "command_line": null,
+      "compute_id": "local",
+      "console": null,
+      "console_auto_start": false,
+      "console_host": "0.0.0.0",
+      "console_type": "none",
+      "custom_adapters": [],
+      "first_port_name": null,
+      "height": 59,
+      "label": {
+        "rotation": 0,
+        "style": null,
+        "text": "OOB-NAT-GUEST",
+        "x": null,
+        "y": -40
+      },
+      "locked": false,
+      "name": "OOB-NAT-GUEST",
+      "node_directory": null,
+      "node_id": "7abfb0ac-424a-49be-b01b-667d36fd2cd3",
+      "node_type": "nat",
+      "port_name_format": "Ethernet{0}",
+      "port_segment_size": 0,
+      "ports": [
+        {
+          "adapter_number": 0,
+          "data_link_types": {
+            "Ethernet": "DLT_EN10MB"
+          },
+          "link_type": "ethernet",
+          "name": "nat0",
+          "port_number": 0,
+          "short_name": "nat0"
+        }
+      ],
+      "project_id": "57755c8b-86fe-4f1a-916a-b9701a265b1f",
+      "properties": {
+        "ports_mapping": [
+          {
+            "interface": "virbr0",
+            "name": "nat0",
+            "port_number": 0,
+            "type": "ethernet"
+          }
+        ]
+      },
+      "status": "started",
+      "symbol": ":/symbols/computer.svg",
+      "template_id": null,
+      "width": 65,
+      "x": 450,
+      "y": 180,
+      "z": 1
+    }
+  ],
+  "links": [
+    {
+      "capture_compute_id": null,
+      "capture_file_name": null,
+      "capture_file_path": null,
+      "capturing": false,
+      "filters": {},
+      "link_id": "09fe5874-cf3c-4807-899a-8faed0711ae4",
+      "link_style": {},
+      "link_type": "ethernet",
+      "nodes": [
+        {
+          "adapter_number": 0,
+          "label": {
+            "style": "font-family: TypeWriter;font-size: 10.0;font-weight: bold;fill: #000000;fill-opacity: 1.0;",
+            "text": "0/0"
+          },
+          "node_id": "73f108f2-b4f0-4c7d-8fed-400293420e4f",
+          "port_number": 0
+        },
+        {
+          "adapter_number": 0,
+          "label": {
+            "style": "font-family: TypeWriter;font-size: 10.0;font-weight: bold;fill: #000000;fill-opacity: 1.0;",
+            "text": "0/0"
+          },
+          "node_id": "76f72b00-bd4c-4186-85e9-20dd4be37f34",
+          "port_number": 0
+        }
+      ],
+      "project_id": "57755c8b-86fe-4f1a-916a-b9701a265b1f",
+      "suspend": false
+    },
+    {
+      "capture_compute_id": null,
+      "capture_file_name": null,
+      "capture_file_path": null,
+      "capturing": false,
+      "filters": {},
+      "link_id": "f451fd37-f544-4152-84f4-5cf1c9bf94c7",
+      "link_style": {},
+      "link_type": "ethernet",
+      "nodes": [
+        {
+          "adapter_number": 1,
+          "label": {
+            "style": "font-family: TypeWriter;font-size: 10.0;font-weight: bold;fill: #000000;fill-opacity: 1.0;",
+            "text": "1/0"
+          },
+          "node_id": "73f108f2-b4f0-4c7d-8fed-400293420e4f",
+          "port_number": 0
+        },
+        {
+          "adapter_number": 0,
+          "label": {
+            "style": "font-family: TypeWriter;font-size: 10.0;font-weight: bold;fill: #000000;fill-opacity: 1.0;",
+            "text": "0/0"
+          },
+          "node_id": "4b2c16a8-14b6-4739-a44b-a7afe482a5b0",
+          "port_number": 0
+        }
+      ],
+      "project_id": "57755c8b-86fe-4f1a-916a-b9701a265b1f",
+      "suspend": false
+    },
+    {
+      "capture_compute_id": null,
+      "capture_file_name": null,
+      "capture_file_path": null,
+      "capturing": false,
+      "filters": {},
+      "link_id": "a125ca59-c0fe-4022-b43e-1eb29af58b07",
+      "link_style": {},
+      "link_type": "ethernet",
+      "nodes": [
+        {
+          "adapter_number": 2,
+          "label": {
+            "style": "font-family: TypeWriter;font-size: 10.0;font-weight: bold;fill: #000000;fill-opacity: 1.0;",
+            "text": "2/0"
+          },
+          "node_id": "73f108f2-b4f0-4c7d-8fed-400293420e4f",
+          "port_number": 0
+        },
+        {
+          "adapter_number": 0,
+          "label": {
+            "style": "font-family: TypeWriter;font-size: 10.0;font-weight: bold;fill: #000000;fill-opacity: 1.0;",
+            "text": "0/0"
+          },
+          "node_id": "30b02bb6-2e6c-4183-be84-c856185f3d2a",
+          "port_number": 0
+        }
+      ],
+      "project_id": "57755c8b-86fe-4f1a-916a-b9701a265b1f",
+      "suspend": false
+    },
+    {
+      "capture_compute_id": null,
+      "capture_file_name": null,
+      "capture_file_path": null,
+      "capturing": false,
+      "filters": {},
+      "link_id": "cdb22265-7e7a-457a-9fc8-4013549898ef",
+      "link_style": {},
+      "link_type": "ethernet",
+      "nodes": [
+        {
+          "adapter_number": 3,
+          "label": {
+            "style": "font-family: TypeWriter;font-size: 10.0;font-weight: bold;fill: #000000;fill-opacity: 1.0;",
+            "text": "3/0"
+          },
+          "node_id": "73f108f2-b4f0-4c7d-8fed-400293420e4f",
+          "port_number": 0
+        },
+        {
+          "adapter_number": 0,
+          "label": {
+            "style": "font-family: TypeWriter;font-size: 10.0;font-weight: bold;fill: #000000;fill-opacity: 1.0;",
+            "text": "0/0"
+          },
+          "node_id": "9f2f6f9f-e49f-4d79-9140-3134638d703e",
+          "port_number": 0
+        }
+      ],
+      "project_id": "57755c8b-86fe-4f1a-916a-b9701a265b1f",
+      "suspend": false
+    },
+    {
+      "capture_compute_id": null,
+      "capture_file_name": null,
+      "capture_file_path": null,
+      "capturing": false,
+      "filters": {},
+      "link_id": "a22f301e-950f-4319-81fd-e8ba2c31d8b8",
+      "link_style": {},
+      "link_type": "ethernet",
+      "nodes": [
+        {
+          "adapter_number": 1,
+          "label": {
+            "style": "font-family: TypeWriter;font-size: 10.0;font-weight: bold;fill: #000000;fill-opacity: 1.0;",
+            "text": "1/0"
+          },
+          "node_id": "9f2f6f9f-e49f-4d79-9140-3134638d703e",
+          "port_number": 0
+        },
+        {
+          "adapter_number": 0,
+          "label": {
+            "style": "font-family: TypeWriter;font-size: 10.0;font-weight: bold;fill: #000000;fill-opacity: 1.0;",
+            "text": "0/0"
+          },
+          "node_id": "36d45bf0-cf8d-40ea-ad8b-481454ee3911",
+          "port_number": 0
+        }
+      ],
+      "project_id": "57755c8b-86fe-4f1a-916a-b9701a265b1f",
+      "suspend": false
+    },
+    {
+      "capture_compute_id": null,
+      "capture_file_name": null,
+      "capture_file_path": null,
+      "capturing": false,
+      "filters": {},
+      "link_id": "150b4a40-6f0d-4430-8e30-0bc039cc8497",
+      "link_style": {},
+      "link_type": "ethernet",
+      "nodes": [
+        {
+          "adapter_number": 1,
+          "label": {
+            "style": "font-family: TypeWriter;font-size: 10.0;font-weight: bold;fill: #000000;fill-opacity: 1.0;",
+            "text": "1/0"
+          },
+          "node_id": "4b2c16a8-14b6-4739-a44b-a7afe482a5b0",
+          "port_number": 0
+        },
+        {
+          "adapter_number": 0,
+          "label": {
+            "style": "font-family: TypeWriter;font-size: 10.0;font-weight: bold;fill: #000000;fill-opacity: 1.0;",
+            "text": "0/0"
+          },
+          "node_id": "c6ec29ba-671e-4f29-b69f-f2c1ece103e2",
+          "port_number": 0
+        }
+      ],
+      "project_id": "57755c8b-86fe-4f1a-916a-b9701a265b1f",
+      "suspend": false
+    },
+    {
+      "capture_compute_id": null,
+      "capture_file_name": null,
+      "capture_file_path": null,
+      "capturing": false,
+      "filters": {},
+      "link_id": "5f3e0f90-a602-40b6-a4d8-3eef1e0f08bd",
+      "link_style": {},
+      "link_type": "ethernet",
+      "nodes": [
+        {
+          "adapter_number": 1,
+          "label": {
+            "style": "font-family: TypeWriter;font-size: 10.0;font-weight: bold;fill: #000000;fill-opacity: 1.0;",
+            "text": "1/0"
+          },
+          "node_id": "30b02bb6-2e6c-4183-be84-c856185f3d2a",
+          "port_number": 0
+        },
+        {
+          "adapter_number": 0,
+          "label": {
+            "style": "font-family: TypeWriter;font-size: 10.0;font-weight: bold;fill: #000000;fill-opacity: 1.0;",
+            "text": "0/0"
+          },
+          "node_id": "7abfb0ac-424a-49be-b01b-667d36fd2cd3",
+          "port_number": 0
+        }
+      ],
+      "project_id": "57755c8b-86fe-4f1a-916a-b9701a265b1f",
+      "suspend": false
+    }
+  ]
+}
