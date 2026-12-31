@@ -1,0 +1,25 @@
+PRIMARY#configure terminal
+PRIMARY(config)#ip access-list extended BLOCK_SLA
+PRIMARY(config-ext-nacl)#deny icmp host 10.10.1.1 host 10.10.3.2 echo
+PRIMARY(config-ext-nacl)#permit ip any any
+PRIMARY(config-ext-nacl)#exit
+PRIMARY(config)#interface GigabitEthernet0/1
+PRIMARY(config-if)#ip access-group BLOCK_SLA out
+PRIMARY(config-if)#end
+
+EDGE#show ip sla statistics
+EDGE#show track
+EDGE#show ip route 10.10.100.10
+EDGE#show ip interface brief
+
+CLIENT:~# ping 10.10.100.10
+CLIENT:~# iperf3 -c 10.10.100.10 -u -b 100K -t 10
+
+PRIMARY#configure terminal
+PRIMARY(config)#interface GigabitEthernet0/1
+PRIMARY(config-if)#no ip access-group BLOCK_SLA out
+PRIMARY(config-if)#end
+
+EDGE#show ip sla statistics
+EDGE#show track
+EDGE#show ip route 10.10.100.10
