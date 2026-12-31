@@ -1,0 +1,56 @@
+{
+  "project_name": "ag-demo-testssl-dmz-tls-cipher-hardening-audit",
+  "nodes": [
+    {
+      "name": "SecOps-TLS-Auditor",
+      "template": "FRR-Docker (frrouting/frr:latest)",
+      "zone": "SecOps Audit LAN",
+      "interfaces": {
+        "eth0": "10.129.10.10/24"
+      }
+    },
+    {
+      "name": "Edge-FRR-FW",
+      "template": "FRR-Docker (frrouting/frr:latest)",
+      "zone": "3-Zone Edge FW",
+      "interfaces": {
+        "eth0": "10.129.10.1/24",
+        "eth1": "172.16.129.1/24",
+        "eth2": "198.51.100.1/24"
+      }
+    },
+    {
+      "name": "DMZ-Web-Gateway",
+      "template": "FRR-Docker (frrouting/frr:latest)",
+      "zone": "DMZ Web Zone",
+      "interfaces": {
+        "eth0": "172.16.129.20/24"
+      }
+    },
+    {
+      "name": "WAN-Client",
+      "template": "FRR-Docker (frrouting/frr:latest)",
+      "zone": "Untrusted WAN",
+      "interfaces": {
+        "eth0": "198.51.100.20/24"
+      }
+    }
+  ],
+  "links": [
+    {
+      "a": "SecOps-TLS-Auditor:eth0",
+      "b": "Edge-FRR-FW:eth0",
+      "subnet": "10.129.10.0/24"
+    },
+    {
+      "a": "DMZ-Web-Gateway:eth0",
+      "b": "Edge-FRR-FW:eth1",
+      "subnet": "172.16.129.0/24"
+    },
+    {
+      "a": "WAN-Client:eth0",
+      "b": "Edge-FRR-FW:eth2",
+      "subnet": "198.51.100.0/24"
+    }
+  ]
+}
