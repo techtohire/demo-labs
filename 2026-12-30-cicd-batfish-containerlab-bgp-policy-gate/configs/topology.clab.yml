@@ -1,0 +1,51 @@
+name: ag-batfish-bgp-gate
+
+mgmt:
+  network: clab-batfish-bgp
+  ipv4-subnet: 172.29.50.0/24
+
+topology:
+  nodes:
+    core-1:
+      kind: arista_ceos
+      image: ceos:4.37.0F
+      mgmt-ipv4: 172.29.50.11
+      startup-config: core-1.cfg
+
+    border-1:
+      kind: arista_ceos
+      image: ceos:4.37.0F
+      mgmt-ipv4: 172.29.50.12
+      startup-config: border-1.cfg
+
+    isp-peer:
+      kind: linux
+      image: frrouting/frr:latest
+      mgmt-ipv4: 172.29.50.13
+      binds:
+        - isp-daemons:/etc/frr/daemons
+        - isp-peer.conf:/etc/frr/frr.conf
+
+    branch-app:
+      kind: linux
+      image: frrouting/frr:latest
+      mgmt-ipv4: 172.29.50.21
+      exec:
+        - ip addr add 10.50.10.10/24 dev eth1
+        - ip link set eth1 up
+        - ip route replace 198.51.100.0/24 via 10.50.10.1
+
+    wan-user:
+      kind: linux
+      image: frrouting/frr:latest
+      mgmt-ipv4: 172.29.50.22
+      exec:
+        - ip addr add 198.51.100.10/24 dev eth1
+        - ip link set eth1 up
+        - ip route replace 10.50.0.0/16 via 198.51.100.1
+
+  links:
+    - endpoints: ["branch-app:eth1", "core-1:eth1"]
+    - endpoints: ["core-1:eth2", "border-1:eth1"]
+    - endpoints: ["border-1:eth2", "isp-peer:eth1"]
+    - endpoints: ["isp-peer:eth2", "wan-user:eth1"]
