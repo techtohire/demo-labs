@@ -1,0 +1,45 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1100 520" font-family="Inter, Segoe UI, Arial, sans-serif">
+  <rect width="1100" height="520" fill="#F8FAFC"/>
+  <text x="550" y="34" text-anchor="middle" font-size="20" font-weight="700" fill="#0F172A">Ollama GPU Syslog Triage &amp; Live Multi-Vendor Device Verification Lab</text>
+  <text x="550" y="56" text-anchor="middle" font-size="13" fill="#475569">Cisco IOSv 15.9.3 + Arista cEOS 4.37.0F -&gt; UDP :514 Syslog -&gt; Self-Hosted Ollama ($OLLAMA_HOST) -&gt; Live CLI Ground Truth</text>
+
+  <!-- Orthogonal links -->
+  <line x1="400" y1="145" x2="670" y2="145" stroke="#7C3AED" stroke-width="3"/>
+  <text x="535" y="135" text-anchor="middle" font-size="11" font-weight="700" fill="#6D28D9">HTTP JSON ($OLLAMA_HOST — Private Tunnel)</text>
+
+  <line x1="250" y1="195" x2="250" y2="250" stroke="#2563EB" stroke-width="3"/>
+  <line x1="250" y1="250" x2="550" y2="250" stroke="#2563EB" stroke-width="3"/>
+  <line x1="550" y1="250" x2="550" y2="270" stroke="#2563EB" stroke-width="3"/>
+  <text x="395" y="242" text-anchor="middle" font-size="11" font-weight="700" fill="#1D4ED8">UDP :514 Syslog + Live Read-Only CLI Verification</text>
+
+  <polyline points="430,320 260,320 260,395" fill="none" stroke="#059669" stroke-width="3"/>
+  <polyline points="670,320 840,320 840,395" fill="none" stroke="#D97706" stroke-width="3"/>
+  <text x="290" y="310" text-anchor="middle" font-size="11" font-weight="700" fill="#047857">OSPF Area 0 (10.195.12.0/30)</text>
+  <text x="810" y="310" text-anchor="middle" font-size="11" font-weight="700" fill="#B45309">eBGP 65401 &lt;-&gt; 65403 (10.195.13.0/30)</text>
+
+  <!-- Nodes -->
+  <rect x="80" y="95" width="320" height="100" rx="10" fill="#EFF6FF" stroke="#2563EB" stroke-width="2.5"/>
+  <text x="240" y="124" text-anchor="middle" font-size="15" font-weight="700" fill="#0F172A">Syslog-AI-Collector</text>
+  <text x="240" y="146" text-anchor="middle" font-size="12" fill="#1D4ED8">10.195.10.10/24 • UDP :514</text>
+  <text x="240" y="168" text-anchor="middle" font-size="11" fill="#475569">triage_and_verify.py + Light Portal (:8089)</text>
+
+  <rect x="670" y="95" width="350" height="100" rx="10" fill="#F5F3FF" stroke="#7C3AED" stroke-width="2.5"/>
+  <text x="845" y="124" text-anchor="middle" font-size="15" font-weight="700" fill="#0F172A">Self-Hosted Ollama GPU</text>
+  <text x="845" y="146" text-anchor="middle" font-size="12" fill="#6D28D9">Colab GPU Tunnel ($OLLAMA_HOST)</text>
+  <text x="845" y="168" text-anchor="middle" font-size="11" fill="#475569">No Third-Party Cloud LLM API • Strict JSON</text>
+
+  <rect x="430" y="270" width="240" height="95" rx="10" fill="#FFFFFF" stroke="#0284C7" stroke-width="2.5"/>
+  <text x="550" y="298" text-anchor="middle" font-size="15" font-weight="700" fill="#0F172A">Cisco-Core-1</text>
+  <text x="550" y="318" text-anchor="middle" font-size="12" fill="#0369A1">Cisco IOSv 15.9.3-M12 (AS 65401)</text>
+  <text x="550" y="338" text-anchor="middle" font-size="11" fill="#475569">Lo0 10.195.1.1 • Gi0/0 .10.1 • Gi0/1 .12.1 • Gi0/2 .13.1</text>
+
+  <rect x="110" y="395" width="300" height="95" rx="10" fill="#ECFDF5" stroke="#059669" stroke-width="2.5"/>
+  <text x="260" y="422" text-anchor="middle" font-size="15" font-weight="700" fill="#0F172A">Arista-Dist-2</text>
+  <text x="260" y="442" text-anchor="middle" font-size="12" fill="#047857">Arista cEOS 4.37.0F • Lo0 10.195.2.2/32</text>
+  <text x="260" y="464" text-anchor="middle" font-size="11" fill="#DC2626">Fault 1: Ethernet1 MTU 1400 -&gt; OSPF EXSTART</text>
+
+  <rect x="690" y="395" width="300" height="95" rx="10" fill="#FFFBEB" stroke="#D97706" stroke-width="2.5"/>
+  <text x="840" y="422" text-anchor="middle" font-size="15" font-weight="700" fill="#0F172A">Cisco-Branch-3</text>
+  <text x="840" y="442" text-anchor="middle" font-size="12" fill="#B45309">Cisco IOSv 15.9.3-M12 (AS 65403) • Lo0 .3.3</text>
+  <text x="840" y="464" text-anchor="middle" font-size="11" fill="#DC2626">Fault 2: remote-as 65999 -&gt; BGP Notification</text>
+</svg>

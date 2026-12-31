@@ -1,0 +1,48 @@
+{
+  "project_name": "ag-demo-ollama-local-llm-syslog-triage-cisco-arista-lab",
+  "llm_hosting": "Self-hosted Ollama via OLLAMA_HOST (private SSH-tunneled Colab GPU or on-prem GPU server; no third-party cloud LLM API)",
+  "nodes": [
+    {
+      "name": "Cisco-Core-1",
+      "template": "Cisco IOSv 15.9.3-M12 (CML)",
+      "role": "Enterprise Core Router (OSPF Area 0 + eBGP AS 65401)",
+      "interfaces": {
+        "Loopback0": "10.195.1.1/32",
+        "GigabitEthernet0/0": "10.195.10.1/24 (Mgmt -> Syslog-AI-Collector)",
+        "GigabitEthernet0/1": "10.195.12.1/30 (OSPF Area 0 -> Arista-Dist-2 Et1)",
+        "GigabitEthernet0/2": "10.195.13.1/30 (eBGP AS 65401 -> Cisco-Branch-3 Gi0/1)"
+      }
+    },
+    {
+      "name": "Arista-Dist-2",
+      "template": "Arista cEOS-lab - LabForge",
+      "role": "Distribution Router (OSPF Area 0)",
+      "interfaces": {
+        "Loopback0": "10.195.2.2/32",
+        "Ethernet1": "10.195.12.2/30 (OSPF Area 0 -> Cisco-Core-1 Gi0/1)"
+      }
+    },
+    {
+      "name": "Cisco-Branch-3",
+      "template": "Cisco IOSv 15.9.3-M12 (CML)",
+      "role": "WAN Branch Router (eBGP AS 65403)",
+      "interfaces": {
+        "Loopback0": "10.195.3.3/32",
+        "GigabitEthernet0/1": "10.195.13.2/30 (eBGP AS 65403 -> Cisco-Core-1 Gi0/2)"
+      }
+    },
+    {
+      "name": "Syslog-AI-Collector",
+      "template": "Cloud (br-m06-mgmt)",
+      "role": "Central UDP :514 Syslog Receiver + Ollama Triage Client + Live CLI Verifier + Light Portal (:8089)",
+      "interfaces": {
+        "br-m06-mgmt": "10.195.10.10/24"
+      }
+    }
+  ],
+  "links": [
+    {"from": "Cisco-Core-1:Ethernet0/0", "to": "Syslog-AI-Collector:br-m06-mgmt", "subnet": "10.195.10.0/24"},
+    {"from": "Cisco-Core-1:Ethernet0/1", "to": "Arista-Dist-2:Ethernet1", "subnet": "10.195.12.0/30"},
+    {"from": "Cisco-Core-1:Ethernet0/2", "to": "Cisco-Branch-3:Ethernet0/1", "subnet": "10.195.13.0/30"}
+  ]
+}
