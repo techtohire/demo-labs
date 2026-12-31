@@ -1,6 +1,6 @@
 # OpenBao Dynamic X.509 PKI & Transit Encryption Secrets Gateway
 
-Watch the demo: https://www.youtube.com/watch?v=jDJXxWoR_PU
+Watch the demo: https://www.youtube.com/watch?v=FdoV5B0jFcc
 
 ## Overview
 
