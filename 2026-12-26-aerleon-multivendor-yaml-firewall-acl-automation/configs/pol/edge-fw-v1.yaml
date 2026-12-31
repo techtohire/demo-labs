@@ -1,0 +1,27 @@
+filters:
+- header:
+    comment: Enterprise Edge Firewall Policy v1 (API 8080 only)
+    targets:
+      iptables: FORWARD
+      cisco: CORP_EDGE_IN extended
+      nftables: inet input
+  terms:
+  - name: allow-corp-to-app-api
+    source-address: CORP_LAN
+    destination-address: APP_ENCLAVE
+    destination-port: APP_API
+    protocol: tcp
+    action: accept
+  - name: deny-corp-to-app-ssh
+    source-address: CORP_LAN
+    destination-address: APP_ENCLAVE
+    destination-port: ADMIN_SSH
+    protocol: tcp
+    action: deny
+  - name: deny-wan-to-app
+    source-address: UNTRUSTED_WAN
+    destination-address: APP_ENCLAVE
+    protocol: tcp
+    action: deny
+  - name: default-deny-all
+    action: deny

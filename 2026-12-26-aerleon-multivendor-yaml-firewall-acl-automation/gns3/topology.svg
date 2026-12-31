@@ -1,0 +1,119 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1280" height="720" viewBox="0 0 1280 720">
+  <defs>
+    <marker id="arrBlue" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse">
+      <path d="M 0 1 L 10 5 L 0 9 z" fill="#1D4ED8"/>
+    </marker>
+    <marker id="arrGreen" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse">
+      <path d="M 0 1 L 10 5 L 0 9 z" fill="#059669"/>
+    </marker>
+    <marker id="arrRed" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse">
+      <path d="M 0 1 L 10 5 L 0 9 z" fill="#DC2626"/>
+    </marker>
+  </defs>
+
+  <rect width="1280" height="720" fill="#F8FAFC"/>
+
+  <!-- Header -->
+  <rect x="0" y="0" width="1280" height="76" fill="#FFFFFF"/>
+  <line x1="0" y1="76" x2="1280" y2="76" stroke="#CBD5E1" stroke-width="1.5"/>
+  <text x="32" y="34" font-family="Inter,DejaVu Sans,Arial,sans-serif" font-size="21.5" font-weight="700" fill="#0F172A">Aerleon Multi-Vendor YAML Firewall ACL Automation (GNS3)</text>
+  <text x="32" y="58" font-family="Inter,DejaVu Sans,Arial,sans-serif" font-size="13" fill="#475569">Single YAML Source of Truth → iptables + Cisco IOS + nftables • Atomic Push to Edge-FRR-FW • Live v1→v2 GitOps Rollout</text>
+  <rect x="965" y="20" width="285" height="36" rx="18" fill="#EFF6FF" stroke="#2563EB" stroke-width="1.5"/>
+  <text x="1107" y="43" text-anchor="middle" font-family="Inter,DejaVu Sans,Arial,sans-serif" font-size="12.5" font-weight="700" fill="#1D4ED8">aerleon v1.14.1 • 6/6 PASS</text>
+
+  <!-- Zones -->
+  <rect x="30" y="102" width="335" height="315" rx="12" fill="#EFF6FF" stroke="#93C5FD" stroke-width="1.5" stroke-dasharray="6,4"/>
+  <text x="48" y="128" font-family="Inter,DejaVu Sans,Arial,sans-serif" font-size="12" font-weight="700" fill="#1E40AF">CORP / NETOPS LAN (10.138.10.0/24)</text>
+
+  <rect x="425" y="102" width="390" height="315" rx="12" fill="#F5F3FF" stroke="#C4B5FD" stroke-width="1.5" stroke-dasharray="6,4"/>
+  <text x="443" y="128" font-family="Inter,DejaVu Sans,Arial,sans-serif" font-size="12" font-weight="700" fill="#5B21B6">PERIMETER FIREWALL ENFORCEMENT</text>
+
+  <rect x="875" y="102" width="375" height="315" rx="12" fill="#ECFDF5" stroke="#6EE7B7" stroke-width="1.5" stroke-dasharray="6,4"/>
+  <text x="893" y="128" font-family="Inter,DejaVu Sans,Arial,sans-serif" font-size="12" font-weight="700" fill="#065F46">APP ENCLAVE (172.16.138.0/24)</text>
+
+  <rect x="30" y="445" width="365" height="182" rx="12" fill="#FEF2F2" stroke="#FCA5A5" stroke-width="1.5" stroke-dasharray="6,4"/>
+  <text x="48" y="471" font-family="Inter,DejaVu Sans,Arial,sans-serif" font-size="12" font-weight="700" fill="#991B1B">UNTRUSTED WAN (198.51.100.0/24)</text>
+
+  <!-- Orthogonal Links -->
+  <line x1="340" y1="255" x2="455" y2="255" stroke="#1D4ED8" stroke-width="3" marker-end="url(#arrBlue)"/>
+  <rect x="348" y="216" width="100" height="24" rx="4" fill="#FFFFFF" stroke="#93C5FD" stroke-width="1"/>
+  <text x="398" y="232" text-anchor="middle" font-family="DejaVu Sans Mono,monospace" font-size="10" font-weight="700" fill="#1E40AF">:9000 /apply</text>
+
+  <line x1="785" y1="255" x2="900" y2="255" stroke="#059669" stroke-width="3" marker-end="url(#arrGreen)"/>
+  <rect x="795" y="216" width="96" height="24" rx="4" fill="#FFFFFF" stroke="#6EE7B7" stroke-width="1"/>
+  <text x="843" y="232" text-anchor="middle" font-family="DejaVu Sans Mono,monospace" font-size="10" font-weight="700" fill="#065F46">8080 &amp; 8443</text>
+
+  <!-- WAN-Attacker -> Edge-FRR-FW (orthogonal elbow cleanly to the right of WAN zone) -->
+  <polyline points="370,545 550,545 550,360" fill="none" stroke="#DC2626" stroke-width="3" stroke-dasharray="7,5" marker-end="url(#arrRed)"/>
+  <rect x="442" y="426" width="215" height="24" rx="5" fill="#FEE2E2" stroke="#EF4444" stroke-width="1.2"/>
+  <text x="550" y="442" text-anchor="middle" font-family="Inter,DejaVu Sans,Arial,sans-serif" font-size="10.5" font-weight="700" fill="#B91C1C">F_deny-wan-to-app DROP (6)</text>
+
+  <!-- Node 1: NetOps-Aerleon -->
+  <rect x="52" y="152" width="288" height="238" rx="10" fill="#FFFFFF" stroke="#2563EB" stroke-width="2"/>
+  <rect x="52" y="152" width="288" height="36" rx="10" fill="#1D4ED8"/>
+  <rect x="52" y="174" width="288" height="14" fill="#1D4ED8"/>
+  <text x="196" y="175" text-anchor="middle" font-family="Inter,DejaVu Sans,Arial,sans-serif" font-size="14" font-weight="700" fill="#FFFFFF">NetOps-Aerleon (aclgen)</text>
+  <text x="68" y="208" font-family="DejaVu Sans Mono,monospace" font-size="11" fill="#1E293B">eth0: 10.138.10.10/24</text>
+  <text x="68" y="230" font-family="Inter,DejaVu Sans,Arial,sans-serif" font-size="11.5" font-weight="700" fill="#1D4ED8">Compiles 1 YAML → 3 Vendors:</text>
+  <text x="68" y="250" font-family="DejaVu Sans Mono,monospace" font-size="10.8" fill="#334155">• edge-fw      (iptables 706B)</text>
+  <text x="68" y="268" font-family="DejaVu Sans Mono,monospace" font-size="10.8" fill="#334155">• edge-fw.acl  (Cisco IOS 502B)</text>
+  <text x="68" y="286" font-family="DejaVu Sans Mono,monospace" font-size="10.8" fill="#334155">• edge-fw.nft  (nftables 759B)</text>
+  <text x="68" y="310" font-family="Inter,DejaVu Sans,Arial,sans-serif" font-size="11" fill="#0F766E">• v1: permits :8080 only</text>
+  <text x="68" y="328" font-family="Inter,DejaVu Sans,Arial,sans-serif" font-size="11" fill="#0F766E">• v2: opens :8443 live via API</text>
+  <text x="68" y="346" font-family="Inter,DejaVu Sans,Arial,sans-serif" font-size="11" fill="#B91C1C">• SSH :22 remains denied</text>
+  <text x="68" y="368" font-family="DejaVu Sans Mono,monospace" font-size="10" fill="#475569">def/NETWORK.yaml + SERVICES.yaml</text>
+
+  <!-- Node 2: Edge-FRR-FW -->
+  <rect x="455" y="152" width="330" height="208" rx="10" fill="#FFFFFF" stroke="#0F172A" stroke-width="2"/>
+  <rect x="455" y="152" width="330" height="36" rx="10" fill="#0F172A"/>
+  <rect x="455" y="174" width="330" height="14" fill="#0F172A"/>
+  <text x="620" y="175" text-anchor="middle" font-family="Inter,DejaVu Sans,Arial,sans-serif" font-size="14" font-weight="700" fill="#FFFFFF">Edge-FRR-FW (iptables-nft)</text>
+  <text x="470" y="208" font-family="DejaVu Sans Mono,monospace" font-size="11" fill="#1E293B">eth0: 10.138.10.1/24 (Mgmt :9000)</text>
+  <text x="470" y="226" font-family="DejaVu Sans Mono,monospace" font-size="11" fill="#1E293B">eth1: 172.16.138.1/24 (Enclave)</text>
+  <text x="470" y="244" font-family="DejaVu Sans Mono,monospace" font-size="11" fill="#1E293B">eth2: 198.51.100.1/24 (WAN)</text>
+  <text x="470" y="268" font-family="Inter,DejaVu Sans,Arial,sans-serif" font-size="11.5" font-weight="700" fill="#5B21B6">Atomic iptables-nft-restore:</text>
+  <text x="470" y="288" font-family="Inter,DejaVu Sans,Arial,sans-serif" font-size="11" fill="#065F46">• F_allow-corp-to-app-api (:8080)</text>
+  <text x="470" y="306" font-family="Inter,DejaVu Sans,Arial,sans-serif" font-size="11" fill="#065F46">• F_allow-corp-to-app-https (v2 :8443)</text>
+  <text x="470" y="324" font-family="Inter,DejaVu Sans,Arial,sans-serif" font-size="11" fill="#B91C1C">• F_deny-corp-to-app-ssh (:22 DROP)</text>
+  <text x="470" y="342" font-family="Inter,DejaVu Sans,Arial,sans-serif" font-size="11" fill="#B91C1C">• F_deny-wan-to-app (ALL WAN DROP)</text>
+
+  <!-- Node 3: App-Enclave-Host -->
+  <rect x="900" y="152" width="325" height="238" rx="10" fill="#FFFFFF" stroke="#059669" stroke-width="2"/>
+  <rect x="900" y="152" width="325" height="36" rx="10" fill="#059669"/>
+  <rect x="900" y="174" width="325" height="14" fill="#059669"/>
+  <text x="1062" y="175" text-anchor="middle" font-family="Inter,DejaVu Sans,Arial,sans-serif" font-size="14" font-weight="700" fill="#FFFFFF">App-Enclave-Host</text>
+  <text x="916" y="208" font-family="DejaVu Sans Mono,monospace" font-size="11" fill="#1E293B">eth0: 172.16.138.20/24</text>
+  <text x="916" y="230" font-family="Inter,DejaVu Sans,Arial,sans-serif" font-size="11.5" font-weight="700" fill="#065F46">Protected App Listeners:</text>
+  <text x="916" y="250" font-family="Inter,DejaVu Sans,Arial,sans-serif" font-size="11" fill="#065F46">• :8080 API — OK in v1 &amp; v2</text>
+  <text x="916" y="268" font-family="Inter,DejaVu Sans,Arial,sans-serif" font-size="11" fill="#065F46">• :8443 HTTPS — BLOCKED v1 → OK v2</text>
+  <text x="916" y="286" font-family="Inter,DejaVu Sans,Arial,sans-serif" font-size="11" fill="#B91C1C">• :22 Admin SSH — BLOCKED always</text>
+  <text x="916" y="312" font-family="Inter,DejaVu Sans,Arial,sans-serif" font-size="11" font-weight="700" fill="#0F766E">Enclave Link PCAP Proof:</text>
+  <text x="916" y="332" font-family="DejaVu Sans Mono,monospace" font-size="10.8" fill="#0F766E">auth_pkts=24 | ssh_22=0 | wan=0</text>
+  <text x="916" y="352" font-family="DejaVu Sans Mono,monospace" font-size="10.5" fill="#475569">aerleon-app-enclave.pcap (2,322 B)</text>
+
+  <!-- Node 4: WAN-Attacker -->
+  <rect x="52" y="492" width="318" height="108" rx="10" fill="#FFFFFF" stroke="#DC2626" stroke-width="2"/>
+  <rect x="52" y="492" width="318" height="32" rx="10" fill="#DC2626"/>
+  <rect x="52" y="510" width="318" height="14" fill="#DC2626"/>
+  <text x="211" y="513" text-anchor="middle" font-family="Inter,DejaVu Sans,Arial,sans-serif" font-size="13.5" font-weight="700" fill="#FFFFFF">WAN-Attacker (198.51.100.20)</text>
+  <text x="68" y="546" font-family="Inter,DejaVu Sans,Arial,sans-serif" font-size="11" fill="#991B1B">• Probes :8080, :8443, :22 → ALL BLOCKED</text>
+  <text x="68" y="566" font-family="Inter,DejaVu Sans,Arial,sans-serif" font-size="11" fill="#991B1B">• Remains blocked after GitOps v2 update</text>
+  <text x="68" y="586" font-family="DejaVu Sans Mono,monospace" font-size="10.5" fill="#991B1B">T3: F_deny_wan_drops=6 | T6: wan_pkts=0</text>
+
+  <!-- Verified Results Panel -->
+  <rect x="675" y="455" width="575" height="172" rx="12" fill="#FFFFFF" stroke="#CBD5E1" stroke-width="1.5"/>
+  <rect x="675" y="455" width="575" height="34" rx="12" fill="#0F172A"/>
+  <rect x="675" y="475" width="575" height="14" fill="#0F172A"/>
+  <text x="695" y="477" font-family="Inter,DejaVu Sans,Arial,sans-serif" font-size="13" font-weight="700" fill="#FFFFFF">Verified End-to-End Test Results (6/6 PASS)</text>
+  <text x="695" y="510" font-family="DejaVu Sans Mono,monospace" font-size="11" fill="#065F46">T1 3-Vendor Compile : ipt(706B) + Cisco(502B) + nft(759B)</text>
+  <text x="695" y="530" font-family="DejaVu Sans Mono,monospace" font-size="11" fill="#065F46">T2 v1 Enforcement   : 8080=OK, 8443=BLOCKED, 22=BLOCKED</text>
+  <text x="695" y="550" font-family="DejaVu Sans Mono,monospace" font-size="11" fill="#B91C1C">T3 WAN Blocked      : 8080/8443/22 ALL BLOCKED (6 drops)</text>
+  <text x="695" y="570" font-family="DejaVu Sans Mono,monospace" font-size="11" fill="#065F46">T4 GitOps v2 Live   : 8080=OK, 8443=OK, 22=BLOCKED, WAN=DROP</text>
+  <text x="695" y="590" font-family="DejaVu Sans Mono,monospace" font-size="11" fill="#065F46">T5-T6 Parity + PCAP : Cisco+nft parity=True | 0 SSH / 0 WAN</text>
+
+  <!-- Footer -->
+  <rect x="0" y="655" width="1280" height="65" fill="#FFFFFF"/>
+  <line x1="0" y1="655" x2="1280" y2="655" stroke="#CBD5E1" stroke-width="1.5"/>
+  <text x="32" y="683" font-family="Inter,DejaVu Sans,Arial,sans-serif" font-size="12" font-weight="600" fill="#334155">Legend:  ─── Blue: GitOps ACL Push (:9000)   ─── Green: Authorized Enclave Traffic (:8080/:8443)   - - - Red: Aerleon Policy Drop</text>
+  <text x="32" y="704" font-family="Inter,DejaVu Sans,Arial,sans-serif" font-size="11.5" fill="#64748B">Portable GNS3 Archive: aerleon-multivendor-yaml-firewall-acl-automation.gns3project • Upstream: https://github.com/aerleon/aerleon</text>
+</svg>

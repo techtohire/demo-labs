@@ -1,0 +1,29 @@
+! $Id:$
+! $Date:$
+! $Revision:$
+no ip access-list extended CORP_EDGE_IN
+ip access-list extended CORP_EDGE_IN
+ remark $Id:$
+ remark Enterprise Edge Firewall Policy v2 (API 8080 + HTTPS 8443)
+
+
+ remark allow-corp-to-app-api
+ permit tcp 10.138.10.0 0.0.0.255 172.16.138.0 0.0.0.255 eq 8080
+
+
+ remark allow-corp-to-app-https
+ permit tcp 10.138.10.0 0.0.0.255 172.16.138.0 0.0.0.255 eq 8443
+
+
+ remark deny-corp-to-app-ssh
+ deny tcp 10.138.10.0 0.0.0.255 172.16.138.0 0.0.0.255 eq 22
+
+
+ remark deny-wan-to-app
+ deny tcp 198.51.100.0 0.0.0.255 172.16.138.0 0.0.0.255
+
+
+ remark default-deny-all
+ deny ip any any
+
+exit

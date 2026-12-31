@@ -1,0 +1,38 @@
+{
+  "project_name": "ag-demo-aerleon-multivendor-yaml-firewall-acl-automation",
+  "nodes": [
+    {
+      "name": "NetOps-Aerleon",
+      "template": "FRR-Docker (frrouting/frr:latest)",
+      "zone": "Corp / NetOps LAN",
+      "interfaces": {"eth0": "10.138.10.10/24"}
+    },
+    {
+      "name": "Edge-FRR-FW",
+      "template": "FRR-Docker (frrouting/frr:latest)",
+      "zone": "Perimeter Firewall",
+      "interfaces": {
+        "eth0": "10.138.10.1/24",
+        "eth1": "172.16.138.1/24",
+        "eth2": "198.51.100.1/24"
+      }
+    },
+    {
+      "name": "App-Enclave-Host",
+      "template": "FRR-Docker (frrouting/frr:latest)",
+      "zone": "Internal App Enclave",
+      "interfaces": {"eth0": "172.16.138.20/24"}
+    },
+    {
+      "name": "WAN-Attacker",
+      "template": "FRR-Docker (frrouting/frr:latest)",
+      "zone": "Untrusted WAN",
+      "interfaces": {"eth0": "198.51.100.20/24"}
+    }
+  ],
+  "links": [
+    {"a": "NetOps-Aerleon:eth0", "b": "Edge-FRR-FW:eth0", "subnet": "10.138.10.0/24"},
+    {"a": "Edge-FRR-FW:eth1", "b": "App-Enclave-Host:eth0", "subnet": "172.16.138.0/24"},
+    {"a": "Edge-FRR-FW:eth2", "b": "WAN-Attacker:eth0", "subnet": "198.51.100.0/24"}
+  ]
+}
