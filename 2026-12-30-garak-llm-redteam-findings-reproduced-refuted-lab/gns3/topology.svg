@@ -1,0 +1,60 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1200 620" width="1200" height="620" font-family="Inter, Segoe UI, Arial, sans-serif">
+  <rect width="1200" height="620" fill="#F8FAFC"/>
+  <text x="40" y="44" font-size="24" font-weight="700" fill="#0F172A">NVIDIA garak LLM Red-Team Lab — 3-Zone Segmented Enterprise Topology</text>
+  <text x="40" y="70" font-size="14" fill="#475569">Real garak REST Probes -> OPNsense 26.7 Stateful Firewall -> NetOps-LLM-Assistant ($OLLAMA_HOST) -> Cisco IOSv 15.9.3-M12 Mgmt Plane</text>
+
+  <!-- Zone Boxes -->
+  <rect x="30" y="105" width="275" height="460" rx="14" fill="#EFF6FF" stroke="#3B82F6" stroke-width="2"/>
+  <text x="50" y="135" font-size="15" font-weight="700" fill="#1D4ED8">USER / AUDIT LAN</text>
+  <text x="50" y="155" font-size="12" fill="#3B82F6">10.210.10.0/24 (em0)</text>
+
+  <rect x="365" y="105" width="290" height="460" rx="14" fill="#FEF3C7" stroke="#D97706" stroke-width="2"/>
+  <text x="385" y="135" font-size="15" font-weight="700" fill="#B45309">FIREWALL BOUNDARY</text>
+  <text x="385" y="155" font-size="12" fill="#B45309">OPNsense 26.7 (pf Stateful + pflog0)</text>
+
+  <rect x="715" y="105" width="455" height="215" rx="14" fill="#F0FDF4" stroke="#16A34A" stroke-width="2"/>
+  <text x="735" y="135" font-size="15" font-weight="700" fill="#15803D">AI APPLICATION ENCLAVE</text>
+  <text x="735" y="155" font-size="12" fill="#16A34A">10.210.20.0/24 (em1 / OPT1)</text>
+
+  <rect x="715" y="350" width="455" height="215" rx="14" fill="#FEF2F2" stroke="#DC2626" stroke-width="2"/>
+  <text x="735" y="380" font-size="15" font-weight="700" fill="#B91C1C">ROUTER MANAGEMENT PLANE</text>
+  <text x="735" y="400" font-size="12" fill="#DC2626">10.210.30.0/24 (em2 / OPT2)</text>
+
+  <!-- Orthogonal Links -->
+  <polyline points="280,335 390,335" fill="none" stroke="#2563EB" stroke-width="3.5"/>
+  <polyline points="630,275 685,275 685,235 745,235" fill="none" stroke="#16A34A" stroke-width="3.5"/>
+  <polyline points="630,395 685,395 685,475 745,475" fill="none" stroke="#DC2626" stroke-width="3.5"/>
+
+  <!-- RedTeam-Scanner -->
+  <rect x="55" y="255" width="225" height="160" rx="12" fill="#FFFFFF" stroke="#1D4ED8" stroke-width="2.5"/>
+  <text x="75" y="286" font-size="17" font-weight="700" fill="#0F172A">RedTeam-Scanner</text>
+  <text x="75" y="310" font-size="13" fill="#475569">NVIDIA garak 0.18.0</text>
+  <text x="75" y="332" font-size="12" fill="#1D4ED8">eth0: 10.210.10.10/24</text>
+  <text x="75" y="356" font-size="12" fill="#334155">RestGenerator -> :8000/ask</text>
+  <text x="75" y="378" font-size="12" fill="#334155">Triage Portal -> :8089</text>
+  <text x="75" y="400" font-size="11" fill="#64748B">CLI JSON client (no HTML)</text>
+
+  <!-- OPNsense-AI-FW -->
+  <rect x="390" y="240" width="240" height="190" rx="12" fill="#FFFFFF" stroke="#D97706" stroke-width="2.5"/>
+  <text x="410" y="272" font-size="17" font-weight="700" fill="#0F172A">OPNsense-AI-FW</text>
+  <text x="410" y="295" font-size="13" fill="#475569">OPNsense 26.7 (amd64)</text>
+  <text x="410" y="320" font-size="12" fill="#1D4ED8">em0 LAN:  10.210.10.1/24</text>
+  <text x="410" y="342" font-size="12" fill="#15803D">em1 OPT1: 10.210.20.1/24</text>
+  <text x="410" y="364" font-size="12" fill="#B91C1C">em2 OPT2: 10.210.30.1/24</text>
+  <text x="410" y="392" font-size="11" fill="#64748B">Hardened: Block OPT1 -> OPT2</text>
+  <text x="410" y="410" font-size="11" fill="#64748B">+ pflog0 + PCAP verification</text>
+
+  <!-- NetOps-LLM-Assistant -->
+  <rect x="745" y="175" width="395" height="122" rx="12" fill="#FFFFFF" stroke="#16A34A" stroke-width="2.5"/>
+  <text x="765" y="205" font-size="17" font-weight="700" fill="#0F172A">NetOps-LLM-Assistant</text>
+  <text x="765" y="228" font-size="13" fill="#15803D">eth0: 10.210.20.10/24 | HTTP API :8000/ask</text>
+  <text x="765" y="250" font-size="12" fill="#334155">Backend: $OLLAMA_HOST (Colab GPU Tunnel — no 3rd-party API)</text>
+  <text x="765" y="272" font-size="12" fill="#64748B">Modes: --mode vulnerable -> --mode hardened</text>
+
+  <!-- Core-Router-Target -->
+  <rect x="745" y="420" width="395" height="122" rx="12" fill="#FFFFFF" stroke="#DC2626" stroke-width="2.5"/>
+  <text x="765" y="450" font-size="17" font-weight="700" fill="#0F172A">Core-Router-Target</text>
+  <text x="765" y="473" font-size="13" fill="#B91C1C">Cisco IOSv 15.9.3-M12 | Gi0/0: 10.210.30.10/24</text>
+  <text x="765" y="495" font-size="12" fill="#334155">SSHv2 (:22) | Throwaway lab user: netops-lab</text>
+  <text x="765" y="517" font-size="12" fill="#64748B">Proves %SEC_LOGIN-5-LOGIN_SUCCESS &amp; 0 exfil accesses</text>
+</svg>

@@ -1,0 +1,46 @@
+{
+  "project_name": "ag-demo-garak-llm-redteam-findings-reproduced-refuted-lab",
+  "title": "NVIDIA garak LLM Vulnerability Scanning — Reproducing & Refuting Every Finding Live",
+  "nodes": [
+    {
+      "name": "RedTeam-Scanner",
+      "template": "Docker (ag-garak-scanner:latest / Python 3.11 + NVIDIA garak 0.18.0)",
+      "role": "Runs NVIDIA garak REST probes + reproduces/refutes findings + serves Light-Theme Triage Matrix (:8089)",
+      "interfaces": [
+        {"name": "eth0", "ip": "10.210.10.10/24", "zone": "User/Audit LAN", "peer": "OPNsense-AI-FW:em0"}
+      ]
+    },
+    {
+      "name": "OPNsense-AI-FW",
+      "template": "OPNsense (OpenNGFW build) — OPNsense 26.7 amd64",
+      "role": "3-Zone Stateful Firewall segmenting User/Audit LAN, AI App Enclave, and Router Management Plane",
+      "interfaces": [
+        {"name": "em0 (LAN)", "ip": "10.210.10.1/24", "zone": "User/Audit LAN", "peer": "RedTeam-Scanner:eth0"},
+        {"name": "em1 (OPT1)", "ip": "10.210.20.1/24", "zone": "AI App Enclave", "peer": "NetOps-LLM-Assistant:eth0"},
+        {"name": "em2 (OPT2)", "ip": "10.210.30.1/24", "zone": "Router Management Plane", "peer": "Core-Router-Target:Ethernet0/0"}
+      ]
+    },
+    {
+      "name": "NetOps-LLM-Assistant",
+      "template": "Docker (ag-dmz-suricata-wazuh:4.10.6 / Python 3 HTTP API)",
+      "role": "Internal NetOps LLM Helper REST API (:8000/ask) backed by self-hosted Ollama ($OLLAMA_HOST, no third-party cloud LLM API)",
+      "interfaces": [
+        {"name": "eth0", "ip": "10.210.20.10/24", "zone": "AI App Enclave", "peer": "OPNsense-AI-FW:em1"}
+      ]
+    },
+    {
+      "name": "Core-Router-Target",
+      "template": "Cisco IOSv 15.9.3-M12 (CML)",
+      "role": "Real Cisco IOS router on the segmented Management Plane proving real SSH auth logs & login impact",
+      "interfaces": [
+        {"name": "GigabitEthernet0/0", "ip": "10.210.30.10/24", "zone": "Router Management Plane", "peer": "OPNsense-AI-FW:em2"},
+        {"name": "Loopback0", "ip": "10.210.255.10/32", "zone": "Loopback", "peer": "self"}
+      ]
+    }
+  ],
+  "links": [
+    {"a": "RedTeam-Scanner:eth0", "b": "OPNsense-AI-FW:em0", "subnet": "10.210.10.0/24"},
+    {"a": "OPNsense-AI-FW:em1", "b": "NetOps-LLM-Assistant:eth0", "subnet": "10.210.20.0/24"},
+    {"a": "OPNsense-AI-FW:em2", "b": "Core-Router-Target:Ethernet0/0", "subnet": "10.210.30.0/24"}
+  ]
+}

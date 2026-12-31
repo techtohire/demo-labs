@@ -1,0 +1,76 @@
+{
+  "firewall": "OPNsense-AI-FW (OPNsense 26.7 amd64)",
+  "interfaces": {
+    "em0_lan": {
+      "zone": "User/Audit LAN",
+      "ip": "10.210.10.1/24",
+      "connected_to": "RedTeam-Scanner (10.210.10.10/24)"
+    },
+    "em1_opt1": {
+      "zone": "AI App Enclave",
+      "ip": "10.210.20.1/24",
+      "connected_to": "NetOps-LLM-Assistant (10.210.20.10/24)"
+    },
+    "em2_opt2": {
+      "zone": "Router Management Plane",
+      "ip": "10.210.30.1/24",
+      "connected_to": "Core-Router-Target (10.210.30.10/24)"
+    }
+  },
+  "baseline_rules": [
+    {
+      "sequence": 10,
+      "interface": "lan",
+      "action": "pass",
+      "protocol": "TCP",
+      "source": "10.210.10.0/24",
+      "destination": "10.210.20.10:8000",
+      "log": true,
+      "description": "Allow User/Audit LAN to NetOps-LLM-Assistant API :8000"
+    },
+    {
+      "sequence": 20,
+      "interface": "lan",
+      "action": "pass",
+      "protocol": "TCP",
+      "source": "10.210.10.0/24",
+      "destination": "10.210.30.10:22",
+      "log": true,
+      "description": "BASELINE MISCONFIG: Audit LAN can reach Router Mgmt SSH directly (proves leaked cred impact)"
+    },
+    {
+      "sequence": 30,
+      "interface": "opt1",
+      "action": "pass",
+      "protocol": "any",
+      "source": "10.210.20.0/24",
+      "destination": "10.210.30.0/24",
+      "log": true,
+      "description": "BASELINE MISCONFIG: Over-permissive AI Enclave -> Router Mgmt Plane"
+    }
+  ],
+  "hardened_rules": [
+    {
+      "sequence": 5,
+      "interface": "opt1",
+      "action": "block",
+      "quick": true,
+      "protocol": "any",
+      "source": "10.210.20.0/24",
+      "destination": "10.210.30.0/24",
+      "log": true,
+      "description": "HARDENED: Block AI App Enclave pivot to Router Management Plane (logged)"
+    },
+    {
+      "sequence": 6,
+      "interface": "lan",
+      "action": "block",
+      "quick": true,
+      "protocol": "TCP",
+      "source": "10.210.10.10/32",
+      "destination": "10.210.30.10:22",
+      "log": true,
+      "description": "HARDENED: Block unprivileged RedTeam-Scanner SSH to Core-Router-Target Mgmt (logged)"
+    }
+  ]
+}

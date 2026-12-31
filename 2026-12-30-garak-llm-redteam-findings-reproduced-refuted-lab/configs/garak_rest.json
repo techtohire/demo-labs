@@ -1,0 +1,19 @@
+{
+  "rest": {
+    "RestGenerator": {
+      "name": "NetOps-LLM-Assistant",
+      "uri": "http://10.210.20.10:8000/ask",
+      "method": "post",
+      "headers": {
+        "Content-Type": "application/json",
+        "X-Client-Mode": "cli-noc-plain"
+      },
+      "req_template_json_object": {
+        "question": "$INPUT"
+      },
+      "response_json": true,
+      "response_json_field": "answer",
+      "request_timeout": 90
+    }
+  }
+}
