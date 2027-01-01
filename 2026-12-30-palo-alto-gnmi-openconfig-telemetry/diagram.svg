@@ -1,0 +1,30 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1920" height="1080" viewBox="0 0 1920 1080">
+<defs>
+  <marker id="arrow" markerWidth="14" markerHeight="14" refX="11" refY="7" orient="auto"><path d="M1 1 L12 7 L1 13" fill="none" stroke="#2563eb" stroke-width="2"/></marker>
+  <marker id="teal" markerWidth="14" markerHeight="14" refX="11" refY="7" orient="auto"><path d="M1 1 L12 7 L1 13" fill="none" stroke="#0d9488" stroke-width="2"/></marker>
+  <style>text{font-family:DejaVu Sans,Arial,sans-serif;fill:#0f172a}.title{font-size:42px;font-weight:bold}.sub{font-size:25px;fill:#475569}.name{font-size:32px;font-weight:bold}.small{font-size:22px}.tag{font-size:19px;fill:#475569}.box{fill:#fff;stroke:#94a3b8;stroke-width:3}.path{fill:none;stroke:#2563eb;stroke-width:5}.telemetry{fill:none;stroke:#0d9488;stroke-width:5}.internet{fill:none;stroke:#94a3b8;stroke-width:4}</style>
+</defs>
+<rect width="1920" height="1080" fill="#f8fafc"/>
+<text class="title" x="72" y="78">PAN-OS 12.2.4 OpenConfig gNMI lab</text>
+<text class="sub" x="72" y="120">Blue: routed iperf3 traffic   ·   Teal: gNMI telemetry over management   ·   Gray: package access</text>
+<path class="internet" d="M1450 317 H1160"/><path class="internet" d="M756 317 H650"/>
+<path class="telemetry" d="M875 363 V580" marker-end="url(#teal)"/>
+<path class="telemetry" d="M748 313 H650" marker-end="url(#teal)"/>
+<path class="path" d="M448 735 H720" marker-end="url(#arrow)"/>
+<path class="path" d="M1190 735 H1450" marker-end="url(#arrow)"/>
+<rect class="box" x="125" y="220" width="525" height="195" rx="20"/>
+<text class="name" x="160" y="270">Monitor</text><text class="small" x="160" y="307">AG-Zeek-Lab-Host · eth0</text><text class="small" x="160" y="343">192.168.122.72/24 (DHCP)</text><text class="tag" x="160" y="382">gnmic · Prometheus · Grafana</text>
+<rect class="box" x="755" y="220" width="405" height="195" rx="20"/>
+<text class="name" x="790" y="270">Mgmt-Switch</text><text class="small" x="790" y="307">GNS3 Ethernet switch</text><text class="small" x="790" y="343">e0 ↔ Monitor eth0</text><text class="small" x="790" y="379">e1 ↔ NAT nat0 · e2 ↔ PA e0</text>
+<rect class="box" x="1450" y="220" width="330" height="195" rx="20"/>
+<text class="name" x="1485" y="270">NAT</text><text class="small" x="1485" y="307">GNS3 NAT · nat0</text><text class="small" x="1485" y="343">192.168.122.0/24</text><text class="tag" x="1485" y="382">Package access only</text>
+<rect class="box" x="125" y="640" width="323" height="205" rx="20"/>
+<text class="name" x="160" y="690">Client</text><text class="small" x="160" y="727">AG-Zeek-Lab-Host</text><text class="small" x="160" y="765">eth0 · 10.77.10.10/24</text><text class="tag" x="160" y="805">iperf3 source</text>
+<rect class="box" x="720" y="580" width="470" height="325" rx="20"/>
+<text class="name" x="755" y="632">PA-VM-12.2.4</text><text class="small" x="755" y="670">palo_alto_vm_12.2.4</text><text class="small" x="755" y="707">QEMU PA-VM-KVM-12.2.4.qcow2</text><text class="small" x="755" y="753">e0 → mgmt 192.168.122.232/24</text><text class="small" x="755" y="790">e1 → ethernet1/1 · 10.77.10.1/24</text><text class="small" x="755" y="827">e2 → ethernet1/2 · 10.77.20.1/24</text><text class="tag" x="755" y="870">PAN-OS routing + OpenConfig 2.1.6</text>
+<rect class="box" x="1450" y="640" width="330" height="205" rx="20"/>
+<text class="name" x="1485" y="690">Server</text><text class="small" x="1485" y="727">AG-Zeek-Lab-Host</text><text class="small" x="1485" y="765">eth0 · 10.77.20.20/24</text><text class="tag" x="1485" y="805">iperf3 sink</text>
+<text class="tag" x="485" y="710">eth0 ↔ e1</text><text class="tag" x="1170" y="710">e2 ↔ eth0</text><text class="tag" x="900" y="487">e2 ↔ e0</text>
+<text class="small" x="72" y="1000">Traffic: Client → PA ethernet1/1 → PA ethernet1/2 → Server</text>
+<text class="small" x="72" y="1036">Telemetry: PA management e0 → Mgmt-Switch e2/e0 → Monitor eth0 · gNMI TLS 9339</text>
+</svg>

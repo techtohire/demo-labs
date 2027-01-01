@@ -1,0 +1,50 @@
+{
+  "uid": "panos-gnmi-live",
+  "title": "PAN-OS 12.2.4 OpenConfig gNMI",
+  "tags": ["PAN-OS", "OpenConfig", "gNMI"],
+  "timezone": "browser",
+  "schemaVersion": 41,
+  "version": 1,
+  "refresh": "5s",
+  "time": {"from": "now-15m", "to": "now"},
+  "panels": [
+    {
+      "id": 1,
+      "type": "timeseries",
+      "title": "Client-side ingress · packets/s",
+      "datasource": {"type": "prometheus", "uid": "panos-prometheus"},
+      "gridPos": {"h": 10, "w": 12, "x": 0, "y": 0},
+      "targets": [{"refId": "A", "expr": "rate(panos_interfaces_interface_state_counters_in_pkts{interface_name=\"ethernet1/1\"}[1m])", "legendFormat": "ethernet1/1 in"}],
+      "fieldConfig": {"defaults": {"min": 0, "unit": "short"}, "overrides": []},
+      "options": {"legend": {"displayMode": "list", "placement": "bottom"}, "tooltip": {"mode": "single"}}
+    },
+    {
+      "id": 2,
+      "type": "timeseries",
+      "title": "Server-side egress · packets/s",
+      "datasource": {"type": "prometheus", "uid": "panos-prometheus"},
+      "gridPos": {"h": 10, "w": 12, "x": 12, "y": 0},
+      "targets": [{"refId": "A", "expr": "rate(panos_interfaces_interface_state_counters_out_pkts{interface_name=\"ethernet1/2\"}[1m])", "legendFormat": "ethernet1/2 out"}],
+      "fieldConfig": {"defaults": {"min": 0, "unit": "short"}, "overrides": []},
+      "options": {"legend": {"displayMode": "list", "placement": "bottom"}, "tooltip": {"mode": "single"}}
+    },
+    {
+      "id": 3,
+      "type": "stat",
+      "title": "Ingress packets · ethernet1/1",
+      "datasource": {"type": "prometheus", "uid": "panos-prometheus"},
+      "gridPos": {"h": 5, "w": 12, "x": 0, "y": 10},
+      "targets": [{"refId": "A", "expr": "panos_interfaces_interface_state_counters_in_pkts{interface_name=\"ethernet1/1\"}", "instant": true}],
+      "fieldConfig": {"defaults": {"unit": "short", "color": {"mode": "fixed", "fixedColor": "blue"}}, "overrides": []}
+    },
+    {
+      "id": 4,
+      "type": "stat",
+      "title": "Egress packets · ethernet1/2",
+      "datasource": {"type": "prometheus", "uid": "panos-prometheus"},
+      "gridPos": {"h": 5, "w": 12, "x": 12, "y": 10},
+      "targets": [{"refId": "A", "expr": "panos_interfaces_interface_state_counters_out_pkts{interface_name=\"ethernet1/2\"}", "instant": true}],
+      "fieldConfig": {"defaults": {"unit": "short", "color": {"mode": "fixed", "fixedColor": "blue"}}, "overrides": []}
+    }
+  ]
+}

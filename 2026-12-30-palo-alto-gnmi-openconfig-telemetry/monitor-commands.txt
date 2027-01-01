@@ -1,0 +1,5 @@
+gnmic --config /root/gnmic-auth.yml -a 192.168.122.232:9339 capabilities
+gnmic --config /root/gnmic-auth.yml -a 192.168.122.232:9339 get --path "/interfaces/interface[name=ethernet1/1]/state/counters/in-pkts" --encoding json_ietf
+gnmic --config /root/gnmic-auth.yml -a 192.168.122.232:9339 subscribe --path "/interfaces/interface[name=ethernet1/1]/state/counters/in-pkts" --mode stream --stream-mode sample --sample-interval 5s --encoding json_ietf
+gnmic --config /root/gnmic-auth.yml -a 192.168.122.232:9339 subscribe --path "/system/state/current-datetime" --mode stream --stream-mode sample --sample-interval 5s --encoding json_ietf
+gnmic --config /root/gnmic-auth.yml -a 192.168.122.232:9339 subscribe --path "/interfaces/interface[name=ethernet1/1]/state/oper-status" --mode stream --stream-mode on-change --encoding json_ietf
