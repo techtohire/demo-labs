@@ -1,0 +1,60 @@
+name: ag-iosxr-mpls-l3vpn
+
+mgmt:
+  network: clab-iosxr-mpls
+  ipv4-subnet: 172.31.140.0/24
+
+topology:
+  nodes:
+    pe1:
+      kind: cisco_xrd
+      image: ios-xrd-control-plane:26-1-1
+      mgmt-ipv4: 172.31.140.11
+    pcore:
+      kind: cisco_xrd
+      image: ios-xrd-control-plane:26-1-1
+      mgmt-ipv4: 172.31.140.12
+    pe2:
+      kind: cisco_xrd
+      image: ios-xrd-control-plane:26-1-1
+      mgmt-ipv4: 172.31.140.13
+    tenant-red-a:
+      kind: linux
+      image: ag-bind9-dnssec:latest
+      mgmt-ipv4: 172.31.140.21
+      exec:
+        - ip addr add 10.99.1.10/24 dev eth1
+        - ip link set eth1 up
+        - ip route replace 10.99.2.0/24 via 10.99.1.1
+    tenant-blue-a:
+      kind: linux
+      image: ag-bind9-dnssec:latest
+      mgmt-ipv4: 172.31.140.22
+      exec:
+        - ip addr add 10.99.1.10/24 dev eth1
+        - ip link set eth1 up
+        - ip route replace 10.99.2.0/24 via 10.99.1.1
+    tenant-red-b:
+      kind: linux
+      image: ag-bind9-dnssec:latest
+      mgmt-ipv4: 172.31.140.31
+      exec:
+        - ip addr add 10.99.2.10/24 dev eth1
+        - ip link set eth1 up
+        - ip route replace 10.99.1.0/24 via 10.99.2.1
+    tenant-blue-b:
+      kind: linux
+      image: ag-bind9-dnssec:latest
+      mgmt-ipv4: 172.31.140.32
+      exec:
+        - ip addr add 10.99.2.10/24 dev eth1
+        - ip link set eth1 up
+        - ip route replace 10.99.1.0/24 via 10.99.2.1
+
+  links:
+    - endpoints: ["tenant-red-a:eth1", "pe1:Gi0-0-0-1"]
+    - endpoints: ["tenant-blue-a:eth1", "pe1:Gi0-0-0-2"]
+    - endpoints: ["pe1:Gi0-0-0-0", "pcore:Gi0-0-0-0"]
+    - endpoints: ["pcore:Gi0-0-0-1", "pe2:Gi0-0-0-0"]
+    - endpoints: ["pe2:Gi0-0-0-1", "tenant-red-b:eth1"]
+    - endpoints: ["pe2:Gi0-0-0-2", "tenant-blue-b:eth1"]

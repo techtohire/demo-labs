@@ -1,0 +1,21 @@
+{
+  "name": "ag-iosxr-mpls-l3vpn",
+  "runtime": "Containerlab (kind: cisco_xrd, ios-xrd-control-plane:26-1-1)",
+  "nodes": [
+    {"name": "tenant-red-a", "role": "Tenant RED Site A", "ip": "10.99.1.10/24", "vrf": "RED"},
+    {"name": "tenant-blue-a", "role": "Tenant BLUE Site A (Overlapping IP!)", "ip": "10.99.1.10/24", "vrf": "BLUE"},
+    {"name": "pe1", "role": "Cisco IOS XRd 26.1.1 PE-1", "loopback0": "10.255.0.1/32", "mgmt": "172.31.140.11"},
+    {"name": "pcore", "role": "Cisco IOS XRd 26.1.1 BGP-Free P-Core", "loopback0": "10.255.0.2/32", "mgmt": "172.31.140.12"},
+    {"name": "pe2", "role": "Cisco IOS XRd 26.1.1 PE-2", "loopback0": "10.255.0.3/32", "mgmt": "172.31.140.13"},
+    {"name": "tenant-red-b", "role": "Tenant RED Site B HTTP (:80 TENANT_RED_SITE_B)", "ip": "10.99.2.10/24", "vrf": "RED"},
+    {"name": "tenant-blue-b", "role": "Tenant BLUE Site B HTTP (:80 TENANT_BLUE_SITE_B)", "ip": "10.99.2.10/24", "vrf": "BLUE"}
+  ],
+  "links": [
+    ["tenant-red-a:eth1", "pe1:Gi0/0/0/1 (VRF RED)"],
+    ["tenant-blue-a:eth1", "pe1:Gi0/0/0/2 (VRF BLUE)"],
+    ["pe1:Gi0/0/0/0 (10.255.12.1/30)", "pcore:Gi0/0/0/0 (10.255.12.2/30)"],
+    ["pcore:Gi0/0/0/1 (10.255.23.1/30)", "pe2:Gi0/0/0/0 (10.255.23.2/30)"],
+    ["pe2:Gi0/0/0/1 (VRF RED)", "tenant-red-b:eth1"],
+    ["pe2:Gi0/0/0/2 (VRF BLUE)", "tenant-blue-b:eth1"]
+  ]
+}
