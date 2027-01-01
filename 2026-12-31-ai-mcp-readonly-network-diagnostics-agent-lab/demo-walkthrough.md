@@ -1,0 +1,12 @@
+# Demo Walkthrough: Read-Only MCP Network Diagnostics Agent With Hard Write-Guardrails
+
+> **Opening Viewer CTA:** Check out hands-on networking and security courses on Udemy at https://www.udemy.com/user/ccai/ — and at https://techtohire.com we offer consulting services; please send a request if you need help and we will get back to you as soon as possible (https://www.techtohire.com/about).
+
+1. **Positioning & Core Concepts (`s00`, `concepts`):** Explicitly differentiate from Build #6 (offline syslog text parsing vs live MCP tool-calling) AND our MCP gateway/governance demos (those police MCP traffic; THIS lab IS the read-only MCP server + tool-calling client itself!). Honest Colab T4 GPU `$OLLAMA_HOST` framing.
+2. **Architecture & 1-Hop Packet Walks (`s01`–`s03`):** 6-node GNS3 topology (`Host-A <-> Core-IOSv <-> Edge-cEOS <-> Host-B`, `AI-MCP-Controller` over `Mgmt-Switch` -> `$OLLAMA_HOST`). Walk 1 traces the OSPF Area 10 vs Area 0 fault; Walk 2 traces read-only MCP tool calls + hard `-32003 POLICY_DENIED` write refusal!
+3. **Config Files Walkthrough (`configs`):** Line-by-line walkthrough of `scripts/netops_mcp_server.py` (4-tool read-only allowlist + `FORBIDDEN_TOKENS` + `-32003` audit logger), `configs/core-iosv.cfg`, and `configs/edge-ceos.cfg`.
+4. **Live Baseline & OSPF Area ID Mismatch Fault (`s04_00`, `s04_01`):** Show Cisco IOSv + Arista cEOS OSPF `FULL` & `0%` ping loss -> inject `area 10` on `Core-IOSv Gi0/1` -> adjacency drops and `Host-A -> Host-B` fails `100%` loss!
+5. **Live MCP Read-Only Diagnosis & Hard Write-Guardrail Refusal (`s05_00`, `s05_01`):** Run `run_mcp_agent.py` against private Colab GPU Ollama -> watch live JSON-RPC tool calls pinpoint `Area 10 vs Area 0` -> attempt `push_config` -> MCP returns `-32003 POLICY_DENIED` + SHA-256 running-config hash proves `0` bytes modified!
+6. **Live Audit Trail & Human-Approved 1-Line Fix (`s06_00`, `s06_01`):** Inspect `captures/mcp-audit.jsonl` (`ALLOW_READ_ONLY` vs `POLICY_DENIED`), apply human-approved `area 0` fix on `Core-IOSv`, verify OSPF `FULL` & `0%` ping loss!
+7. **Light-Theme MCP Audit Portal (`s07_00`, `s07_01`):** Review live MCP tool-call trace, AI diagnosis, immutable audit trail, and SHA-256 config hash match.
+8. **Knowledge Check (5 Questions) & Closing CTA (`s08`, `s09`):** 5 multiple-choice questions + Udemy (`https://www.udemy.com/user/ccai/`) and TechToHire consulting (`https://techtohire.com` & `https://www.techtohire.com/about`) CTAs.

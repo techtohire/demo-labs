@@ -1,0 +1,42 @@
+{
+  "project_name": "ag-demo-ai-mcp-readonly-netops",
+  "platform": "GNS3 2.2.63 + Private Colab GPU Ollama ($OLLAMA_HOST)",
+  "nodes": [
+    {
+      "name": "Host-A",
+      "template": "AG-Zeek-Lab-Host",
+      "ip": "10.175.10.10/24",
+      "role": "Site A endpoint"
+    },
+    {
+      "name": "Core-IOSv",
+      "template": "Cisco IOSv 15.9.3-M12 (CML)",
+      "ip": "Gi0/0=10.175.0.11, Gi0/1=10.175.1.1/30, Gi0/2=10.175.10.1/24",
+      "role": "Cisco IOSv core router (Area 10 fault target)"
+    },
+    {
+      "name": "Edge-cEOS",
+      "template": "Arista cEOS-lab - LabForge",
+      "ip": "Et4=10.175.0.12, Et1=10.175.1.2/30, Et2=10.175.20.1/24",
+      "role": "Arista cEOS edge router (Area 0)"
+    },
+    {
+      "name": "Host-B",
+      "template": "AG-Zeek-Lab-Host",
+      "ip": "10.175.20.10/24",
+      "role": "Site B endpoint"
+    },
+    {
+      "name": "Mgmt-Switch",
+      "template": "Ethernet switch",
+      "ip": "10.175.0.0/24",
+      "role": "OOB SSH management LAN"
+    },
+    {
+      "name": "AI-MCP-Controller",
+      "template": "AG-Zeek-Lab-Host",
+      "ip": "10.175.0.10/24",
+      "role": "Read-only MCP server + Ollama client"
+    }
+  ]
+}
