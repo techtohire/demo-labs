@@ -1,0 +1,47 @@
+# configs/testbed.yaml — Cisco pyATS 26.11 / Genie Testbed (3x Cisco IOSv + Arista cEOS)
+testbed:
+  name: ag-pyats-ecmp-ring
+  credentials:
+    default:
+      username: "%ENV{PYATS_USER}"
+      password: "%ENV{PYATS_PASS}"
+    enable:
+      password: "%ENV{PYATS_PASS}"
+
+devices:
+  Dist-1:
+    os: ios
+    type: router
+    connections:
+      cli:
+        protocol: ssh
+        ip: 10.205.0.11
+        port: 22
+        ssh_options: "-o StrictHostKeyChecking=no -o UserKnownHostsFile=/dev/null -o KexAlgorithms=+diffie-hellman-group14-sha1 -o HostKeyAlgorithms=+ssh-rsa"
+  Core-1:
+    os: ios
+    type: router
+    connections:
+      cli:
+        protocol: ssh
+        ip: 10.205.0.12
+        port: 22
+        ssh_options: "-o StrictHostKeyChecking=no -o UserKnownHostsFile=/dev/null -o KexAlgorithms=+diffie-hellman-group14-sha1 -o HostKeyAlgorithms=+ssh-rsa"
+  Core-2:
+    os: ios
+    type: router
+    connections:
+      cli:
+        protocol: ssh
+        ip: 10.205.0.13
+        port: 22
+        ssh_options: "-o StrictHostKeyChecking=no -o UserKnownHostsFile=/dev/null -o KexAlgorithms=+diffie-hellman-group14-sha1 -o HostKeyAlgorithms=+ssh-rsa"
+  Edge-1:
+    os: eos
+    type: router
+    connections:
+      cli:
+        protocol: ssh
+        ip: 10.205.0.14
+        port: 22
+        ssh_options: "-o StrictHostKeyChecking=no -o UserKnownHostsFile=/dev/null"

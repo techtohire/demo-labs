@@ -1,0 +1,17 @@
+! configs/core2-change-and-rollback.ios — Exact 1-Line Silent Redundancy Regression & Rollback on Core-2
+!
+! 1. Silent 1-line maintenance bug on Core-2 (Host-A -> Host-B ping still passes 0% loss via Core-1!):
+configure terminal
+ router ospf 1
+  passive-interface GigabitEthernet0/1
+end
+
+! 2. Live troubleshooting commands to pinpoint the silent regression:
+!    On Core-2: show ip ospf interface GigabitEthernet0/1 | include Gigabit|Passive|State
+!    On Dist-1: show ip route 10.205.20.0
+
+! 3. Exact 1-line surgical rollback restoring 2-way ECMP & pyATS change_gate.py PASS (exit code 0):
+configure terminal
+ router ospf 1
+  no passive-interface GigabitEthernet0/1
+end

@@ -1,0 +1,14 @@
+{
+  "project_name": "ag-demo-pyats-genie-diff",
+  "category": "CI/CD for Network Engineers",
+  "headline": "Cisco pyATS & Genie 26.11 Pre/Post-Change Operational Snapshot Diff Catching Silent 1-Line ECMP Loss",
+  "nodes": [
+    {"name": "PyATS-Runner", "template": "AG-pyATS-Runner", "role": "pyATS 26.11 / Genie 26.11 Automation Gate", "interfaces": {"eth0": "10.205.0.10/24"}},
+    {"name": "Dist-1", "template": "Cisco IOSv 15.9.3-M12 (CML)", "role": "Dual-ECMP Distribution Router (OSPF Area 0)", "interfaces": {"Gi0/0": "10.205.0.11/24", "Gi0/1": "10.205.11.1/30", "Gi0/2": "10.205.12.1/30", "Gi0/3": "10.205.10.1/24"}},
+    {"name": "Core-1", "template": "Cisco IOSv 15.9.3-M12 (CML)", "role": "Primary Core Router (OSPF Area 0)", "interfaces": {"Gi0/0": "10.205.0.12/24", "Gi0/1": "10.205.11.2/30", "Gi0/2": "10.205.21.1/30"}},
+    {"name": "Core-2", "template": "Cisco IOSv 15.9.3-M12 (CML)", "role": "Secondary Core Router (Target of 1-Line Unintended Change)", "interfaces": {"Gi0/0": "10.205.0.13/24", "Gi0/1": "10.205.12.2/30", "Gi0/2": "10.205.22.1/30"}},
+    {"name": "Edge-1", "template": "Arista cEOS-lab - LabForge", "role": "Multi-Vendor Edge Router (EOS 4.37.0F, OSPF Area 0)", "interfaces": {"Management0": "10.205.0.14/24", "Ethernet1": "10.205.21.2/30", "Ethernet2": "10.205.22.2/30", "Ethernet3": "10.205.20.1/24"}},
+    {"name": "Host-A", "template": "AG-BIND9-DNSSEC-Node", "role": "Ping Source (0% Loss Masks Silent ECMP Drop!)", "interfaces": {"eth0": "10.205.10.10/24"}},
+    {"name": "Host-B", "template": "AG-BIND9-DNSSEC-Node", "role": "Remote Target Host", "interfaces": {"eth0": "10.205.20.10/24"}}
+  ]
+}
