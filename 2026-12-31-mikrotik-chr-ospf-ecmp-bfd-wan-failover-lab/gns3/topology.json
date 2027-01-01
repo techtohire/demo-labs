@@ -1,0 +1,21 @@
+{
+  "project_name": "ag-demo-mikrotik-ospf-bfd",
+  "category": "Core Networking",
+  "headline": "MikroTik RouterOS 7.25.1 Underlay Dual-WAN OSPF ECMP & Native BFD Silent-Failover Lab",
+  "nodes": [
+    {"name": "Branch-PC", "template": "AG-BIND9-DNSSEC-Node", "role": "10 Hz ICMP Probe Client", "interfaces": {"eth0": "10.70.10.10/24"}},
+    {"name": "MT-Branch-R1", "template": "MikroTik CHR 7.25.1 - LabForge", "role": "Branch Dual-WAN Router (RID 10.70.255.1)", "interfaces": {"ether1": "10.70.1.1/30", "ether2": "10.70.2.1/30", "ether3": "10.70.10.1/24"}},
+    {"name": "ISP-Primary", "template": "FRR - LabForge", "role": "Transparent L2 WAN Bridge (Silent Drop Injection Point)", "interfaces": {"eth0": "br0", "eth1": "br0"}},
+    {"name": "ISP-Backup", "template": "FRR - LabForge", "role": "Transparent L2 Secondary WAN Bridge", "interfaces": {"eth0": "br0", "eth1": "br0"}},
+    {"name": "MT-HQ-R2", "template": "MikroTik CHR 7.25.1 - LabForge", "role": "HQ Dual-WAN Router (RID 10.70.255.2)", "interfaces": {"ether1": "10.70.1.2/30", "ether2": "10.70.2.2/30", "ether3": "10.70.20.1/24"}},
+    {"name": "HQ-App", "template": "AG-BIND9-DNSSEC-Node", "role": "HQ Target Workload", "interfaces": {"eth0": "10.70.20.10/24"}}
+  ],
+  "links": [
+    ["Branch-PC:eth0", "MT-Branch-R1:ether3"],
+    ["MT-Branch-R1:ether1", "ISP-Primary:eth0"],
+    ["ISP-Primary:eth1", "MT-HQ-R2:ether1"],
+    ["MT-Branch-R1:ether2", "ISP-Backup:eth0"],
+    ["ISP-Backup:eth1", "MT-HQ-R2:ether2"],
+    ["MT-HQ-R2:ether3", "HQ-App:eth0"]
+  ]
+}
