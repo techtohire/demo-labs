@@ -1,0 +1,32 @@
+# configs/srl-leaf-1.cli — Nokia SR Linux Base Leaf Config (AS 65401)
+# gNMI gRPC server enabled on :57400 (TLS), eBGP peer to Arista cEOS Spine (AS 65402)
+set / system gnmi-server admin-state enable
+set / system gnmi-server network-instance mgmt admin-state enable
+set / system gnmi-server network-instance mgmt use-authentication true
+set / system gnmi-server network-instance mgmt port 57400
+
+set / interface ethernet-1/1 admin-state enable
+set / interface ethernet-1/1 subinterface 0 admin-state enable
+set / interface ethernet-1/1 subinterface 0 ipv4 admin-state enable
+set / interface ethernet-1/1 subinterface 0 ipv4 address 10.75.0.1/30
+
+set / interface ethernet-1/2 admin-state enable
+set / interface ethernet-1/2 subinterface 0 admin-state enable
+set / interface ethernet-1/2 subinterface 0 ipv4 admin-state enable
+set / interface ethernet-1/2 subinterface 0 ipv4 address 10.75.10.1/24
+
+set / routing-policy policy allow-all default-action policy-result accept
+
+set / network-instance default type default
+set / network-instance default interface ethernet-1/1.0
+set / network-instance default interface ethernet-1/2.0
+set / network-instance default protocols bgp admin-state enable
+set / network-instance default protocols bgp autonomous-system 65401
+set / network-instance default protocols bgp router-id 10.75.0.1
+set / network-instance default protocols bgp afi-safi ipv4-unicast admin-state enable
+set / network-instance default protocols bgp group ebgp-spine peer-as 65402
+set / network-instance default protocols bgp group ebgp-spine afi-safi ipv4-unicast admin-state enable
+set / network-instance default protocols bgp group ebgp-spine export-policy [ allow-all ]
+set / network-instance default protocols bgp group ebgp-spine import-policy [ allow-all ]
+set / network-instance default protocols bgp neighbor 10.75.0.2 peer-group ebgp-spine
+commit save

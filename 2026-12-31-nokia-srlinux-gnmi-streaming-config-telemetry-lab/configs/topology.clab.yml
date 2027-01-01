@@ -1,0 +1,21 @@
+name: ag-srl-gnmi-lab
+
+topology:
+  nodes:
+    srl-leaf-1:
+      kind: nokia_srlinux
+      image: ghcr.io/nokia/srlinux:latest
+    arista-spine-1:
+      kind: arista_ceos
+      image: ceos:4.37.0F
+    host-a:
+      kind: linux
+      image: ag-dmz-suricata-wazuh:4.10.6
+    host-b:
+      kind: linux
+      image: ag-dmz-suricata-wazuh:4.10.6
+
+  links:
+    - endpoints: ["host-a:eth1", "srl-leaf-1:e1-2"]
+    - endpoints: ["srl-leaf-1:e1-1", "arista-spine-1:eth1"]
+    - endpoints: ["arista-spine-1:eth2", "host-b:eth1"]

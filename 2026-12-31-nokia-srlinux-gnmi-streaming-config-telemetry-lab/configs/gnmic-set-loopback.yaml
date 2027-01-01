@@ -1,0 +1,17 @@
+# configs/gnmic-set-loopback.yaml — Atomic gNMI Set Payload for Nokia SR Linux
+# Pushes loopback lo0.0 (10.75.100.1/32), attaches it to network-instance default,
+# and exports it cleanly over eBGP to Arista cEOS Spine (AS 65402) in ONE atomic RPC!
+updates:
+  - path: /interface[name=lo0]
+    value:
+      admin-state: enable
+      description: "gNMI-Pushed-Service-Loopback"
+      subinterface:
+        - index: 0
+          admin-state: enable
+          ipv4:
+            admin-state: enable
+            address:
+              - ip-prefix: 10.75.100.1/32
+  - path: /network-instance[name=default]/interface[name=lo0.0]
+    value: {}

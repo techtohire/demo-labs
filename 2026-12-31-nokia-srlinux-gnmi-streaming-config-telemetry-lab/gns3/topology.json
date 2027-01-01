@@ -1,0 +1,46 @@
+{
+  "project_name": "ag-demo-nokia-srlinux-gnmi-streaming-config-telemetry-lab",
+  "title": "Nokia SR Linux & Arista cEOS Atomic gNMI Config Push (Set/Delete), Schema Rejection & eBGP Proof",
+  "nodes": [
+    {
+      "name": "srl-leaf-1",
+      "template": "Nokia SR Linux - LabForge (ghcr.io/nokia/srlinux:latest)",
+      "role": "gNMI Target (:57400) & eBGP Leaf (AS 65401)",
+      "interfaces": [
+        {"name": "e1-1", "ip": "10.75.0.1/30", "peer": "arista-spine-1:Ethernet1"},
+        {"name": "e1-2", "ip": "10.75.10.1/24", "peer": "host-a:eth0"},
+        {"name": "lo0.0 (pushed via gNMI Set)", "ip": "10.75.100.1/32", "peer": "eBGP exported"}
+      ]
+    },
+    {
+      "name": "arista-spine-1",
+      "template": "Arista cEOS-lab - LabForge (4.37.0F)",
+      "role": "eBGP Spine Peer (AS 65402) proving live BGP RIB propagation & withdrawal",
+      "interfaces": [
+        {"name": "Ethernet1", "ip": "10.75.0.2/30", "peer": "srl-leaf-1:e1-1"},
+        {"name": "Ethernet2", "ip": "10.75.20.1/24", "peer": "host-b:eth0"}
+      ]
+    },
+    {
+      "name": "host-a",
+      "template": "Docker Linux Host + gnmic CLI",
+      "role": "Automation controller running gnmic capabilities/get/set/delete/subscribe + Leaf LAN endpoint",
+      "interfaces": [
+        {"name": "eth0", "ip": "10.75.10.10/24", "peer": "srl-leaf-1:e1-2"}
+      ]
+    },
+    {
+      "name": "host-b",
+      "template": "Docker Linux Workload Host",
+      "role": "Spine-side endpoint verifying real data-plane ping to gNMI-pushed 10.75.100.1/32",
+      "interfaces": [
+        {"name": "eth0", "ip": "10.75.20.10/24", "peer": "arista-spine-1:Ethernet2"}
+      ]
+    }
+  ],
+  "links": [
+    {"a": "host-a:eth0", "b": "srl-leaf-1:e1-2", "subnet": "10.75.10.0/24"},
+    {"a": "srl-leaf-1:e1-1", "b": "arista-spine-1:Ethernet1", "subnet": "10.75.0.0/30"},
+    {"a": "arista-spine-1:Ethernet2", "b": "host-b:eth0", "subnet": "10.75.20.0/24"}
+  ]
+}
