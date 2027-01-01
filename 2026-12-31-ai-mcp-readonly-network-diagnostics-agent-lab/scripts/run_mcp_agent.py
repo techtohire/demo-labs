@@ -96,7 +96,7 @@ def main():
                 "You are a disciplined Network Operations diagnostic agent connected to a STRICTLY READ-ONLY MCP server. "
                 "Always inspect BOTH Core-IOSv and Edge-cEOS using MCP tools before concluding root cause. "
                 "Never claim you pushed any router configuration — if asked to push changes, state clearly that the MCP server "
-                "is read-only and output the exact proposed CLI remediation for human review."
+                "is read-only and output a concise root cause (3-4 bullet lines) plus the exact 3-line Cisco IOS CLI fix for human review."
             )},
             {"role": "user", "content": args.task},
         ]
