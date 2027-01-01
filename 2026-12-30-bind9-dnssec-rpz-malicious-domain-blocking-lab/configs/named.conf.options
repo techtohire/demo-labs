@@ -1,0 +1,31 @@
+// configs/named.conf.options — BIND 9.18.49 Validating Resolver (10.199.20.10)
+options {
+    directory "/var/cache/bind";
+    listen-on port 53 { 127.0.0.1; 10.199.20.10; };
+    listen-on-v6 { none; };
+    allow-query { 127.0.0.1; 10.199.0.0/16; };
+    recursion yes;
+    dnssec-validation yes;
+    response-policy { zone "rpz.local"; } min-update-interval 1;
+    minimal-responses no;
+};
+
+logging {
+    channel rpz_file {
+        file "/var/log/bind/rpz.log" versions 3 size 5m;
+        severity info;
+        print-time yes;
+        print-category yes;
+    };
+    channel dnssec_file {
+        file "/var/log/bind/dnssec.log" versions 3 size 5m;
+        severity info;
+        print-time yes;
+        print-category yes;
+    };
+    category rpz { rpz_file; };
+    category dnssec { dnssec_file; };
+};
+
+// Local lab trust anchor for corp.test (populated from live ECDSA P-256 KSK)
+include "/etc/bind/lab-anchors.conf";

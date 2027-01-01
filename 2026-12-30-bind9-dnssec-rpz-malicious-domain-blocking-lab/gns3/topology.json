@@ -1,0 +1,19 @@
+{
+  "project_name": "ag-demo-bind9-dnssec-rpz",
+  "category": "Network Security",
+  "headline": "BIND9 9.18 DNSSEC Cryptographic Validation (AD vs Tampered SERVFAIL vs +cd & delv +rtrace) + Concise RPZ & MikroTik CHR 7.25.1 Enforcement",
+  "nodes": [
+    {"name": "Workstation-Client", "template": "AG-BIND9-DNSSEC-Node", "role": "Enterprise Client (dig, delv, curl)", "interfaces": {"eth0": "10.199.10.10/24"}},
+    {"name": "MikroTik-Edge-GW", "template": "MikroTik CHR 7.25.1 - LabForge", "role": "Enterprise L3 Gateway & Direct-DNS Bypass Blocker", "interfaces": {"ether1": "10.199.10.1/24", "ether2": "10.199.20.1/24", "ether3": "198.51.100.1/24"}},
+    {"name": "BIND9-Validating-Resolver", "template": "AG-BIND9-DNSSEC-Node", "role": "BIND 9.18.49 Validating Resolver + Lab Trust Anchor + Concise RPZ", "interfaces": {"eth0": "10.199.20.10/24"}},
+    {"name": "Auth-DNS-Good-Signed", "template": "AG-BIND9-DNSSEC-Node", "role": "Authoritative DNS (Signed corp.test + DS delegation + evil.test)", "interfaces": {"eth0": "198.51.100.10/24"}},
+    {"name": "Auth-DNS-Tampered", "template": "AG-BIND9-DNSSEC-Node", "role": "Authoritative DNS (Tampered RRSIG tampered.corp.test + Mock C2 :80)", "interfaces": {"eth0": "198.51.100.20/24"}}
+  ],
+  "links": [
+    ["Workstation-Client:eth0", "MikroTik-Edge-GW:ether1"],
+    ["BIND9-Validating-Resolver:eth0", "MikroTik-Edge-GW:ether2"],
+    ["MikroTik-Edge-GW:ether3", "Ext-DNS-Switch:0"],
+    ["Auth-DNS-Good-Signed:eth0", "Ext-DNS-Switch:1"],
+    ["Auth-DNS-Tampered:eth0", "Ext-DNS-Switch:2"]
+  ]
+}

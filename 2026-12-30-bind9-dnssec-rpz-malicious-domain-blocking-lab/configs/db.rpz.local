@@ -1,0 +1,14 @@
+; configs/db.rpz.local — Concise BIND9 Response Policy Zone (Second Act)
+$TTL 60
+@   IN  SOA localhost. root.localhost. (
+            2026123101  ; serial
+            60          ; refresh
+            60          ; retry
+            300         ; expire
+            60 )        ; minimum
+    IN  NS  localhost.
+
+; Block known malicious C2 domain with NXDOMAIN (CNAME .)
+c2-beacon.evil.test     IN  CNAME   .
+; Sinkhole phishing domain to internal security sinkhole IP
+phish-login.evil.test   IN  A       10.199.99.99
