@@ -1,0 +1,24 @@
+services:
+  clickhouse:
+    image: clickhouse/clickhouse-server:24.1.6
+    container_name: ag-rita-clickhouse
+    healthcheck:
+      test: ["CMD", "wget", "--no-verbose", "--tries=1", "--spider", "http://localhost:8123/ping"]
+      interval: 3s
+      retries: 30
+    volumes:
+      - ./clickhouse-users.xml:/etc/clickhouse-server/users.d/custom_config.xml:ro
+  rita:
+    image: ghcr.io/activecm/rita:v5.1.2
+    depends_on:
+      clickhouse:
+        condition: service_healthy
+    environment:
+      - DB_ADDRESS=clickhouse:9000
+      - LOGGING_ENABLED=false
+    volumes:
+      - ./rita.env:/.env:ro
+      - ./rita-config.hjson:/config.hjson:ro
+      - ./http_extensions_list.csv:/etc/rita/http_extensions_list.csv:ro
+      - ./threat_intel_feeds:/etc/rita/threat_intel_feeds:ro
+      - ../captures/zeek_logs:/tmp/zeek_logs:ro

@@ -1,0 +1,59 @@
+{
+  "project_name": "ag-demo-zeek-rita-c2-beaconing",
+  "nodes": [
+    {
+      "name": "Compromised-Host",
+      "template": "AG-Zeek-Lab-Host",
+      "ip": "10.160.10.10/24",
+      "role": "TLS :8443 periodic C2 beacon"
+    },
+    {
+      "name": "Normal-User",
+      "template": "AG-Zeek-Lab-Host",
+      "ip": "10.160.10.20/24",
+      "role": "Irregular human HTTPS browsing"
+    },
+    {
+      "name": "Legit-Poller",
+      "template": "AG-Zeek-Lab-Host",
+      "ip": "10.160.10.30/24",
+      "role": "Authorized periodic HTTPS poller"
+    },
+    {
+      "name": "Tap-Bridge",
+      "template": "AG-Zeek-Lab-Host",
+      "ip": "L2 br0 + tc mirred SPAN",
+      "role": "Passive LAN mirror -> Zeek"
+    },
+    {
+      "name": "Zeek-RITA-Sensor",
+      "template": "AG-Zeek-8-Sensor",
+      "ip": "SPAN eth0 (promisc)",
+      "role": "Zeek 8.0.12 passive monitor"
+    },
+    {
+      "name": "MikroTik-Edge-GW",
+      "template": "MikroTik CHR 7.25.1 - LabForge",
+      "ip": "e1=10.160.10.1/24, e2=198.51.100.1/24",
+      "role": "Edge router + surgical containment"
+    },
+    {
+      "name": "WAN-Switch",
+      "template": "Ethernet switch",
+      "ip": "L2 WAN segment",
+      "role": "Connects WAN edge to external servers"
+    },
+    {
+      "name": "External-C2",
+      "template": "AG-Zeek-Lab-Host",
+      "ip": "198.51.100.66/24",
+      "role": "TLS :8443 C2 server (cdn-sync.example.invalid)"
+    },
+    {
+      "name": "Legit-Web",
+      "template": "AG-Zeek-Lab-Host",
+      "ip": "198.51.100.80/24 & .90/24",
+      "role": "TLS :443 portal + healthcheck API"
+    }
+  ]
+}
