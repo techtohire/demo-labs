@@ -1,6 +1,6 @@
-Current configuration : 3162 bytes
+Current configuration : 3257 bytes
 !
-! Last configuration change at 07:45:11 UTC Fri Jan 1 2027
+! Last configuration change at 08:39:57 UTC Fri Jan 1 2027
 !
 version 15.9
 service timestamps debug datetime msec
@@ -13,6 +13,8 @@ boot-start-marker
 boot-end-marker
 !
 !
+logging buffered 16384
+no logging console
 !
 no aaa new-model
 !
@@ -46,7 +48,7 @@ multilink bundle-name authenticated
 redundancy
 !
 !
-!
+! 
 !
 !
 !
@@ -91,6 +93,9 @@ interface GigabitEthernet0/3
 !
 router ospfv3 10
  router-id 1.1.1.1
+ !
+ address-family ipv4 unicast
+ exit-address-family
  !
  address-family ipv6 unicast
   passive-interface GigabitEthernet0/0
