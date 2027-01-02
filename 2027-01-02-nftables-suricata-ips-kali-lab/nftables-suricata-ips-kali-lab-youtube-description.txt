@@ -1,0 +1,16 @@
+nftables is the Linux firewall framework that replaced iptables — but most engineers still write it like iptables and never touch the parts that make it powerful. In this video I build a complete nftables firewall on an Ubuntu gateway and explain the filtering concepts in detail: netfilter hooks, tables, base and regular chains, sets, verdict maps, connection tracking, NAT, and flowtables. Then I integrate Suricata as an inline IPS using nftables queue rules and NFQUEUE, so Suricata's verdict decides whether a packet lives or dies.
+
+To prove it works, a Kali Linux host runs a full defensive scan and signature-verification probe sequence against a server behind the gateway — nmap port and service/version scans, nmap NSE scan-category probes, rapid TCP port-22 scan probes, and benign HTTP scanner signature probes. First the scans and probes run against Suricata in detection-only IDS mode and land cleanly while real Proofpoint Emerging Threats Open alerts fire. Then the exact same scans and probes run again with the nftables + Suricata integration inline over NFQUEUE — and get blocked live, with the drops proven on Kali's screen, in Suricata's alerts with exact ET Open SIDs, and in the nftables counters and dynamic sets. I trace one blocked HTTP probe packet through the entire ruleset with nft monitor trace, walk through live troubleshooting and rollback, and inspect the whole campaign on a Wazuh SIEM dashboard.
+
+Everything is configured live, step by step, on a GNS3 lab: Kali Linux 2026.3, Ubuntu gateway, Suricata with the full free ET Open and abuse.ch rulesets via suricata-update, Cisco DMZ switch, DMZ web/SSH server, and Wazuh.
+
+Lab files, the full commented nftables ruleset, and the Suricata and Wazuh configuration: https://github.com/techtohire/demo-labs/tree/main/2027-01-02-nftables-suricata-ips-kali-lab
+
+Cisco Catalyst SD-WAN Udemy Course (27 sections, 78 lectures, 26+ hours): https://www.udemy.com/course/7531687/
+All Udemy Hands-On Classes: https://www.udemy.com/user/ccai/
+Website & Consulting Services: https://www.techtohire.com | https://www.techtohire.com/about
+Quizzes: https://quiz.techtohire.com | Learn: https://learn.techtohire.com
+
+If this video helped you, please give it a thumbs up — it really helps the channel.
+
+#pentest #nftables #2027-01-02

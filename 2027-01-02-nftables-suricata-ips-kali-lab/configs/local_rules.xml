@@ -1,0 +1,29 @@
+<group name="local,suricata,nftables,">
+  <rule id="100301" level="10">
+    <if_sid>86601</if_sid>
+    <field name="alert.action">^allowed$</field>
+    <description>Suricata IDS Alert (Allowed): $(alert.signature) [SID:$(alert.signature_id)] from $(src_ip)</description>
+    <group>ids,suricata_ids,</group>
+  </rule>
+
+  <rule id="100302" level="12">
+    <if_sid>86601</if_sid>
+    <field name="alert.action">^blocked$</field>
+    <description>Suricata IPS Drop (Blocked via NFQUEUE): $(alert.signature) [SID:$(alert.signature_id)] from $(src_ip)</description>
+    <group>ips,suricata_ips,</group>
+  </rule>
+
+  <rule id="100310" level="8">
+    <if_sid>4100</if_sid>
+    <match>NFT-DROP:</match>
+    <description>nftables Gateway Drop on Ubuntu-GW: $(srcip) -> $(dstip):$(dstport) ($(protocol))</description>
+    <group>firewall,nftables_drop,</group>
+  </rule>
+
+  <rule id="100311" level="10">
+    <if_sid>4100</if_sid>
+    <match>NFT-SCAN-DETECT:|NFT-SCANNER-DROP:</match>
+    <description>nftables Dynamic Set Rate-Limit Block on Ubuntu-GW: $(srcip) -> $(dstip):$(dstport)</description>
+    <group>firewall,nftables_scan_block,</group>
+  </rule>
+</group>
