@@ -1,0 +1,91 @@
+#!/usr/bin/env python3
+import sys, socket, time, re
+
+for _ in range(30):
+    try:
+        s = socket.socket(socket.AF_UNIX, socket.SOCK_STREAM)
+        s.connect("/tmp/console.sock")
+        break
+    except Exception:
+        time.sleep(0.5)
+s.settimeout(0.2)
+
+PROMPT_RE = re.compile(r"^[A-Za-z0-9_.\-]+(?:\([a-z0-9\-]+\))?[#>]\s*$")
+DIALOG_RE = re.compile(r"initial configuration dialog\? \[yes/no\]:")
+AUTOINST_RE = re.compile(r"terminate autoinstall\? \[yes\]:")
+
+def last_line(buf):
+    return buf.replace("\r", "").split("\n")[-1]
+
+def drain(wait=0.2):
+    end = time.time() + wait
+    buf = ""
+    while time.time() < end:
+        try:
+            d = s.recv(4096)
+            if not d:
+                break
+            buf += d.decode("utf-8", "ignore")
+        except socket.timeout:
+            break
+    return buf
+
+def read_cmd_output(require_newline=False, timeout=8.0):
+    end = time.time() + timeout
+    buf = ""
+    while time.time() < end:
+        try:
+            d = s.recv(4096)
+            if not d:
+                break
+            buf += d.decode("utf-8", "ignore")
+            ll = last_line(buf)
+            if DIALOG_RE.search(buf) or AUTOINST_RE.search(buf):
+                return buf
+            if PROMPT_RE.match(ll) and (not require_newline or "\n" in buf):
+                return buf
+        except socket.timeout:
+            ll = last_line(buf)
+            if PROMPT_RE.match(ll) and (not require_newline or "\n" in buf):
+                return buf
+    return buf
+
+drain(0.25)
+for _ in range(6):
+    s.sendall(b"\r\n")
+    init = read_cmd_output(require_newline=False, timeout=4.0)
+    if DIALOG_RE.search(init):
+        s.sendall(b"no\r\n")
+        init = read_cmd_output(require_newline=True, timeout=10.0)
+    if AUTOINST_RE.search(init):
+        s.sendall(b"yes\r\n")
+        init = read_cmd_output(require_newline=True, timeout=10.0)
+    if PROMPT_RE.match(last_line(init)):
+        break
+
+if last_line(init).strip().endswith(">"):
+    s.sendall(b"enable\r\n")
+    read_cmd_output(require_newline=True, timeout=3.0)
+
+for prep in ("terminal length 0", "terminal width 0"):
+    s.sendall((prep + "\r\n").encode())
+    read_cmd_output(require_newline=True, timeout=3.0)
+drain(0.15)
+
+cmds = sys.argv[1:] if len(sys.argv) > 1 else sys.stdin.read().splitlines()
+for cmd in cmds:
+    cmd = cmd.rstrip("\r\n")
+    if not cmd:
+        continue
+    s.sendall((cmd + "\r\n").encode())
+    out = read_cmd_output(require_newline=True, timeout=8.0)
+    clean = out.replace("\r", "")
+    lines = clean.split("\n")
+    if lines and (cmd.strip() in lines[0] or PROMPT_RE.match(lines[0])):
+        lines = lines[1:]
+    if lines and PROMPT_RE.match(lines[-1]):
+        lines = lines[:-1]
+    body = "\n".join(lines).strip("\n")
+    if body:
+        print(body)
+s.close()

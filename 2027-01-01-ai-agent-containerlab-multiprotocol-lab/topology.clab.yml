@@ -1,0 +1,121 @@
+name: ai-multiprotocol-lab
+topology:
+  nodes:
+    # --- Site A Data Center Fabric: 2 Spines + 4 Leaves (Nokia SR Linux v26.7.2) ---
+    spine1:
+      kind: nokia_srlinux
+      image: ghcr.io/nokia/srlinux:latest
+    spine2:
+      kind: nokia_srlinux
+      image: ghcr.io/nokia/srlinux:latest
+    leaf1:
+      kind: nokia_srlinux
+      image: ghcr.io/nokia/srlinux:latest
+    leaf2:
+      kind: nokia_srlinux
+      image: ghcr.io/nokia/srlinux:latest
+    leaf3:
+      kind: nokia_srlinux
+      image: ghcr.io/nokia/srlinux:latest
+    leaf4:
+      kind: nokia_srlinux
+      image: ghcr.io/nokia/srlinux:latest
+
+    # --- Redundant BGP WAN Core & Site B Branch (FRRouting 10.3.1, blank config, bgpd daemon ready) ---
+    wan-r1:
+      kind: linux
+      image: quay.io/frrouting/frr:10.3.1
+      cmd: sh -c "sed -i 's/bgpd=no/bgpd=yes/' /etc/frr/daemons && touch /etc/frr/vtysh.conf && chown frr:frr /etc/frr/vtysh.conf && exec /usr/lib/frr/docker-start"
+    wan-r2:
+      kind: linux
+      image: quay.io/frrouting/frr:10.3.1
+      cmd: sh -c "sed -i 's/bgpd=no/bgpd=yes/' /etc/frr/daemons && touch /etc/frr/vtysh.conf && chown frr:frr /etc/frr/vtysh.conf && exec /usr/lib/frr/docker-start"
+    br-r1:
+      kind: linux
+      image: quay.io/frrouting/frr:10.3.1
+      cmd: sh -c "sed -i 's/bgpd=no/bgpd=yes/' /etc/frr/daemons && touch /etc/frr/vtysh.conf && chown frr:frr /etc/frr/vtysh.conf && exec /usr/lib/frr/docker-start"
+
+    # --- LISP Control Plane & Site xTRs (Cisco IOL XE 17.18.02) ---
+    lisp-msmr:
+      kind: linux
+      image: iol-xe-clab:17-18-02
+      env:
+        IOL_HOSTNAME: LISP-MSMR
+        IOL_APP_ID: "101"
+    xtr-site-a:
+      kind: linux
+      image: iol-xe-clab:17-18-02
+      env:
+        IOL_HOSTNAME: XTR-SITE-A
+        IOL_APP_ID: "102"
+    xtr-site-b:
+      kind: linux
+      image: iol-xe-clab:17-18-02
+      env:
+        IOL_HOSTNAME: XTR-SITE-B
+        IOL_APP_ID: "103"
+
+    # --- Test Hosts in Every Segment (8 x Alpine Linux) ---
+    t1-h1:
+      kind: linux
+      image: alpine:latest
+    t1-h2:
+      kind: linux
+      image: alpine:latest
+    t1-app:
+      kind: linux
+      image: alpine:latest
+    t2-h1:
+      kind: linux
+      image: alpine:latest
+    t2-h2:
+      kind: linux
+      image: alpine:latest
+    lisp-a:
+      kind: linux
+      image: alpine:latest
+    lisp-b:
+      kind: linux
+      image: alpine:latest
+    br-h1:
+      kind: linux
+      image: alpine:latest
+
+  links:
+    # Site A Spine-Leaf Full Mesh (OSPF Underlay)
+    - endpoints: ["spine1:e1-1", "leaf1:e1-1"]
+    - endpoints: ["spine1:e1-2", "leaf2:e1-1"]
+    - endpoints: ["spine1:e1-3", "leaf3:e1-1"]
+    - endpoints: ["spine1:e1-4", "leaf4:e1-1"]
+    - endpoints: ["spine2:e1-1", "leaf1:e1-2"]
+    - endpoints: ["spine2:e1-2", "leaf2:e1-2"]
+    - endpoints: ["spine2:e1-3", "leaf3:e1-2"]
+    - endpoints: ["spine2:e1-4", "leaf4:e1-2"]
+
+    # Site A DC Tenant Hosts -> Leaves
+    - endpoints: ["leaf1:e1-3", "t1-h1:eth1"]
+    - endpoints: ["leaf1:e1-4", "t2-h1:eth1"]
+    - endpoints: ["leaf2:e1-3", "t1-h2:eth1"]
+    - endpoints: ["leaf3:e1-3", "t1-app:eth1"]
+    - endpoints: ["leaf3:e1-4", "t2-h2:eth1"]
+
+    # Site A Border Leaf4 (VRF-T1) -> Redundant BGP WAN
+    - endpoints: ["leaf4:e1-3", "wan-r1:eth1"]
+    - endpoints: ["leaf4:e1-4", "wan-r2:eth1"]
+
+    # BGP WAN Core & Dual-Homed Site B Branch
+    - endpoints: ["wan-r1:eth2", "br-r1:eth1"]
+    - endpoints: ["wan-r2:eth2", "br-r1:eth2"]
+    - endpoints: ["wan-r1:eth3", "wan-r2:eth3"]
+    - endpoints: ["br-r1:eth3",  "br-h1:eth1"]
+
+    # LISP Control Plane (MS/MR) & Site xTRs over BGP WAN
+    - endpoints: ["wan-r1:eth4", "xtr-site-a:eth1"]
+    - endpoints: ["wan-r2:eth4", "xtr-site-a:eth2"]
+    - endpoints: ["wan-r1:eth5", "lisp-msmr:eth1"]
+    - endpoints: ["wan-r2:eth5", "lisp-msmr:eth2"]
+    - endpoints: ["br-r1:eth4",  "xtr-site-b:eth1"]
+
+    # Stretched LISP Mobility Subnet (10.50.0.0/24) at Both Sites
+    - endpoints: ["xtr-site-a:eth3", "lisp-a:eth1"]
+    - endpoints: ["xtr-site-b:eth2", "lisp-b:eth1"]

@@ -1,0 +1,187 @@
+{
+  "requirements": "Build a two-site network in Containerlab. Site A is a data center: two spines, four leaves, an OSPF underlay, and a BGP EVPN overlay with VXLAN so two tenants stay isolated from each other. Site B is a branch reached over a BGP WAN. One workload subnet must exist at both sites with the same addresses, using LISP, so a host can move sites without renumbering. Put test hosts in every segment. Prove everything works, then prove it survives a link failure.",
+  "llm_model": "huihui_ai/qwen3-abliterated:8b",
+  "llm_design_summary": "NOS: SR Linux (spines/leaves), FRR (WAN/Branch), Cisco IOL XE (LISP MS/MR). Cisco IOL XE chosen for full LISP CLI support, dynamic-EID mobility, and MS/MR functions not available in FreeRTR/XRd.  \nUnderlay: OSPFv2 for DC, iBGP EVPN RR for overlay. VXLAN VRFs isolate tenants (L2 10010/10012, L3 10100 for Tenant 1; L2 20020/20022, L3 20200 for Tenant 2).  \nBGP WAN: eBGP peering between Branch (65300) and DC (65100). LISP EID 10.50.0.0/24 with RLOCs 10.255.0.11 (Site A), 10.255.0.12 (Site B), MS/MR at 10.255.0.10 (65250).  \nRedundancy: Dual uplinks with ECMP, BGP fast timers, and LISP RLOC redundancy for WAN link failure. All segments have test hosts for validation.",
+  "plan": {
+    "lab_name": "ai-multiprotocol-lab",
+    "sites": {
+      "site_a_dc": {
+        "asn": 65100,
+        "underlay": "OSPFv2 Area 0 (point-to-point)",
+        "overlay": "iBGP EVPN (Spines = Route Reflectors) + VXLAN",
+        "nos": "Nokia SR Linux v26.7.2 (ghcr.io/nokia/srlinux:latest)",
+        "nodes": {
+          "spine1": {
+            "role": "spine-rr",
+            "loopback": "10.255.1.1/32"
+          },
+          "spine2": {
+            "role": "spine-rr",
+            "loopback": "10.255.1.2/32"
+          },
+          "leaf1": {
+            "role": "leaf-vtep",
+            "loopback": "10.255.1.11/32"
+          },
+          "leaf2": {
+            "role": "leaf-vtep",
+            "loopback": "10.255.1.12/32"
+          },
+          "leaf3": {
+            "role": "leaf-vtep",
+            "loopback": "10.255.1.13/32"
+          },
+          "leaf4": {
+            "role": "border-leaf",
+            "loopback": "10.255.1.14/32"
+          }
+        }
+      },
+      "wan_core": {
+        "asn": 65200,
+        "protocol": "eBGP/iBGP IPv4 Unicast",
+        "nos": "FRRouting 10.3.1 (quay.io/frrouting/frr:10.3.1)",
+        "nodes": {
+          "wan-r1": {
+            "role": "wan-primary",
+            "loopback": "10.255.2.1/32"
+          },
+          "wan-r2": {
+            "role": "wan-backup",
+            "loopback": "10.255.2.2/32"
+          }
+        }
+      },
+      "site_b_branch": {
+        "asn": 65300,
+        "protocol": "eBGP dual-homed to WAN",
+        "nos": "FRRouting 10.3.1 (quay.io/frrouting/frr:10.3.1)",
+        "nodes": {
+          "br-r1": {
+            "role": "branch-edge",
+            "loopback": "10.255.3.1/32",
+            "lan": "10.60.0.1/24"
+          }
+        }
+      },
+      "lisp_mobility": {
+        "nos": "Cisco IOL XE 17.18.02 (iol-xe-clab:17-18-02)",
+        "eid_prefix": "10.50.0.0/24",
+        "anycast_gw": "10.50.0.1/24",
+        "auth_key": "lablispkey",
+        "nodes": {
+          "lisp-msmr": {
+            "role": "map-server-resolver",
+            "asn": 65250,
+            "rloc": "10.255.0.10/32"
+          },
+          "xtr-site-a": {
+            "role": "site-a-xtr-pxtr",
+            "asn": 65150,
+            "rloc": "10.255.0.11/32"
+          },
+          "xtr-site-b": {
+            "role": "site-b-xtr-pxtr",
+            "asn": 65350,
+            "rloc": "10.255.0.12/32"
+          }
+        }
+      }
+    },
+    "tenants": {
+      "vrf-t1": {
+        "l3_vni": 10100,
+        "rt": "target:65100:10100",
+        "wan_connected": true,
+        "subnets": [
+          {
+            "name": "mac-t1-net1",
+            "l2_vni": 10010,
+            "cidr": "10.10.1.0/24",
+            "gw": "10.10.1.1/24",
+            "leaves": [
+              "leaf1",
+              "leaf2"
+            ]
+          },
+          {
+            "name": "mac-t1-net2",
+            "l2_vni": 10012,
+            "cidr": "10.10.2.0/24",
+            "gw": "10.10.2.1/24",
+            "leaves": [
+              "leaf3"
+            ]
+          }
+        ]
+      },
+      "vrf-t2": {
+        "l3_vni": 20200,
+        "rt": "target:65100:20200",
+        "wan_connected": false,
+        "subnets": [
+          {
+            "name": "mac-t2-net1",
+            "l2_vni": 20020,
+            "cidr": "10.20.1.0/24",
+            "gw": "10.20.1.1/24",
+            "leaves": [
+              "leaf1"
+            ]
+          },
+          {
+            "name": "mac-t2-net2",
+            "l2_vni": 20022,
+            "cidr": "10.20.2.0/24",
+            "gw": "10.20.2.1/24",
+            "leaves": [
+              "leaf3"
+            ]
+          }
+        ]
+      }
+    },
+    "hosts": {
+      "t1-h1": {
+        "ip": "10.10.1.10/24",
+        "gw": "10.10.1.1",
+        "segment": "Site A Tenant 1 (leaf1 L2 VNI 10010)"
+      },
+      "t1-h2": {
+        "ip": "10.10.1.20/24",
+        "gw": "10.10.1.1",
+        "segment": "Site A Tenant 1 (leaf2 L2 VNI 10010)"
+      },
+      "t1-app": {
+        "ip": "10.10.2.10/24",
+        "gw": "10.10.2.1",
+        "segment": "Site A Tenant 1 (leaf3 L3 VNI 10100)"
+      },
+      "t2-h1": {
+        "ip": "10.20.1.10/24",
+        "gw": "10.20.1.1",
+        "segment": "Site A Tenant 2 (leaf1 VRF-T2)"
+      },
+      "t2-h2": {
+        "ip": "10.20.2.10/24",
+        "gw": "10.20.2.1",
+        "segment": "Site A Tenant 2 (leaf3 VRF-T2)"
+      },
+      "lisp-a": {
+        "ip": "10.50.0.10/24",
+        "gw": "10.50.0.1",
+        "segment": "Site A LISP Mobile EID (xtr-site-a)"
+      },
+      "lisp-b": {
+        "ip": "10.50.0.20/24",
+        "gw": "10.50.0.1",
+        "segment": "Site B LISP Mobile EID (xtr-site-b)"
+      },
+      "br-h1": {
+        "ip": "10.60.0.10/24",
+        "gw": "10.60.0.1",
+        "segment": "Site B Branch LAN (br-r1)"
+      }
+    }
+  }
+}
